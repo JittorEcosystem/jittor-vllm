@@ -1,4 +1,4 @@
-"""Generic non-hash vLLM sqrt-softplus MoE routing on CUDA.
+"""Fixed vLLM sqrt-softplus MoE routing on CUDA.
 
 Native semantic reference: topk_softplus_sqrt_kernels.cu at
 98dff2a81d747d1dba01a47f939f48c3526d4206, SHA256
@@ -20,10 +20,12 @@ def _native_cuda():
 def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
                        gating_output, renormalize, routed_scaling_factor,
                        bias, input_ids, tid2eid, is_padding):
-    # Hash lookup is a distinct Native path; never ignore provided tables/IDs.
-    if input_ids is not None or tid2eid is not None:
-        raise NotImplementedError('generic MoE sqrt-softplus binding does not support hash routing')
+    # Admit Hash only with both operands; retain rejection of input-only calls.
+    if (input_ids is None) != (tid2eid is None):
+        raise NotImplementedError('MoE hash routing requires both input IDs and table')
+    use_hash = tid2eid is not None
     tensors = (topk_weights, topk_indices, token_expert_indices, gating_output)
+    if use_hash:tensors += (input_ids,tid2eid)
     if bias is not None:tensors += (bias,)
     if is_padding is not None:tensors += (is_padding,)
     if not _native_cuda() or any(not isinstance(t,jt.Var) or not t.is_cuda for t in tensors):
@@ -49,6 +51,12 @@ def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
             or tuple(topk_indices.shape)!=shape or tuple(token_expert_indices.shape)!=shape
             or rows*max(k,experts)>2147483647):
         raise ValueError('MoE output shape or int32 capacity differs from Native ABI')
+    if use_hash:
+        if dtype(input_ids) not in ('int32','int64') or dtype(tid2eid)!=dtype(input_ids):
+            raise ValueError('MoE hash IDs and table must have matching int32/int64 dtype')
+        if (tuple(input_ids.shape)!=(rows,) or len(tid2eid.shape)!=2
+                or int(tid2eid.shape[0])<1 or int(tid2eid.shape[1])!=k):
+            raise ValueError('MoE hash requires row IDs and a nonempty [vocab,topk] table')
     if bias is not None and (dtype(bias)!='float32' or tuple(bias.shape)!=(experts,)):
         raise ValueError('MoE correction bias must be an FP32 expert vector')
     if is_padding is not None and (dtype(is_padding)!='bool' or tuple(is_padding.shape)!=(rows,)):
@@ -62,8 +70,12 @@ def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
         lo,hi=regions[i]
         if any(i!=j and lo<b and a<hi for j,(a,b)in enumerate(regions)):
             raise ValueError('MoE output storage must not overlap inputs or other outputs')
-    _calculate(topk_weights,topk_indices,token_expert_indices,gating_output,
-               renormalize,routed_scaling_factor,bias,is_padding)
+    if use_hash:
+        _calculate_hash(topk_weights,topk_indices,gating_output,renormalize,
+                        routed_scaling_factor,input_ids,tid2eid,is_padding)
+    else:
+        _calculate(topk_weights,topk_indices,token_expert_indices,gating_output,
+                   renormalize,routed_scaling_factor,bias,is_padding)
     return None
 
 
@@ -98,3 +110,29 @@ def _calculate(weights_out, ids_out, source_out, logits, renorm, factor, bias, p
     weights_out.copy_(torch.stack(weights,dim=1)*scale.reshape(rows,1))
     ids_out.copy_(torch.stack(indices,dim=1).to(ids_out.dtype))
     source_out.copy_(torch.stack(sources,dim=1))
+
+
+def _calculate_hash(weights_out, ids_out, logits, renorm, factor, input_ids, table, padding):
+    torch = import_module('torch')
+    # Device checks precede every output write, including padded rows. Native
+    # does not guard these ranges: rejection is Adapter admission, not parity.
+    if bool(((input_ids < 0) | (input_ids >= table.shape[0])).any().item()):
+        raise ValueError('MoE hash token ID is outside the table')
+    if bool(((table < 0) | (table >= logits.shape[1])).any().item()):
+        raise ValueError('MoE hash expert ID is outside logits')
+    kernels = import_module('jittor_vllm.cuda_moe_router_scores')
+    fast = (str(logits.dtype).removeprefix('torch.') == 'float32'
+            and weights_out.shape[1] == 6 and renorm and logits.shape[1] in (256,384))
+    scores = logits
+    if not fast:
+        scores = torch.empty_like(logits,dtype=torch.float32)
+        kernels.launch(logits,scores)
+    weights = torch.empty_like(weights_out)
+    indices = torch.empty_like(ids_out)
+    kernels.launch_hash(scores,weights,indices,input_ids,table,padding,
+                        renorm,factor,logits.element_size(),fast)
+    # Public copy_ owns storage versioning, aliases and pending readers. The
+    # external kernel only writes newly allocated intermediates.
+    weights_out.copy_(weights)
+    ids_out.copy_(indices)
+    # Source rows are deliberately neither passed to the kernel nor written.

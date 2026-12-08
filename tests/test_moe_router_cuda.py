@@ -99,3 +99,100 @@ def test_frozen_native_near_tie_scores_and_expert_members(k, renormalize):
         for label,t in [('weights',w),('ids',ids),('source',src)]:
             np.save(Path(os.environ['B1_OUT'])/f'near_tie_k{k}_r{renormalize}_s{step}_{label}.npy',
                     t.cpu().numpy(),allow_pickle=False)
+
+
+_HASH_CONFIGS = [
+    ('fp32',1,1,True),('fp32',128,1,True),('fp32',128,16,True),
+    ('fp32',256,6,True),('fp32',384,6,True),('fp32',512,6,True),
+    ('fp32',256,6,False),('fp32',384,8,True),('fp32',576,16,True),
+    ('fp16',128,6,True),('fp16',256,6,True),('fp16',384,8,False),
+    ('bf16',128,6,True),('bf16',256,6,True),('bf16',384,16,True)]
+
+
+@pytest.mark.parametrize('kind,experts,k,renorm',_HASH_CONFIGS)
+@pytest.mark.parametrize('table_kind,id_kind',[('int32','int32'),('int32','int64'),('int64','int32'),('int64','int64')])
+def test_hash_frozen_abi_storage(kind,experts,k,renorm,table_kind,id_kind):
+    _hash_case(kind,experts,k,renorm,table_kind,id_kind,'mixed',1.5)
+
+
+@pytest.mark.parametrize('experts',[128,256,384])
+@pytest.mark.parametrize('scenario,scale',[
+    ('threshold',1.5),('underflow',1.),('nan',1.),('infinity',1.),
+    ('all_pad',1.),('mixed',0.),('mixed',-1.5),('mixed',3.4028234663852886e38)])
+def test_hash_frozen_math(experts,scenario,scale):
+    _hash_case('fp32',experts,6,True,'int64','int64',scenario,scale)
+
+
+def _hash_case(kind,experts,k,renorm,table_kind,id_kind,scenario,scale):
+    dtype={'fp32':torch.float32,'fp16':torch.float16,'bf16':torch.bfloat16}[kind]
+    rng=np.random.default_rng(20261209)
+    values=rng.normal(0,5,(4,experts)).astype(np.float32)
+    if scenario=='threshold':values[:]=np.resize(np.array([19.999998,20.,20.000002,-100.,-17.,-1.,0.,1.,100.],np.float32),values.shape)
+    if scenario=='underflow':values.fill(-100.)
+    if scenario=='nan':values[0,:]=np.nan;values[2,::2]=np.nan
+    if scenario=='infinity':values[0,::2]=np.inf;values[2,::2]=-np.inf
+    # Preserve order and repeated experts, both within and across owner lanes.
+    table_np=(np.resize(np.array([experts-1,0,0,4,8,1,64,2,128,3,4,5,6,7,8,9]),(7,k))%experts).astype(np.int64)
+    tokens_np=np.array([6,0,4,2],np.int64)
+    pad_np=np.ones(4,bool) if scenario=='all_pad' else np.array([False,True,False,False])
+    logits=torch.tensor(values,device='cuda',dtype=dtype)
+    table=torch.tensor(table_np,device='cuda',dtype=getattr(torch,table_kind))
+    tokens=torch.tensor(tokens_np,device='cuda',dtype=getattr(torch,table_kind))
+    padding=torch.tensor(pad_np,device='cuda')
+    # Offset, contiguous views and saved aliases; guard prefix/suffix bytes.
+    wb=torch.full((4*k+8,),-7.,device='cuda',dtype=torch.float32)
+    ib=torch.full((4*k+8,),-7,device='cuda',dtype=getattr(torch,id_kind))
+    sb=torch.tensor(np.arange(4*k+8,dtype=np.int32)*13-101,device='cuda')
+    w=wb[4:-4].reshape(4,k);ids=ib[4:-4].reshape(4,k);src=sb[4:-4].reshape(4,k)
+    aliases=[t.reshape(-1) for t in (w,ids,src)]
+    ptrs=[t.data_ptr() for t in (w,ids,src,logits,table,tokens,padding)]
+    source_before=sb.cpu().numpy().copy()
+    bias=torch.tensor(np.linspace(-100,100,experts,dtype=np.float32),device='cuda')
+    for step in range(2):
+        if step:
+            logits.copy_(torch.tensor(np.roll(values,3,axis=1).copy(),device='cuda',dtype=dtype))
+            # Hash ignores all bias values, including NaN, not merely zeros.
+            bias.copy_(torch.full((experts,),float('nan'),device='cuda',dtype=torch.float32))
+        input_before=[t.cpu().float().numpy().copy() if t is logits else t.cpu().numpy().copy() for t in (logits,table,tokens,padding,bias)]
+        before=[t.cpu().numpy().copy() for t in (w,ids,src)]
+        old=[t.clone() for t in (w,ids,src)]
+        pending=[t+1 for t in (w,ids,src)]
+        assert _custom_ops.topk_hash_softplus_sqrt(w,ids,src,logits,renorm,scale,
+            bias,input_tokens=tokens,hash_indices_table=table,is_padding=padding) is None
+        assert ptrs==[t.data_ptr() for t in (w,ids,src,logits,table,tokens,padding)]
+        got=[t.cpu().numpy() for t in (w,ids,src)]
+        expected_ids=table_np[tokens_np].copy();expected_ids[pad_np]=-1
+        np.testing.assert_array_equal(got[1],expected_ids)
+        np.testing.assert_array_equal(sb.cpu().numpy(),source_before)
+        for a,t,prev,reader in zip(aliases,old,before,pending):
+            np.testing.assert_array_equal(t.cpu().numpy(),prev)
+            np.testing.assert_array_equal(reader.cpu().numpy(),prev+1)
+        for a,data in zip(aliases,got):np.testing.assert_array_equal(a.cpu().numpy(),data.reshape(-1))
+        for tensor,expected in zip((logits,table,tokens,padding,bias),input_before):
+            now=tensor.cpu().float().numpy() if tensor is logits else tensor.cpu().numpy()
+            np.testing.assert_array_equal(now,expected)
+        np.testing.assert_array_equal(got[0][pad_np],np.zeros((int(pad_np.sum()),k),np.float32))
+        for backing in (wb,ib):
+            np.testing.assert_array_equal(backing[:4].cpu().numpy(),np.full(4,-7))
+            np.testing.assert_array_equal(backing[-4:].cpu().numpy(),np.full(4,-7))
+        label=f'hash_{kind}_E{experts}_k{k}_r{renorm}_{table_kind}_{id_kind}_{scenario}_{scale}_s{step}'
+        for name,data in zip(('weights','ids','source'),got):
+            np.save(Path(os.environ['B1_OUT'])/f'{label}_{name}.npy',data,allow_pickle=False)
+
+
+@pytest.mark.parametrize('experts',[128,256,384])
+def test_hash_bias_invariance_without_padding(experts):
+    values=np.resize(np.array([-100.,-17.,0.,1.,20.,100.],np.float32),(2,experts))
+    logits=torch.tensor(values,device='cuda');table=torch.tensor([[5,0,3,3,2,1]],device='cuda',dtype=torch.int64)
+    tokens=torch.zeros(2,device='cuda',dtype=torch.int64)
+    w=torch.full((2,6),-7.,device='cuda');ids=torch.full((2,6),-8,device='cuda',dtype=torch.int32)
+    src=torch.tensor(np.arange(12,dtype=np.int32).reshape(2,6)-99,device='cuda');before=src.cpu().numpy().copy()
+    first=None
+    for step,bias in enumerate((None,torch.full((experts,),123.,device='cuda'),torch.full((experts,),float('nan'),device='cuda'))):
+        _custom_ops.topk_hash_softplus_sqrt(w,ids,src,logits,True,1.5,bias,input_tokens=tokens,hash_indices_table=table)
+        current=[x.cpu().numpy().copy() for x in (w,ids,src)]
+        if first is None:first=current
+        for x,y in zip(first,current):np.testing.assert_array_equal(x,y)
+        np.testing.assert_array_equal(current[2],before)
+        for label,data in zip(('weights','ids','source'),current):
+            np.save(Path(os.environ['B1_OUT'])/f'hash_nopad_bias_E{experts}_s{step}_{label}.npy',data,allow_pickle=False)

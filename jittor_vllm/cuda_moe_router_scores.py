@@ -25,3 +25,67 @@ def _scores(LOGITS, SCORES, count, BLOCK: tl.constexpr):
     value = libdevice.sqrt_rn(softplus)
     value = tl.where(value == value, value, 0.)
     tl.store(SCORES + i, value, mask=i < count)
+
+
+def launch_hash(scores, weights, indices, input_ids, table, padding,
+                renorm, factor, input_bytes, fast):
+    experts = scores.shape[1]
+    # Native TopkConstants: 16-byte loads for powers of two, otherwise two
+    # elements; each expert's lane is (expert // elements) % threads.
+    elements = min(16 // input_bytes, experts) if experts & (experts - 1) == 0 else 2
+    threads = experts // (max(1, experts // (elements * 32)) * elements)
+    lanes = 32 if fast else threads
+    _hash[(scores.shape[0],)](
+        scores, weights, indices, input_ids, table, padding, float(factor),
+        EXPERTS=experts, K=weights.shape[1], ELEMENTS=elements,
+        LANES=lanes, STEPS=lanes.bit_length()-1, RENORM=renorm,
+        PAD=padding is not None, FAST=fast, num_warps=1, enable_fp_fusion=False)
+
+
+@triton.jit
+def _hash(SCORES, WEIGHTS, INDICES, TOKENS, TABLE, PADDING, factor,
+          EXPERTS: tl.constexpr, K: tl.constexpr, ELEMENTS: tl.constexpr,
+          LANES: tl.constexpr, STEPS: tl.constexpr, RENORM: tl.constexpr,
+          PAD: tl.constexpr, FAST: tl.constexpr):
+    row = tl.program_id(0)
+    token = tl.load(TOKENS + row).to(tl.int64)
+    padded = tl.full((), False, tl.int1)
+    if PAD:
+        padded = tl.load(PADDING + row) != 0
+    lane = tl.arange(0, LANES)
+    if FAST:
+        expert = tl.load(TABLE + token * K + lane, mask=(lane < K) & ~padded, other=0)
+        x = tl.load(SCORES + row * EXPERTS + expert,
+                    mask=(lane < K) & ~padded, other=0).to(tl.float32)
+        value = libdevice.sqrt_rn(tl.maximum(x, 0., propagate_nan=tl.PropagateNan.NONE) +
+                    libdevice.fast_logf(1. + libdevice.fast_expf(-tl.abs(x))))
+        value = tl.where((lane < K) & ~padded & (value == value), value, 0.)
+        total = value
+    else:
+        total = tl.full((LANES,), 0., tl.float32)
+        # Each lane adds only its own experts, in table order, duplicates intact.
+        for rank in range(K):
+            expert = tl.load(TABLE + token * K + rank).to(tl.int32)
+            value = tl.load(SCORES + row * EXPERTS + expert, mask=~padded, other=0.)
+            owner = (expert // ELEMENTS) % LANES
+            total = total + tl.where(lane == owner, value, 0.)
+    if RENORM:
+        for step in tl.static_range(0, STEPS):
+            mask = LANES >> (step + 1)
+            total = total + tl.gather(total, lane ^ mask, axis=0)
+    denom = tl.where(total > 0., total, 1.)
+    if FAST:
+        # Native fast path multiplies first; generic divides the scale first.
+        result = tl.div_rn(value * factor, denom)
+        tl.store(WEIGHTS + row * K + lane, result, mask=lane < K)
+        tl.store(INDICES + row * K + lane, tl.where(padded, -1, expert), mask=lane < K)
+    else:
+        scale = tl.full((LANES,), factor, tl.float32)
+        if RENORM:
+            scale = tl.div_rn(scale, denom)
+        for rank in range(K):
+            expert = tl.load(TABLE + token * K + rank).to(tl.int32)
+            value = tl.load(SCORES + row * EXPERTS + expert, mask=~padded, other=0.)
+            owner = (expert // ELEMENTS) % LANES
+            tl.store(WEIGHTS + row * K + rank + tl.zeros((LANES,), tl.int32), value * scale, mask=lane == owner)
+            tl.store(INDICES + row * K + rank + tl.zeros((LANES,), tl.int32), tl.where(padded, -1, expert), mask=lane == owner)

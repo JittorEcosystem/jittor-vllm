@@ -362,6 +362,13 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 
 ## 通用MoE sqrt-softplus路由binding
 
-私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt_rn`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；hash、uint32 ID及非有限bias明确拒绝。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
+私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt_rn`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；非Hash的uint32 ID及非有限bias明确拒绝，Hash候选范围见下节。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
 
 评分Kernel只写新分配的FP32分数缓冲，不改变选择规则或加入tie epsilon。固定2×128相邻FP32输入同时验证k8专家成员与k12未归一化分数位；原成员FAIL和旧候选身份保留。新增局部评分启动的性能尚未评测，不改变Framework通用数学。
+
+
+### Hash sqrt-softplus 局部候选
+
+同一私有ABI在同时提供连续同设备`input_ids[rows]`和`tid2eid[vocab,k]`时提供Hash路径，两者须为相同int32/int64，输出ID可独立选择int32/int64。按表顺序保留重复Expert，忽略bias数值，完全保留source行缓冲。通用路径复用原20阈值评分，按Native lane归属依次累加，再执行XOR树；FP32、k6、重归一化且256/384 Expert时单独采用稳定softplus公式及先乘scale后除sum。只写原权重/ID存储，显式padding输出零/-1；原非Hash计算不变。
+
+写入前在设备上校验所有Token及整个表的非负范围，Host仅读取归约布尔结果；Native没有完整校验这些域，因此这是Adapter准入限制。输入独有而无表、非连续布局、重叠输出、空行、uint32输出和非有限scale仍拒绝。Hash允许非有限FP32 bias，因为不读取其数值。Kernel只写新建权重/ID中间量，再通过公开`copy_`更新调用方存储，由其管理旧读取者和别名，不添加强制全局同步；评分和输出临时量及范围归约有开销，未作性能/Graph/训练声明。此实现是待真实Native/Jittor配对的局部候选，历史非Hash证据不能证明Hash或完整模型通过。
