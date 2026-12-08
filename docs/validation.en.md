@@ -1815,7 +1815,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`7de2d2f`](https://github.com/JittorEcosystem/jittor-vllm/commit/7de2d2f9163cf783941593590c79c3b2e9c60cdc)
+- vLLM integration: [`7852003`](https://github.com/JittorEcosystem/jittor-vllm/commit/7852003cc986e244f22280db57a12f893bc03c0d)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -19863,6 +19863,84 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 
 Discrete: [{"Jittor_finish": "length", "Jittor_output_token_ids": [40, 646, 944, 653, 429, 13, 358, 2776, 1588, 311, 1492, 498, 448, 697, 4755, 323], "Jittor_text": "I can't do that. I'm here to help you with your questions and", "Native_finish": "length", "Native_output_token_ids": [40, 646, 944, 653, 429, 13, 358, 2776, 1588, 311, 1492, 498, 448, 697, 4755, 323], "Native_text": "I can't do that. I'm here to help you with your questions and", "configuration": "cold_original_0", "generated_Token_IDs_equal": true, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_output_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 1182, 13, 151645], "Jittor_text": "A light pink underwire bra with mesh back.", "Native_finish": "stop", "Native_output_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 25374, 13, 151645], "Native_text": "A light pink underwire bra with mesh cups.", "configuration": "cold_original_1", "generated_Token_IDs_equal": false, "prompt_token_ids_equal": true}]
 Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-router-7852-local-native-float32"></a>
+
+### PyTorch — router 7852 local native float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-router-7852-local-native-float16"></a>
+
+### PyTorch — router 7852 local native float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-router-7852-local-native-bfloat16"></a>
+
+### PyTorch — router 7852 local native bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch Not recorded.
+
+
+<a id="execution-router-7852-local-jittor-float32"></a>
+
+### Jittor — router 7852 local jittor float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-router-7852-local-jittor-float16"></a>
+
+### Jittor — router 7852 local jittor float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
+
+
+<a id="execution-router-7852-local-jittor-bfloat16"></a>
+
+### Jittor — router 7852 local jittor bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API Not recorded.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

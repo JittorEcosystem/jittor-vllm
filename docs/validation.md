@@ -1815,7 +1815,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`7de2d2f`](https://github.com/JittorEcosystem/jittor-vllm/commit/7de2d2f9163cf783941593590c79c3b2e9c60cdc)
+- vLLM 集成: [`7852003`](https://github.com/JittorEcosystem/jittor-vllm/commit/7852003cc986e244f22280db57a12f893bc03c0d)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -19863,6 +19863,84 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 
 离散输出：[{"Jittor_finish": "length", "Jittor_output_token_ids": [40, 646, 944, 653, 429, 13, 358, 2776, 1588, 311, 1492, 498, 448, 697, 4755, 323], "Jittor_text": "I can't do that. I'm here to help you with your questions and", "Native_finish": "length", "Native_output_token_ids": [40, 646, 944, 653, 429, 13, 358, 2776, 1588, 311, 1492, 498, 448, 697, 4755, 323], "Native_text": "I can't do that. I'm here to help you with your questions and", "configuration": "cold_original_0", "generated_Token_IDs_equal": true, "prompt_token_ids_equal": true}, {"Jittor_finish": "stop", "Jittor_output_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 1182, 13, 151645], "Jittor_text": "A light pink underwire bra with mesh back.", "Native_finish": "stop", "Native_output_token_ids": [32, 3100, 18217, 1212, 35531, 20112, 448, 11294, 25374, 13, 151645], "Native_text": "A light pink underwire bra with mesh cups.", "configuration": "cold_original_1", "generated_Token_IDs_equal": false, "prompt_token_ids_equal": true}]
 非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-router-7852-local-native-float32"></a>
+
+### PyTorch：router 7852 local native float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-router-7852-local-native-float16"></a>
+
+### PyTorch：router 7852 local native float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-router-7852-local-native-bfloat16"></a>
+
+### PyTorch：router 7852 local native bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 未记录.
+
+
+<a id="execution-router-7852-local-jittor-float32"></a>
+
+### Jittor：router 7852 local jittor float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 12 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-router-7852-local-jittor-float16"></a>
+
+### Jittor：router 7852 local jittor float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
+
+
+<a id="execution-router-7852-local-jittor-bfloat16"></a>
+
+### Jittor：router 7852 local jittor bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 5 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
