@@ -183,3 +183,29 @@ def test_hash_dispatch_uses_public_copy_without_forced_sync(monkeypatch,dtype,ex
     assert [x[0] for x in order]==(['hash','copy_weights','copy_ids'] if fast else ['score','hash','copy_weights','copy_ids'])
     assert order[-3][1]==(logits if fast else raw,new_weights,new_indices,tokens,table,None,renorm,1.5,logits.element_size(),fast)
     assert order[-2:]==[('copy_weights',new_weights),('copy_ids',new_indices)]
+
+
+@pytest.mark.parametrize('fast',[False,True])
+def test_hash_launch_binds_with_formal_framework_options(fast):
+    # Reproduce formal 2e's strict signature binding after consuming its two
+    # supported launch options. No kernel or device execution is simulated.
+    import ast
+    import inspect
+    from pathlib import Path
+    tree=ast.parse((Path(__file__).parents[1]/'jittor_vllm/cuda_moe_router_scores.py').read_text())
+    kernel=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='_hash')
+    launch=next(n for n in tree.body if isinstance(n,ast.FunctionDef) and n.name=='launch_hash')
+    signature=inspect.Signature([inspect.Parameter(a.arg,inspect.Parameter.POSITIONAL_OR_KEYWORD) for a in kernel.args.args])
+    calls=[]
+    class StrictKernel:
+        def __getitem__(self,grid):
+            def bind(*args,**kwargs):
+                assert kwargs.pop('num_warps')==1
+                kwargs.pop('num_stages',None)
+                calls.append(signature.bind(*args,**kwargs))
+            return bind
+    scope={'_hash':StrictKernel()}
+    exec(compile(ast.Module(body=[launch],type_ignores=[]),'<hash launch>','exec'),scope)
+    scope['launch_hash'](SimpleNamespace(shape=(4,256)),SimpleNamespace(shape=(4,6)),
+                         object(),object(),object(),None,True,1.5,4,fast)
+    assert len(calls)==1
