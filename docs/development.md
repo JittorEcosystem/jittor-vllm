@@ -359,3 +359,9 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 ## Voxtral实时模型的时间频率初始化
 
 固定vLLM的`TimeEmbedding`仅在原生CUDA、dim3072、theta10000及原FP32一维1536元素buffer下，将其初始化中的标量除法按独立Native CUDA的FP32倒数乘法舍入顺序计算。原构造器先执行，随后仅重新注册该构造器拥有的非持久化buffer；不读取参考数组、不复制Native值，也不改变Framework通用除法或原forward的dtype/device转换。完整模块、构造及forward源码和签名受保护，安装通过公开事务支持所有权回滚。其他配置保留原路径。此局部对齐不代表完整实时语音、关闭生命周期或Support整项已通过。
+
+## 通用MoE sqrt-softplus路由binding
+
+私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt_rn`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；hash、uint32 ID及非有限bias明确拒绝。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
+
+评分Kernel只写新分配的FP32分数缓冲，不改变选择规则或加入tie epsilon。固定2×128相邻FP32输入同时验证k8专家成员与k12未归一化分数位；原成员FAIL和旧候选身份保留。新增局部评分启动的性能尚未评测，不改变Framework通用数学。
