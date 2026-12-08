@@ -121950,6 +121950,593 @@
           "sha256": "2329c177432b71cee9067546864ad035765cc43f03397c92fb04975d94114ae2"
         }
       ]
+    },
+    "b2_ec66_main87_20261208_native_complete": {
+      "run_type": "one_original_official_workflow8_plus_one_samebackend_real_cold_service2",
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "87b58c33b99b36e32a99b908d2162df942efc90d",
+      "source_framework_commit": null,
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "official_examples": [
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh": "f1e2f82222ff54dbbab17be540980a856cc3d4bca3b4f20084251c4799e3262a"
+      },
+      "collected": [],
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "8 actual streamed official benchmark requests plus2 supplemental cold-cache API requests; not10pytestnodes or10separateofficialsources",
+      "exit_code": 0,
+      "exit_code_scope": "Original shell0 and independent Core0; original APIowner OSexit NOT_OBSERVED because shell wait||true. Separate cold APIowner Popen.wait0 and independent Core0.",
+      "device_execution_verified": true,
+      "fallback_count": null,
+      "parameter_count": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "matrix_weight_dtypes": [
+        "torch.float16"
+      ],
+      "config_identity": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "KV_bytes": 536870912,
+        "pixels": {
+          "min": 1024,
+          "max": 65536
+        },
+        "dataset": "lmarena-ai/VisionArena-Chat",
+        "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170",
+        "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests",
+        "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy",
+        "supplemental_sampling": {
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "seed": 7
+        },
+        "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated",
+        "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs",
+        "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv",
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "official_NUM_PROMPTS": 8,
+        "cold_requests": 2,
+        "cold_max_completion_tokens": 16,
+        "cold_temperature": 0.0,
+        "cold_top_p": 1.0,
+        "cold_seed": 7
+      },
+      "passed_conditions": [
+        "unchanged_official_ec_both_shell_complete",
+        "all8_official_benchmark_requests_success",
+        "eight_actual_encoder_cache_stores",
+        "two_actual_cold_encoder_cache_disk_loads",
+        "two_matching_public_API_requests_complete",
+        "actual_vision_execution_and_cuda_parameters",
+        "same_model_and_original_image_dataset_inputs",
+        "zero_jittor_fallback",
+        "normal_original_script_and_Core_exit",
+        "independent_supplement_API_and_Core_exit0",
+        "declared_descriptive_encoder_and_Raw_audit"
+      ],
+      "actual_official_request_successes": 8,
+      "actual_encoder_cache_stores": 8,
+      "actual_cold_requests": 2,
+      "actual_cold_disk_loads": 2,
+      "actual_encoder_cache_elements": 3563520,
+      "actual_first_cold_Raw_elements": 151936,
+      "actual_original_official_API_owner_OS_exit": "NOT_OBSERVED",
+      "actual_original_shell_exit": 0,
+      "actual_cold_API_owner_exit": 0,
+      "actual_official_Core_waits": [
+        {
+          "pid": 583837,
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "actual_cold_Core_waits": [
+        {
+          "pid": 647881,
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "actual8_copy_hashes_unchanged": true,
+      "raw_artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/ACTUAL_NATIVE_JITTOR_ENCODER_AND_COLD_RAW_L2_DESCRIPTIVE_COMPARISON.json",
+      "raw_sha256": "8713260e96b48459f7bc5e246220d5634169df85b9a136be17e2970f7194412d",
+      "official_receipt": {
+        "artifact": "private-evidence:support-front30-execution-b2-20261207-r1/ec66_model_stage_host_freeze/native_official_01/receipt.json",
+        "sha256": "9cae59e6aa362ac96c774fa57d232d3b49f6fd48604ea98bfd76f50c7afef59c"
+      },
+      "cold_receipt": {
+        "artifact": "private-evidence:support-front30-execution-b2-20261207-r1/ec66_model_stage_host_freeze/native_cold_02/receipt.json",
+        "sha256": "01b68397a33b19fd7f63be3d2222a0b6b4e910ddad1026dd18b2e63867bbe6fa"
+      },
+      "official_benchmark_requests": {
+        "artifact": "private-evidence:support-front30-execution-b2-20261207-r1/ec66_model_stage_host_freeze/native_official_01/benchmark_requests.json",
+        "sha256": "289ebeff413422a96f2759381e99ab27fbd340a2b89d647ad3ee22f1bd929481"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-front30-execution-b2-20261207-r1/ec66_model_stage_host_freeze/EXISTING_MODEL10_ACTUAL_FULL_FILE_HASH_MANIFEST.json",
+        "sha256": "ffa03ec788bdf747731f8923f052f5eda2d3718f2ec52525ff24b0133b8b37a9"
+      },
+      "independent_review": {
+        "artifact": "private-evidence:goal-support35-framework-resume-b-20261207/EC66_FULL_FUNCTION_EXACT_MAIN87_INDEPENDENT_REVIEW_AND_REGISTRATION_PROPOSAL.json",
+        "sha256": "6bc98aaf45d4a996dcd110921a32b21cddb67c6c1c03b03d4374118942655fc8"
+      },
+      "lifecycle_boundary_erratum": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/LIFECYCLE_BOUNDARY_APPEND_ONLY_ERRATUM.json",
+        "sha256": "726888294709e1525496469dc4cd6af751d495ea1ebf7985e5ac35cb56bb1924"
+      },
+      "limitations": [
+        "No threshold/bitwise equality or model-quality equivalence claim; real numerical andToken differences preserved.",
+        "Full original8 generated IDs/finishreasons not collected by original benchmarkclient. Separate cold2 complete IDs/finishreasons captured.",
+        "Original official8 APIowner independent OSexit not observed; shell0/Core0 and cold independent API/Core0 separately recorded.",
+        "Native andJittor sameRTX4090 hardware model but different safe physicaldevices; no samephysicalGPU claim.",
+        "Both actual logs preserve AsyncLLM EngineDeadError after orderly engine managerstop; Core actualwait0, not silentlyremoved."
+      ],
+      "exact_command_provenance": "Actual original official/cold command arrays are preserved in each hashed private receipt command field; no model/local absolute path republished in this metadata."
+    },
+    "b2_ec66_main87_20261208_jittor_complete": {
+      "run_type": "one_original_official_workflow8_plus_one_samebackend_real_cold_service2",
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "87b58c33b99b36e32a99b908d2162df942efc90d",
+      "source_framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "comparison_framework_pin": "2e46cfc373953940817450afa7354f696419bef2",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.11.0",
+      "official_examples": [
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh"
+      ],
+      "official_source_sha256": {
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh": "f1e2f82222ff54dbbab17be540980a856cc3d4bca3b4f20084251c4799e3262a"
+      },
+      "collected": [],
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "count_scope": "8 actual streamed official benchmark requests plus2 supplemental cold-cache API requests; not10pytestnodes or10separateofficialsources",
+      "exit_code": 0,
+      "exit_code_scope": "Original shell0 and independent Core0; original APIowner OSexit NOT_OBSERVED because shell wait||true. Separate cold APIowner Popen.wait0 and independent Core0.",
+      "device_execution_verified": true,
+      "fallback_count": 0,
+      "parameter_count": 541,
+      "parameter_devices": [
+        "cuda:0"
+      ],
+      "matrix_weight_dtypes": [
+        "torch.float16"
+      ],
+      "config_identity": {
+        "vllm": "0.29.0",
+        "device": "cuda",
+        "model": "Qwen/Qwen3-VL-2B-Instruct",
+        "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+        "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+        "dtype": "float16",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "vision_attention_backend": "TORCH_SDPA",
+        "eager": true,
+        "seed": 7,
+        "max_model_len": 4096,
+        "max_num_seqs": 1,
+        "max_num_batched_tokens": 4096,
+        "KV_bytes": 536870912,
+        "pixels": {
+          "min": 1024,
+          "max": 65536
+        },
+        "dataset": "lmarena-ai/VisionArena-Chat",
+        "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170",
+        "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests",
+        "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy",
+        "supplemental_sampling": {
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "seed": 7
+        },
+        "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated",
+        "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs",
+        "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv",
+        "enforce_eager": true,
+        "compilation_config": {
+          "mode": 0
+        },
+        "enable_prefix_caching": false,
+        "async_scheduling": false,
+        "gpu_memory_utilization": 0.5,
+        "kv_cache_memory_bytes": 536870912,
+        "official_NUM_PROMPTS": 8,
+        "cold_requests": 2,
+        "cold_max_completion_tokens": 16,
+        "cold_temperature": 0.0,
+        "cold_top_p": 1.0,
+        "cold_seed": 7
+      },
+      "passed_conditions": [
+        "unchanged_official_ec_both_shell_complete",
+        "all8_official_benchmark_requests_success",
+        "eight_actual_encoder_cache_stores",
+        "two_actual_cold_encoder_cache_disk_loads",
+        "two_matching_public_API_requests_complete",
+        "actual_vision_execution_and_cuda_parameters",
+        "same_model_and_original_image_dataset_inputs",
+        "zero_jittor_fallback",
+        "normal_original_script_and_Core_exit",
+        "independent_supplement_API_and_Core_exit0",
+        "declared_descriptive_encoder_and_Raw_audit"
+      ],
+      "actual_official_request_successes": 8,
+      "actual_encoder_cache_stores": 8,
+      "actual_cold_requests": 2,
+      "actual_cold_disk_loads": 2,
+      "actual_encoder_cache_elements": 3563520,
+      "actual_first_cold_Raw_elements": 151936,
+      "actual_original_official_API_owner_OS_exit": "NOT_OBSERVED",
+      "actual_original_shell_exit": 0,
+      "actual_cold_API_owner_exit": 0,
+      "actual_official_Core_waits": [
+        {
+          "pid": 1685948,
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "actual_cold_Core_waits": [
+        {
+          "pid": 1764721,
+          "name": "EngineCore",
+          "exitcode": 0,
+          "alive": false
+        }
+      ],
+      "actual8_copy_hashes_unchanged": true,
+      "raw_artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/ACTUAL_NATIVE_JITTOR_ENCODER_AND_COLD_RAW_L2_DESCRIPTIVE_COMPARISON.json",
+      "raw_sha256": "8713260e96b48459f7bc5e246220d5634169df85b9a136be17e2970f7194412d",
+      "official_receipt": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/jittor_official_02/receipt.json",
+        "sha256": "45feaaab3928c79c77520d5c942808854ac38e983c44b92129578b3be63a5001"
+      },
+      "cold_receipt": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/jittor_cold_01/receipt.json",
+        "sha256": "85a5a3bc26e57c08fcb4ecdcf54b7d0d8013af0232ca794808394aaba0d7a284"
+      },
+      "official_benchmark_requests": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/jittor_official_02/benchmark_requests.json",
+        "sha256": "1b3dd56e9721a7e13f7545f55ac6f1f2280475aeed7136d9b093a1a215599d1c"
+      },
+      "model_identity": {
+        "artifact": "private-evidence:support-front30-execution-b2-20261207-r1/ec66_model_stage_host_freeze/EXISTING_MODEL10_ACTUAL_FULL_FILE_HASH_MANIFEST.json",
+        "sha256": "ffa03ec788bdf747731f8923f052f5eda2d3718f2ec52525ff24b0133b8b37a9"
+      },
+      "independent_review": {
+        "artifact": "private-evidence:goal-support35-framework-resume-b-20261207/EC66_FULL_FUNCTION_EXACT_MAIN87_INDEPENDENT_REVIEW_AND_REGISTRATION_PROPOSAL.json",
+        "sha256": "6bc98aaf45d4a996dcd110921a32b21cddb67c6c1c03b03d4374118942655fc8"
+      },
+      "lifecycle_boundary_erratum": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/LIFECYCLE_BOUNDARY_APPEND_ONLY_ERRATUM.json",
+        "sha256": "726888294709e1525496469dc4cd6af751d495ea1ebf7985e5ac35cb56bb1924"
+      },
+      "limitations": [
+        "No threshold/bitwise equality or model-quality equivalence claim; real numerical andToken differences preserved.",
+        "Full original8 generated IDs/finishreasons not collected by original benchmarkclient. Separate cold2 complete IDs/finishreasons captured.",
+        "Original official8 APIowner independent OSexit not observed; shell0/Core0 and cold independent API/Core0 separately recorded.",
+        "Native andJittor sameRTX4090 hardware model but different safe physicaldevices; no samephysicalGPU claim.",
+        "Both actual logs preserve AsyncLLM EngineDeadError after orderly engine managerstop; Core actualwait0, not silentlyremoved."
+      ],
+      "actual_Core_sha256": "52d5d7511e092fd70d35dc474e4fb7bc9cc4758d4b842a391d7dd035f94c5a71",
+      "actual_flags_observed": {
+        "cpu_async": {
+          "status": "UNAVAILABLE",
+          "error": "AttributeError(\"'jittor_core.Flags' object has no attribute 'cpu_async'\")"
+        },
+        "use_cuda": 1
+      },
+      "l2_audit": {
+        "status": "descriptive_complete",
+        "reference_run_id": "b2_ec66_main87_20261208_native_complete",
+        "raw_artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/ACTUAL_NATIVE_JITTOR_ENCODER_AND_COLD_RAW_L2_DESCRIPTIVE_COMPARISON.json",
+        "raw_sha256": "8713260e96b48459f7bc5e246220d5634169df85b9a136be17e2970f7194412d",
+        "outputs": {
+          "complete_actual8_encoder_cache_values": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 3563520,
+            "max_abs": 19.005859375,
+            "mean_abs": 0.12432617368576339,
+            "p99_abs": 0.905941925048829,
+            "rmse": 0.2280773220841618,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 41,
+              "max": 61441.0,
+              "mean": 2.3390991123034164,
+              "p99": 21.117400767906364
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "main_all8": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 890880,
+            "max_abs": 19.005859375,
+            "mean_abs": 0.21929128055103475,
+            "p99_abs": 1.3750738525390602,
+            "rmse": 0.37338359410246375,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 9,
+              "max": 61441.0,
+              "mean": 3.1905007683360265,
+              "p99": 31.073660326993906
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "deepstack0_all8": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 890880,
+            "max_abs": 0.953125,
+            "mean_abs": 0.042944070737910636,
+            "p99_abs": 0.19775390625,
+            "rmse": 0.06136090889952386,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 12,
+              "max": 10761.0,
+              "mean": 1.2178367319972405,
+              "p99": 10.952968996148144
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "deepstack1_all8": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 890880,
+            "max_abs": 2.9453125,
+            "mean_abs": 0.08467027915778153,
+            "p99_abs": 0.42940078735351506,
+            "rmse": 0.12671152222367774,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 10,
+              "max": 22495.0,
+              "mean": 2.0863707651433554,
+              "p99": 19.056304347825943
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "deepstack2_all8": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 890880,
+            "max_abs": 7.984375,
+            "mean_abs": 0.15039906429632663,
+            "p99_abs": 0.7149658203125,
+            "rmse": 0.220999502366497,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 10,
+              "max": 48223.0,
+              "mean": 2.861684710810111,
+              "p99": 23.24022328548625
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_cold_prefill_Raw151936": {
+            "dtype": "Actual stored FP16 encoder values or returned FP16 Raw saved FP32; CPU FP64 audit",
+            "elements": 151936,
+            "max_abs": 2.640625,
+            "mean_abs": 0.42024620695285997,
+            "p99_abs": 1.4169067382812486,
+            "rmse": 0.5327156807514841,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N) for finite Native!=0; no floor or acceptance threshold",
+              "zero_reference_count": 0,
+              "max": 23988.3050397878,
+              "mean": 1.0158840718023967,
+              "p99": 6.677314557615155
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": [
+          {
+            "configuration": "cold_original_0",
+            "prompt_token_ids_equal": true,
+            "generated_Token_IDs_equal": true,
+            "Native_output_token_ids": [
+              40,
+              646,
+              944,
+              653,
+              429,
+              13,
+              358,
+              2776,
+              1588,
+              311,
+              1492,
+              498,
+              448,
+              697,
+              4755,
+              323
+            ],
+            "Jittor_output_token_ids": [
+              40,
+              646,
+              944,
+              653,
+              429,
+              13,
+              358,
+              2776,
+              1588,
+              311,
+              1492,
+              498,
+              448,
+              697,
+              4755,
+              323
+            ],
+            "Native_text": "I can't do that. I'm here to help you with your questions and",
+            "Jittor_text": "I can't do that. I'm here to help you with your questions and",
+            "Native_finish": "length",
+            "Jittor_finish": "length"
+          },
+          {
+            "configuration": "cold_original_1",
+            "prompt_token_ids_equal": true,
+            "generated_Token_IDs_equal": false,
+            "Native_output_token_ids": [
+              32,
+              3100,
+              18217,
+              1212,
+              35531,
+              20112,
+              448,
+              11294,
+              25374,
+              13,
+              151645
+            ],
+            "Jittor_output_token_ids": [
+              32,
+              3100,
+              18217,
+              1212,
+              35531,
+              20112,
+              448,
+              11294,
+              1182,
+              13,
+              151645
+            ],
+            "Native_text": "A light pink underwire bra with mesh cups.",
+            "Jittor_text": "A light pink underwire bra with mesh back.",
+            "Native_finish": "stop",
+            "Jittor_finish": "stop"
+          }
+        ],
+        "nonfinite": {
+          "native": 0,
+          "jittor": 0
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "vllm": "0.29.0",
+          "device": "cuda",
+          "model": "Qwen/Qwen3-VL-2B-Instruct",
+          "model_revision": "89644892e4d85e24eaac8bacfd4f463576704203",
+          "weight_sha256": "7de1838c87a5349b016c26a1c3f7d2bc400a3d485f95ef39a7059ffd734977a0",
+          "dtype": "float16",
+          "tp": 1,
+          "attention_backend": "TRITON_ATTN",
+          "vision_attention_backend": "TORCH_SDPA",
+          "eager": true,
+          "seed": 7,
+          "max_model_len": 4096,
+          "max_num_seqs": 1,
+          "max_num_batched_tokens": 4096,
+          "KV_bytes": 536870912,
+          "pixels": {
+            "min": 1024,
+            "max": 65536
+          },
+          "dataset": "lmarena-ai/VisionArena-Chat",
+          "dataset_revision": "1394b4f59ab6f1f2e5aff6bc15b448e15960e170",
+          "input": "8 original streamed VisionArena seed0 single-image prompts;2 separate identical-input cold-cache public API requests",
+          "official_sampling": "Unchanged vllm bench original max128,server checkpoint defaults temperature0.7 top_p0.8 top_k20;not greedy",
+          "supplemental_sampling": {
+            "max_tokens": 16,
+            "temperature": 0.0,
+            "top_p": 1.0,
+            "seed": 7
+          },
+          "encoder_cache_scope": "8 original FP16 caches;4 original merger stages separated",
+          "Raw_scope": "151936 full-vocab first cold-reload RawFP16 values,storedFP32;not laterpositions,ProcessedLogits orLogprobs",
+          "declared_scope": "All one official source in task plusnecessaryrealcacheload checks;8prompts config permitted by originalNUM_PROMPTSenv",
+          "enforce_eager": true,
+          "compilation_config": {
+            "mode": 0
+          },
+          "enable_prefix_caching": false,
+          "async_scheduling": false,
+          "gpu_memory_utilization": 0.5,
+          "kv_cache_memory_bytes": 536870912,
+          "official_NUM_PROMPTS": 8,
+          "cold_requests": 2,
+          "cold_max_completion_tokens": 16,
+          "cold_temperature": 0.0,
+          "cold_top_p": 1.0,
+          "cold_seed": 7
+        },
+        "scope": "Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold Raw151936returnedFP16savedFP32 with exactpromptIDs/MRoPEpositions; cold2 fullIDs/text/finishreason. MainMax19.005859375 andRawMax2.640625; secondcold11IDs index8 25374vs1182 retained. Original8fullIDs/laterRaw/Processed/logprobs/pixelarrays NOT_COLLECTED. Descriptiveonly,no bitwise/atol/rtol/RawMax threshold orqualityequivalence.",
+        "relative_metrics_source": {
+          "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/ACTUAL_RELATIVE_AND_ABSOLUTE_L2_METRICS_NO_NEW_TOLERANCE.json",
+          "sha256": "31532590fb2a73dae3c8f2f6b82ecfba13a0eeed7478b4a43e41f4868599a823"
+        },
+        "independent_review": {
+          "artifact": "private-evidence:goal-support35-framework-resume-b-20261207/EC66_FULL_FUNCTION_EXACT_MAIN87_INDEPENDENT_REVIEW_AND_REGISTRATION_PROPOSAL.json",
+          "sha256": "6bc98aaf45d4a996dcd110921a32b21cddb67c6c1c03b03d4374118942655fc8"
+        }
+      },
+      "exact_command_provenance": "Actual original official/cold command arrays are preserved in each hashed private receipt command field; no model/local absolute path republished in this metadata."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -122787,6 +123374,11 @@
       "7de2d2f9163cf783941593590c79c3b2e9c60cdc": {
         "runtime_tree": "6720dcf95812b016ff973fbd6f354b86e4bad687",
         "content_sha256": "16080514fc1fbbb3bc25e2e037ee1de051da2b14b6da2a0f7411979a8a312e13"
+      },
+      "87b58c33b99b36e32a99b908d2162df942efc90d": {
+        "content_sha256": "16080514fc1fbbb3bc25e2e037ee1de051da2b14b6da2a0f7411979a8a312e13",
+        "runtime_tree": "6720dcf95812b016ff973fbd6f354b86e4bad687",
+        "review": "Exact runtime tree and each3pinblob equals existing validated 7de2d2f9163cf783941593590c79c3b2e9c60cdc; actual newruns retain87source, oldruns unchanged."
       }
     },
     "content_manifests": {
@@ -299165,5 +299757,39 @@
     "product_patch": false,
     "Framework_changed": false,
     "original_runs_immutable": true
+  },
+  "ec66_main87_full_declared_workflow_registration_proposal": {
+    "scope": "Local unapplied proposal only; no formalmain countchange untiluserapproval",
+    "actual_source_adapter_commit": "87b58c33b99b36e32a99b908d2162df942efc90d",
+    "run_ids": {
+      "torch": "b2_ec66_main87_20261208_native_complete",
+      "jittor": "b2_ec66_main87_20261208_jittor_complete"
+    },
+    "independent_review": {
+      "artifact": "private-evidence:goal-support35-framework-resume-b-20261207/EC66_FULL_FUNCTION_EXACT_MAIN87_INDEPENDENT_REVIEW_AND_REGISTRATION_PROPOSAL.json",
+      "sha256": "6bc98aaf45d4a996dcd110921a32b21cddb67c6c1c03b03d4374118942655fc8"
+    },
+    "new_real_pair": "Native historical checkpoint reuse plus current Jittor official02/cold01; noNative rerun",
+    "retained_failed_jittor_preparation": {
+      "receipt": {
+        "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/jittor_official_01/receipt.json",
+        "sha256": "576bf613a538b49fcd91cf8e63824fc22174206ccbb20339ba1fba16f155ece4"
+      },
+      "status": "Readiness timeout before0officialrequests",
+      "outer_exit": 1,
+      "Core_exit": -15
+    },
+    "lifecycle_boundary": {
+      "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/LIFECYCLE_BOUNDARY_APPEND_ONLY_ERRATUM.json",
+      "sha256": "726888294709e1525496469dc4cd6af751d495ea1ebf7985e5ac35cb56bb1924"
+    },
+    "resource_release": {
+      "artifact": "private-evidence:support-ec66-jittor-resume-b2-20261207-r2/FINAL_RESOURCE_RELEASE_AND_EXACT_CORE_SOURCE_INTEGRITY.json",
+      "sha256": "51555649132bf1fb7c2476f3a1d7f7789171bff4c236af50910798587dc96820"
+    },
+    "no_support_tolerance_change": true,
+    "no_Framework_pin_change": true,
+    "currentmain_formalcount": "34/69",
+    "proposed_count_after_userapproval": "35/69"
   }
 }
