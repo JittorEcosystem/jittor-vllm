@@ -3128,9 +3128,9 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/embed.py"
       ],
-      "status": "partial",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "adapter_commit": "4f5d1f3d1cccc062b83e4c02cb516e8ceedcaa63",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -3186,8 +3186,8 @@
         "examples/basic/offline_inference/embed.py"
       ],
       "oracle": {
-        "run_id": "b_r183_native_e5_offline_gpu4",
-        "comparison": "Independent Native same physicalGPU4, same checkpoint/tokenizer/config/input and byte-preserved source; every successful returned element compared"
+        "run_id": "b2_support11_main4f_formal2e_offline_state_20261209_native",
+        "comparison": "New complete original source Native same physical GPU1 and config; same-run149 parameters and49 actual buffers, Token/position/hidden/final output and independent exits verified"
       },
       "tolerances": {
         "l2": "Descriptive full-output L2; no threshold or bitwise promise"
@@ -3220,17 +3220,35 @@
         {
           "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
           "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+        },
+        {
+          "run_id": "b2_support11_main4f_formal2e_offline_state_20261209_jittor",
+          "reference_run_id": "b2_support11_main4f_formal2e_offline_state_20261209_native",
+          "artifact": "private-evidence:support11-e5-two-source-state-closure-b2-20261209/TWO_ORIGINAL_SOURCES_MAIN4F_FORMAL2E_FULL_STATE_TOKEN_HIDDEN_OUTPUT_AND_LIFECYCLE_FINAL_HANDOFF.json",
+          "sha256": "b1df5380332366ff837a7e32c47a24bb95984c19b3e1623a93ae4a86374181f3"
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_TWO_E5_ORIGINALS_SAME_RUN_ALL_STATE_AND_LIFECYCLE_INDEPENDENT_REVIEW_20261209.json",
+          "bytes": 128705,
+          "sha256": "5cca90d320f60d63d418d8a752c26623caf432838bb9db6d04b8353d0da247fe"
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
         }
       ],
       "limitations": [
-        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
-        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
-        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
-        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.",
-        "Original offline workflow complete; existing no required_conditions field retained; coverage_completeFalse."
+        "Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.",
+        "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.",
+        "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.",
+        "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.",
+        "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.",
+        "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.",
+        "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "owner": "Agent B2; independent review Agent B",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -3239,31 +3257,32 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "partial",
+          "status": "supported",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_r183_jittor_e5_offline_gpu4",
-          "coverage_complete": false,
-          "coverage_scope_reason": "This original four-prompt workflow is complete; existing case has no required_conditions field. Unchanged formal validator prohibits coverage_complete=True with no nonempty original conditions. No fabricated contract was added. Seven-source task remains PARTIAL.",
-          "l1_status": "PASS_SELECTED_ORIGINAL_FOUR_PROMPTS_E5_V1",
+          "run_id": "b2_support11_main4f_formal2e_offline_state_20261209_jittor",
+          "coverage_complete": true,
+          "coverage_scope_reason": "Complete original workflow plus same-run all149 parameters and49 actual buffers, input/output descriptive L2 and real lifecycle. Nonempty conditions are a reviewed NOT_APPLIED certificate proposal derived from existing source and contract, not a changed numerical gate.",
+          "l1_status": "PASS_UNCHANGED_ORIGINAL_WORKFLOW",
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "Full4x384 final normalized vectors"
+            "scope": "Same-runalldescribed149parameters49actualbuffers/inputToken/hidden/completefinalvectors/lifecycle"
           },
           "selection": {
-            "reason": "ExactPR126 scoped metadata shape normalization regression; no original source modification",
+            "reason": "Only necessary same-run all-state supplement missing from old source evidence",
             "target_level": "L2",
-            "command": "Unchanged official examples/basic/offline_inference/embed.py; declaredE5FP32V1TRITON",
-            "reference_command": "Same unchanged source/config/input on independent Native sameGPU4"
+            "command": "Unchanged original examples/basic/offline_inference/embed.py; exact declared E5 FP32/TP1/eager/seed7/V1/TRITON configuration",
+            "reference_command": "Same unchanged source/input/config on independent Native same physical GPU1"
           },
-          "scope": "Selected E5V1 original only; whole seven-source task remainsPARTIAL",
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed.",
           "version_review": {
-            "current_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
+            "current_adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
+            "delivery_commit": "8c5ed12c442b1fdaf13d7f3dd2822a9a178cd713",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "qwen_initial_head_b_20261201_jittor_float32"
+              "b2_support11_exact6b0_wire45_model_fp32_source_delta_20261209"
             ]
           }
         },
@@ -3273,7 +3292,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_offline_four_prompts",
+        "same_run_all_parameters_buffers",
+        "full_output_descriptive_l2_same_device",
+        "real_cuda_zero_fallback_independent_exit0"
+      ]
     },
     {
       "id": "example:examples/basic/offline_inference/score.py",
@@ -11709,25 +11734,122 @@
       "catalog_refs": [
         "example:examples/pooling/embed/embed_jina_embeddings_v3_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "numpy": "2.3.5",
+        "actual_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      },
+      "models": [
+        {
+          "checkpoint": "jinaai/jina-embeddings-v3",
+          "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+          "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+          "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+          "file_manifest": {
+            "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/AUTHORIZED_RESOURCE_AND_TRAFFIC_LEDGER.json",
+            "sha256": "f2fe71c5494e81fd540d4006f24f8bab9e5d00d58e513ebb3e099c4c01da7fad",
+            "bytes": 15321
+          }
+        }
+      ],
+      "parameters": {
+        "model": "jinaai/jina-embeddings-v3",
+        "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+        "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+        "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "max_model_len": 512,
+        "max_num_seqs": 6,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.3,
+        "seed": 0,
+        "use_v2_model_runner": true,
+        "input_texts": [
+          "Follow the white rabbit.",
+          "Sigue al conejo blanco.",
+          "Suis le lapin blanc.",
+          "跟着白兔走。",
+          "اتبع الأرنب الأبيض.",
+          "Folge dem weißen Kaninchen."
+        ],
+        "dimensions": 1024,
+        "physical_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "official_source": "examples/pooling/embed/embed_jina_embeddings_v3_offline.py",
+        "input": [
+          "Follow the white rabbit.",
+          "Sigue al conejo blanco.",
+          "Suis le lapin blanc.",
+          "跟着白兔走。",
+          "اتبع الأرنب الأبيض.",
+          "Folge dem weißen Kaninchen."
+        ]
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/embed_jina_embeddings_v3_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "b2_support11_jina_ordinary_native_V2_gpu1_actual_20261209",
+        "comparison": "Independent actualsameGPU1 NativeV2 original unchanged source/config/input/state; original4fNativeidentity retained, codeimpact to6b separately reviewed"
+      },
+      "tolerances": {
+        "policy": "Existing descriptive Max/Mean/P99/RMSE relative/nonfinite, no new threshold"
+      },
+      "device_execution": {
+        "fallback_count": 0,
+        "all_actual_parameters_jittor_vars": true,
+        "actual_parameter_count": 292,
+        "actual_buffer_fields": 97,
+        "actual_public_named_buffers": 1,
+        "actual_GPU_Core": "44d520e4b84b35835ed251440e93b47884041f5b45143d8925b6c6cc654dfc93",
+        "actual_API_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_ordinary_V2_formal2e_exact6b_GPU1_20261209_actual01/ACTUAL_PAIR_FULL_STATE_TOKEN_HIDDEN_OUTPUT_LIFECYCLE_AUDIT_R2.json",
+          "sha256": "652628b853dca72a2db080b954ededd10211c18c13be879f7ef17a1dbe8143c5",
+          "bytes": 12719
+        },
+        {
+          "path": "private-evidence:support-native31-68-closure-b2-20261208-r1/support11_jina_formal2e_exact6b_V2_20261209/THREE_JINA_FORMAL2E_EXACT6B_COMPLETE_ORIGINAL_PAIR_AND_OWNER_RELEASE_HANDOFF.json",
+          "sha256": "d8bedd53dd62e0c0484a066da592a6db6c13eeaa075bfed49f06449f06ed6fe5",
+          "bytes": 20379
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_ordinary_V2_formal2e_exact6b_GPU1_20261209_actual01/receipt.json",
+          "sha256": "3680b6b1b6d3e186171b22201a890ea30ffb96dc0ba95b6e4b2731ea631f2f72",
+          "bytes": 221975
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/native_ordinary_V2_sameGPU1_20261209_actual01/receipt.json",
+          "sha256": "49abf1930c996de26c4a5d15eb66edc9f1e30caf291ab652037cdcb56ce1a2f2",
+          "bytes": 33450
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
+        }
+      ],
+      "limitations": [
+        "Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.",
+        "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.",
+        "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.",
+        "Actual0d priorPASS remains distinct and not relabeled asformal2e.",
+        "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
+      ],
+      "owner": "AgentB2; independent AgentB source review",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11736,7 +11858,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b2_support11_jina_ordinary_formal2e_exact6b_V2_gpu1_actual_20261209",
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_COMPLETE_ORIGINAL_SOURCE_PUBLIC_V2",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All original outputs, actualcurrentbatchToken/positions/hidden, same-run292parameters97actualbufferfields and real lifecycle; originaldescriptive policy, no new bitwise modeloutputgate"
+          },
+          "selection": {
+            "target_level": "L2",
+            "reason": "Complete originalsource actualpair withsame-run allstate",
+            "command": "Unchanged original examples/pooling/embed/embed_jina_embeddings_v3_offline.py; actualfullargv in hash-boundreceipt",
+            "reference_command": "Same unchanged source/config on Native sameGPU1; originalreceipt retained"
+          },
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -11744,7 +11883,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_ordinary_complete_inputs_outputs",
+        "same_run_all_parameters_actual_buffers",
+        "same_device_token_hidden_output_descriptive_l2",
+        "independent_parent_and_Core_exit0",
+        "actual_Jittor_CUDA_zero_fallback"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/embed_matryoshka_fy_offline.py",
@@ -11752,25 +11898,122 @@
       "catalog_refs": [
         "example:examples/pooling/embed/embed_matryoshka_fy_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "numpy": "2.3.5",
+        "actual_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      },
+      "models": [
+        {
+          "checkpoint": "jinaai/jina-embeddings-v3",
+          "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+          "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+          "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+          "file_manifest": {
+            "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/AUTHORIZED_RESOURCE_AND_TRAFFIC_LEDGER.json",
+            "sha256": "f2fe71c5494e81fd540d4006f24f8bab9e5d00d58e513ebb3e099c4c01da7fad",
+            "bytes": 15321
+          }
+        }
+      ],
+      "parameters": {
+        "model": "jinaai/jina-embeddings-v3",
+        "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+        "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+        "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "max_model_len": 512,
+        "max_num_seqs": 6,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.3,
+        "seed": 0,
+        "use_v2_model_runner": true,
+        "input_texts": [
+          "Follow the white rabbit.",
+          "Sigue al conejo blanco.",
+          "Suis le lapin blanc.",
+          "跟着白兔走。",
+          "اتبع الأرنب الأبيض.",
+          "Folge dem weißen Kaninchen."
+        ],
+        "dimensions": 32,
+        "physical_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "official_source": "examples/pooling/embed/embed_matryoshka_fy_offline.py",
+        "input": [
+          "Follow the white rabbit.",
+          "Sigue al conejo blanco.",
+          "Suis le lapin blanc.",
+          "跟着白兔走。",
+          "اتبع الأرنب الأبيض.",
+          "Folge dem weißen Kaninchen."
+        ]
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/embed_matryoshka_fy_offline.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "b2_support11_jina_matryoshka_native_V2_gpu1_actual_20261209",
+        "comparison": "Independent actualsameGPU1 NativeV2 original unchanged source/config/input/state; original4fNativeidentity retained, codeimpact to6b separately reviewed"
+      },
+      "tolerances": {
+        "policy": "Existing descriptive Max/Mean/P99/RMSE relative/nonfinite, no new threshold"
+      },
+      "device_execution": {
+        "fallback_count": 0,
+        "all_actual_parameters_jittor_vars": true,
+        "actual_parameter_count": 292,
+        "actual_buffer_fields": 97,
+        "actual_public_named_buffers": 1,
+        "actual_GPU_Core": "44d520e4b84b35835ed251440e93b47884041f5b45143d8925b6c6cc654dfc93",
+        "actual_API_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_matryoshka_V2_formal2e_exact6b_GPU1_20261209_actual01/ACTUAL_PAIR_FULL_STATE_TOKEN_HIDDEN_OUTPUT_LIFECYCLE_AUDIT_R2.json",
+          "sha256": "5060e76c28f24bd51961dc17183c779e15b13fe26e7ef7ed011004138da88055",
+          "bytes": 12717
+        },
+        {
+          "path": "private-evidence:support-native31-68-closure-b2-20261208-r1/support11_jina_formal2e_exact6b_V2_20261209/THREE_JINA_FORMAL2E_EXACT6B_COMPLETE_ORIGINAL_PAIR_AND_OWNER_RELEASE_HANDOFF.json",
+          "sha256": "d8bedd53dd62e0c0484a066da592a6db6c13eeaa075bfed49f06449f06ed6fe5",
+          "bytes": 20379
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_matryoshka_V2_formal2e_exact6b_GPU1_20261209_actual01/receipt.json",
+          "sha256": "22a9f311fbcaea993bfe3fb2bc2c6de0b4a66eef46afb5200f08f7d842e41202",
+          "bytes": 75190
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/native_matryoshka_V2_sameGPU1_20261209_actual01/receipt.json",
+          "sha256": "e043aa9c4018e0a894bb6e0e4c0929dd0aa2aa33950a89bc6404f9f3b5f03201",
+          "bytes": 31649
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
+        }
+      ],
+      "limitations": [
+        "Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.",
+        "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.",
+        "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.",
+        "Actual0d priorPASS remains distinct and not relabeled asformal2e.",
+        "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
+      ],
+      "owner": "AgentB2; independent AgentB source review",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11779,7 +12022,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b2_support11_jina_matryoshka_formal2e_exact6b_V2_gpu1_actual_20261209",
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_COMPLETE_ORIGINAL_SOURCE_PUBLIC_V2",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All original outputs, actualcurrentbatchToken/positions/hidden, same-run292parameters97actualbufferfields and real lifecycle; originaldescriptive policy, no new bitwise modeloutputgate"
+          },
+          "selection": {
+            "target_level": "L2",
+            "reason": "Complete originalsource actualpair withsame-run allstate",
+            "command": "Unchanged original examples/pooling/embed/embed_matryoshka_fy_offline.py; actualfullargv in hash-boundreceipt",
+            "reference_command": "Same unchanged source/config on Native sameGPU1; originalreceipt retained"
+          },
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -11787,7 +12047,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_matryoshka_complete_inputs_outputs",
+        "same_run_all_parameters_actual_buffers",
+        "same_device_token_hidden_output_descriptive_l2",
+        "independent_parent_and_Core_exit0",
+        "actual_Jittor_CUDA_zero_fallback"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/embedding_requests_base64_online.py",
@@ -11795,9 +12062,9 @@
       "catalog_refs": [
         "example:examples/pooling/embed/embedding_requests_base64_online.py"
       ],
-      "status": "blocked",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -11851,17 +12118,49 @@
           "The best thing about vLLM is that it supports many different models",
           "The best thing about vLLM is that it supports many different models"
         ],
-        "input": "15 original embedding requests with two unchanged texts each; complete384D final output vectors or exact first-error response"
+        "input": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ],
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "VLLM_USE_V2_MODEL_RUNNER": false,
+        "physical_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "original_source": "examples/pooling/embed/embedding_requests_base64_online.py",
+        "formats": [
+          "base64"
+        ],
+        "embed_dtypes": [
+          "float32",
+          "float16",
+          "bfloat16",
+          "fp8_e4m3",
+          "fp8_e5m2"
+        ],
+        "endianness": [
+          "native",
+          "big",
+          "little"
+        ]
       },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/embedding_requests_base64_online.py"
       ],
-      "oracle": "Independent Native PyTorch-vLLM same E5 checkpoint/config/official client; all successful complete vectors compared",
-      "tolerances": {
-        "policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"
+      "oracle": {
+        "run_id": "b2_support11_gpu1_native_original_base64_fullstate_20261209",
+        "comparison": "SamephysicalGPU1/declaredE5config/originalclient in commonNativeCPUPython forbothCUDAservices"
       },
-      "device_execution": "Actual149 E5 parameters CUDA FP32, Jittor vars/frontend ownership and fallback0 before/after; common Native CPU protocol clients",
+      "tolerances": {
+        "policy": "Existingdescriptive Max/Mean/P99/RMSE/relative/nonfinite, no newthreshold orwholemodelbitwisegate"
+      },
+      "device_execution": {
+        "fallback_count": 0,
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "actual_Jittor_API_Core_exit0": true,
+        "all_actual_parameters": 149,
+        "actual_private_registered_buffer_fields": 49,
+        "public_named_buffers_remains": 1
+      },
       "performance": {},
       "evidence": [
         {
@@ -11869,18 +12168,33 @@
           "reference_run_id": "b_r176_native_e5_online_base64",
           "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
           "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+        },
+        {
+          "path": "private-evidence:support-native31-68-closure-b2-20261208-r1/support11_wire_state_complete_gpu1_20261209/EXACT6B0_TWO_ORIGINAL_WIRE45_COMPLETE_PAIR_AND_PRECISE_NATIVE_BASE_STATE_SCOPE_R2.json",
+          "sha256": "870605aca070002e8c6504dfd4e046115793ae1540d759eba45431f01106969e",
+          "bytes": 231485
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_EXACT6B0_SAME_GPU_TWO_WIRE_SOURCES_FULL_STATE_L1_L2_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "68ac32458ad3d3613751bd77b285015f17c310ed84bd571a1331c762080615bc",
+          "bytes": 361730
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
         }
       ],
       "limitations": [
-        "Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.",
-        "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.",
-        "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.",
-        "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.",
-        "Original Jittor client exits1 after9 successful float32/float16/bfloat16-endian combinations. First fp8_e4m3/native request returns501 because public Jittor FP8 dtype is metadata-only. Remaining5 original requests NOT_RUN; no loop skipping.",
-        "L2 covers only9 successful2x384 responses; full original source L1 FAIL, not PASS."
+        "SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures",
+        "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure",
+        "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping",
+        "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed",
+        "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize",
+        "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-20",
+      "owner": "AgentB2; independent actualmodel/evidence review AgentB",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -11889,23 +12203,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "supported",
+          "run_id": "b2_support11_exact6b0_gpu1_original_base64_fullstate_20261209",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_r176_jittor_e5_online_base64",
-          "coverage_complete": false,
-          "l1_status": "FAIL_ORIGINAL_CLIENT_NO_LOOP_SKIPPING",
-          "selection": {
-            "reason": "Continue remaining original generic embedding clients after independently merged scoped Bert decode fix; full original loops retained",
-            "target_level": "L2",
-            "command": "Byte-preserved examples/pooling/embed/embedding_requests_base64_online.py in common Native CPU client against declared Jittor E5V1 CUDA server",
-            "reference_command": "Same source/config/input against independent Native CUDA server"
-          },
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_ORIGINAL_FULL_CLIENT",
           "l2_audit": {
-            "status": "not_evaluated",
-            "scope": "Whole original workflow incomplete; successful-prefix numerical audit retained in actual run.partial_returned_response_L2"
-          }
+            "status": "descriptive_complete",
+            "scope": "All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params49actualbuffers; descriptive modeloutputs, no new bitwise fullmodelgate; Nativebase64aftersnapshotNOT_COLLECTEDpreciselyretained"
+          },
+          "selection": {
+            "target_level": "L2",
+            "reason": "Actualsame-runfullstate45originalprotocolrequestsatacceptedwirecandidate",
+            "command": "CommonNativeCPU official examples/pooling/embed/embedding_requests_base64_online.py againstsameGPU1 J exact6b formal2e E5server",
+            "reference_command": "Sameunchangedclient/config atNative sameGPU1"
+          },
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -11913,7 +12228,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_base64_15_dtype_endian_requests",
+        "common_native_cpu_original_decoder_and_wire_complete",
+        "same_run_all_parameters_actual_buffers",
+        "same_device_full_output_descriptive_l2",
+        "cuda_zero_fallback_and_independent_exit0"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/embedding_requests_bytes_online.py",
@@ -11921,9 +12243,9 @@
       "catalog_refs": [
         "example:examples/pooling/embed/embedding_requests_bytes_online.py"
       ],
-      "status": "blocked",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "520ca7de6faae54f1b42d064a9de0258854fb5fd",
+      "adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -11978,20 +12300,50 @@
         ],
         "official_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
         "encoding_scope": "Original bytes then bytes_only; five wire dtypes times three endian values each; FP8 is CPU wire format, not model compute",
-        "input": "Original two texts per request;30request loop unchanged;9successful bytes responses18x384 then firstFP8error;20remainingNOT_RUN"
+        "input": [
+          "The best thing about vLLM is that it supports many different models",
+          "The best thing about vLLM is that it supports many different models"
+        ],
+        "revision": "ffb93f3bd4047442299a41ebb6fa998a38507c52",
+        "VLLM_USE_V2_MODEL_RUNNER": false,
+        "physical_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "original_source": "examples/pooling/embed/embedding_requests_bytes_online.py",
+        "formats": [
+          "bytes",
+          "bytes_only"
+        ],
+        "embed_dtypes": [
+          "float32",
+          "float16",
+          "bfloat16",
+          "fp8_e4m3",
+          "fp8_e5m2"
+        ],
+        "endianness": [
+          "native",
+          "big",
+          "little"
+        ]
       },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/embedding_requests_bytes_online.py"
       ],
       "oracle": {
-        "run_id": "b_r183_reused_a_native_e5_bytes_gpu4",
-        "comparison": "Independent Native same physicalGPU4, same checkpoint/tokenizer/config/input and byte-preserved source; every successful returned element compared"
+        "run_id": "b2_support11_gpu1_native_original_bytes_fullstate_20261209",
+        "comparison": "SamephysicalGPU1/declaredE5config/originalclient in commonNativeCPUPython forbothCUDAservices"
       },
       "tolerances": {
-        "policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"
+        "policy": "Existingdescriptive Max/Mean/P99/RMSE/relative/nonfinite, no newthreshold orwholemodelbitwisegate"
       },
-      "device_execution": "Actual149 E5 parameters CUDA FP32, Jittor vars/frontend ownership and fallback0 before/after; common Native CPU protocol clients",
+      "device_execution": {
+        "fallback_count": 0,
+        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870",
+        "actual_Jittor_API_Core_exit0": true,
+        "all_actual_parameters": 149,
+        "actual_private_registered_buffer_fields": 49,
+        "public_named_buffers_remains": 1
+      },
       "performance": {},
       "evidence": [
         {
@@ -12009,17 +12361,33 @@
         {
           "artifact": "private-evidence:support-pooling-wire-independent-b-r184/PRIMARY_B_POOLING_WIRE_MODEL_AUDIT.json",
           "sha256": "ac6d92acd937c2550f98d210872c8023e8c18ea2c7f62b3575e313731b86353a"
+        },
+        {
+          "path": "private-evidence:support-native31-68-closure-b2-20261208-r1/support11_wire_state_complete_gpu1_20261209/EXACT6B0_TWO_ORIGINAL_WIRE45_COMPLETE_PAIR_AND_PRECISE_NATIVE_BASE_STATE_SCOPE_R2.json",
+          "sha256": "870605aca070002e8c6504dfd4e046115793ae1540d759eba45431f01106969e",
+          "bytes": 231485
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_EXACT6B0_SAME_GPU_TWO_WIRE_SOURCES_FULL_STATE_L1_L2_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "68ac32458ad3d3613751bd77b285015f17c310ed84bd571a1331c762080615bc",
+          "bytes": 361730
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
         }
       ],
       "limitations": [
-        "Only declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration; not default V2 or other architectures.",
-        "All actual source identities remain unchanged. Four real model/server records, including one reused A Native official service; not four newly executed B model runs.",
-        "Full-vector descriptive numerical comparison without new threshold, bitwise or performance claim.",
-        "Whole seven-source Embedding task remains PARTIAL. Three specialized Jina/Matryoshka workflows lack dedicated checkpoint. Base64/SDK old runs unchanged.",
-        "Metadata HTTP400 fixed for all9 preFP8 original bytes combinations; unchanged firstFP8HTTP501 makes whole original clientexit1. Remaining20includingbytes_onlyNOT_RUN. No whole-source PASS or positive coverage claim."
+        "SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures",
+        "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure",
+        "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping",
+        "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed",
+        "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize",
+        "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "owner": "AgentB2; independent actualmodel/evidence review AgentB",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12028,24 +12396,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "blocked",
+          "status": "supported",
+          "run_id": "b2_support11_exact6b0_gpu1_original_bytes_fullstate_20261209",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_r183_jittor_e5_bytes_gpu4",
-          "coverage_complete": false,
-          "l1_status": "FAIL_ORIGINAL_CLIENT_UNCHANGED_FP8_AFTER9_SUCCESSFUL_CONFIGS",
-          "selection": {
-            "reason": "ExactPR126 scoped metadata shape normalization regression; no original source modification",
-            "target_level": "L2",
-            "command": "Unchanged official examples/pooling/embed/embedding_requests_bytes_online.py; declaredE5FP32V1TRITON",
-            "reference_command": "Same unchanged source/config/input on independent Native sameGPU4"
-          },
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_ORIGINAL_FULL_CLIENT",
           "l2_audit": {
-            "status": "not_evaluated",
-            "scope": "Whole source incomplete; actual9-return prefixL2 retained in failed run.partial_returned_response_L2"
+            "status": "descriptive_complete",
+            "scope": "All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params49actualbuffers; descriptive modeloutputs, no new bitwise fullmodelgate; Nativebase64aftersnapshotNOT_COLLECTEDpreciselyretained"
           },
-          "scope": "Selected E5V1 original only; whole seven-source task remainsPARTIAL"
+          "selection": {
+            "target_level": "L2",
+            "reason": "Actualsame-runfullstate45originalprotocolrequestsatacceptedwirecandidate",
+            "command": "CommonNativeCPU official examples/pooling/embed/embedding_requests_bytes_online.py againstsameGPU1 J exact6b formal2e E5server",
+            "reference_command": "Sameunchangedclient/config atNative sameGPU1"
+          },
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -12053,7 +12421,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_bytes_30_dtype_endian_requests",
+        "common_native_cpu_original_decoder_and_wire_complete",
+        "same_run_all_parameters_actual_buffers",
+        "same_device_full_output_descriptive_l2",
+        "cuda_zero_fallback_and_independent_exit0"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/openai_embedding_client.py",
@@ -12061,9 +12436,9 @@
       "catalog_refs": [
         "example:examples/pooling/embed/openai_embedding_client.py"
       ],
-      "status": "partial",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5768e9ced32accdb0c1ff96acdf546f0b7bb5964",
+      "adapter_commit": "4f5d1f3d1cccc062b83e4c02cb516e8ceedcaa63",
       "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
       "environment": {
         "python": "3.11.17",
@@ -12123,7 +12498,10 @@
       "official_examples": [
         "examples/pooling/embed/openai_embedding_client.py"
       ],
-      "oracle": "Independent Native PyTorch-vLLM same E5 checkpoint/config/official client; all successful complete vectors compared",
+      "oracle": {
+        "run_id": "b2_support11_main4f_formal2e_sdk_state_20261209_native",
+        "comparison": "New complete original source Native same physical GPU1 and config; same-run149 parameters and49 actual buffers, Token/position/hidden/final output and independent exits verified"
+      },
       "tolerances": {
         "policy": "Descriptive Max/Mean/P99/RMSE relative error and nonfinite; no new threshold or bitwise requirement"
       },
@@ -12135,18 +12513,35 @@
           "reference_run_id": "b_r176_native_e5_online_sdk",
           "artifact": "private-evidence:support-embedding-online-register-b-r177/PRIMARY_B_ONLINE_WIRE_VECTOR_AUDIT.json",
           "sha256": "559ce47a48cb6058bf4f6e13b143b3a106579ddb79d21ae2a0dad9d39e279d64"
+        },
+        {
+          "run_id": "b2_support11_main4f_formal2e_sdk_state_20261209_jittor",
+          "reference_run_id": "b2_support11_main4f_formal2e_sdk_state_20261209_native",
+          "artifact": "private-evidence:support11-e5-two-source-state-closure-b2-20261209/TWO_ORIGINAL_SOURCES_MAIN4F_FORMAL2E_FULL_STATE_TOKEN_HIDDEN_OUTPUT_AND_LIFECYCLE_FINAL_HANDOFF.json",
+          "sha256": "b1df5380332366ff837a7e32c47a24bb95984c19b3e1623a93ae4a86374181f3"
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_TWO_E5_ORIGINALS_SAME_RUN_ALL_STATE_AND_LIFECYCLE_INDEPENDENT_REVIEW_20261209.json",
+          "bytes": 128705,
+          "sha256": "5cca90d320f60d63d418d8a752c26623caf432838bb9db6d04b8353d0da247fe"
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
         }
       ],
       "limitations": [
-        "Selected E5-small-v2 FP32 TP1 eager V1 configuration; defaultV2 and other architectures not covered.",
-        "Three other Jina-v3/Matryoshka originals lack dedicated model; no E5 substitution for those workflows.",
-        "Common Native CPU official protocol clients used against each CUDA backend; Jittor-native client Python compatibility not claimed.",
-        "SDK wire/header transport not collected; full returned SDK vectors and original kwargs captured.",
-        "Original SDK models.list dependency and one dual-input embedding request complete;2x384 final vectors fully audited.",
-        "Original case has no required_conditions field; coverage_complete remainsFalse under unchanged validator, no contract clauses invented."
+        "Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.",
+        "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.",
+        "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.",
+        "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.",
+        "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.",
+        "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.",
+        "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-20",
+      "owner": "Agent B2; independent review Agent B",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12155,31 +12550,34 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "partial",
+          "status": "supported",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
-          "run_id": "b_r176_jittor_e5_online_sdk",
-          "coverage_complete": false,
-          "l1_status": "PASS_ORIGINAL_CLIENT",
+          "run_id": "b2_support11_main4f_formal2e_sdk_state_20261209_jittor",
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_ORIGINAL_WORKFLOW",
           "selection": {
-            "reason": "Continue remaining original generic embedding clients after independently merged scoped Bert decode fix; full original loops retained",
+            "reason": "Only necessary same-run all-state supplement missing from old source evidence",
             "target_level": "L2",
-            "command": "Byte-preserved examples/pooling/embed/openai_embedding_client.py in common Native CPU client against declared Jittor E5V1 CUDA server",
-            "reference_command": "Same source/config/input against independent Native CUDA server"
+            "command": "Unchanged original examples/pooling/embed/openai_embedding_client.py; exact declared E5 FP32/TP1/eager/seed7/V1/TRITON configuration",
+            "reference_command": "Same unchanged source/input/config on independent Native same physical GPU1"
           },
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "Complete returned2x384 SDK final vectors; transport wire NOT_COLLECTED"
+            "scope": "Same-runalldescribed149parameters49actualbuffers/inputToken/hidden/completefinalvectors/lifecycle"
           },
           "version_review": {
-            "current_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
+            "current_adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
+            "delivery_commit": "8c5ed12c442b1fdaf13d7f3dd2822a9a178cd713",
             "kind": "cuda-fp32",
             "actual_original_run_unchanged": true,
             "regression_run_ids": [
-              "qwen_initial_head_b_20261201_jittor_float32"
+              "b2_support11_exact6b0_wire45_model_fp32_source_delta_20261209"
             ]
-          }
+          },
+          "coverage_scope_reason": "Complete original workflow plus same-run all149 parameters and49 actual buffers, input/output descriptive L2 and real lifecycle. Nonempty conditions are a reviewed NOT_APPLIED certificate proposal derived from existing source and contract, not a changed numerical gate.",
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -12187,7 +12585,13 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_models_list_and_dual_input_request",
+        "same_run_all_parameters_buffers",
+        "full_output_descriptive_l2_same_device",
+        "real_cuda_zero_fallback_independent_exit0"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/openai_embedding_long_text/client.py",
@@ -12491,25 +12895,113 @@
       "catalog_refs": [
         "example:examples/pooling/embed/openai_embedding_matryoshka_fy_client.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": null,
-      "framework_commit": null,
-      "environment": {},
-      "models": [],
-      "parameters": {},
+      "adapter_commit": "6b0e301aa0a2593a9a4c8f6572c6986197533d03",
+      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "environment": {
+        "python": "3.11.17",
+        "vllm": "0.29.0",
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "numpy": "2.3.5",
+        "actual_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421"
+      },
+      "models": [
+        {
+          "checkpoint": "jinaai/jina-embeddings-v3",
+          "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+          "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+          "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+          "file_manifest": {
+            "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/AUTHORIZED_RESOURCE_AND_TRAFFIC_LEDGER.json",
+            "sha256": "f2fe71c5494e81fd540d4006f24f8bab9e5d00d58e513ebb3e099c4c01da7fad",
+            "bytes": 15321
+          }
+        }
+      ],
+      "parameters": {
+        "model": "jinaai/jina-embeddings-v3",
+        "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+        "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+        "weight_sha256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+        "dtype": "float32",
+        "tp": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "max_model_len": 512,
+        "max_num_seqs": 6,
+        "max_num_batched_tokens": 512,
+        "gpu_memory_utilization": 0.3,
+        "seed": 0,
+        "use_v2_model_runner": true,
+        "input_texts": [
+          "Follow the white rabbit."
+        ],
+        "dimensions": 32,
+        "physical_GPU_UUID": "GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421",
+        "official_source": "examples/pooling/embed/openai_embedding_matryoshka_fy_client.py",
+        "input": [
+          "Follow the white rabbit."
+        ]
+      },
       "test_nodes": [],
       "official_examples": [
         "examples/pooling/embed/openai_embedding_matryoshka_fy_client.py"
       ],
-      "oracle": null,
-      "tolerances": {},
-      "device_execution": null,
+      "oracle": {
+        "run_id": "b2_support11_jina_online_native_V2_gpu1_actual_20261209",
+        "comparison": "Independent actualsameGPU1 NativeV2 original unchanged source/config/input/state; original4fNativeidentity retained, codeimpact to6b separately reviewed"
+      },
+      "tolerances": {
+        "policy": "Existing descriptive Max/Mean/P99/RMSE relative/nonfinite, no new threshold"
+      },
+      "device_execution": {
+        "fallback_count": 0,
+        "all_actual_parameters_jittor_vars": true,
+        "actual_parameter_count": 292,
+        "actual_buffer_fields": 97,
+        "actual_public_named_buffers": 1,
+        "actual_GPU_Core": "44d520e4b84b35835ed251440e93b47884041f5b45143d8925b6c6cc654dfc93",
+        "actual_API_and_Core_exit0": true
+      },
       "performance": {},
-      "evidence": [],
-      "limitations": [],
-      "owner": null,
-      "reviewed_at": null,
+      "evidence": [
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_online_formal2e6bV2j01/ACTUAL_ONLINE_PAIR_FULL_STATE_TOKEN_HIDDEN_OUTPUT_LIFECYCLE_AUDIT_R2.json",
+          "sha256": "ff6bb6788a1ff2317981765fef3fde0cb0da78a72d95fce4ec96adf475a86cc0",
+          "bytes": 6165
+        },
+        {
+          "path": "private-evidence:support-native31-68-closure-b2-20261208-r1/support11_jina_formal2e_exact6b_V2_20261209/THREE_JINA_FORMAL2E_EXACT6B_COMPLETE_ORIGINAL_PAIR_AND_OWNER_RELEASE_HANDOFF.json",
+          "sha256": "d8bedd53dd62e0c0484a066da592a6db6c13eeaa075bfed49f06449f06ed6fe5",
+          "bytes": 20379
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/jittor_online_formal2e6bV2j01/receipt.json",
+          "sha256": "75e517d2eaa4b2d822a81b0685eb794eaef5f7def57d51667d9c60df84311b34",
+          "bytes": 617527
+        },
+        {
+          "path": "private-evidence:support-jina-v3-gpu0-official-b2-20261202-r63/native_online_v2n01/receipt.json",
+          "sha256": "1732129e683e7eb02966947cc76ad2dd7cb2c870154bdd37a9e34f00707d1101",
+          "bytes": 581228
+        },
+        {
+          "path": "private-evidence:goal-support35-framework-resume-b-20261207/SUPPORT11_SEVEN_ORIGINALS_FORMAL2E_PRODUCT6B_WHOLE_FUNCTION_INDEPENDENT_REVIEW_20261209.json",
+          "sha256": "a6aa3f32f32171500309b8df2c20bc851efdd35d2d694180ad1ff2181a56ee84"
+        }
+      ],
+      "limitations": [
+        "Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.",
+        "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.",
+        "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.",
+        "Actual0d priorPASS remains distinct and not relabeled asformal2e.",
+        "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.",
+        "Native originalHTTPbody NOT_COLLECTED; full32SDKstdout, originalclient, actual8Token/hidden and uniquePOST200 retained. J realhttpx2 rawHTTP captured and decoded32equals actualSDKstdout.",
+        "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."
+      ],
+      "owner": "AgentB2; independent AgentB source review",
+      "reviewed_at": "2026-12-09",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -12518,7 +13010,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "supported",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "run_id": "b2_support11_jina_online_formal2e_exact6b_V2_gpu1_actual_20261209",
+          "coverage_complete": true,
+          "l1_status": "PASS_UNCHANGED_COMPLETE_ORIGINAL_SOURCE_PUBLIC_V2",
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "scope": "All original outputs, actualcurrentbatchToken/positions/hidden, same-run292parameters97actualbufferfields and real lifecycle; originaldescriptive policy, no new bitwise modeloutputgate"
+          },
+          "selection": {
+            "target_level": "L2",
+            "reason": "Complete originalsource actualpair withsame-run allstate",
+            "command": "Unchanged original examples/pooling/embed/openai_embedding_matryoshka_fy_client.py; actualfullargv in hash-boundreceipt",
+            "reference_command": "Same unchanged source/config on Native sameGPU1; originalreceipt retained"
+          },
+          "scope": "Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed."
         },
         "rocm": {
           "status": "unverified"
@@ -12526,7 +13035,14 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "original_online_complete_inputs_outputs",
+        "same_run_all_parameters_actual_buffers",
+        "same_device_token_hidden_output_descriptive_l2",
+        "independent_parent_and_Core_exit0",
+        "actual_Jittor_CUDA_zero_fallback"
+      ]
     },
     {
       "id": "example:examples/pooling/embed/vision_embedding_offline.py",
