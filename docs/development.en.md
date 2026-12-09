@@ -396,3 +396,12 @@ The RoPE launch linearizes every token/head plus one cache task into a one-dimen
 ## Time-frequency initialization for Voxtral realtime
 
 For the pinned `TimeEmbedding`, native CUDA with dim3072, theta10000 and its original FP32 vector of1536 elements follows the independent Native CUDA reciprocal-multiply rounding order for scalar division. The original constructor runs first; only its own nonpersistent frequency buffer is recomputed and registered. No reference arrays or Native values are copied, and general Framework division and the original forward dtype/device conversions remain unchanged. Module, constructor and forward sources/signatures are guarded; public transactions preserve ownership and rollback. Other configurations keep the original path. This local alignment does not establish complete realtime speech, shutdown lifecycle or whole-task Support acceptance.
+
+
+## FP8 representation for pooling responses
+
+For CUDA services, the pinned `vllm.utils.serial_utils.tensor2binary` encodes E4M3FN/E5M2 response bytes only from genuine FP32/FP16/BF16 inference results already staged on CPU by vLLM. It reuses the CPU representation math from PR #230, allocates no Framework FP8 Tensor, replaces no model calculation and calls no Native Torch computation. Each element occupies one byte, so the three endianness requests have identical FP8 payloads. Other dtypes retain the original encoder; existing shape and scalar patches retain their owners.
+
+Installation checks the pinned vLLM module/function source, signature and active Jittor namespace, using public registration transactions and rollback. Before FP8 encoding, one physical Native Torch reference distribution is located read-only at that vLLM distribution root. METADATA version `2.13.0`, actual `version.py` build `2.13.0+cu130`, RECORD and both original FP8 header hashes are checked separately without importing Native Torch. Missing, multiple, foreign or changed references are rejected; sysconfig and shared packages are unchanged. This CUDA selection does not enable PR #230's separate CPU/ACL service profiles.
+
+Host byte comparisons on the same input establish CPU wire representation only. Original complete clients, model vectors, lifecycle and real CUDA service acceptance are recorded separately; this does not declare Support11 or Framework FP8 computation support.

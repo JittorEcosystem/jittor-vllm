@@ -359,3 +359,12 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 ## Voxtral实时模型的时间频率初始化
 
 固定vLLM的`TimeEmbedding`仅在原生CUDA、dim3072、theta10000及原FP32一维1536元素buffer下，将其初始化中的标量除法按独立Native CUDA的FP32倒数乘法舍入顺序计算。原构造器先执行，随后仅重新注册该构造器拥有的非持久化buffer；不读取参考数组、不复制Native值，也不改变Framework通用除法或原forward的dtype/device转换。完整模块、构造及forward源码和签名受保护，安装通过公开事务支持所有权回滚。其他配置保留原路径。此局部对齐不代表完整实时语音、关闭生命周期或Support整项已通过。
+
+
+## Pooling的FP8响应表示
+
+CUDA服务的固定`vllm.utils.serial_utils.tensor2binary`仅为已经由原vLLM放到CPU的FP32/FP16/BF16推理结果编码E4M3FN/E5M2响应字节。复用PR #230的CPU表示数学，不分配Framework FP8 Tensor、不替换模型计算、不调用Native Torch计算。每个元素一字节，三种endianness的FP8载荷相同；其他dtype仍调用原编码器，既有shape与scalar补丁保持各自所有权。
+
+安装核验固定vLLM模块/函数源码、签名与活动Jittor namespace，使用公开事务注册并支持回滚。FP8编码前从该vLLM分发根只读定位唯一真实Native Torch参考分发，分别核验METADATA版本`2.13.0`、实际`version.py`的`2.13.0+cu130`及RECORD和两份原始FP8头文件哈希；不导入Native Torch。缺失、重复、foreign或变化的参考明确拒绝，不修改sysconfig或共享包。该CUDA选择不启用PR #230的CPU/ACL服务profile；后者仍独立交付。
+
+Host同输入字节对照只证明CPU响应表示；完整原始客户端、模型向量、生命周期及真实CUDA服务验收单独记录，不据此声明Support11或Framework FP8计算支持。
