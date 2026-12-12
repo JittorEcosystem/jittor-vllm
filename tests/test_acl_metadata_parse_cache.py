@@ -355,3 +355,26 @@ def test_warm_record_cache_keeps_public_parser_replacements(tmp_path, monkeypatc
     with pytest.raises(ValueError, match="public parser changed"):
         acl_doctor._private_wheel_entries(dist, "jittor/probe.py")
     assert acl_doctor._PRIVATE_WHEEL_RECORD is previous
+
+
+@pytest.mark.parametrize("layout", ["dist-info", "legacy-egg-info"])
+def test_directory_inventory_refreshes_with_restored_timestamp(provider_wheel, layout):
+    """A newly added conflicting release cannot hide in the stdlib directory cache."""
+    import os
+    relative = "jittor/probe.py"
+    raw = b"actual source"
+    site, info = provider_wheel("jittor", {relative: raw})
+    metadata.MetadataPathFinder.invalidate_caches()
+    digest = hashlib.sha256(raw).hexdigest()
+    assert acl_doctor._private_wheel_source("jittor", relative, digest) == site / relative
+    before = site.stat()
+    if layout == "dist-info":
+        other = site / "hidden.dist-info"
+        other.mkdir()
+        (other / "METADATA").write_bytes((info / "METADATA").read_bytes())
+    else:
+        (site / "hidden.egg-info").write_bytes((info / "METADATA").read_bytes())
+    os.utime(site, ns=(before.st_atime_ns, before.st_mtime_ns))
+    assert site.stat().st_mtime_ns == before.st_mtime_ns
+    with pytest.raises(RuntimeError, match="one installed"):
+        acl_doctor._private_wheel_source("jittor", relative, digest)

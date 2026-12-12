@@ -18,9 +18,9 @@ import types
 
 DEVICE_GETTER_MODULE = "jittor.compat.torch.installers.tensor.method_api"
 DEVICE_GETTER_SHA256 = "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
-PRIVATE_FRAMEWORK_COMMIT = 'bcafc8c508d2608ac03a1d7519400bbbc07f387d'
+PRIVATE_FRAMEWORK_COMMIT = "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
 VLLM_PARAMETER_SOURCE_SHA256 = "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
-PRIVATE_DEVICE_GETTER_SHA256 = '3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc'
+PRIVATE_DEVICE_GETTER_SHA256 = "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc"
 
 
 # Cache only a pure Name parse keyed by its complete freshly read input text.
@@ -41,6 +41,11 @@ def _private_installed_distributions(roots, name):
     previous = _PRIVATE_WHEEL_NAMES
     current = {}
     matches = []
+    # Discovery itself caches directory inventories by mtime. A same-timestamp
+    # addition/removal can otherwise hide a duplicate wheel before we even read
+    # its METADATA. Refresh through the stdlib finder API; retain our pure
+    # content-keyed Name/RECORD parses and all original provider checks.
+    metadata.MetadataPathFinder().invalidate_caches()
     for dist in metadata.distributions(path=sorted(map(str, roots))):
         if type(dist) is not metadata.PathDistribution:
             # Custom finder/provider metadata can override the public parser.
