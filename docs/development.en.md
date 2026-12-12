@@ -127,3 +127,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## ACL source metadata parsing
 
 Private source checks still discover distributions, read complete METADATA/RECORD contents and validate versions, WHEEL, target RECORD entries, source SHA/size, path ownership and live objects on every call. Only Name/RECORD parsing is reused for identical freshly read text. Unknown distribution types use the original public parser; RECORD parser or CSV configuration changes invalidate its parse. The Name cache retains only the latest successful inventory and RECORD retains one latest input. Source acceptance and Core currentness are never cached.
+
+## Original run-batch entry
+
+The public ACL entry accepts the original `run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer` command and forwards every argument to the unchanged vLLM CLI and batch runner. It reuses the guarded AsyncMP Worker handshake, formal model loading/warmup and original context cleanup. JSONL handling, request options, custom_id, outputs and errors remain upstream behavior. Model admission still requires the authenticated OPT Tensorizer profile; the original Llama example, other architectures and remote/S3 variants require independent assets and complete acceptance. Command admission is not feature acceptance. Host checks load no Core and perform no inference.

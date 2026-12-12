@@ -59,6 +59,15 @@ def preflight(argv):
         acl_async.verify_sources(source_root)
         acl_api_server.verify_sources(source_root)
         original_argv = [str(source)] + args
+    elif argv and argv[0] == "run-batch":
+        from . import acl_batch
+        model_path = acl_batch.model_argument(argv)
+        acl_async.require_environment()
+        source_root = distribution("vllm").locate_file("")
+        acl_async.verify_sources(source_root)
+        acl_batch.verify_sources(source_root)
+        model = acl_tensorizer.inspect_checkpoint(model_path)
+        original_argv = ["vllm"] + list(argv)
     elif pooling:
         acl_async.require_environment()
         root = acl_pooling_engine.serve_arguments(argv)
@@ -109,6 +118,7 @@ def main(argv=None):
         print("Usage: jittor-vllm-acl [--host-check-only] serve <local model> [original vllm options]")
         print("   or: jittor-vllm-acl [--host-check-only] example <original tensorize_vllm_model.py> -- <original options>")
         print("   or: jittor-vllm-acl [--host-check-only] example <original api_server/server.py> -- --model <qualified OPT checkpoint> --load-format tensorizer --dtype bfloat16")
+        print("   or: jittor-vllm-acl [--host-check-only] run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer [original options]")
         return 0 if args else 2
     check_only = bool(args and args[0] == "--host-check-only")
     if check_only:

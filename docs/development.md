@@ -105,3 +105,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## ACL 来源元数据解析
 
 私有来源检查仍在每次调用完整发现发行包、读取 METADATA/RECORD 并核对版本、WHEEL、目标 RECORD 条目、源码 SHA/size、路径所有权及实时对象。仅复用完整新读文本相同的 Name/RECORD 解析结果；未知发行类型回原公开解析器，RECORD 解析器或 CSV 配置变化使解析缓存失效。Name 缓存只保留当前成功枚举的输入，RECORD 只保留最近一个输入；不缓存来源验收结果，也不省略 Core 当前性检查。
+
+## 原始run-batch入口
+
+公开ACL入口接受原始`run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer`命令，并将完整参数交给未修改的vLLM CLI及batch runner。该接入复用现有受保护AsyncMP Worker握手、正式模型加载/warmup及原始context清理；不替换JSONL处理、请求参数、custom_id、输出或错误语义。模型准入仍限定已认证的OPT Tensorizer profile；原Llama示例、其他架构及远程/S3变体需要独立资产和完整验收，命令准入不表示这些功能通过。Host检查不加载Core、不执行推理。

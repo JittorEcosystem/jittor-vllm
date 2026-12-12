@@ -339,6 +339,15 @@
         },
         "TARGET_MODULE": "vllm.entrypoints.launchers.launcher"
       }
+    },
+    {
+      "module": "jittor_vllm/acl_batch.py",
+      "constants": {
+        "SOURCES": {
+          "vllm/entrypoints/cli/run_batch.py": "b4e1d6167b2a1e3b6ca985d78e5be563bb3a1916d2528103fc91a065f44059bc",
+          "vllm/entrypoints/launchers/run_batch.py": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
