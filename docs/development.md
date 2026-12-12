@@ -360,6 +360,15 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 
 固定vLLM的`TimeEmbedding`仅在原生CUDA、dim3072、theta10000及原FP32一维1536元素buffer下，将其初始化中的标量除法按独立Native CUDA的FP32倒数乘法舍入顺序计算。原构造器先执行，随后仅重新注册该构造器拥有的非持久化buffer；不读取参考数组、不复制Native值，也不改变Framework通用除法或原forward的dtype/device转换。完整模块、构造及forward源码和签名受保护，安装通过公开事务支持所有权回滚。其他配置保留原路径。此局部对齐不代表完整实时语音、关闭生命周期或Support整项已通过。
 
+
+## Pooling的FP8响应表示
+
+CUDA服务的固定`vllm.utils.serial_utils.tensor2binary`仅为已经由原vLLM放到CPU的FP32/FP16/BF16推理结果编码E4M3FN/E5M2响应字节。复用PR #230的CPU表示数学，不分配Framework FP8 Tensor、不替换模型计算、不调用Native Torch计算。每个元素一字节，三种endianness的FP8载荷相同；其他dtype仍调用原编码器，既有shape与scalar补丁保持各自所有权。
+
+安装核验固定vLLM模块/函数源码、签名与活动Jittor namespace，使用公开事务注册并支持回滚。FP8编码前从该vLLM分发根只读定位唯一真实Native Torch参考分发，分别核验METADATA版本`2.13.0`、实际`version.py`的`2.13.0+cu130`及RECORD和两份原始FP8头文件哈希；不导入Native Torch。缺失、重复、foreign或变化的参考明确拒绝，不修改sysconfig或共享包。该CUDA选择不启用PR #230的CPU/ACL服务profile；后者仍独立交付。
+
+Host同输入字节对照只证明CPU响应表示；完整原始客户端、模型向量、生命周期及真实CUDA服务验收单独记录，不据此声明Support11或Framework FP8计算支持。
+
 ## 通用MoE sqrt-softplus路由binding
 
 私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt_rn`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；非Hash的uint32 ID及非有限bias明确拒绝，Hash候选范围见下节。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
@@ -371,4 +380,4 @@ RoPE启动将每个Token的Head及一个Cache任务线性化，一维Grid最多6
 
 同一私有ABI在同时提供连续同设备`input_ids[rows]`和`tid2eid[vocab,k]`时提供Hash路径，两者须为相同int32/int64，输出ID可独立选择int32/int64。按表顺序保留重复Expert，忽略bias数值，完全保留source行缓冲。通用路径复用原20阈值评分，按Native lane归属依次累加，再执行XOR树；FP32、k6、重归一化且256/384 Expert时单独采用稳定softplus公式及先乘scale后除sum。只写原权重/ID存储，显式padding输出零/-1；原非Hash计算不变。
 
-写入前在设备上校验所有Token及整个表的非负范围，Host仅读取归约布尔结果；Native没有完整校验这些域，因此这是Adapter准入限制。输入独有而无表、非连续布局、重叠输出、空行、uint32输出和非有限scale仍拒绝。Hash允许非有限FP32 bias，因为不读取其数值。Kernel只写新建权重/ID中间量，再通过公开`copy_`更新调用方存储，由其管理旧读取者和别名，不添加强制全局同步；评分和输出临时量及范围归约有开销，未作性能/Graph/训练声明。此实现是待真实Native/Jittor配对的局部候选，历史非Hash证据不能证明Hash或完整模型通过。
+写入前在设备上校验所有Token及整个表的非负范围，Host仅读取归约布尔结果；Native没有完整校验这些域，因此这是Adapter准入限制。输入独有而无表、非连续布局、重叠输出、空行、uint32输出和非有限scale仍拒绝。Hash允许非有限FP32 bias，因为不读取其数值。Kernel只写新建权重/ID中间量，再通过公开`copy_`更新调用方存储，由其管理旧读取者和别名，不添加强制全局同步；评分和输出临时量及范围归约有开销，未作性能/Graph/训练声明。该路径已有固定配置的同设备Native/Jittor局部数值与存储对照；完整模型、图捕获和性能仍未验收。

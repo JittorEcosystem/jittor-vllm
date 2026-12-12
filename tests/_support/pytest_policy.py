@@ -80,6 +80,7 @@ HOST_FILES = frozenset((
     'tests/test_prompt_embeds.py',
     'tests/test_pooling_serialization_contract.py',
     'tests/test_pooling_wire_shape_contract.py',
+    'tests/test_pooling_fp8_wire_contract.py',
     'tests/test_fused_block_metadata.py',
     'tests/test_graph_teardown.py',
     'tests/test_model_loader.py',
@@ -97,6 +98,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_pooling_fp8_wire_runtime.py',
     'tests/test_qwen_reranker_pooling_cuda.py',
     'tests/test_fp32_grouped_topk_cuda.py',
     'tests/test_dsv4_topk_launch_cuda.py',
