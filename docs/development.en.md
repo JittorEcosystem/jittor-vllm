@@ -105,6 +105,10 @@ This repairs loading from the original checkpoint; it cannot recover an old voca
 
 The original Tensorizer auxiliary-artifact stage can explicitly select `JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY=1`. This requires the CPU causal profile above and reuses the existing metadata-only HTTP policy for the fixed model revision. Call `acl_tensorizer_metadata.launch_environment(original_serialize=True)` before importing the HF SDK, and wrap the original serialization entry in `metadata_requests(original_serialize=True)`. Only reviewed metadata GET/HEAD requests are admitted; model and auxiliary bodies must come from the genuine local cache, and external body downloads remain refused.
 
+## Original demonstration API server
+
+`jittor-vllm-acl example <original examples/applications/api_server/server.py> -- --model <qualified OPT archive> --load-format tensorizer --dtype bfloat16` selects a separate, exact-source-qualified AsyncMP service path. It retains the official server/client, `AsyncLLMEngine.from_engine_args`, `/generate` and newline JSON streaming protocol. The actual original client attests its Worker before HTTP binding. The original launcher's configured timeout/drain remains intact; handshake/HTTP failures and normal completion also clean up that client. Constructor failures retain upstream cleanup. Host admission does not certify accelerator execution, either original client mode or complete shutdown.
+
 ## Explicit HTTP output-task teardown
 
 Explicit ACL HTTP or the CPU Jina/causal development profiles above (`spawn`) install a source-bound `AsyncLLM.shutdown` wrapper through the public after-import transaction. It preserves the complete original shutdown. After the manager finishes its original timeout/drain, but before BackgroundResources closes the transport, an original loop helper checks the real OutputProcessor pending count. The original cancellation helper runs only after the consuming loop observes zero pending requests. A queued final response retains upstream processing and errors. Cross-thread callbacks are submitted without waiting for the event loop; on-loop callbacks run directly. Ordinary CUDA/default profiles do not install it.
@@ -119,3 +123,11 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL source metadata parsing
+
+Private source checks still discover distributions, read complete METADATA/RECORD contents and validate versions, WHEEL, target RECORD entries, source SHA/size, path ownership and live objects on every call. Only Name/RECORD parsing is reused for identical freshly read text. Unknown distribution types use the original public parser; RECORD parser or CSV configuration changes invalidate its parse. The Name cache retains only the latest successful inventory and RECORD retains one latest input. Source acceptance and Core currentness are never cached.
+
+## Original run-batch entry
+
+The public ACL entry accepts the original `run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer` command and forwards every argument to the unchanged vLLM CLI and batch runner. It reuses the guarded AsyncMP Worker handshake, formal model loading/warmup and original context cleanup. JSONL handling, request options, custom_id, outputs and errors remain upstream behavior. Model admission still requires the authenticated OPT Tensorizer profile; the original Llama example, other architectures and remote/S3 variants require independent assets and complete acceptance. Command admission is not feature acceptance. Host checks load no Core and perform no inference.

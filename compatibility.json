@@ -402,6 +402,30 @@
           "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_api_server.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER",
+        "SOURCE": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER_SOURCE",
+        "SERVER_SHA256": "14d832488615331b04fc9404987e539fbe8fd966d704a491157058c4eef95483",
+        "CLIENT_SHA256": "8128d47fc248351177f92eaa052e589190c251506ec0599bcf0e1838d77a308d",
+        "SOURCES": {
+          "vllm/entrypoints/launchers/launcher.py": "393c213ea68e12936e2ed018d4b6bc9368049bf0c26ab135790ac4fee15772ed",
+          "vllm/engine/async_llm_engine.py": "3f751c61135ff53e463bb8fe363d342d5b3639829bce5d22bdabc620b412db5b",
+          "vllm/v1/engine/async_llm.py": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad"
+        },
+        "TARGET_MODULE": "vllm.entrypoints.launchers.launcher"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_batch.py",
+      "constants": {
+        "SOURCES": {
+          "vllm/entrypoints/cli/run_batch.py": "b4e1d6167b2a1e3b6ca985d78e5be563bb3a1916d2528103fc91a065f44059bc",
+          "vllm/entrypoints/launchers/run_batch.py": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
@@ -553,5 +577,13 @@
     "production_replacement": false,
     "host_qualification": "Current combined-source normal-install CPU and opcheck requalification pending; previous f2b and component evidence is not inherited acceptance.",
     "ACL_Core_requirement": "Independently qualify a source-current ABI/configuration-matched ACL Core for this combined cohort. The standalone P1 schema patch is compat-only and does not itself require rebuilding Core. No copying or editing stamps."
+  },
+  "experimental_acl_original_api_server": {
+    "entry": "untouched examples/applications/api_server/server.py with original client.py",
+    "admission": "exact source-qualified BF16 OPT Tensorizer; V1 AsyncMP/spawn/uni, original /generate handlers and HTTP launcher",
+    "worker_handshake": "existing independent collective_rpc + strict validate_reports before original HTTP bind",
+    "shutdown": "original serve_http configured signal timeout/drain plus exception-safe original client cleanup",
+    "NPU_validated": false,
+    "Support18_PASS": false
   }
 }

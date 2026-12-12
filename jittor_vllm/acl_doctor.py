@@ -5,9 +5,12 @@ replace a getter, infer physical IDs, or install a Torch namespace attribute.
 """
 import ast
 import base64
+import csv
 import hashlib
 from importlib import metadata
 import inspect
+from email.parser import Parser
+import textwrap
 from pathlib import Path
 import sys
 import sysconfig
@@ -15,9 +18,122 @@ import types
 
 DEVICE_GETTER_MODULE = "jittor.compat.torch.installers.tensor.method_api"
 DEVICE_GETTER_SHA256 = "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
-PRIVATE_FRAMEWORK_COMMIT = "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+PRIVATE_FRAMEWORK_COMMIT = 'bcafc8c508d2608ac03a1d7519400bbbc07f387d'
 VLLM_PARAMETER_SOURCE_SHA256 = "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
-PRIVATE_DEVICE_GETTER_SHA256 = "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc"
+PRIVATE_DEVICE_GETTER_SHA256 = '3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc'
+
+
+# Cache only a pure Name parse keyed by its complete freshly read input text.
+# Filesystem timestamps can have one-second granularity (including ctime).
+_PRIVATE_WHEEL_NAMES = {}
+
+
+def _private_installed_distributions(roots, name):
+    """Keep complete discovery and live content reads; avoid repeat Name parsing.
+
+    A name-filtered discovery misses a differently named metadata directory
+    declaring Jittor. Stat-only invalidation also misses same-second rewrites.
+    Every distribution is still discovered and its complete original metadata
+    text read on every call. Only parsing of identical text can be reused.
+    Target version/WHEEL/RECORD/provider bytes are checked by the caller anew.
+    """
+    global _PRIVATE_WHEEL_NAMES
+    previous = _PRIVATE_WHEEL_NAMES
+    current = {}
+    matches = []
+    for dist in metadata.distributions(path=sorted(map(str, roots))):
+        if type(dist) is not metadata.PathDistribution:
+            # Custom finder/provider metadata can override the public parser.
+            # Keep its original semantics and do not reuse a cached Name.
+            actual_name = dist.metadata.get("Name", "").lower().replace("_", "-")
+            if actual_name == name:
+                matches.append(dist)
+            continue
+        text = dist.read_text("METADATA") or dist.read_text("PKG-INFO") or dist.read_text("")
+        if text in previous:
+            actual_name = previous[text]
+            current[text] = actual_name
+        else:
+            # The original public parser remains authoritative. Validate the
+            # pure cached value against it before caching any input. Unusual
+            # parser semantics or concurrent changes simply remain uncached.
+            actual_name = dist.metadata.get("Name", "").lower().replace("_", "-")
+            value = Parser().parsestr(text, headersonly=True).get("Name", "")
+            if value and "\n" in value:
+                value = textwrap.dedent(" " * 8 + value)
+            parsed_name = value.lower().replace("_", "-")
+            if parsed_name == actual_name:
+                current[text] = parsed_name
+        if actual_name == name:
+            matches.append(dist)
+    _PRIVATE_WHEEL_NAMES = current
+    return matches
+
+
+# One latest complete RECORD input and immutable parse only, never an owner or
+# source-validation result. Full contents are read before every cache lookup.
+_PRIVATE_WHEEL_RECORD = None
+
+
+def _record_fields(entry):
+    return (str(entry), entry.hash.mode if entry.hash else None,
+            entry.hash.value if entry.hash else None, entry.size)
+
+
+def _record_csv_fields(name, hash=None, size_str=None):
+    mode, _, value = hash.partition("=") if hash else (None, None, None)
+    return (str(metadata.PackagePath(name)), mode, value,
+            int(size_str) if size_str else None)
+
+
+def _record_parser_identity(dist):
+    # Public parser replacement or live code changes must invalidate a warm
+    # parse just as changes to CSV parsing configuration do.
+    files = inspect.getattr_static(type(dist), "files", None)
+    getter = files.fget if type(files) is property else None
+    functions = (getter, inspect.getattr_static(type(dist), "_read_files_distinfo", None),
+                 inspect.getattr_static(type(dist), "_read_files_egginfo", None))
+    return (csv.reader, csv.field_size_limit(), metadata.PackagePath, metadata.FileHash,
+            files, *((fn, getattr(fn, "__code__", None)) for fn in functions))
+
+
+def _private_wheel_entries(dist, relative):
+    """Select from a freshly read RECORD with original parser/error semantics."""
+    global _PRIVATE_WHEEL_RECORD
+    if type(dist) is not metadata.PathDistribution or set(vars(dist)) != {"_path"}:
+        return [entry for entry in dist.files or () if str(entry) == relative]
+    text = dist.read_text("RECORD")
+    if not text:
+        # Preserve original missing/empty RECORD and egg-info fallback behavior.
+        return [entry for entry in dist.files or () if str(entry) == relative]
+    parser = _record_parser_identity(dist)
+    saved = _PRIVATE_WHEEL_RECORD
+    if saved is not None and saved[0] == text and saved[2] == parser:
+        records = saved[1]
+    else:
+        original = dist.files or ()
+        records = tuple(_record_fields(entry) for entry in original)
+        # Authenticate the pure parse against the original public files parser
+        # before reusing it. Concurrent changes/unknown parsing stay uncached.
+        try:
+            parsed = tuple(_record_csv_fields(*row) for row in csv.reader(text.splitlines()))
+        except (TypeError, ValueError, csv.Error):
+            return [entry for entry in original if str(entry) == relative]
+        if parsed == records and parser == _record_parser_identity(dist):
+            _PRIVATE_WHEEL_RECORD = (text, parsed, parser)
+        else:
+            return [entry for entry in original if str(entry) == relative]
+    entries = []
+    for name, mode, value, size in records:
+        if name != relative:
+            continue
+        # Fresh public objects always refer to this call's actual distribution.
+        entry = metadata.PackagePath(name)
+        entry.hash = metadata.FileHash(mode + "=" + value) if mode is not None else None
+        entry.size = size
+        entry.dist = dist
+        entries.append(entry)
+    return entries
 
 
 def _private_wheel_getter():
@@ -34,14 +150,13 @@ def _private_wheel_source(name, relative, digest):
     from .runtime import FRAMEWORK_VERSION
     roots = {Path(sysconfig.get_path(name)).resolve(strict=True)
              for name in ("purelib", "platlib")}
-    matches = [dist for dist in metadata.distributions(path=sorted(map(str, roots)))
-               if dist.metadata.get("Name", "").lower().replace("_", "-") == name]
+    matches = _private_installed_distributions(roots, name)
     if len(matches) != 1:
         raise RuntimeError("NPU private doctor requires one installed compat wheel")
     dist = matches[0]
     if dist.version != FRAMEWORK_VERSION or not dist.read_text("WHEEL"):
         raise RuntimeError("NPU private doctor requires the pinned compat wheel")
-    entries = [entry for entry in dist.files or () if str(entry) == relative]
+    entries = _private_wheel_entries(dist, relative)
     expected = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode().rstrip("=")
     if (len(entries) != 1 or entries[0].hash is None
             or entries[0].hash.mode != "sha256" or entries[0].hash.value != expected):

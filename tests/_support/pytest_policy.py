@@ -15,6 +15,8 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_batch_entry.py',
+    'tests/test_acl_api_server.py',
     'tests/test_async_shutdown.py',
     'tests/test_acl_vocab_load.py',
     'tests/test_acl_jina_contract.py',
@@ -46,6 +48,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_pooling_retirement.py',
     'tests/test_acl_platform.py',
     'tests/test_acl_doctor.py',
+    'tests/test_acl_metadata_parse_cache.py',
     'tests/test_acl_model_memory.py',
     'tests/test_acl_host_storage.py',
     'tests/test_acl_greedy.py',

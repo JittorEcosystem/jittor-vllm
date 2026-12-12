@@ -83,6 +83,10 @@ ACL 单卡未量化词表加载会先按原始 loader 的分片范围组合有�
 
 原公开 Tensorizer 序列化的附属文件阶段可显式选择 `JITTOR_VLLM_CPU_TENSORIZER_METADATA_ONLY=1`。它仅在上述 CPU 因果 profile 下复用固定模型 revision 的现有 metadata-only HTTP 策略；须在导入 HF SDK 前调用 `acl_tensorizer_metadata.launch_environment(original_serialize=True)`，并用 `metadata_requests(original_serialize=True)` 包围原始序列化入口。只允许已审查元数据 GET/HEAD，模型和附属文件正文仍须来自真实本地缓存，外部正文下载被拒绝。
 
+## 原始演示 API Server
+
+`jittor-vllm-acl example <原examples/applications/api_server/server.py> -- --model <已验证OPT归档> --load-format tensorizer --dtype bfloat16` 选择独立、精确源码限定的 AsyncMP 服务路径。它保留官方 server/client、`AsyncLLMEngine.from_engine_args`、原始 `/generate` 及逐行 JSON 流协议，不替换为 OpenAI API。HTTP 绑定前通过原客户端核验真实 Worker；保留原 launcher 的配置 timeout/drain，并在握手或 HTTP 异常及正常返回后清理原客户端。构造期失败保留原上游清理。Host 准入不能代替真实设备、原客户端两种模式和完整收尾验收。
+
 ## 显式 HTTP 输出任务收尾
 
 显式 ACL HTTP 或上述 CPU Jina/因果开发 profile（`spawn`）在公开 after-import 事务中安装固定版本 `AsyncLLM.shutdown` 的受限包装。它保留完整原始 shutdown：manager 完成原 timeout/drain 后，在 BackgroundResources 关闭 transport 前，通过原 loop 调度函数检查真实 OutputProcessor 的未完成请求数。仅在消费 loop 上确认零 pending 时才调用原线程安全取消函数；若最后响应仍排队，则保留原处理和原错误。跨线程仅提交回调，不同步等待事件循环；同 loop 直接执行。普通 CUDA/default 不安装。
@@ -97,3 +101,11 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL 来源元数据解析
+
+私有来源检查仍在每次调用完整发现发行包、读取 METADATA/RECORD 并核对版本、WHEEL、目标 RECORD 条目、源码 SHA/size、路径所有权及实时对象。仅复用完整新读文本相同的 Name/RECORD 解析结果；未知发行类型回原公开解析器，RECORD 解析器或 CSV 配置变化使解析缓存失效。Name 缓存只保留当前成功枚举的输入，RECORD 只保留最近一个输入；不缓存来源验收结果，也不省略 Core 当前性检查。
+
+## 原始run-batch入口
+
+公开ACL入口接受原始`run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer`命令，并将完整参数交给未修改的vLLM CLI及batch runner。该接入复用现有受保护AsyncMP Worker握手、正式模型加载/warmup及原始context清理；不替换JSONL处理、请求参数、custom_id、输出或错误语义。模型准入仍限定已认证的OPT Tensorizer profile；原Llama示例、其他架构及远程/S3变体需要独立资产和完整验收，命令准入不表示这些功能通过。Host检查不加载Core、不执行推理。
