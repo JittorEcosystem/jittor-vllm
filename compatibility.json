@@ -427,6 +427,21 @@
           "vllm/entrypoints/launchers/run_batch.py": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_v1_grammar.py",
+      "constants": {
+        "TARGET": "vllm.v1.structured_output.utils",
+        "SOURCES": {
+          "vllm/v1/structured_output/utils.py": "74d93c112ced568ae6234db904e6ae3e9bf46b2be6454a86bdbb919b0efc8976",
+          "vllm/v1/worker/gpu_model_runner.py": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
+        },
+        "XGRAMMAR_VERSION": "0.2.8",
+        "XGRAMMAR_SOURCES": {
+          "xgrammar/matcher.py": "02fe4d9507c7feb3c7498306d47be52751a332fb7499c375483768898eb46f01",
+          "xgrammar/kernels/apply_token_bitmask_inplace_torch.py": "91a1e3b5d1593daf34bddde54ac906d4d27ffad5231416e4ac22a66c36f79e00"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
@@ -586,5 +601,15 @@
     "shutdown": "original serve_http configured signal timeout/drain plus exception-safe original client cleanup",
     "NPU_validated": false,
     "Support18_PASS": false
+  },
+  "experimental_acl_v1_grammar": {
+    "Framework": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "profile": "existing explicit ACL basic V1, private Generator excluded",
+    "scope": "owned V1 request/mask alignment and exact low32-bit mask composition; no global xgrammar/backend/device changes",
+    "Host_validation": "Historical68NativeCPU checks retained; unified Jittor CPU staging integration requires its own verification; ACL execution remains NOT_RUN",
+    "NPU_acceptance": false,
+    "Core_changes": false,
+    "historical_source_candidate": "18941490066651846ca4aa7c5369344ef6b8b740",
+    "historical_Host_validation_Framework": "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
   }
 }

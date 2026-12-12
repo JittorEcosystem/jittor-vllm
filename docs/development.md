@@ -111,3 +111,9 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## 原始run-batch入口
 
 公开ACL入口接受原始`run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer`命令，并将完整参数交给未修改的vLLM CLI及batch runner。该接入复用现有受保护AsyncMP Worker握手、正式模型加载/warmup及原始context清理；不替换JSONL处理、请求参数、custom_id、输出或错误语义。模型准入仍限定已认证的OPT Tensorizer profile；原Llama示例、其他架构及远程/S3变体需要独立资产和完整验收，命令准入不表示这些功能通过。Host检查不加载Core、不执行推理。
+
+## 显式 ACL V1 grammar 掩码
+
+现有 ACL basic、V1 且非 private Generator profile 对固定 vLLM 及 xgrammar 源码安装事务所有的 grammar provider。保留原始请求排序、speculative 行偏移、CPU 元数据暂存及异步设备拷贝；实际 logits 和掩码必须通过真实 ACL 驻留与前端所有权检查。仅将 signed int32 低 32 位解码实现为 int64 正整数位权与 BitwiseAnd，不修改设备名称或全局 xgrammar backend。
+
+Native CPU 原 kernel 对照是数学及 Host 来源验证，不能代替 ACL 或 Support 整组验收。当前候选未取得 NPU 证据，不更改历史 PASS、FAIL 或 Support 计数。
