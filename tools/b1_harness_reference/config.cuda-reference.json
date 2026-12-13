@@ -1,0 +1,54 @@
+{
+  "schema": "b1-harness-config-v1",
+  "state_dir": "./state",
+  "inventory": "./inventory.csv",
+  "historical_matrix": "./historical_matrix.csv",
+  "adapter_worktree": "./adapter_worktree",
+  "exact_source_identity": {
+    "adapter_head": "REPLACE_WITH_VERIFIED_ADAPTER_SHA",
+    "framework_pin": "REPLACE_WITH_VERIFIED_FRAMEWORK_SHA",
+    "upstream_commit": "REPLACE_WITH_PINNED_UPSTREAM_SHA",
+    "source_sha256_by_path": {}
+  },
+  "execution_backend": "./execution_backend_cached.py",
+  "execution_backend_sha256": "01091b106f4918bbb62193ae11867e5e8954098e3d5f78de25bdc87aa24a2602",
+  "backend_receipt_contract": "b1-batch-role-receipt-v1_EXACT_DCB6_VENV_PATH_REPAIR",
+  "resource_policy": {
+    "gpu_uuid": "REPLACE_WITH_ADMITTED_CUDA_UUID",
+    "coordination_lock": "./coordination.lock",
+    "max_own_MiB": 4096,
+    "min_free_MiB": 2048,
+    "max_seconds": 900,
+    "residual_grace_seconds": 10,
+    "unknown_persist_samples": 2,
+    "profile": "EXISTING_B1_V8_GUARD_SMALL_UNIT_ACCEPTANCE_ONLY"
+  },
+  "initial_batch_size": 20,
+  "max_batch_size": 200,
+  "batch_size_ladder": [
+    20,
+    50,
+    100,
+    200
+  ],
+  "eligibility": {},
+  "backend_config": {
+    "runner_path": "./run_upstream_batch_tests_timed.py",
+    "runner_sha256": "REPLACE_WITH_VERIFIED_RUNNER_SHA256",
+    "runner_source_path": "./adapter_worktree/tools/run_upstream_tests.py",
+    "runner_source_sha256": "REPLACE_WITH_VERIFIED_ORIGINAL_RUNNER_SHA256",
+    "owner_guard_path": "./device_owner_guard.py",
+    "owner_guard_sha256": "REPLACE_WITH_VERIFIED_OWNER_GUARD_SHA256",
+    "python_by_role": {
+      "native": "./native_venv/bin/python",
+      "jittor": "./jittor_venv/bin/python"
+    },
+    "environment_by_role": {
+      "native": {},
+      "jittor": {}
+    }
+  },
+  "inventory_refill_policy": "./policy.json",
+  "inventory_refill_idle_seconds": 30,
+  "target_batch_seconds": 600
+}
