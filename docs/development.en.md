@@ -339,9 +339,16 @@ Request bounds and block-table addresses use int64 arithmetic, with midpoint `lo
 
 The private `_C.rms_norm` additionally accepts dense FP16/BF16 inputs with 5120/7168 hidden elements and fewer than 256 rows, using the existing CUDA reduction and original output `copy_` path. These shapes have 640/896 contributing vector lanes; the local launch uses the complete 1024-thread CUB block, with idle lanes contributing zero and performing no out-of-range loads. Existing 256/1024-thread cases, fused residuals, Batch Invariance and other unvalidated widths keep their original paths. This is a local vLLM private-op implementation, not a change to Framework reductions, official tolerances or Tensor semantics. Performance has not been evaluated.
 
-## Small FP32 grouped MoE routing
+## Grouped MoE routing on CUDA
 
-The private `_moe_C.grouped_topk` binding accepts contiguous CUDA FP32 scores and FP32 bias only for `(groups,experts)=(8,16)/(4,32)/(8,64)`, at most four selected groups and eight TopK experts. SF0 consumes caller-computed probabilities; SF1 computes Native sigmoid in the kernel. Bias changes top-two group selection and expert ordering, while output weights use unbiased scores. Fresh FP32 weights and int32 indices preserve input storage, offsets and aliases. No generic Tensor or Framework change is made. Inputs and bias must be finite; probability inputs must lie in [0,1]. Validation adds host synchronization; throughput is unmeasured. Low precision, other layouts and large-group paths are explicitly rejected. Historical BF16 compiled/eager reference failures remain independent; this does not establish full MoE support.
+The private `_moe_C.grouped_topk` operator runs inference only. The score matrix `[tokens, E]` and bias vector `[E]` must be contiguous, contain finite values and reside on the same CUDA device. E is the total number of experts and K is the number selected per token.
+
+- **Single group** requires `n_group = topk_group = 1`, `1 <= E <= 1024` and `1 <= K <= min(16, E)`. Scores and bias can independently use FP16, BF16 or FP32. The kernel converts both to FP32 and ranks experts by descending biased score. Lower expert indices win ties.
+- **Multiple groups** still require FP32 scores and FP32 bias. The allowed `(n_group, E)` pairs are `(8, 16)`, `(4, 32)` and `(8, 64)`. The sum of the two highest biased scores in each group determines its rank. Select one to four groups and one to eight experts, subject to the total number of experts in the selected groups.
+
+With `scoring_func=0`, the caller supplies probabilities in [0, 1] computed at the input precision. With `scoring_func=1`, the kernel applies sigmoid to raw scores. Bias affects selection only. The operator computes weights from unbiased scores and returns fresh FP32 weights and int32 indices, preserving input storage, offsets and aliases. Input validation synchronizes with the host. Throughput has not been measured.
+
+Both historical BF16 multigroup reference failures (compiled and eager) remain FAIL. Single-group validation does not cover those paths or a full MoE model.
 
 
 Before external CUDA SwiGLU-OAI stores, public `jt.sync_all(True)` completes pending readers of caller output after all argument checks. Legal empty output still launches no kernel. Kernel arithmetic, rounding, output pointers and aliases stay unchanged. This process-wide barrier may add latency; model performance, graph and training equivalence are not claimed.
