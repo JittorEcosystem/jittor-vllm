@@ -1,4 +1,4 @@
-"""FP32 CUDA binding for the pinned small grouped MoE router."""
+"""CUDA binding for the pinned single-group and small grouped MoE routers."""
 import math
 from importlib import import_module
 
@@ -22,7 +22,8 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
     SF0 receives probabilities, not logits: the pinned Python caller already
     applies softmax in the input dtype. The finite bounded domain prevents
     overflow in the Native small-kernel selection and normalization arithmetic.
-    Single-group, low-precision and generic large-group paths are not covered.
+    Single-group routing promotes input and bias independently to FP32 in
+    the kernel. Small multigroup routing requires both inputs in FP32.
     """
     if any(type(v) is not int for v in (n_group, topk_group, topk, scoring_func)):
         raise TypeError('grouped_topk group/topk/scoring metadata must be integers')
@@ -41,8 +42,10 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
         raise ValueError('grouped_topk tensors must share a CUDA device')
     if any(getattr(t, 'requires_grad', False) for t in tensors):
         raise NotImplementedError('grouped_topk is inference only')
-    if any(str(t.dtype).removeprefix('torch.') not in ('float32',) for t in tensors):
-        raise NotImplementedError('grouped_topk requires FP32 scores and bias; low precision is not validated')
+    single = n_group == 1 and topk_group == 1
+    allowed = ('float32', 'float16', 'bfloat16') if single else ('float32',)
+    if any(str(t.dtype).removeprefix('torch.') not in allowed for t in tensors):
+        raise NotImplementedError(f'grouped_topk requires scores and bias in {allowed}')
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('grouped_topk requires contiguous tensors')
     if len(scores.shape) != 2:
@@ -50,9 +53,12 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
     rows, experts = (int(n) for n in scores.shape)
     if tuple(bias.shape) != (experts,):
         raise ValueError('grouped_topk bias must be an expert vector')
-    if (n_group, experts) not in ((8, 16), (4, 32), (8, 64)):
+    if single:
+        if not 1 <= experts <= 1024 or not 1 <= topk <= min(experts, 16):
+            raise NotImplementedError('single-group routing requires 1..1024 experts and topk 1..min(16,experts)')
+    elif (n_group, experts) not in ((8, 16), (4, 32), (8, 64)):
         raise NotImplementedError('grouped_topk supports (groups,experts)=(8,16), (4,32) or (8,64)')
-    if not 1 <= topk_group <= min(n_group, 4) or not 1 <= topk <= min(8, topk_group * (experts // n_group)):
+    elif not 1 <= topk_group <= min(n_group, 4) or not 1 <= topk <= min(8, topk_group * (experts // n_group)):
         raise NotImplementedError('grouped_topk requires topk_group 1..4 and topk 1..min(8,selected capacity)')
     if rows * experts > 2147483647:
         raise ValueError('grouped_topk exceeds int32 indexing capacity')

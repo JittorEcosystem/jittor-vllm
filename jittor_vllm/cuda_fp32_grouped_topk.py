@@ -9,7 +9,7 @@
 # WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
 # See the License for the specific language governing permissions and
 # limitations under the License.
-"""Triton implementation of pinned Native small grouped routing semantics.
+"""Triton implementation of pinned Native grouped routing semantics.
 
 Reference vLLM 98dff2a81d747d1dba01a47f939f48c3526d4206:
  csrc/libtorch_stable/moe/grouped_topk_kernels.cu SHA256
@@ -17,14 +17,20 @@ Reference vLLM 98dff2a81d747d1dba01a47f939f48c3526d4206:
  csrc/libtorch_stable/moe/moeTopKFuncs.cuh SHA256
  b79785b6663ce7d23847675513398138a8ce972b1320701447b09d5ac1be5669
 Upstream derives from NVIDIA TensorRT-LLM v1.3.0rc2 noAuxTcKernels.cu.
-This implementation covers only finite, bounded FP32 routing with (groups,experts)=(8,16)/(4,32)/(8,64).
-CUB's float bit ordering distinguishes signed zeros; bias only affects choice.
+Inputs are finite and bounded. Single-group routing canonicalizes signed
+zeros for selection. Small multigroup routing preserves CUB bit ordering.
 """
 from vllm.triton_utils import tl, triton
 from triton.language.extra.cuda import libdevice
 
 
 def launch(scores, bias, weights, indices, groups, topk_group, topk, renormalize, scaling, scoring):
+    if groups == 1:
+        experts = int(scores.shape[1])
+        _route_single[(int(scores.shape[0]),)](
+            scores, bias, weights, indices, E=experts, BLOCK=triton.next_power_of_2(experts),
+            K=topk, RENORM=renormalize, SCALE=scaling, SIGMOID=scoring == 1, num_warps=4)
+        return
     _route[(int(scores.shape[0]),)](
         scores, bias, weights, indices, E=int(scores.shape[1]), G=groups,
         TG=topk_group, K=topk, RENORM=renormalize, SCALE=scaling,
@@ -86,4 +92,36 @@ def _route(X, B, W, I, E: tl.constexpr, G: tl.constexpr, TG: tl.constexpr, K: tl
         denominator = tl.sum(chosen, 0).to(tl.float64) + tl.full((), 1e-20, tl.float64)
         result = (result.to(tl.float64) / denominator).to(tl.float32)
     tl.store(W + row * K + rank, result, rank < K)
+    tl.store(I + row * K + rank, ids, rank < K)
+
+
+@triton.jit
+def _route_single(X, B, W, I, E: tl.constexpr, BLOCK: tl.constexpr, K: tl.constexpr,
+                  RENORM: tl.constexpr, SCALE: tl.constexpr, SIGMOID: tl.constexpr):
+    row = tl.program_id(0).to(tl.int64)
+    e = tl.arange(0, BLOCK)
+    score = tl.load(X + row * E + e, e < E, other=0.).to(tl.float32)
+    if SIGMOID:
+        score = 0.5 * libdevice.tanh(0.5 * score) + 0.5
+    choice = score + tl.load(B + e, e < E, other=0.).to(tl.float32)
+    # Native preprocess_score canonicalizes signed zero only for selection.
+    # Every real key has a positive low word, so zero excludes padding.
+    choice = tl.where(choice == 0., 0., choice)
+    keys = tl.where(e < E, _key(choice, e), 0)
+    rank = tl.arange(0, 32)
+    chosen = tl.full((32,), 0., tl.float32)
+    ids = tl.full((32,), 0, tl.int32)
+    for r in range(K):
+        best = tl.max(keys, 0)
+        winner = (65535 - (best & 0xffff)).to(tl.int32)
+        bits = tl.sum(tl.where(e == winner, score.to(tl.uint32, bitcast=True), 0), 0)
+        chosen = tl.where(rank == r, bits.to(tl.float32, bitcast=True), chosen)
+        ids = tl.where(rank == r, winner, ids)
+        keys = tl.where(e == winner, 0, keys)
+
+    # Native single_group_topk::write_outputs scales after FP32 reduction.
+    scale = tl.full((), SCALE, tl.float32)
+    if RENORM:
+        scale = tl.div_rn(scale, tl.sum(chosen, 0) + 1e-20)
+    tl.store(W + row * K + rank, chosen * scale, rank < K)
     tl.store(I + row * K + rank, ids, rank < K)
