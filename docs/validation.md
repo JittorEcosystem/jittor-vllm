@@ -1821,7 +1821,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`6b0e301`](https://github.com/JittorEcosystem/jittor-vllm/commit/6b0e301aa0a2593a9a4c8f6572c6986197533d03)
+- vLLM 集成: [`9a6c5fa`](https://github.com/JittorEcosystem/jittor-vllm/commit/9a6c5fa710e424ba324d28cd64b4748785d7bb04)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -20226,6 +20226,96 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 
 离散输出：{"actual_original_Token_positions_exact": true, "all292parameter97buffer_initial_and_final_hashes_exact": true, "dimensions": 32, "original_inputs": 1}
 非有限值：{"Jittor": {"nan": 0, "neginf": 0, "posinf": 0}, "Native": {"nan": 0, "neginf": 0, "posinf": 0}, "masks_exact": true}
+
+
+<a id="execution-router-9a6c5fa-public-fp32-native"></a>
+
+### PyTorch：router 9a6c5fa public fp32 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private CUDA test of non-Hash routing under a float32 configuration. No model or attention execution.
+
+
+<a id="execution-router-9a6c5fa-public-fp32-jittor"></a>
+
+### Jittor：router 9a6c5fa public fp32 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private CUDA test of non-Hash routing under a float32 configuration. No model or attention execution.
+
+
+<a id="execution-router-9a6c5fa-public-fp16-native"></a>
+
+### PyTorch：router 9a6c5fa public fp16 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private CUDA test of non-Hash routing under a float16 configuration. No model or attention execution.
+
+
+<a id="execution-router-9a6c5fa-public-fp16-jittor"></a>
+
+### Jittor：router 9a6c5fa public fp16 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private CUDA test of non-Hash routing under a float16 configuration. No model or attention execution.
+
+
+<a id="execution-router-9a6c5fa-public-bf16-native"></a>
+
+### PyTorch：router 9a6c5fa public bf16 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private CUDA test of non-Hash routing under a bfloat16 configuration. No model or attention execution.
+
+
+<a id="execution-router-9a6c5fa-public-bf16-jittor"></a>
+
+### Jittor：router 9a6c5fa public bf16 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private CUDA test of non-Hash routing under a bfloat16 configuration. No model or attention execution.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
