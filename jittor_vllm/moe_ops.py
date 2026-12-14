@@ -5,6 +5,7 @@ import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
 from .moe_permute import OPERATORS as _PERMUTE_OPERATORS
+from .marlin_moe import SCHEMA as _MARLIN_MOE_SCHEMA, moe_wna16_marlin_gemm
 from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
 from .fp32_grouped_topk import SCHEMA as GROUPED_TOPK_SCHEMA, grouped_topk
 from .lora_moe_ops import SCHEMA as LORA_ALIGN_SCHEMA, moe_lora_align_block_size
@@ -259,7 +260,8 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
 
 
 def register(torch_module):
-    operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
+    operators = (('moe_wna16_marlin_gemm', _MARLIN_MOE_SCHEMA, moe_wna16_marlin_gemm),
+                 ('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_lora_align_block_size', LORA_ALIGN_SCHEMA, moe_lora_align_block_size),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),

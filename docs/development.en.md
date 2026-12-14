@@ -405,3 +405,10 @@ For CUDA services, the pinned `vllm.utils.serial_utils.tensor2binary` encodes E4
 Installation checks the pinned vLLM module/function source, signature and active Jittor namespace, using public registration transactions and rollback. Before FP8 encoding, one physical Native Torch reference distribution is located read-only at that vLLM distribution root. METADATA version `2.13.0`, actual `version.py` build `2.13.0+cu130`, RECORD and both original FP8 header hashes are checked separately without importing Native Torch. Missing, multiple, foreign or changed references are rejected; sysconfig and shared packages are unchanged. This CUDA selection does not enable PR #230's separate CPU/ACL service profiles.
 
 Host byte comparisons on the same input establish CPU wire representation only. Original complete clients, model vectors, lifecycle and real CUDA service acceptance are recorded separately; this does not declare Support11 or Framework FP8 computation support.
+
+
+## GPTQ Marlin weights and expert computation
+
+The private CUDA `_C.gptq_marlin_repack` directly repacks 4/8-bit int32 weights in the Native 16x64 tile and warp/lane order. It accepts contiguous same-device weights, an empty int32 permutation and non-8-bit activations. It never creates dequantized floating-point weights. Output storage is fresh; inputs and existing readers are retained.
+
+The private `_moe_C.moe_wna16_marlin_gemm` uses the pinned vLLM CUDA TensorCore template for FP16 x U4B8, retaining FP32 reduction, real split-K barriers and caller output storage. Its scope is SM80+, full K, per-channel or group32 scales, M blocks16/32, K divisible by64, N divisible by128, non-atomic reduction, no extra bias/zero-point/act-order and complete local routing. Compact routing/lock metadata is checked before writes and existing output readers finish first; workspace is never artificially reset. Sources, licenses and kernel identity ship in the wheel without relying on Native Torch binaries. Training, graph capture, other quantization modes and model throughput are not claimed; local operator acceptance is not full Support or model acceptance.

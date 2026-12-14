@@ -12,3 +12,5 @@ recursive-include .github *.yml
 
 graft upstream
 recursive-include support *.json *.md
+
+recursive-include jittor_vllm/csrc/marlin *.h *.hpp *.cuh LICENSE
