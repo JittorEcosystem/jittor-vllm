@@ -163,7 +163,12 @@
           "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
           "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
         },
-        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
+        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3",
+        "META_FRAMEWORK_SOURCES": {
+          "distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03"
+        }
       }
     },
     {
@@ -399,7 +404,10 @@
           "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e",
           "jittor/backends/acl/kernels/install.py": "77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644",
           "jittor/backends/acl/kernels/neural.py": "d905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f",
-          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
+          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82",
+          "jittor/distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "jittor/distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "jittor/compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03"
         }
       }
     }

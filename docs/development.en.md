@@ -119,3 +119,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL singleton source binding
+
+The exact Meta/inference cohort uses its actual native ProcessGroup, Store and canonical compat distributed source digests. Historical and independent Generator profiles keep their separate contracts. Public installation preflight checks these three genuine distribution files before Worker initialization. Source paths, distribution metadata, CodeType, defaults and ownership checks remain required. Host source validation does not establish NPU or complete workflow acceptance.

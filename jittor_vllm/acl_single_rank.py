@@ -24,6 +24,13 @@ FRAMEWORK_SOURCES = {
     "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
     "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d",
 }
+# The reviewed Meta/inference cohort has its own public distributed owners.
+# Legacy and private-Generator profiles below retain their original contracts.
+META_FRAMEWORK_SOURCES = {
+    "distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+    "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+    "compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03",
+}
 PRIVATE_DISTRIBUTED_SHA256 = "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
 _owned = None
 _MARKER = "_jittor_acl_single_rank_init"
@@ -34,6 +41,9 @@ def _selected():
 
 
 def _framework_sources():
+    from .acl_scope import meta_profile_selected
+    if meta_profile_selected():
+        return dict(META_FRAMEWORK_SOURCES)
     from .acl_private_generator import selected
     sources = dict(FRAMEWORK_SOURCES)
     if selected():

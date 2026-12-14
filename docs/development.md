@@ -97,3 +97,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
   --compat-source /path/to/installed/jittor/compat \
   --output /path/to/private/evidence
 ```
+
+## ACL 单 rank 来源绑定
+
+精确 Meta/推理候选使用其实际原生 ProcessGroup、Store 和 canonical compat distributed 源码指纹；历史与独立 Generator 候选保留各自合同。公开安装预检同时校验这三个真实发行文件，避免仅在 Worker 初始化时发现过期指纹。来源路径、发行元数据、CodeType、默认参数及所有权检查保持不变；Host 来源验证不代表 NPU 或完整工作流通过。

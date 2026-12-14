@@ -12,7 +12,10 @@ LOCAL_SOURCE_ARCHIVE_SHA = '30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055
 LOCAL_WHEELS = {'jittor': 'e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582',
  'jittor-compat': '1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
-META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
+META_SOURCE_SHA256 = {'jittor/distributed/process_group.py': '3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3',
+ 'jittor/distributed/store.py': '9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3',
+ 'jittor/compat/torch/installers/distributed.py': '02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03',
+ 'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
  'jittor/_core/module.py': '61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd',
  'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
  'jittor/compat/torch/frontend.py': '8131b5e7311cc1b7af0b04a1b4771c508bde6a67ecf0a1e3b78c179239b6f463',
