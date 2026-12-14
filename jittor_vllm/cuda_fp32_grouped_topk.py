@@ -26,10 +26,14 @@ from triton.language.extra.cuda import libdevice
 
 def launch(scores, bias, weights, indices, groups, topk_group, topk, renormalize, scaling, scoring):
     if groups == 1:
-        experts = int(scores.shape[1])
-        _route_single[(int(scores.shape[0]),)](
+        rows, experts = map(int, scores.shape)
+        # With K <= 16 both Native scoring modes use tuned block tiers above
+        # 768 experts. Smaller tiers switch to block for short batches at E >= 256.
+        warp = experts <= 768 and (experts < 256 or rows > 1024)
+        _route_single[(rows,)](
             scores, bias, weights, indices, E=experts, BLOCK=triton.next_power_of_2(experts),
-            K=topk, RENORM=renormalize, SCALE=scaling, SIGMOID=scoring == 1, num_warps=4)
+            K=topk, RENORM=renormalize, SCALE=scaling, SIGMOID=scoring == 1,
+            WARP=warp, num_warps=4)
         return
     _route[(int(scores.shape[0]),)](
         scores, bias, weights, indices, E=int(scores.shape[1]), G=groups,
@@ -97,16 +101,22 @@ def _route(X, B, W, I, E: tl.constexpr, G: tl.constexpr, TG: tl.constexpr, K: tl
 
 @triton.jit
 def _route_single(X, B, W, I, E: tl.constexpr, BLOCK: tl.constexpr, K: tl.constexpr,
-                  RENORM: tl.constexpr, SCALE: tl.constexpr, SIGMOID: tl.constexpr):
+                  RENORM: tl.constexpr, SCALE: tl.constexpr, SIGMOID: tl.constexpr,
+                  WARP: tl.constexpr):
     row = tl.program_id(0).to(tl.int64)
     e = tl.arange(0, BLOCK)
     score = tl.load(X + row * E + e, e < E, other=0.).to(tl.float32)
     if SIGMOID:
         score = 0.5 * libdevice.tanh(0.5 * score) + 0.5
-    choice = score + tl.load(B + e, e < E, other=0.).to(tl.float32)
+    bias = tl.load(B + e, e < E, other=0.).to(tl.float32)
+    choice = score + bias
     # Native preprocess_score canonicalizes signed zero only for selection.
     # Every real key has a positive low word, so zero excludes padding.
     choice = tl.where(choice == 0., 0., choice)
+    if WARP:
+        # Native warp routing subtracts bias from the rounded FP32 selection
+        # score. Only the block kernel retains a separate unbiased score.
+        score = choice - bias
     keys = tl.where(e < E, _key(choice, e), 0)
     rank = tl.arange(0, 32)
     chosen = tl.full((32,), 0., tl.float32)

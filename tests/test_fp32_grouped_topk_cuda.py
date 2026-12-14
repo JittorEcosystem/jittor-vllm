@@ -227,3 +227,38 @@ def test_single_group_selection_canonicalizes_negative_zero():
         torch.tensor(bias, device='cuda'), 0)
     np.testing.assert_array_equal(ids.cpu().numpy(), np.arange(16)[None])
     np.testing.assert_array_equal(array(weights).view(np.uint32), scores[:, :16].view(np.uint32))
+
+
+@pytest.mark.parametrize('renorm', [False, True])
+@pytest.mark.parametrize('rows,experts,k,dtype,bias_dtype,sf,bias_value,warp', [
+    (1, 1, 1, torch.float32, torch.float32, 0, 1e30, True),
+    (2, 255, 8, torch.float16, torch.bfloat16, 1, -1e30, True),
+    (1024, 256, 16, torch.bfloat16, torch.float32, 0, 1e30, False),
+    (1025, 256, 16, torch.bfloat16, torch.float32, 0, 1e30, True),
+    (1025, 768, 16, torch.float32, torch.float32, 1, -1e30, True),
+    (1025, 769, 16, torch.float32, torch.float32, 1, -1e30, False),
+    (1025, 1024, 8, torch.float16, torch.float16, 0, 32768., False),
+    (1, 17, 8, torch.float16, torch.float16, 0, 32768., True),
+])
+def test_single_group_bias_rounding(rows, experts, k, dtype, bias_dtype, sf,
+                                    bias_value, warp, renorm):
+    # Every addition rounds to bias. Native therefore selects the lowest IDs
+    # and returns zero on the warp path, including after renormalization.
+    score = 0. if sf else (2. ** -10 if bias_dtype == torch.float16 else .25)
+    scores = torch.full((rows, experts), score, dtype=dtype, device='cuda')
+    bias = torch.full((experts,), bias_value, dtype=bias_dtype, device='cuda')
+    before = array(scores), array(bias)
+    ptrs = scores.data_ptr(), bias.data_ptr()
+    weights, ids = _custom_ops.grouped_topk(scores, 1, 1, k, renorm, 1., bias, sf)
+    assert weights.dtype == torch.float32 and ids.dtype == torch.int32
+    assert weights.is_cuda and ids.is_cuda
+    assert len({*ptrs, weights.data_ptr(), ids.data_ptr()}) == 4
+    expected = .5 if sf else score
+    if renorm:
+        expected = 1. / k
+    np.testing.assert_array_equal(ids.cpu().numpy(), np.broadcast_to(np.arange(k), (rows, k)))
+    np.testing.assert_allclose(array(weights), np.full((rows, k), 0. if warp else expected,
+                                                       dtype=np.float32), atol=2e-5, rtol=0)
+    assert (scores.data_ptr(), bias.data_ptr()) == ptrs
+    np.testing.assert_array_equal(array(scores), before[0])
+    np.testing.assert_array_equal(array(bias), before[1])

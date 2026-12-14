@@ -17,11 +17,11 @@ def _native_cuda():
 
 def grouped_topk(scores, n_group, topk_group, topk, renormalize,
                  routed_scaling_factor, bias, scoring_func):
-    """Return fresh FP32 weights/int32 IDs; bias only changes selection.
+    """Return fresh FP32 weights and int32 IDs with Native bias rounding.
 
     SF0 receives probabilities, not logits: the pinned Python caller already
     applies softmax in the input dtype. The finite bounded domain prevents
-    overflow in the Native small-kernel selection and normalization arithmetic.
+    overflow in the Native small-kernel selection arithmetic.
     Single-group routing promotes input and bias independently to FP32 in
     the kernel. Small multigroup routing requires both inputs in FP32.
     """
