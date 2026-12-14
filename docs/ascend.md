@@ -457,3 +457,9 @@ Host计时不能替代原始HTTP超时及真实推理验收。安装包核验包
 Tensor的既有存储。原生`assign`会重绑Var，不能满足`maybe_inplace`的指针合同。
 算术仍使用同一公开`jt.nn.fused_add_rms_norm`，不修改精度、权重或容差；非目标
 路径保持原逻辑。CPU别名对照不能代替官方ACL数值、mutation及原始指针断言验收。
+
+## ACL Attention状态合并
+
+显式ACL接入为固定vLLM的`_C.merge_attn_states`注册真实公开Jittor运算。输入与输出保持`[tokens,heads,head_size]`，LSE保持FP32的`[heads,tokens]`及自然对数单位；权重与合并在FP32计算后转换到原输出精度。保留输出存储及别名，不修改输入。前缀边界以外直接复制suffix及其原始LSE；两侧空状态沿用原C++接口的prefix值和负无穷LSE。支持FP32、FP16、BF16及逻辑strided视图，保持原head打包对齐约束。
+
+该接入复用严格ACL来源及当前用户设备合同；CPU/default不注册此新增算子。带`output_scale`的FP8输出在写入前明确拒绝；这不构成Triton provider、分块Attention或完整工作流支持声明。Host算术及注册回归不能代替原始官方ACL节点复验。

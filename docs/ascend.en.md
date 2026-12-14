@@ -567,3 +567,9 @@ contract. Arithmetic still uses the same public `jt.nn.fused_add_rms_norm`;
 precision, weights and tolerances are unchanged. Non-target behavior is retained.
 CPU alias controls do not replace original ACL numerical, mutation and pointer
 assertions.
+
+## ACL attention-state merge
+
+Explicit ACL integration registers the pinned vLLM `_C.merge_attn_states` through real public Jittor operations. Attention states retain `[tokens,heads,head_size]`; LSE retains FP32 `[heads,tokens]` and natural-log units. Weights and accumulation use FP32 before the final output cast. Destination storage and aliases are preserved, and inputs are unchanged. Positions beyond the prefix boundary copy suffix states and their raw LSE. When both sides are empty, the original C++ contract retains prefix values and negative-infinite LSE. FP32, FP16, BF16 and logical strided views retain native head-pack alignment requirements.
+
+The integration reuses strict ACL source and current-user-device checks. CPU/default mode does not register this additional operator. FP8 output with `output_scale` is explicitly rejected before writes. This does not establish Triton-provider, chunked-Attention or complete-workflow support. Host arithmetic and registration regression results do not replace original official ACL-node revalidation.

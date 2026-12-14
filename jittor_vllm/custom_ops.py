@@ -45,6 +45,22 @@ _OPERATORS = (
     ("weak_ref_tensor", "weak_ref_tensor(Tensor input) -> Tensor"),
 )
 
+# Only explicit ACL mode claims this additional executable operator.
+_ACL_OPERATORS = (("merge_attn_states",
+    "merge_attn_states(Tensor! output, Tensor!? output_lse, Tensor prefix_output, "
+    "Tensor prefix_lse, Tensor suffix_output, Tensor suffix_lse, "
+    "int!? prefill_tokens_with_context, Tensor? output_scale=None) -> ()"),)
+
+
+def _merge_attn_states(output, output_lse, prefix_output, prefix_lse,
+                       suffix_output, suffix_lse, prefill_tokens_with_context,
+                       output_scale=None):
+    from .acl_attention_merge import merge_attn_states
+    return merge_attn_states(output, output_lse, prefix_output, prefix_lse,
+                             suffix_output, suffix_lse,
+                             prefill_tokens_with_context, output_scale)
+
+
 # Asked once at start-up, before any quantised path is chosen. Stubbing the
 # extension as importable is what makes vLLM ask at all; answering no is what
 # keeps it on the path the operators above implement.
@@ -195,6 +211,7 @@ _IMPLEMENTATIONS = {
     "get_cuda_view_from_cpu_tensor": _get_cuda_view_from_cpu_tensor,
     "apply_repetition_penalties_": _apply_repetition_penalties_,
     "weak_ref_tensor": _weak_ref_tensor,
+    "merge_attn_states": _merge_attn_states,
 }
 
 
@@ -204,11 +221,13 @@ def register(torch_module):
     library = getattr(torch_module, "library", None)
     if library is None or not hasattr(library, "Library"):
         return ()
+    from .version_contract import acl_variant_selected
+    operators = _OPERATORS + (_ACL_OPERATORS if acl_variant_selected() else ())
     from jittor.compat.transaction import current_runtime_hook, TransactionConflict
     hook = current_runtime_hook()
     table = getattr(getattr(torch_module, "ops", None), "__dict__", {}).get("_namespaces")
     namespace_before_creation = table.get("_C") if isinstance(table, dict) else None
-    names = ([name for name, _ in _OPERATORS]
+    names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:
         # Outside an install transaction there is no ledger to roll back, and
@@ -248,7 +267,7 @@ def register(torch_module):
                         raise TransactionConflict("vLLM operator namespace changed externally")
                     del namespaces["_C"]
                 hook.record_undo(undo_namespace)
-            names = ([name for name, _ in _OPERATORS]
+            names = ([name for name, _ in operators]
                  + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
             if any(name in owned_ops for name in names):
                 raise TransactionConflict("vLLM cannot replace an existing _C operator")
@@ -275,7 +294,7 @@ def register(torch_module):
         finally:
             record_operator(name)
     registered = []
-    for name, schema in _OPERATORS:
+    for name, schema in operators:
         register_one(name, schema, _IMPLEMENTATIONS[name])
         registered.append(name)
     for probe in _CAPABILITY_PROBES:
