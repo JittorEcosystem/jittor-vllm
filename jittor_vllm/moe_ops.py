@@ -260,15 +260,15 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
 
 
 def register(torch_module):
-    operators = (('moe_wna16_marlin_gemm', _MARLIN_MOE_SCHEMA, moe_wna16_marlin_gemm),
-                 ('shuffle_rows', _SCHEMA, shuffle_rows),
+    operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_lora_align_block_size', LORA_ALIGN_SCHEMA, moe_lora_align_block_size),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
                  ('moe_sum', _SUM_SCHEMA, moe_sum),
                  ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax),
                  ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid),
-                 ('grouped_topk', GROUPED_TOPK_SCHEMA, grouped_topk)) + _PERMUTE_OPERATORS
+                 ('grouped_topk', GROUPED_TOPK_SCHEMA, grouped_topk)) + _PERMUTE_OPERATORS + (
+                 ('moe_wna16_marlin_gemm', _MARLIN_MOE_SCHEMA, moe_wna16_marlin_gemm),)
     namespaces = vars(torch_module.ops).get('_namespaces', {})
     namespace = namespaces.get('_moe_C')
     if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
