@@ -139,3 +139,5 @@ The public ACL entry accepts the original `run-batch -i INPUT -o OUTPUT --model 
 The existing ACL basic V1 profile, excluding private Generator, installs a transaction-owned grammar provider for pinned vLLM and xgrammar sources. It retains original request ordering, speculative row offsets, CPU metadata staging and asynchronous device copies. Actual logits and masks must pass real ACL residency and frontend ownership checks. Signed int32 low-32-bit decoding uses positive int64 bit powers and BitwiseAnd, without changing device names or global xgrammar backend selection.
 
 Comparison against the original Native CPU kernel qualifies math and Host source checks only. It does not replace ACL or complete Support acceptance. This candidate has no NPU evidence and changes no historical PASS, FAIL or Support counts.
+
+V1 compact-mask construction retains the original Host staging tensor and pin_memory argument. Jittor `.numpy()` returns a snapshot, so the assembled data is published through public `copy_(torch.from_numpy(array))` before the original H2D copy. It does not depend on NumPy/Tensor shared storage. Actual logits masking remains on its original device.

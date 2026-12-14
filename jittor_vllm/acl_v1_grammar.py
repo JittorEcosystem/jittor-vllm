@@ -135,6 +135,10 @@ def align_mask(torch, grammar_bitmask, structured_ids, req_ids, spec_tokens, row
                 array[logit_idx + i] = grammar_bitmask[cumulative_index + i]
                 out_indices.append(logit_idx + i)
         cumulative_index += 1 + count
+    # Native Torch.numpy aliases CPU storage, whereas Jittor's public numpy
+    # returns a snapshot. Publish the assembled Host metadata explicitly into
+    # the existing (possibly pinned) staging tensor before its H2D copy.
+    tensor.copy_(torch.from_numpy(array))
     return tensor, out_indices
 
 

@@ -117,3 +117,5 @@ python -I tools/check_async_shutdown_lifecycle.py \
 现有 ACL basic、V1 且非 private Generator profile 对固定 vLLM 及 xgrammar 源码安装事务所有的 grammar provider。保留原始请求排序、speculative 行偏移、CPU 元数据暂存及异步设备拷贝；实际 logits 和掩码必须通过真实 ACL 驻留与前端所有权检查。仅将 signed int32 低 32 位解码实现为 int64 正整数位权与 BitwiseAnd，不修改设备名称或全局 xgrammar backend。
 
 Native CPU 原 kernel 对照是数学及 Host 来源验证，不能代替 ACL 或 Support 整组验收。当前候选未取得 NPU 证据，不更改历史 PASS、FAIL 或 Support 计数。
+
+V1 compact mask构造保留原Host暂存Tensor和pin_memory参数。Jittor的`.numpy()`是快照，因此组装后通过公开`copy_(torch.from_numpy(array))`写回，再进行原H2D拷贝；这里不依赖NumPy与Tensor共享内存。正式logits掩码运算仍在其原设备执行。

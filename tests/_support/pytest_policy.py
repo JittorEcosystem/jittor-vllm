@@ -78,6 +78,7 @@ HOST_FILES = frozenset((
 
 RUNTIME_FILES = frozenset((
     'tests/test_acl_v1_grammar_native_cpu.py',
+    'tests/test_acl_v1_grammar_staging_runtime.py',
     'tests/test_acl_vocab_load_runtime.py',
     'tests/test_acl_sampler_runtime.py',
     'tests/test_acl_doctor_parameter_cpu.py',
