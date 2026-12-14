@@ -51,6 +51,7 @@ HOST_FILES = frozenset((
     'tests/test_acl_metadata_parse_cache.py',
     'tests/test_acl_model_memory.py',
     'tests/test_acl_host_storage.py',
+    'tests/test_acl_fused_storage.py',
     'tests/test_acl_greedy.py',
     'tests/test_acl_basic.py',
     'tests/test_acl_private_generator.py',

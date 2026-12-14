@@ -116,7 +116,20 @@ def _rms_norm(out, x, weight, epsilon):
         out.copy_(normalized)
 
 
+def _acl_fused_add_rms_norm(x, residual, weight, epsilon):
+    # The private vLLM operator mutates both existing allocations. Native
+    # assign() rebinds a Var; public copy_ keeps storage and observable aliases.
+    # Like _rms_norm, this inference custom op has no autograd formula.
+    with jt.no_grad():
+        normalised, carried = jt.nn.fused_add_rms_norm(x, residual, weight, epsilon)
+        x.copy_(normalised)
+        residual.copy_(carried)
+
+
 def _fused_add_rms_norm(x, residual, weight, epsilon):
+    from .version_contract import acl_variant_selected
+    if acl_variant_selected():
+        return _acl_fused_add_rms_norm(x, residual, weight, epsilon)
     normalised, carried = jt.nn.fused_add_rms_norm(x, residual, weight, epsilon)
     # Both are written back in place: vLLM reads the normalised activations
     # from `input` and hands `residual` on to the next layer.

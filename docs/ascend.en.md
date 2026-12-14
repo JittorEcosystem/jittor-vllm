@@ -557,3 +557,13 @@ Host timing does not replace original HTTP-timeout or real inference acceptance.
 Installation admission also checks the compiler source SHA. The compiler is part
 of Core generator identity and requires normal matching bootstrap qualification,
 never a manually edited old stamp.
+
+## In-place ACL Fused Add RMSNorm writeback
+
+The private vLLM operator on the explicit ACL path writes normalization and
+residual results through public `copy_`, retaining both destination allocations.
+Native `assign` rebinds a Var and does not satisfy the `maybe_inplace` pointer
+contract. Arithmetic still uses the same public `jt.nn.fused_add_rms_norm`;
+precision, weights and tolerances are unchanged. Non-target behavior is retained.
+CPU alias controls do not replace original ACL numerical, mutation and pointer
+assertions.

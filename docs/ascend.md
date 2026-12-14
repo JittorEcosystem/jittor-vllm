@@ -450,3 +450,10 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 逐次来源检查保留，ACL源码根使用最多四个Host线程并发遍历，不缓存成功身份或文件列表。
 Host计时不能替代原始HTTP超时及真实推理验收。安装包核验包含编译器源码SHA；
 编译器属于Core生成器身份，须使用正常bootstrap完成匹配核验，不手改旧stamp。
+
+## ACL Fused Add RMSNorm原地写回
+
+显式ACL路径的私有vLLM算子使用公开`copy_`写回归一化结果与residual，保留两个目标
+Tensor的既有存储。原生`assign`会重绑Var，不能满足`maybe_inplace`的指针合同。
+算术仍使用同一公开`jt.nn.fused_add_rms_norm`，不修改精度、权重或容差；非目标
+路径保持原逻辑。CPU别名对照不能代替官方ACL数值、mutation及原始指针断言验收。
