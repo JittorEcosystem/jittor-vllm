@@ -105,3 +105,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## ACL Pooling checkpoint 语义
 
 原始 Qwen3 配置声称绑定 embedding 时，真实 checkpoint 中冗余的 `lm_head.weight` 也会使上游设置 `word_embeddings_untied_by_checkpoint=True`。这不是使用输出 head 的请求。仅在 HF 与 text 配置均为 `tie_word_embeddings=False`、布尔标记准确且原有单卡非量化 Pooling 条件成立时，允许原始输出阶段退休；不修改配置，不强制绑定，不读取或计算已退休 head。所有模型/权重加载/绑定源码身份检查保留，新增元数据来源检查。Native CPU 原始函数回放仅验证 storage/参数注册/加载跳过及不再绑定语义，不代表完整 Engine 或 ACL 验收。
+
+## ACL 算术常量放置修复候选
+
+当前限定候选依赖 Framework `21dbcb6687ef125004f5419cb7901360cbcc1e18`。弱标量、NumPy/complex 常量及 CPU 零维张量迁移继承实际输入 frontend/backend/device；不将兼容层 `is_cuda` 直接转为原生 CUDA 请求。原生 CUDA 在 ACL 后端的拒绝保持不变。此更新只改 compat Python；独立安装路径仍会改变公开 Core 构建输入中的绝对路径，必须重新完成准确 source-current/Core 资格。旧 bcaf Core 不得仅凭 C++ 字节一致被声明为新路径匹配。Host 结构及 Native CPU oracle 不代表 Jittor/NPU 运行通过。

@@ -35,7 +35,7 @@ def validate_framework_source(matrix, project):
     repository = source.get('repository')
     # One reviewed unmerged RMS inference cohort; no arbitrary fork admission.
     rms_fork = (repository == 'https://github.com/chk0410/jittor'
-                and commit == 'bcafc8c508d2608ac03a1d7519400bbbc07f387d'
+                and commit == '21dbcb6687ef125004f5419cb7901360cbcc1e18'
                 and source.get('upstream_repository') == 'https://github.com/Jittor/jittor'
                 and source.get('upstream_merged') is False)
     if repository != 'https://github.com/Jittor/jittor' and not rms_fork:
@@ -148,7 +148,7 @@ def validate(root=ROOT):
     acl = matrix.get("acl_candidate", {})
     profile = acl.get("framework_profile", {})
     if (acl.get("api_device_type") != "cuda" or acl.get("physical_backend") != "acl"
-            or profile.get("kind") != ("pinned_inference_functionalization" if matrix["framework_source"]["commit"] == "bcafc8c508d2608ac03a1d7519400bbbc07f387d" else "unmodified_official_pin")
+            or profile.get("kind") != ("pinned_inference_functionalization" if matrix["framework_source"]["commit"] == "21dbcb6687ef125004f5419cb7901360cbcc1e18" else "unmodified_official_pin")
             or profile.get("commit") != matrix["framework_source"]["commit"]
             or profile.get("source_override_allowed") is not False
             or profile.get("companion_required") is not False

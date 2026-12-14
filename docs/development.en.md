@@ -127,3 +127,7 @@ The exact Meta/inference cohort uses its actual native ProcessGroup, Store and c
 ## ACL Pooling checkpoint semantics
 
 A redundant `lm_head.weight` in a real Qwen3 checkpoint makes upstream set `word_embeddings_untied_by_checkpoint=True` even when the configuration declares tied embeddings. This does not request output-head execution. Retirement accepts this state only with an exact boolean flag, both HF and text configurations explicitly untied, and all existing unquantized single-rank pooling restrictions. It does not change configuration, force tying, or compute the retired head. Model/loader/tying source checks remain strict, with explicit metadata-source checks added. Original-function Native CPU replay verifies storage, registration, skipped loading and absence of retying; it is not full Engine or ACL acceptance.
+
+## ACL arithmetic constant placement candidate
+
+The bounded candidate requires Framework `21dbcb6687ef125004f5419cb7901360cbcc1e18`. Weak scalars, NumPy/complex constants and CPU zero-dimensional transfers inherit the actual input frontend/backend/device; the compatibility is_cuda predicate is not turned into a native CUDA request. Native CUDA rejection on ACL remains unchanged. Only compat Python changes, but independent installation changes absolute paths in public Core build ingredients and requires exact source-current/Core qualification. Identical C++ bytes alone do not qualify the old bcaf Core for a new path. Host structure and Native CPU oracle checks are not Jittor/NPU runtime acceptance.

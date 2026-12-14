@@ -6,11 +6,10 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+COMMIT = "21dbcb6687ef125004f5419cb7901360cbcc1e18"
 ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = '30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055b9fd50227c0b'
-LOCAL_WHEELS = {'jittor': 'e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582',
- 'jittor-compat': '1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c'}
+LOCAL_SOURCE_ARCHIVE_SHA = 'd94b5928aa7c7ef4edbc1170198e1ba014e6797853ec52d586253f0f721f3e4f'
+LOCAL_WHEELS = {'jittor': 'eceaf058f3ca3c08136ef88464427fc1caa64ec4dd0b4802cd08d7ea2826bba6', 'jittor-compat': 'da01404cd81da83f294a7bb50d24230751ee65c60c8813d2a76a2005779219de'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
 META_SOURCE_SHA256 = {'jittor/distributed/process_group.py': '3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3',
  'jittor/distributed/store.py': '9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3',
@@ -25,7 +24,7 @@ META_SOURCE_SHA256 = {'jittor/distributed/process_group.py': '3d2a0c1852142c9767
  'jittor/compat/torch/installers/nn/module_methods.py': '544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23',
  'jittor/compat/torch/installers/numerical/elementwise.py': '4fef8b5203fa83ebccaa065eaa79d73e9a008d361138f545d1b61f7bfe5111c5',
  'jittor/compat/torch/installers/tensor/__init__.py': '1fb1e530a0d84abb2baada8f360d059b412f4f29e10873a6e04ade39017a6970',
- 'jittor/compat/torch/installers/tensor/method_api.py': '3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc',
+ 'jittor/compat/torch/installers/tensor/method_api.py': '2ebafb3d17a5a7f67da0cd2dc570b4bac08836ce13fc45b96b1a1aa9b700b152',
  'jittor/compat/torch/installers/utilities.py': '5388f460628bde782659d68899e7ac91359a61e300b3009223f9c7b1924ca6ac',
  'jittor/compat/torch/library.py': '97825ba6d01a774422762bf8779600794d6670971f22f867c7d297f4eac3e187',
  'jittor/compat/torch/native_api.py': '2bda680cb8db673e66d5faf97550770d21061e9416cb46791156193865754575',
