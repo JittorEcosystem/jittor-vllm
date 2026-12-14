@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/chk0410/jittor/archive/bcafc8c508d2608ac03a1d7519400bbbc07f387d.tar.gz",
-      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/bcafc8c508d2608ac03a1d7519400bbbc07f387d.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz",
+      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -123,7 +123,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+        "FRAMEWORK_COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac"
       }
     },
     {
@@ -171,7 +171,7 @@
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
         "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
-        "PRIVATE_FRAMEWORK_COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+        "PRIVATE_FRAMEWORK_COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
         "PRIVATE_DEVICE_GETTER_SHA256": "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc",
         "VLLM_PARAMETER_SOURCE_SHA256": "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
       }
@@ -342,11 +342,11 @@
     {
       "module": "jittor_vllm/acl_installation.py",
       "constants": {
-        "COMMIT": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
-        "LOCAL_SOURCE_ARCHIVE_SHA": "30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055b9fd50227c0b",
+        "COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+        "LOCAL_SOURCE_ARCHIVE_SHA": "54c05782577010b96f496a09422dfc920e5bfab1cf06349ab620f2caf68ad69b",
         "LOCAL_WHEELS": {
-          "jittor": "e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582",
-          "jittor-compat": "1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c"
+          "jittor": "51030caa1b0e71ba314dd21cf6fbc196be49861312cb29992b644255cb154c0c",
+          "jittor-compat": "675c4129829971f2da4b1e6b3bd2eb67d62f9d756f92f9b3956d07df8d807f6d"
         },
         "META_SOURCE_SHA256": {
           "jittor/compat/torch/installers/compiler.py": "80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b",
@@ -399,7 +399,8 @@
           "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e",
           "jittor/backends/acl/kernels/install.py": "77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644",
           "jittor/backends/acl/kernels/neural.py": "d905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f",
-          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
+          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82",
+          "jittor/build/compiler.py": "9b4354ac069ec720b8781147570e910341ed234f1b91d1b8781d2c40e2b93390"
         }
       }
     },
@@ -429,16 +430,16 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "source_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": false
   },
   "framework_source": {
     "repository": "https://github.com/chk0410/jittor",
-    "commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "version": "2.0.2",
-    "integration_branch": "agent-a/qkv-rms-integration-20261207",
+    "integration_branch": "feat/mutable-op-functionalization-20261203-astra",
     "upstream_merged": false,
     "review": "https://github.com/Jittor/jittor/pull/18483",
     "upstream_repository": "https://github.com/Jittor/jittor"
@@ -450,7 +451,7 @@
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
       "kind": "pinned_inference_functionalization",
-      "commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+      "commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
@@ -515,7 +516,7 @@
     },
     "experimental_acl_http_pooling": {
       "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
-      "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+      "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
       "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
       "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
       "sampling": "no sampler or private Generator implementation",
@@ -525,7 +526,7 @@
     }
   },
   "experimental_acl_tensorizer": {
-    "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "flag": "JITTOR_VLLM_ACL_TENSORIZER",
     "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
     "activation_launcher": "jittor-vllm-acl",
@@ -553,7 +554,7 @@
   },
   "experimental_acl_jina_v3": {
     "opt_in": "JITTOR_VLLM_ACL_JINA_V3=1 with ACL_POOLING_ENGINE=1",
-    "Framework": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "Framework": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "original_model": "jinaai/jina-embeddings-v3",
     "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
     "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
@@ -566,7 +567,7 @@
     "Support11_PASS": false
   },
   "standalone_rms_cohort": {
-    "framework_commit": "bcafc8c508d2608ac03a1d7519400bbbc07f387d",
+    "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "framework_lineage": "PR18483 f2b plus the unique 6ad ACL BF16 Linear bias accumulator and P1 schema snapshot equality repair; frozen parent evidence remains separate",
     "adapter_parent": "4691beaeb435587a2ed17f50818b4014a48e955b",
     "scope": "original QKV/Linear and standalone RMSNorm interfaces; bounded no-grad inference Fake/HOP/FX/AOT contracts",

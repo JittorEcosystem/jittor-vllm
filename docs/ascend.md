@@ -443,3 +443,10 @@ source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU �
 
 
 当前后续候选固定到 Framework f2b5739f149f80c13d696f45f6c282bcee115296（仍为 Draft PR #18483），恢复 Linear 参数分配及 reset hook 前的真实 Module 初始化。沿用现有可写参数、buffer及子模块视图，不伪造字典，不改变 Meta/dtype 分配。先前 AF/d708 的23项CPU、92项opcheck及24项收集记录仍归属旧组合；新组合必须独立复验，不能继承为NPU通过。匹配Core要求不变：核验实际来源、ABI、配置与原stamp，不复制或编辑stamp。
+
+## ACL来源检查的Host开销
+
+当前候选固定到含并发fresh扫描的Framework提交`955e57ffac13514a4523bb3ee8df35029fc0f1ac`。
+逐次来源检查保留，ACL源码根使用最多四个Host线程并发遍历，不缓存成功身份或文件列表。
+Host计时不能替代原始HTTP超时及真实推理验收。安装包核验包含编译器源码SHA；
+编译器属于Core生成器身份，须使用正常bootstrap完成匹配核验，不手改旧stamp。

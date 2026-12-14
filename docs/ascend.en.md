@@ -547,3 +547,13 @@ The scope is the original RMSNorm standalone consumer with bounded no-grad infer
 
 
 The successor pins Framework f2b5739f149f80c13d696f45f6c282bcee115296 (existing Draft PR #18483) and restores genuine Module initialization before Linear parameter allocation and reset hooks. Existing writable parameter, buffer and child views are retained without fabricated dictionaries or changes to Meta/dtype allocation. Prior AF/d708 evidence for23CPU cases,92opchecks and24collection belongs to that older composition. The successor requires separate qualification and implies no NPU acceptance. Core reuse still requires actual source, ABI, configuration and original-stamp proof, without copying or editing stamps.
+
+## Host cost of ACL source validation
+
+The candidate pins Framework commit `955e57ffac13514a4523bb3ee8df35029fc0f1ac`,
+which overlaps fresh source-root walks using at most four Host threads. Each
+validation remains fresh; no successful identity or file inventory is cached.
+Host timing does not replace original HTTP-timeout or real inference acceptance.
+Installation admission also checks the compiler source SHA. The compiler is part
+of Core generator identity and requires normal matching bootstrap qualification,
+never a manually edited old stamp.

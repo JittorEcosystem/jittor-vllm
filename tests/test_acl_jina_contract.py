@@ -201,7 +201,7 @@ def test_legacy_pooling_framework_pins_match_declared_bcaf_binding():
     pins = next(ast.literal_eval(n.value) for n in tree.body if isinstance(n, ast.Assign)
                 and any(isinstance(t, ast.Name) and t.id == "FRAMEWORK_SOURCES" for t in n.targets))
     matrix = json.loads((root / "compatibility.json").read_text())
-    assert matrix["framework_source"]["commit"] == "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+    assert matrix["framework_source"]["commit"] == "955e57ffac13514a4523bb3ee8df35029fc0f1ac"
     declared = next(x["constants"]["FRAMEWORK_SOURCES"] for x in matrix["source_contracts"]
                     if x["module"] == "jittor_vllm/acl_pooling.py")
     assert pins == declared == {

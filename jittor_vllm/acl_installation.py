@@ -6,13 +6,13 @@ from pathlib import Path
 import sys
 from urllib.parse import unquote, urlsplit
 
-COMMIT = "bcafc8c508d2608ac03a1d7519400bbbc07f387d"
+COMMIT = "955e57ffac13514a4523bb3ee8df35029fc0f1ac"
 ARCHIVE = "https://github.com/chk0410/jittor/archive/" + COMMIT + ".tar.gz"
-LOCAL_SOURCE_ARCHIVE_SHA = '30185f87ef6069b40a6c05f68cd59786b9d9e5ae34a1e0180055b9fd50227c0b'
-LOCAL_WHEELS = {'jittor': 'e80507d2d0bccadd5ae51d7aca3c400c83995890acf54d2321a3bb1759ff1582',
- 'jittor-compat': '1ce3832d865cd070d10a844cd54adbc45a5dec992ce0ff31c9acd5165d73609c'}
+LOCAL_SOURCE_ARCHIVE_SHA = '54c05782577010b96f496a09422dfc920e5bfab1cf06349ab620f2caf68ad69b'
+LOCAL_WHEELS = {'jittor': '51030caa1b0e71ba314dd21cf6fbc196be49861312cb29992b644255cb154c0c', 'jittor-compat': '675c4129829971f2da4b1e6b3bd2eb67d62f9d756f92f9b3956d07df8d807f6d'}
 # Native/Meta source contract plus the bounded RMS Fake/HOP/AOT/FX consumer.
-META_SOURCE_SHA256 = {'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
+META_SOURCE_SHA256 = {'jittor/build/compiler.py': '9b4354ac069ec720b8781147570e910341ed234f1b91d1b8781d2c40e2b93390',
+ 'jittor/compat/torch/installers/compiler.py': '80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b',
  'jittor/_core/module.py': '61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd',
  'jittor/compat/torch/cpu_capabilities.py': '3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0',
  'jittor/compat/torch/frontend.py': '8131b5e7311cc1b7af0b04a1b4771c508bde6a67ecf0a1e3b78c179239b6f463',
