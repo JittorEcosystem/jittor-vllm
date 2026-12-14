@@ -123,3 +123,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## ACL singleton source binding
 
 The exact Meta/inference cohort uses its actual native ProcessGroup, Store and canonical compat distributed source digests. Historical and independent Generator profiles keep their separate contracts. Public installation preflight checks these three genuine distribution files before Worker initialization. Source paths, distribution metadata, CodeType, defaults and ownership checks remain required. Host source validation does not establish NPU or complete workflow acceptance.
+
+## ACL Pooling checkpoint semantics
+
+A redundant `lm_head.weight` in a real Qwen3 checkpoint makes upstream set `word_embeddings_untied_by_checkpoint=True` even when the configuration declares tied embeddings. This does not request output-head execution. Retirement accepts this state only with an exact boolean flag, both HF and text configurations explicitly untied, and all existing unquantized single-rank pooling restrictions. It does not change configuration, force tying, or compute the retired head. Model/loader/tying source checks remain strict, with explicit metadata-source checks added. Original-function Native CPU replay verifies storage, registration, skipped loading and absence of retying; it is not full Engine or ACL acceptance.

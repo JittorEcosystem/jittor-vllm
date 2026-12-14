@@ -73,6 +73,7 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_acl_pooling_checkpoint_host.py',
     'tests/test_acl_vocab_load_runtime.py',
     'tests/test_acl_sampler_runtime.py',
     'tests/test_acl_doctor_parameter_cpu.py',

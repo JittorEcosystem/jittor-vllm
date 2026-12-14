@@ -101,3 +101,7 @@ python -I tools/check_async_shutdown_lifecycle.py \
 ## ACL 单 rank 来源绑定
 
 精确 Meta/推理候选使用其实际原生 ProcessGroup、Store 和 canonical compat distributed 源码指纹；历史与独立 Generator 候选保留各自合同。公开安装预检同时校验这三个真实发行文件，避免仅在 Worker 初始化时发现过期指纹。来源路径、发行元数据、CodeType、默认参数及所有权检查保持不变；Host 来源验证不代表 NPU 或完整工作流通过。
+
+## ACL Pooling checkpoint 语义
+
+原始 Qwen3 配置声称绑定 embedding 时，真实 checkpoint 中冗余的 `lm_head.weight` 也会使上游设置 `word_embeddings_untied_by_checkpoint=True`。这不是使用输出 head 的请求。仅在 HF 与 text 配置均为 `tie_word_embeddings=False`、布尔标记准确且原有单卡非量化 Pooling 条件成立时，允许原始输出阶段退休；不修改配置，不强制绑定，不读取或计算已退休 head。所有模型/权重加载/绑定源码身份检查保留，新增元数据来源检查。Native CPU 原始函数回放仅验证 storage/参数注册/加载跳过及不再绑定语义，不代表完整 Engine 或 ACL 验收。

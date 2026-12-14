@@ -176,7 +176,6 @@ def test_supported_config():
 @pytest.mark.parametrize('owner,field,value', [
     ('model_config', 'runner_type', 'generate'), ('model_config', 'convert_type', 'none'),
     ('model_config', 'architectures', ['OtherModel']), ('model_config', 'quantization', 'awq'),
-    ('model_config', 'word_embeddings_untied_by_checkpoint', True),
     ('parallel_config', 'tensor_parallel_size', 2), ('parallel_config', 'pipeline_parallel_size', 2),
     (None, 'quant_config', object()), (None, 'lora_config', object())])
 def test_unsupported_config_rejected(owner, field, value):

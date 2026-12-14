@@ -21,12 +21,15 @@ from .version_contract import acl_variant_selected
 TARGET_MODULE = "vllm.model_executor.models.utils"
 SOURCE_SHA256 = "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954"
 SOURCES = {
-    TARGET_MODULE: SOURCE_SHA256,
+    "vllm.model_executor.models.utils": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954",
     "vllm.model_executor.models.adapters": "cac8e153a149ca962a856f8c937ef6845b5dc276cf741cd9333f72317919dbd9",
     "vllm.model_executor.models.qwen3": "6ade9b12f4c7a4d670fe2e4dd778049bbe0a94fe2ba61a149d9706587a280e28",
     "vllm.model_executor.layers.vocab_parallel_embedding": "9801f63a41b499b4e462ebca6ac8e48566d55b7dbe3f24f90fe144c22a6c6200",
     "vllm.model_executor.layers.logits_processor": "6b0603d67b0c756253c2fdc882a3896d2e873a16e9aa2ef877aabca8d36bdb5f",
     "vllm.model_executor.model_loader.weight_tying": "8b950c56edb5f7586b522d13a045c415d391ce715e4590b16dbdf073e38a7af4",
+    "vllm.config.model": "de2309f4f710f04588ac0835e1cfd215e1310bcb136bf53142685c926256a27c",
+    "vllm.transformers_utils.config": "315910877bd3c8f62f1f3ce99518444c004b3a27eaf4e9dec7f508f7c0f4db3d",
+    "vllm.transformers_utils.utils": "c8fbb1dcd871f867ef1e937cc291d7105917091d2bf3ec76a5cdc5b2de70fef7",
 }
 FRAMEWORK_SOURCES = {
     "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
@@ -65,8 +68,12 @@ def _providers(module, original):
     import vllm.model_executor.layers.vocab_parallel_embedding as embedding
     import vllm.model_executor.layers.logits_processor as logits
     import vllm.model_executor.model_loader.weight_tying as tying
+    import vllm.config.model as model_config
+    import vllm.transformers_utils.config as hf_config
+    import vllm.transformers_utils.utils as hf_utils
     sources = {}
-    for owner in (module, adapters, qwen, embedding, logits, tying):
+    for owner in (module, adapters, qwen, embedding, logits, tying,
+                  model_config, hf_config, hf_utils):
         if sys.modules.get(owner.__name__) is not owner:
             raise RuntimeError("ACL pooling module owner changed")
         sources[owner.__name__] = _source(owner, SOURCES[owner.__name__])
@@ -96,13 +103,26 @@ def _providers(module, original):
 def _check_config(config):
     model = config.model_config
     parallel = config.parallel_config
+    untied = model.word_embeddings_untied_by_checkpoint
+    # Upstream sets this flag when a tied config ships a separate checkpoint
+    # head, including a byte-identical redundant copy. It is not a request to
+    # execute that head: pooling retires it before AutoWeightsLoader/retying.
+    # Accept only the consistent state produced by the pinned upstream path.
+    if untied is True:
+        hf_config = getattr(model, "hf_config", None)
+        get_text_config = getattr(hf_config, "get_text_config", None)
+        if (getattr(hf_config, "tie_word_embeddings", None) is not False
+                or not callable(get_text_config)
+                or getattr(get_text_config(), "tie_word_embeddings", None) is not False):
+            raise RuntimeError("ACL pooling checkpoint untying state is inconsistent")
+    elif untied is not False:
+        raise RuntimeError("ACL pooling checkpoint untying flag must be bool")
     if (model.runner_type != "pooling" or model.convert_type != "embed"
             or list(model.architectures) != ["Qwen3ForCausalLM"]
             or model.quantization is not None or config.quant_config is not None
             or config.lora_config is not None
-            or model.word_embeddings_untied_by_checkpoint is not False
             or parallel.tensor_parallel_size != 1 or parallel.pipeline_parallel_size != 1):
-        raise RuntimeError("ACL pooling retirement requires unquantized single-rank Qwen3 embed without LoRA/checkpoint retying")
+        raise RuntimeError("ACL pooling retirement requires unquantized single-rank Qwen3 embed without LoRA and with consistent checkpoint tying")
 
 
 def _retire_hook(parent, placeholder, stage_type, head_type, method_type, logits_type):
