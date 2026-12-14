@@ -1821,7 +1821,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`67d84cd`](https://github.com/JittorEcosystem/jittor-vllm/commit/67d84cdfd62c71366d6ce62e874a1b4487ad5416)
+- vLLM 集成: [`bb703d7`](https://github.com/JittorEcosystem/jittor-vllm/commit/bb703d779069336ffd7fee63974b16895d54d2b0)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -20342,6 +20342,126 @@ Private four-group CUDA routing check with float32 scores and float32 bias. No m
 | 1 | 0 | 0 | 0 |
 
 设备记录：GPU-cab8f9b6-1fd2-d1ae-a3a5-9093ef69d421; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private four-group CUDA routing check with float32 scores and float32 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-fp32-native"></a>
+
+### PyTorch：grouped bb703d7 public fp32 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private single-group CUDA routing check with float32 scores and float16 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-fp32-jittor"></a>
+
+### Jittor：grouped bb703d7 public fp32 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private single-group CUDA routing check with float32 scores and float16 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-fp16-native"></a>
+
+### PyTorch：grouped bb703d7 public fp16 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private single-group CUDA routing check with float16 scores and bfloat16 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-fp16-jittor"></a>
+
+### Jittor：grouped bb703d7 public fp16 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private single-group CUDA routing check with float16 scores and bfloat16 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-bf16-native"></a>
+
+### PyTorch：grouped bb703d7 public bf16 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private single-group CUDA routing check with bfloat16 scores and float32 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-public-bf16-jittor"></a>
+
+### Jittor：grouped bb703d7 public bf16 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+Private single-group CUDA routing check with bfloat16 scores and float32 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-multi-fp32-native"></a>
+
+### PyTorch：grouped bb703d7 multi fp32 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Private four-group CUDA routing check with float32 scores and float32 bias. No model or attention execution.
+
+
+<a id="execution-grouped-bb703d7-multi-fp32-jittor"></a>
+
+### Jittor：grouped bb703d7 multi fp32 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：GPU-490a208e-9556-4bd3-418f-ad306933f4c0; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
 
