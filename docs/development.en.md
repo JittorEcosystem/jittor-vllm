@@ -134,6 +134,12 @@ Each scan invalidates the standard-library finder inventory so same-timestamp ad
 
 The public ACL entry accepts the original `run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer` command and forwards every argument to the unchanged vLLM CLI and batch runner. It reuses the guarded AsyncMP Worker handshake, formal model loading/warmup and original context cleanup. JSONL handling, request options, custom_id, outputs and errors remain upstream behavior. Model admission still requires the authenticated OPT Tensorizer profile; the original Llama example, other architectures and remote/S3 variants require independent assets and complete acceptance. Command admission is not feature acceptance. Host checks load no Core and perform no inference.
 
+## Original single-rank pause/resume entry
+
+The explicit ACL basic AsyncMP profile accepts `jittor-vllm-acl example <original examples/features/pause_resume/pause_resume_offline.py> --`. The launcher checks the original example, AsyncLLM, EngineCore and Scheduler sources and reuses the real spawn lifecycle. It preserves the OPT model ID, `dtype=auto`, 30-token random sampling, three-second pause, original assertions and shutdown. Asset inspection uses the existing pinned local HF snapshot without changing the example's arguments.
+
+This entry does not require a Tensorizer archive or its crypto dependencies and does not select single-process execution for the asynchronous example. Basic model, device and source guards remain. DP4, V2 and other models are excluded. Host argument/source tests do not establish real pause, token or device acceptance.
+
 ## Explicit ACL V1 grammar masking
 
 The existing ACL basic V1 profile, excluding private Generator, installs a transaction-owned grammar provider for pinned vLLM and xgrammar sources. It retains original request ordering, speculative row offsets, CPU metadata staging and asynchronous device copies. Actual logits and masks must pass real ACL residency and frontend ownership checks. Signed int32 low-32-bit decoding uses positive int64 bit powers and BitwiseAnd, without changing device names or global xgrammar backend selection.

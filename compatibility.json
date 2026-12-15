@@ -163,7 +163,12 @@
           "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
           "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
         },
-        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
+        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3",
+        "META_FRAMEWORK_SOURCES": {
+          "distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03"
+        }
       }
     },
     {
@@ -349,6 +354,10 @@
           "jittor-compat": "675c4129829971f2da4b1e6b3bd2eb67d62f9d756f92f9b3956d07df8d807f6d"
         },
         "META_SOURCE_SHA256": {
+          "jittor/distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "jittor/distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "jittor/compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03",
+          "jittor/build/compiler.py": "9b4354ac069ec720b8781147570e910341ed234f1b91d1b8781d2c40e2b93390",
           "jittor/compat/torch/installers/compiler.py": "80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b",
           "jittor/_core/module.py": "61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd",
           "jittor/compat/torch/cpu_capabilities.py": "3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0",
@@ -399,8 +408,7 @@
           "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e",
           "jittor/backends/acl/kernels/install.py": "77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644",
           "jittor/backends/acl/kernels/neural.py": "d905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f",
-          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82",
-          "jittor/build/compiler.py": "9b4354ac069ec720b8781147570e910341ed234f1b91d1b8781d2c40e2b93390"
+          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
         }
       }
     },
@@ -440,6 +448,19 @@
         "XGRAMMAR_SOURCES": {
           "xgrammar/matcher.py": "02fe4d9507c7feb3c7498306d47be52751a332fb7499c375483768898eb46f01",
           "xgrammar/kernels/apply_token_bitmask_inplace_torch.py": "91a1e3b5d1593daf34bddde54ac906d4d27ffad5231416e4ac22a66c36f79e00"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_pause_resume.py",
+      "constants": {
+        "EXAMPLE_SHA256": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83",
+        "SOURCES": {
+          "vllm/v1/engine/async_llm.py": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad",
+          "vllm/v1/engine/core.py": "f990e260cebf0826d08cfd30955c0c7a85b9af00504841b91759ca5bc7b036f6",
+          "vllm/v1/core/sched/scheduler.py": "abca7134821e2fb5cc8572df5c4a0b570ecf702646254327bc786fc452074983",
+          "vllm/engine/arg_utils.py": "950cb3b650c081d6d36d43d73e3ecd669b44eabd4fe8395b92e399c7a89b8011",
+          "vllm/config/model.py": "de2309f4f710f04588ac0835e1cfd215e1310bcb136bf53142685c926256a27c"
         }
       }
     }
@@ -611,5 +632,24 @@
     "Core_changes": false,
     "historical_source_candidate": "18941490066651846ca4aa7c5369344ef6b8b740",
     "historical_Host_validation_Framework": "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
+  },
+  "experimental_acl_pause_resume": {
+    "status": "SOURCE_BOUND_ORIGINAL_ENTRY_HOST_CHECKS_ONLY_NOT_DEVICE_ACCEPTANCE",
+    "profile": "Explicit single-rank V1 basic AsyncMP; normal cached OPT-125m weights, not Tensorizer",
+    "original_entry": "examples/features/pause_resume/pause_resume_offline.py",
+    "preserves": [
+      "originalmodelandautodtype",
+      "original30tokensampling",
+      "original3secondpause",
+      "originalassertionsandshutdown"
+    ],
+    "excluded": [
+      "distributedDP4",
+      "V2",
+      "othermodels"
+    ],
+    "framework_pin_unchanged": true,
+    "reuses_singleton_source_fix": "29a074a2f9c8ef882080d850f2a7f702231c6b20",
+    "NPU_acceptance": "NOT_RUN"
   }
 }

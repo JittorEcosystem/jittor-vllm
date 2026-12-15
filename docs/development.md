@@ -112,6 +112,12 @@ python -I tools/check_async_shutdown_lifecycle.py \
 
 公开ACL入口接受原始`run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer`命令，并将完整参数交给未修改的vLLM CLI及batch runner。该接入复用现有受保护AsyncMP Worker握手、正式模型加载/warmup及原始context清理；不替换JSONL处理、请求参数、custom_id、输出或错误语义。模型准入仍限定已认证的OPT Tensorizer profile；原Llama示例、其他架构及远程/S3变体需要独立资产和完整验收，命令准入不表示这些功能通过。Host检查不加载Core、不执行推理。
 
+## 原始单rank暂停与恢复入口
+
+显式ACL basic AsyncMP profile可运行`jittor-vllm-acl example <原examples/features/pause_resume/pause_resume_offline.py> --`。入口核对原示例、AsyncLLM、EngineCore及Scheduler源码，复用真实spawn生命周期；保留原OPT模型ID、`dtype=auto`、30 Token随机采样、3秒暂停、原始断言和shutdown。模型资产仅从固定revision的已有本地HF缓存检查，不改写原示例参数。
+
+该入口不要求Tensorizer归档或其加密依赖，也不将原异步示例按同步单进程脚本执行。仍保留basic模型、真实设备和来源门禁；DP4、V2及其它模型不在此入口范围。Host参数和来源回归不能证明真实暂停、Token或设备验收通过。
+
 ## 显式 ACL V1 grammar 掩码
 
 现有 ACL basic、V1 且非 private Generator profile 对固定 vLLM 及 xgrammar 源码安装事务所有的 grammar provider。保留原始请求排序、speculative 行偏移、CPU 元数据暂存及异步设备拷贝；实际 logits 和掩码必须通过真实 ACL 驻留与前端所有权检查。仅将 signed int32 低 32 位解码实现为 int64 正整数位权与 BitwiseAnd，不修改设备名称或全局 xgrammar backend。
