@@ -206,3 +206,63 @@ def test_lse_metadata_rejected(case):
     def tensor(a):return SimpleNamespace(cpu=lambda:SimpleNamespace(numpy=lambda:a))
     with pytest.raises(NotImplementedError if case=='training'else ValueError):
         paged._validate_lse_metadata(q,k,v,tensor(starts),tensor(used),tensor(pages),4,17)
+
+
+@pytest.mark.parametrize('softcap', [50, 50.0])
+@pytest.mark.parametrize('causal,window', [(True, (-1, -1)), (False, [-1, -1])])
+@pytest.mark.parametrize('return_lse', [False, True])
+def test_capped_paged_attention_uses_stable_kernel(monkeypatch, softcap, causal, window, return_lse):
+    import sys
+
+    args = inputs()
+    events = []
+    args.update(softcap=softcap, causal=causal, window_size=window, return_softmax_lse=return_lse)
+    monkeypatch.setattr(paged, '_upstream', lambda: lambda **kw: pytest.fail('uncapped kernel'))
+    monkeypatch.setattr(paged, '_validate_lse_metadata', lambda *a: events.append('validate'))
+    monkeypatch.setattr(paged, '_lse_kernel', lambda: lambda **kw: events.append(kw))
+    monkeypatch.setattr(jt, 'sync_all', lambda force: events.append('sync'))
+    monkeypatch.setattr(paged, '_clear_empty_rows', lambda *a: pytest.fail('extra output write'))
+    lse = Tensor((8, 135), 'float32')
+    def allocate(shape, *, dtype, device):
+        assert return_lse and shape == lse.shape and dtype == 'float32' and device == args['q'].device
+        return lse
+
+    monkeypatch.setitem(sys.modules, 'torch', SimpleNamespace(empty=allocate, float32='float32'))
+    result = bundle.flash_attn_varlen_func(**args)
+    if return_lse:
+        assert result[0] is args['out'] and result[1] is lse
+    else:
+        assert result is args['out']
+    assert len(events) == 3 and events[:2] == ['validate', 'sync']
+    launch = events[2]
+    assert launch['lse'] is (lse if return_lse else None)
+    assert type(launch['softcap']) is float and launch['softcap'] == 50.0
+    assert launch['causal'] is causal and launch['window_size'] == (-1, -1)
+    for name in ('q', 'k', 'v', 'out', 'cu_seqlens_q', 'seqused_k', 'block_table'):
+        assert launch[name] is args[name]
+
+
+@pytest.mark.parametrize('softcap', [None, 0, 0.0])
+def test_plain_uncapped_paged_attention_keeps_upstream_kernel(monkeypatch, softcap):
+    args = inputs()
+    calls = []
+    monkeypatch.setattr(paged, '_upstream', lambda: lambda **kw: calls.append(kw))
+    monkeypatch.setattr(paged, '_lse_kernel', lambda: pytest.fail('unexpected derived kernel'))
+    assert bundle.flash_attn_varlen_func(**args, softcap=softcap) is args['out']
+    assert len(calls) == 1 and calls[0]['softcap'] == 0.0 and 'lse' not in calls[0]
+
+
+@pytest.mark.parametrize('extra', [
+    {'softcap': -50}, {'softcap': 30.0}, {'softcap': float('inf')}, {'softcap': float('nan')},
+    {'softcap': '50'}, {'softcap': True}, {'window_size': (255, 0)},
+    {'fa_version': 3}, {'dropout_p': .1}, {'alibi_slopes': object()},
+])
+@pytest.mark.parametrize('return_lse', [False, True])
+def test_unsupported_caps_and_combinations_fail_before_output(monkeypatch, extra, return_lse):
+    args = inputs()
+    args.update(softcap=50, return_softmax_lse=return_lse)
+    args.update(extra)
+    monkeypatch.setattr(paged, '_upstream', lambda: pytest.fail('unexpected kernel selection'))
+    monkeypatch.setattr(jt, 'sync_all', lambda *a: pytest.fail('unexpected synchronization'))
+    with pytest.raises(NotImplementedError):
+        bundle.flash_attn_varlen_func(**args)

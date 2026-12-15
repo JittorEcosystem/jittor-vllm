@@ -1821,7 +1821,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM integration: [`6b0e301`](https://github.com/JittorEcosystem/jittor-vllm/commit/6b0e301aa0a2593a9a4c8f6572c6986197533d03)
+- vLLM integration: [`c35bdbc`](https://github.com/JittorEcosystem/jittor-vllm/commit/c35bdbc31ba12e66ffb8a3a159e5eda75726f324)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -20226,6 +20226,176 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 
 Discrete: {"actual_original_Token_positions_exact": true, "all292parameter97buffer_initial_and_final_hashes_exact": true, "dimensions": 32, "original_inputs": 1}
 Nonfinite: {"Jittor": {"nan": 0, "neginf": 0, "posinf": 0}, "Native": {"nan": 0, "neginf": 0, "posinf": 0}, "masks_exact": true}
+
+
+<a id="execution-cascade-c35-merge-native"></a>
+
+### PyTorch — cascade c35 merge native
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch 2.13.0+cu130.
+
+Official merge controls, compared within each process. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-cascade-c35-merge-jittor"></a>
+
+### Jittor — cascade c35 merge jittor
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Official merge controls, compared within each process. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-float32"></a>
+
+### Jittor — cascade c35 merge jittor subset float32
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-float16"></a>
+
+### Jittor — cascade c35 merge jittor subset float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-bfloat16"></a>
+
+### Jittor — cascade c35 merge jittor subset bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| Original test file | Selected nodes |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-paged-native"></a>
+
+### PyTorch — cascade c35 paged native
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, PyTorch 2.13.0+cu130.
+
+Adapter-local frozen paged checks in tests/test_flash_attn_paged_lse_cuda.py. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+
+<a id="execution-cascade-c35-paged-jittor"></a>
+
+### Jittor — cascade c35 paged jittor
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Adapter-local frozen paged checks in tests/test_flash_attn_paged_lse_cuda.py. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Six local FP16 and BF16 probes. Outputs were saved as FP32. The metrics compare finite elements only. No model request.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| frozen_bfloat16_128_4_causal output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| frozen_bfloat16_128_4_causal lse (float32) | 2.384185791015625e-07 | 3.3527612686157227e-08 | 2.384185791015625e-07 | 8.560065398421926e-08 | 8.486771821854959e-08 |
+| frozen_float16_128_4_causal output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| frozen_float16_128_4_causal lse (float32) | 5.960464477539063e-08 | 7.450580596923828e-09 | 5.960464477539063e-08 | 2.1073424255447017e-08 | 9.124784416196983e-08 |
+| softcap_bfloat16_50_False output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_bfloat16_6000_True output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_bfloat16_6000_True lse (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_50_False output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_6000_True output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_6000_True lse (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+Discrete: The captured Q, K and V values agree byte for byte in every pair. Both implementations pass the original output alias and input checks.
+Nonfinite: Both causal uncapped LSE pairs have identical +Inf indices [1,2,5,8,9,12,15,16,19,22,23,26] in flattened C order. All other values are finite. No NaN or negative infinity.
+
+
+<a id="execution-cascade-c35-paged-jittor-subset-float16"></a>
+
+### Jittor — cascade c35 paged jittor subset float16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Subset of cascade_c35_paged_jittor on the same device. Counted in that batch only.
+
+
+<a id="execution-cascade-c35-paged-jittor-subset-bfloat16"></a>
+
+### Jittor — cascade c35 paged jittor subset bfloat16
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM Not recorded, torch API 2.0.2.
+
+Subset of cascade_c35_paged_jittor on the same device. Counted in that batch only.
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).

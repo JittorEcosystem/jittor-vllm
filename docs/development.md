@@ -155,7 +155,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 
 ## FlashAttention公共分页入口
 
-固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
+固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。下文另述因果窗口、分页 LSE 和全局掩码 softcap 50 的支持范围。量化、ALiBi 和 FA3/4 仍明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
 
 因果调用另发射一个小型Triton Kernel，仅将无可见Key的前缀行写零，以补齐Native FA2在Q长于KV时的语义；正常非空行不重算，不分配整输出副本。该额外发射尚未进行模型性能评估。
 
@@ -278,7 +278,7 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 
 Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
 
-该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
+该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。全局掩码下的 softcap 50 复用此内核，在掩码前以 FP32 计算 `50 * tanh(score / 50)`，避免大分数的指数溢出。不请求 LSE 时省略其写入，无需额外工作区。未启用软上限且不请求 LSE 时仍使用原固定上游入口。其他非零软上限、FA3、训练、dropout、ALiBi 和 sink 仍明确拒绝。此实现与局部验证不构成完整服务或 Support 验收。
 
 
 ## EP1 MoE置换与逆置换
