@@ -1,10 +1,13 @@
-# Ascend ACL 单仓库候选
+# Ascend ACL 与受限 RMSNorm 候选
 
 [English](ascend.en.md) · [开发约定](development.md)
 
-本候选仅修改 jittor-vllm。Jittor 与 compat 均正常安装自固定官方提交
-`fb556055ecaf740752f9a3c841d438ac54ff73cc`（2.0.2），不应用框架补丁、来源覆盖或
-未合并 companion。源码/CPU 合同通过不等于真机通过，Support 状态不变。
+本独立开发组合将 Jittor 与 compat 固定至
+`f2b5739f149f80c13d696f45f6c282bcee115296`（2.0.2），依赖尚未合入的原生
+Meta/dispatch 及 Python FakeTensor、functionalization、推理 AOT 修改。
+受限 RMSNorm 的 CPU 验证不等于 ACL 执行通过；仍须匹配的 ACL Core 及独立真机验收。
+现有生产候选及 Support 记录不变。下文保留历史候选及其原始限制，旧 pin 和旧设备结果
+不能用来认证本组合。
 
 ## 本轮可交独立验收的范围
 
@@ -104,6 +107,14 @@ all-to-all仅在两个专家调度函数入口导入；HF DCP读写类在原可�
 非空 stream 仍调用 `torch.get_device_module().stream(stream)`；图捕获仍调用原设备
 `graph` 接口。缺少实际接口时继续明确报错，类型提示解析也不会伪装存在缺失类型。
 这只解决导入期注解求值，不代表连续批处理、异步流或图捕获已受支持。
+
+## 无模型算子配置
+
+原始 vLLM `default_vllm_config` fixture 使用 `VllmConfig()` 建立算子上下文。
+平台仅在 `model_config` 字段明确存在且为 `None` 时直接返回，不修改配置，
+也不进入任何模型 profile。缺少该字段或任何非 `None` 值仍走原有模型门禁；
+设备、Core、SDK 映射、Tensor 归属及零回退检查保持原样。此 Python 准入修复
+不改变 Framework 依赖或 Core 源码，不代表原始算子或设备验收通过。
 
 ## 模型仍然 BLOCKED
 
@@ -271,7 +282,7 @@ CPU 测试覆盖原 Runner 方法的状态控制、公共配置保留及负向�
 `JITTOR_VLLM_ACL_POOLING_ENGINE=1` 将原始单卡 V1 AsyncMP 服务接入
 BF16 Qwen3 的 `runner=pooling, convert=embed` 路径。它与 OPT basic、
 Tensorizer 和私有 Generator 配置互斥。该候选继续固定 Framework/compat
-`3b97c9c653a21d3382e9a88d6749883bd74cb792`，使用原始 Worker、模型加载、
+`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，使用原始 Worker、模型加载、
 pooler warmup、调度器和服务端响应；不替换为生成模型或伪造向量。
 
 在同一源码匹配的 ACL Core 可用后，B 可在独立接收环境使用：
@@ -315,3 +326,140 @@ CPU FP16/BF16/FP32 Tensor。算法与固定 Native Torch 2.13.0+cpu 的舍入、
 实际 Native Torch 客户端使用原始解码器读取 FP8 字节。框架通用
 Tensor.to(FP8) 仍明确不支持；服务端线格式编码不代表 FP8 计算能力。
 真实模型服务、Matryoshka 和相应完整 Support 合同仍须分别取得证据。
+
+
+## 原始 Tensorizer serialize 的只读元数据联网策略
+
+原始导出器使用 HfApi.snapshot_download 填充新的 local_dir。固定 SDK 在全局
+离线模式下无法完成该操作，即使全部文件已在真实缓存中。仅对此固定源码的
+serialize 入口，显式设置 JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY=1，
+并在导入 Hugging Face 前设置 HF_HUB_OFFLINE=0。TRANSFORMERS_OFFLINE
+保持1；模型及来源查询仍使用固定 revision 和 local_files_only=True。
+
+使用 SDK 公共客户端的 request/response hooks，仅允许固定 OPT 模型的元数据
+GET、HEAD及其认证重定向，检查解析出的提交身份，并拒绝全部文件 body GET。
+保留调用者原有 factory、代理、认证、transport 和 hooks；不修改 SDK 函数、
+缓存常量或原始导出参数。缺少真实缓存文件时明确失败，不是开放下载模式。
+
+继续通过 jittor-vllm-acl example 执行未修改的原始示例。进入 deserialize 或
+HTTP serve 前清除元数据策略标志，原有离线合同保持。修复仅涉及 Adapter Python，
+不改变 Framework/C++ 或增加 Core 要求；仅复用 B 独立认证为 source-current 的
+3b97 Core。Host公共入口及真实 SDK 缓存复制通过，不等于第68组或NPU完整通过。
+
+
+### 固定来源的 Jina V3 Matryoshka 候选
+
+新增显式 `JITTOR_VLLM_ACL_JINA_V3=1` 配置，保留原始
+`jinaai/jina-embeddings-v3` 架构、上游 RobertaEmbeddingModel/JinaRobertaModel、
+checkpoint 内私有 LoRA 合并、MEAN Pooling、合法 Matryoshka 维度及归一化。
+固定模型 revision `ab036b023d30b4d1138c4c3bfa9f0c445ab455d6` 和配置代码
+revision `bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3`，检查真实原始 config、
+Pooling 文件、配置类源码及 safetensors 内容身份。仅有 XLM-R 标签或维度列表
+不能通过准入。
+
+该 encoder 使用分段双向注意力，不需要 KV Cache；不能套用 Qwen 的 paged-KV
+解码路径。新的固定源码 EncoderOnlyAttention forward 使用真实前端后端计算
+和原 forward context 的序列边界，拒绝量化、因果、GQA 及 speculative 变体。
+不伪造通用能力、模型注册、Torch 命名空间或官方示例。原无 metadata 的 profiling
+行为保留，未移除正式 Engine/pooler warmup。默认、CUDA 及既有 Qwen 路径不变。
+
+真实 Host 验证使用两层、hidden128 的小结构和已知小权重，执行原始 LoRA 合并、
+Pooler、32维输出及响应编码；不能代替预训练 Jina 质量或 NPU 验收。仅 CPU
+开发配置选择真实的未打包前端 GEMM，避免探测未提供的 AMX/oneDNN，不宣称
+这些 kernel 可用。
+
+B 独立取得并核验原模型/Tokenizer 资产后，可接收本 Adapter 并复用来源匹配的
+3b97 ACL Core。Python Adapter 更新不要求新 Core；保留实际 Framework 安装
+路径、Core/stamp 及资源、SDK、fallback、Worker 全部门禁。本候选不包含完整权重。
+
+原服务入口除既有显式 V1/spawn/uni 策略外，选择 ACL_HTTP=1、
+ACL_POOLING_ENGINE=1，使用原公开 `serve <snapshot> --trust-remote-code
+--revision <模型revision> --code-revision <代码revision> --runner pooling`。
+保留自动转换，不对原生 embedding 架构强制 convert=embed。
+
+公开 `example <原始 embed_matryoshka_fy_offline.py> -- <原始参数>` 入口也接入
+该精确原件；离线执行使用 HTTP=0、V1 multiprocessing=0。model/revision/
+code-revision 均为原公开参数，六个 prompt 和 dimensions32 不改。正式预检必须
+具有原权重，因此配置级 Host fixture 不能制造准入成功。完整第11组仍待 B 的
+真实预训练离线和 HTTP 验收；不据此推断第55/69组不同任务及插件支持。
+
+该公开离线入口分别核验 `embed_jina_embeddings_v3_offline.py` 与
+`embed_matryoshka_fy_offline.py` 的精确文件名及完整源码 SHA。前者保留原
+`llm.embed(prompts)` 默认 1024 维输出，后者保留原
+`PoolingParams(dimensions=32)`；不会重写参数或替换示例。两者均须通过相同的
+完整权重、Tokenizer 及模型/代码 revision 门禁。legacy pooling 退役路径的两处
+公开注册 API 源码绑定与正式 bcaf Framework 对齐，原所有权与源码拒错检查保留。
+Host 来源准入不代表这两个完整设备工作流或数值验收通过。
+
+### 原始EngineCore Tensor传输兼容
+
+在实际owned CPU/ACL配置中，仅将Msgpack Tensor的shape元数据转换为标准tuple，
+并与原生Var shape descriptor对照。原始固定源码编码器继续产生inline Ext、
+外部缓冲或OOB consumer元数据，dtype和数据字节不变，不启用不安全pickle。
+OOB consumer仍收到原始Tensor对象。标量仅在vLLM raw-data helper内部使用真实
+单元素view表达原生flatten语义，不修改Framework全局API。编码/解码及源码漂移、
+伪造shape拒绝均以实际Native Torch/vLLM原始协议对照。
+
+该修复用于真实EngineCore Pooling输出及其他Tensor消息，不独立等于完整HTTP/
+AsyncMP、模型或NPU验收通过。
+
+Jina公开serve入口同时接纳原始repo ID与本地snapshot。repo解析固定revision并使用真正snapshot_download(local_files_only=True)，不会下载缺失权重。两个公开入口保留原始参数，并在runtime加载前要求模型及代码revision准确配对。仅配置缓存仍必须被真实safetensors/Tokenizer资产门禁拒绝，不视为完整生产Host准入。
+
+Tensorizer元数据策略将原SDK针对固定OPT模型的`tree/main`目录GET显式绑定至冻结revision，保留query、认证和原transport；不开放main浮动目录或文件body GET。拒绝消息记录脱敏method/host/path，避免首错丢失实际拒绝位置。
+
+HTTP general plugin区分两种原生进程角色：源码、实际命令、原`_run`调用栈和内核父身份均经过验证的registry检查进程可以执行元数据检查，但不会获取模型scope或EngineCore回执。真正EngineCore仍要求原spawn、前端所有权、SDK及Tensor/Core合同；普通exec子进程不能借用registry例外。
+
+### 匹配 Meta 退役及 Tokenizer 元数据目录
+
+显式 ACL Pooling 服务固定原始 no_init_weights 源码及两处明确丢弃权重数据的调用。Framework 3b97 尚不支持通用 Module.to("meta")；这两处改用真实公开 Module.to_empty(device="meta")。原注册 hook、占位转发、异常和递归保留；真实参数、buffer、梯度成为无存储的 Meta Tensor，共享输入 embedding 保持原存储。这不宣称通用 Module.to 支持，也不使用仅释放引用的旧退役实现；公开 provider 的源码及归属受检查。
+
+原 Tensorizer 序列化还查询可选 additional_chat_templates 目录。仅允许该精确元数据目录和仓库根目录；main 请求绑定冻结模型 revision。真实目录 404 交原 SDK 正常转换错误，不伪造空目录或 chat template。模型正文 GET、其他目录、外部 revision/host 和不安全协议仍拒绝。
+
+
+### 已注册子模块与隐藏引用
+
+当前候选在原 Meta/dispatch 框架上增加真实的子模块注册表语义：正常属性赋值及
+`_modules` 写入注册子模块，直接存入 `__dict__` 的隐藏引用不参与子模块遍历。
+这保留 vLLM `StageMissingLayer` 隐藏的已退休 meta 层，避免原权重后处理读取
+不存在的数据；真实注册参数仍正常遍历和加载，meta 到 CPU 的数据读取仍拒绝。
+历史生产组合固定到 `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`，其安装检查同时核验
+原 Meta 源码及 `_core/module.py`。该增量仅涉及 Python；相对父提交 3b97c9c6
+没有 C++/生成器输入变更。是否可复用现有 Core 仍以实际安装路径、ABI 及
+source-current 检查为准，不修改 stamp。Host 验证不代表真实 NPU 服务通过。
+
+真实 meta Tensor 的复制及pickle仅重建无存储元数据；保留dtype、形状、稠密步幅、leaf及Python状态。尚不能保持的非稠密布局明确拒绝，meta数据仍不可读。
+
+新的 Framework 依赖补齐真实 `Module.to("meta")`：通过 `_apply` 转换注册参数、梯度及 buffer，释放目标存储并保留元数据；从 meta 复制数值仍拒绝，需使用 `to_empty` 后加载真实权重。该修复用于原始模型构造/加载，不在前向中伪造已加载权重。冻结的 `642a230a`/`316e322c` 历史证据保留；新候选的 Host 验证和真实 NPU 验收分别记录。
+
+### Tensorizer 请求的 Eager 维度标记
+
+历史生产依赖包含官方 `9d17df5a` 的不改写回迁 `242b11e8`。原始 Sampler.gather_logprobs 的 `mark_unbacked` 调用保留，由 Framework 自有的 `torch._dynamo.decorators` 记录 Tensor 维度元数据。安装门禁核验该实现的完整源码 SHA；不会在 Adapter 注入 Dynamo 模块。高级约束显式报错，不宣称支持 Dynamo 编译、重编译计数或动态 AOT。该增量仅修改 Python，不改变 Core 源码；既有 Core 仍须独立通过实际 source-current、ABI 及 stamp 核验。Host Sampler 验证不等于 NPU 完整工作流通过。
+
+### 独立有界 RMS inference 组合
+
+此独立开发组合固定到 `chk0410/jittor` fork Framework `af2f8d1643ae94184d3a16dd69eec885d41cf5bd`，在冻结 Adapter `37b3a93` 上继续整合官方 `32c79bbf`。冻结 `bc6d/37` 的23个CPU节点、92项opcheck与24项收集证据保留，不能直接视为新组合的已安装验收。新组合的真实CPU四项整合回归已通过；完整受影响检查及统一安装验证另行记录。原生C++/后端输入相对 `bc6d` 逐字节相同；仅在实际来源、ABI、配置及原stamp证明精确匹配时才能复用合法Core，否则由B独立构建，不复制或编辑stamp。完整发行来源、wheel/source payload及48个native/Meta/Fake/HOP/AOT/FX文件继续绑定，不使用依赖override、runtime别名或版本替换。
+
+范围仅为原 RMSNorm standalone 消费者与有界无梯度 inference 检查。真实 Meta 逻辑 `npu:N` 元数据与 CPU 执行不证明实际 ACL；B 仍须独立匹配 source-current ACL Core 并取得真实设备证据。此候选不包含或声明 AA9D 特殊自有 SDK 返回捕获保证。原 Engine/provider 来源拒绝门及模型失败保留，不能继承其他 Framework pin 的模型或服务验收。
+
+
+当前后续候选固定到 Framework f2b5739f149f80c13d696f45f6c282bcee115296（仍为 Draft PR #18483），恢复 Linear 参数分配及 reset hook 前的真实 Module 初始化。沿用现有可写参数、buffer及子模块视图，不伪造字典，不改变 Meta/dtype 分配。先前 AF/d708 的23项CPU、92项opcheck及24项收集记录仍归属旧组合；新组合必须独立复验，不能继承为NPU通过。匹配Core要求不变：核验实际来源、ABI、配置与原stamp，不复制或编辑stamp。
+
+## ACL来源检查的Host开销
+
+当前候选固定到含并发fresh扫描的Framework提交`955e57ffac13514a4523bb3ee8df35029fc0f1ac`。
+逐次来源检查保留，ACL源码根使用最多四个Host线程并发遍历，不缓存成功身份或文件列表。
+Host计时不能替代原始HTTP超时及真实推理验收。安装包核验包含编译器源码SHA；
+编译器属于Core生成器身份，须使用正常bootstrap完成匹配核验，不手改旧stamp。
+
+## ACL Fused Add RMSNorm原地写回
+
+显式ACL路径的私有vLLM算子使用公开`copy_`写回归一化结果与residual，保留两个目标
+Tensor的既有存储。原生`assign`会重绑Var，不能满足`maybe_inplace`的指针合同。
+算术仍使用同一公开`jt.nn.fused_add_rms_norm`，不修改精度、权重或容差；非目标
+路径保持原逻辑。CPU别名对照不能代替官方ACL数值、mutation及原始指针断言验收。
+
+## ACL Attention状态合并
+
+显式ACL接入为固定vLLM的`_C.merge_attn_states`注册真实公开Jittor运算。输入与输出保持`[tokens,heads,head_size]`，LSE保持FP32的`[heads,tokens]`及自然对数单位；权重与合并在FP32计算后转换到原输出精度。保留输出存储及别名，不修改输入。前缀边界以外直接复制suffix及其原始LSE；两侧空状态沿用原C++接口的prefix值和负无穷LSE。支持FP32、FP16、BF16及逻辑strided视图，保持原head打包对齐约束。
+
+该接入复用严格ACL来源及当前用户设备合同；CPU/default不注册此新增算子。带`output_scale`的FP8输出在写入前明确拒绝；这不构成Triton provider、分块Attention或完整工作流支持声明。Host算术及注册回归不能代替原始官方ACL节点复验。

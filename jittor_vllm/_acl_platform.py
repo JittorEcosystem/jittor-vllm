@@ -144,6 +144,10 @@ class AclPlatform(Platform):
 
     @classmethod
     def check_and_update_config(cls, config):
+        # The original operator-only fixture has no model to initialize.
+        # Missing fields and every non-None model retain the existing guards.
+        if hasattr(config, "model_config") and config.model_config is None:
+            return
         import os
         from .acl_greedy import FLAG, require_config, verify_sources
         from . import acl_basic, acl_pooling_engine

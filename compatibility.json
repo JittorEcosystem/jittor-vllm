@@ -6,8 +6,8 @@
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz",
-      "jittor-compat": " @ https://github.com/Jittor/jittor/archive/3b97c9c653a21d3382e9a88d6749883bd74cb792.tar.gz#subdirectory=compat",
+      "jittor": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz",
+      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -123,7 +123,7 @@
     {
       "module": "jittor_vllm/acl_scope.py",
       "constants": {
-        "FRAMEWORK_COMMIT": "3b97c9c653a21d3382e9a88d6749883bd74cb792"
+        "FRAMEWORK_COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac"
       }
     },
     {
@@ -145,6 +145,11 @@
           "src/core/var_holder.cc": "db401db60de0f9b0313468c9a24c3074a12053078b706df8a56c8f36fd489360",
           "src/core/var_holder.h": "dc5821c61a18e183b86a6fc6384e3ec126d4fb71f001f064f7ff9c0f3b4a32ac",
           "src/bindings/pyjt/py_converter.h": "ca8b0399334ce369ede120417d56cbb69fae74a3a8fb3b5c22b5422c0d469fd1"
+        },
+        "META_SOURCE_GUARDS": {
+          "src/core/var_holder.cc": "c559ec7a152fc45377b53c323ab1efa4bdba9697f7c7c03e47c1783913b999d4",
+          "src/core/var_holder.h": "c8124e21c01bddfc08f34a5b70f3a7d6e5c610819b5f60e5a27d94df0ba4f919",
+          "src/bindings/pyjt/py_converter.h": "33cbb45d65c56843120031d7fb1fb5b31c723d7988daf32fc46232551bf43193"
         }
       }
     },
@@ -158,7 +163,12 @@
           "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
           "compat/torch/installers/distributed.py": "86db1c12517652ba7bab6374d7a35a875ed9e2c6eeb4c981ca454e152a8ee09d"
         },
-        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3"
+        "PRIVATE_DISTRIBUTED_SHA256": "42ffbf5faffd0ce4f99889e32486378279751aa330cbd77d38ea189e3c427ee3",
+        "META_FRAMEWORK_SOURCES": {
+          "distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03"
+        }
       }
     },
     {
@@ -166,8 +176,9 @@
       "constants": {
         "DEVICE_GETTER_MODULE": "jittor.compat.torch.installers.tensor.method_api",
         "DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80",
-        "PRIVATE_FRAMEWORK_COMMIT": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
-        "PRIVATE_DEVICE_GETTER_SHA256": "75a70d6d7fe00e0087893ddb2b188f5dbd2d176aa84a293945c056231e0dfc80"
+        "PRIVATE_FRAMEWORK_COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+        "PRIVATE_DEVICE_GETTER_SHA256": "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc",
+        "VLLM_PARAMETER_SOURCE_SHA256": "ff6054fbd19ec932c548d562c6f4cc4506383b71cbe411fcfd554c8b1d87b510"
       }
     },
     {
@@ -182,7 +193,11 @@
       "module": "jittor_vllm/acl_pooling.py",
       "constants": {
         "TARGET_MODULE": "vllm.model_executor.models.utils",
-        "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954"
+        "SOURCE_SHA256": "745e79363f54b16666ea40e8ac84bf9ddcba630bd04710e305a1dc1d74333954",
+        "FRAMEWORK_SOURCES": {
+          "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
+          "compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23"
+        }
       }
     },
     {
@@ -209,36 +224,276 @@
           "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3"
         }
       }
+    },
+    {
+      "module": "jittor_vllm/acl_tensorizer_metadata.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY",
+        "HUB_VERSION": "2.4.0",
+        "SNAPSHOT_SOURCE_SHA256": "33aea763186df2d6600e2008e91ebb862cfc12907638caeab97e9865cf052d97"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_jina.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_JINA_V3",
+        "MODEL_REVISION": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+        "CODE_REVISION": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+        "CONFIG_SHA256": "556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb5",
+        "CONFIG_CLASS_SHA256": "c9f89c2fca97b2495c2cc0f348c6b4133b0d164760291ac4549a0eeb7b650e4d",
+        "WEIGHT_SHA256": "17ca06efd886a065d0081912b04c9e27ef5086a9dd09659cce32aa9c84587f23",
+        "EXAMPLE_SHA256": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+        "TARGET": "vllm.model_executor.layers.attention.encoder_only_attention",
+        "SOURCES": {
+          "vllm/model_executor/layers/utils.py": "bc4f5701aad407bdd5a7f02872dfb1e14b75d247199619e218482555451502fe",
+          "vllm/model_executor/layers/attention/encoder_only_attention.py": "5da31520a03c08633b039ab810cf3bf31fa53d8d471b3f2c67aa0643ce16bb09",
+          "vllm/model_executor/layers/attention/attention.py": "64a1b218f04a7178d9d41c12fc6ae08f6cff648031bf118216019a48d15572c7",
+          "vllm/model_executor/models/roberta.py": "7c8031e79bbdf9c05a6b093df35010fd4306ce45e7cc6e432961e6110fa4f880",
+          "vllm/model_executor/models/bert.py": "f2ac9bb84e443a977fced95752d3048a675f4accde69d124ec291afa0a3734d4",
+          "vllm/model_executor/models/bert_with_rope.py": "59349581cd9d424a77361d90b7bca4545f53af003ab840de561fc33d572e2eb7",
+          "vllm/model_executor/layers/pooler/seqwise/heads.py": "6c9f51997f6bb7d6fb94cf2f159f5710a80a2e5d7ea1e1dee9eb100220188cb4"
+        },
+        "ASSET_CONFIGS": {
+          "config.json": "556941599709401b3dc94acf775526f1c4670abe5e123cb53cca8eb5250b0cb5",
+          "modules.json": "5195606c12cbe65635173069d503c1eeb503b6358d6453936f66ca0e38390c29",
+          "1_Pooling/config.json": "2dcd38f327d6becc231516951049ddc841d0e0dee9bb4ec5514fb413341b6401",
+          "config_sentence_transformers.json": "151f37c3e01b7ec0a97f5301ff559496c6a178b7ffb2a2bbb13348a3344072c6"
+        },
+        "TOKENIZER_FILES": {
+          "tokenizer.json": [
+            "sha256",
+            "f59925fcb90c92b894cb93e51bb9b4a6105c5c249fe54ce1c704420ac39b81af"
+          ],
+          "tokenizer_config.json": [
+            "git_blob",
+            "8cc4b5371966caaa004a24ee183bc6dbda9dbd4d"
+          ],
+          "special_tokens_map.json": [
+            "git_blob",
+            "b1879d702821e753ffe4245048eee415d54a9385"
+          ]
+        },
+        "JINA_EXAMPLE_SHA256": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b",
+        "EXAMPLE_SOURCES": {
+          "embed_matryoshka_fy_offline.py": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+          "embed_jina_embeddings_v3_offline.py": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/msgpack_tensor.py",
+      "constants": {
+        "TARGET": "vllm.v1.serial_utils",
+        "SOURCE_SHA256": "d75c17a098231b2398cbdb7da6f9983e5b9229c0ba138b2874934d45fafd1f28",
+        "TENSOR_DATA_SOURCE_SHA256": "4093f1c040a5f3def599bb044b72109301b970f70a5e5b622fd03a450a11e36a"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_async.py",
+      "constants": {
+        "SOURCES": {
+          "vllm/model_executor/models/registry.py": "fef8293fe19cef01768a4c5bd8adc05e120202f1c1597eb264d090672894fbd7",
+          "vllm/entrypoints/cli/serve.py": "1eacebf2b301302d91e4244a7c3846cb5954778a49e0f3a6789216b2751697e0",
+          "vllm/entrypoints/cli/main.py": "70f8b27493fd62b8675434b08a90c7379a8c4732a68b505fd08b43c35c60ecbb",
+          "vllm/v1/engine/core_client.py": "969832582303057621f5c3ced4561a6bcc2ecc73d4d79b4dd97da0e84cb43e6c",
+          "vllm/v1/engine/core.py": "f990e260cebf0826d08cfd30955c0c7a85b9af00504841b91759ca5bc7b036f6",
+          "vllm/v1/engine/utils.py": "d09f86b107b3c63b62f40a6590036be5b711778ea997fc5a6af6de94fdd2ccd3",
+          "vllm/entrypoints/launchers/api_server/entry.py": "db689f8486e5d2c9eb59d347e03a27ce837d014f8d3d7f84d55a0e382813ca84",
+          "vllm/v1/executor/uniproc_executor.py": "3cb039b80fe9b03dc1122f93c1f8a4098ef1355104b317ff6df25358f4349494"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_pooling_meta.py",
+      "constants": {
+        "FRAMEWORK_SHA256": "d3d5b2f8fc6739fca7bf86e2293ba51b6d779ca3cbdccb7308b2f9d23c5d193a"
+      }
+    },
+    {
+      "module": "jittor_vllm/cpu_linear.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_CPU_UNQUANTIZED_GEMM",
+        "TARGET": "vllm.model_executor.layers.utils",
+        "SOURCE_SHA256": "bc4f5701aad407bdd5a7f02872dfb1e14b75d247199619e218482555451502fe"
+      }
+    },
+    {
+      "module": "jittor_vllm/cpu_pooling_metadata.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_CPU_POOLING_ENGINE",
+        "TARGET": "vllm.v1.attention.backends.cpu_attn",
+        "SOURCE_SHA256": "76fb02a6bd725125565d84bf04f627cf16da5f7ff8f31f87c01ed6a1439398c7"
+      }
+    },
+    {
+      "module": "jittor_vllm/cpu_pooling_worker.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_CPU_POOLING_ENGINE",
+        "WORKER_PATH": "jittor_vllm.cpu_pooling_worker.CPUPoolingWorker",
+        "RUNNER_SOURCE_SHA256": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
+      }
+    },
+    {
+      "module": "jittor_vllm/async_shutdown.py",
+      "constants": {
+        "TARGET_MODULE": "vllm.v1.engine.async_llm",
+        "SOURCE_SHA256": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad",
+        "CORE_CLIENT_SHA256": "969832582303057621f5c3ced4561a6bcc2ecc73d4d79b4dd97da0e84cb43e6c",
+        "ASYNC_UTILS_SHA256": "7288d88a8d065453f1251008bfe03bf3c0997cca7f670c099bca0962db3a7588",
+        "PROMETHEUS_SHA256": "a835583311820f2e374a9e42ae229de1195081b288abc40ccc08eb368d6dc228",
+        "OUTPUT_PROCESSOR_SHA256": "80a01067f4b3b351239506a3a1754dafdfc83cd162352d95545ba8ebed44c447"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_installation.py",
+      "constants": {
+        "COMMIT": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+        "LOCAL_SOURCE_ARCHIVE_SHA": "54c05782577010b96f496a09422dfc920e5bfab1cf06349ab620f2caf68ad69b",
+        "LOCAL_WHEELS": {
+          "jittor": "51030caa1b0e71ba314dd21cf6fbc196be49861312cb29992b644255cb154c0c",
+          "jittor-compat": "675c4129829971f2da4b1e6b3bd2eb67d62f9d756f92f9b3956d07df8d807f6d"
+        },
+        "META_SOURCE_SHA256": {
+          "jittor/distributed/process_group.py": "3d2a0c1852142c9767fdc37dd8cdb3738b790182bdf72142c72c1b29e6482fe3",
+          "jittor/distributed/store.py": "9cde722ec739fb6aa90d93d7cc0e937ec8d194dc9c81fc94143b7c248d8413e3",
+          "jittor/compat/torch/installers/distributed.py": "02655f05a1f675885947033f9be2f3934739d31266ea2369c870af9f0e7d6f03",
+          "jittor/build/compiler.py": "9b4354ac069ec720b8781147570e910341ed234f1b91d1b8781d2c40e2b93390",
+          "jittor/compat/torch/installers/compiler.py": "80f01977e3537e0bdfc488d5798ed84a16028efa68da2f37629f309b16c6f36b",
+          "jittor/_core/module.py": "61bda63f3a01921456685a26c714859df79a74611492467d8c850969c9d8eafd",
+          "jittor/compat/torch/cpu_capabilities.py": "3abdc703e1d7eafd715ebaa5bdccb8106f40df6a263652214b8c21d4ef271db0",
+          "jittor/compat/torch/frontend.py": "8131b5e7311cc1b7af0b04a1b4771c508bde6a67ecf0a1e3b78c179239b6f463",
+          "jittor/compat/torch/installers/data.py": "926b6f367a59e1a23f90724846de2d467abf3cac7ec9a15af0523204d040b2c2",
+          "jittor/compat/torch/installers/factories.py": "10b27ea11216c86d590d3b921623fbfed68acdf9f788da09b6163f2502e1f905",
+          "jittor/compat/torch/installers/nn/extra_api.py": "da02907450fe6ec08b553399e347ba32a2a4d60ffdab8314ec5575e4b64f6cb7",
+          "jittor/compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23",
+          "jittor/compat/torch/installers/numerical/elementwise.py": "4fef8b5203fa83ebccaa065eaa79d73e9a008d361138f545d1b61f7bfe5111c5",
+          "jittor/compat/torch/installers/tensor/__init__.py": "1fb1e530a0d84abb2baada8f360d059b412f4f29e10873a6e04ade39017a6970",
+          "jittor/compat/torch/installers/tensor/method_api.py": "3e94634a3304acd95a1e21f8e887db6d3e110601ff3f46fef5a31c7237d495cc",
+          "jittor/compat/torch/installers/utilities.py": "5388f460628bde782659d68899e7ac91359a61e300b3009223f9c7b1924ca6ac",
+          "jittor/compat/torch/library.py": "97825ba6d01a774422762bf8779600794d6670971f22f867c7d297f4eac3e187",
+          "jittor/compat/torch/native_api.py": "2bda680cb8db673e66d5faf97550770d21061e9416cb46791156193865754575",
+          "jittor/compat/torch/python_dispatch.py": "c15589d4ae071f519ed0b58113a4ae9a1e98cd8fbcf563e608835a7dae870375",
+          "jittor/compat/torch/types.py": "05052ce38a7de91e9c6a848e6a6938765283eceb4e1fc138430ed59a7f5693b1",
+          "jittor/src/bindings/pyjt/py_array_op.cc": "2beb384892325f1ed96cfc3a29105fae71f7c50f343e115eaddf83ac5770696c",
+          "jittor/src/core/exec_plan.cc": "144ade0489c8eb13ae7f50f2f5bc6435d2f7f39761f1c067d2134edaa3a281ce",
+          "jittor/src/core/executor.cc": "cef7181f7245230b5bc73764cb09a5dd70a491a87d3d3b9cc530d019a71fa89d",
+          "jittor/src/core/op.cc": "33da131aad0ab15d368f0d9b5b17e04ce9f70618e3268fd2aa7449ba8a1bef17",
+          "jittor/src/core/op.h": "b7c6f195d8ff8e4174a45022763732f741b0831936d6e638159172a2d5b23d14",
+          "jittor/src/core/var.cc": "501ec3bcb39e053d2fa6dd254fa34cfdb14093a06b4de213f5e9780912c5af1c",
+          "jittor/src/core/var.h": "699f20f0b3939185962bcfd6298f90aa7fdbe4f1c101640818f44bdeee7f262a",
+          "jittor/src/core/var_holder.cc": "c559ec7a152fc45377b53c323ab1efa4bdba9697f7c7c03e47c1783913b999d4",
+          "jittor/src/core/var_holder.h": "c8124e21c01bddfc08f34a5b70f3a7d6e5c610819b5f60e5a27d94df0ba4f919",
+          "jittor/src/mem/allocator.cc": "464abd4d09f3a832ffb61fb0264e0c656c29a581ce38bc84a2f513dc10404c36",
+          "jittor/src/ops/composite/array_op.cc": "905c6ac76a13d84f08bb1bc3bd1a555e1e49a183062cd07ce56904fb76677dbd",
+          "jittor/src/ops/composite/device_copy_op.cc": "18713f247f09a44350a39cb2f2216b6a9006e9a283714216ae68f70ad712de9d",
+          "jittor/src/ops/composite/fetch_op.cc": "36f9fb38e8bdae38780aadf0ae528b1f3f671572ff6732c34e11b02e18d810ae",
+          "jittor/compat/torch/auto_functionalize.py": "1d9beb131caa0ede1347b0965c01e8737c9385b53662413b9f9df97794e58bae",
+          "jittor/compat/torch/functionalization.py": "811af5672245e58d15c9067796a3948c660003e499eae35e3a85340fab204ae3",
+          "jittor/compat/torch/aot_inference.py": "4549974fa76b8097cc0cca8e3496faf07954ab38de2855a2435f4b8e348e2ca4",
+          "jittor/compat/torch/aot_opcheck.py": "1bb2c79001bbea0d226c512f7f48b4daf7d70546f2dfdf58c6027d8950fe6d2c",
+          "jittor/compat/torch/opcheck.py": "3f692988fe1b8fc9562b9670cfb01cf51790318c72a3895ae1313f2fdccfdacb",
+          "jittor/compat/torch/library_schema.py": "7fbd41ebe52e29f8b8f4f456b0e72c344b8a9ed64c175bb322b3f2b4c9d7d99d",
+          "jittor/compat/torch/fake_tensor.py": "826cc8f2c2a8a459f95eea0b7c61aeba1fe71d71f690d5f680af16bf3e50e540",
+          "jittor/compat/torch/tensor_placement.py": "d3778822d8bcf01a626c5884ed52a69e12c52d693992a0906ae27c93216b64c1",
+          "jittor/compat/torch/library_metadata.py": "11dec87208e73060ca1b33c9e3aee34e7c28eeae53e99345e7d9dcd063658ccd",
+          "jittor/compat/torch/fx/__init__.py": "e7afd8660851a9331b9b66f50297533ef81df6d460988643e8f9d09bd0126c24",
+          "jittor/compat/torch/fx/graph.py": "d61fd0ce4f3fd05338b3813c1053d1aa4f507d42d2214b265a4a18bf34052bb6",
+          "jittor/compat/torch/fx/node.py": "ed91fb78af1d6d22b0b31e13d686d5806e62046945e09119e1304378063a9088",
+          "jittor/compat/torch/fx/proxy.py": "d6a383f2613273bfde335ae121f6c8ff8f309bad454d50a214b1310a5493d2c8",
+          "jittor/compat/torch/fx/interpreter.py": "51517687d53a3b7b6de313a696da82ba35aca702357c64bb7811fbff0de523e6",
+          "jittor/compat/torch/installers/core.py": "71fdabd0b0704b000939630ea28b58e2434f301ef7efa09e9d9a4498a4d61507",
+          "jittor/compat/torch/installers/tensor/methods.py": "e4317fe34995ad372031d23173778a1b6f8af9eb4125851953da5b55ffc6e21d",
+          "jittor/compat/torch/strided_allocation.py": "3254bd7b8365f341af1d2f922b79c4d554e892cad21a1ca6eb8e5745a1d45a47",
+          "jittor/compat/torch/library_autograd.py": "3ac0a875a1133365ae4b4919d8ba465d77ec28108ae1f647bfbe89f12c28cf15",
+          "jittor/src/ops/reduce_op.cc": "6cfe8b39aa974a1ddce58f901f8186bbe30f9ab490f299bc78a4517fdb16bc1e",
+          "jittor/backends/acl/kernels/install.py": "77c18d39eac6ef12bf203885fda50c71588857e12c1c40517bba791b47d4b644",
+          "jittor/backends/acl/kernels/neural.py": "d905c2547c5a8b8bbe04a1d858645201ccec1a8e064138228a6602364cd82e4f",
+          "jittor/backends/acl/kernels/ops/matmul_op.py": "a85fc9e36f9817bfb620e71558d7b42954e9f33d0609d9e56da4696eb3bdbc82"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_api_server.py",
+      "constants": {
+        "FLAG": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER",
+        "SOURCE": "JITTOR_VLLM_ACL_ORIGINAL_API_SERVER_SOURCE",
+        "SERVER_SHA256": "14d832488615331b04fc9404987e539fbe8fd966d704a491157058c4eef95483",
+        "CLIENT_SHA256": "8128d47fc248351177f92eaa052e589190c251506ec0599bcf0e1838d77a308d",
+        "SOURCES": {
+          "vllm/entrypoints/launchers/launcher.py": "393c213ea68e12936e2ed018d4b6bc9368049bf0c26ab135790ac4fee15772ed",
+          "vllm/engine/async_llm_engine.py": "3f751c61135ff53e463bb8fe363d342d5b3639829bce5d22bdabc620b412db5b",
+          "vllm/v1/engine/async_llm.py": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad"
+        },
+        "TARGET_MODULE": "vllm.entrypoints.launchers.launcher"
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_batch.py",
+      "constants": {
+        "SOURCES": {
+          "vllm/entrypoints/cli/run_batch.py": "b4e1d6167b2a1e3b6ca985d78e5be563bb3a1916d2528103fc91a065f44059bc",
+          "vllm/entrypoints/launchers/run_batch.py": "665781e63e1aa34a0cd22ae7824300fd3cffbec330eb650b87ee1ae16a2e2484"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_v1_grammar.py",
+      "constants": {
+        "TARGET": "vllm.v1.structured_output.utils",
+        "SOURCES": {
+          "vllm/v1/structured_output/utils.py": "74d93c112ced568ae6234db904e6ae3e9bf46b2be6454a86bdbb919b0efc8976",
+          "vllm/v1/worker/gpu_model_runner.py": "3970d7b764f80847842e10fc20f0e3f4f3da84cd97d042bb92db6e99147337e2"
+        },
+        "XGRAMMAR_VERSION": "0.2.8",
+        "XGRAMMAR_SOURCES": {
+          "xgrammar/matcher.py": "02fe4d9507c7feb3c7498306d47be52751a332fb7499c375483768898eb46f01",
+          "xgrammar/kernels/apply_token_bitmask_inplace_torch.py": "91a1e3b5d1593daf34bddde54ac906d4d27ffad5231416e4ac22a66c36f79e00"
+        }
+      }
+    },
+    {
+      "module": "jittor_vllm/acl_pause_resume.py",
+      "constants": {
+        "EXAMPLE_SHA256": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83",
+        "SOURCES": {
+          "vllm/v1/engine/async_llm.py": "46b1df9cb7466552e9ebd52f896eecc7e9e81bbf966077171f320366b7fcbbad",
+          "vllm/v1/engine/core.py": "f990e260cebf0826d08cfd30955c0c7a85b9af00504841b91759ca5bc7b036f6",
+          "vllm/v1/core/sched/scheduler.py": "abca7134821e2fb5cc8572df5c4a0b570ecf702646254327bc786fc452074983",
+          "vllm/engine/arg_utils.py": "950cb3b650c081d6d36d43d73e3ecd669b44eabd4fe8395b92e399c7a89b8011",
+          "vllm/config/model.py": "de2309f4f710f04588ac0835e1cfd215e1310bcb136bf53142685c926256a27c"
+        }
+      }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+    "source_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": false
   },
   "framework_source": {
-    "repository": "https://github.com/Jittor/jittor",
-    "commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+    "repository": "https://github.com/chk0410/jittor",
+    "commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "version": "2.0.2",
-    "integration_branch": "2.0-refactor",
+    "integration_branch": "feat/mutable-op-functionalization-20261203-astra",
     "upstream_merged": false,
-    "review": "https://github.com/Jittor/jittor/pull/18333"
+    "review": "https://github.com/Jittor/jittor/pull/18483",
+    "upstream_repository": "https://github.com/Jittor/jittor"
   },
   "acl_candidate": {
-    "status": "SINGLE_REPOSITORY_CPU_CANDIDATE_DEVICE_NOT_RUN",
+    "status": "QKV_RMS_SOURCE_COHORT_DEVICE_NOT_RUN",
     "api_device_type": "cuda",
     "physical_backend": "acl",
     "distributed_backend": "hccl (not initialized or tested by this scope)",
     "framework_profile": {
-      "kind": "pinned_meta_backport",
-      "commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+      "kind": "pinned_inference_functionalization",
+      "commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
       "core_version": "2.0.2",
       "compat_version": "2.0.2",
       "source_override_allowed": false,
       "companion_required": false,
       "reuses_historical_Core": false,
-      "review": "https://github.com/Jittor/jittor/pull/18333"
+      "review": "https://github.com/Jittor/jittor/pull/18483"
     },
     "executable_candidates": [
       "official_batched_count_greater_than_correctness",
@@ -297,7 +552,7 @@
     },
     "experimental_acl_http_pooling": {
       "opt_in": "JITTOR_VLLM_ACL_POOLING_ENGINE=1",
-      "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+      "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
       "scope": "single-device BF16 Qwen3ForCausalLM runner=pooling convert=embed; original AsyncMP/uni worker and pooler warmup",
       "legacy_retirement": "not installed in this matched-Meta profile; original no_init_weights uses real meta storage",
       "sampling": "no sampler or private Generator implementation",
@@ -307,12 +562,94 @@
     }
   },
   "experimental_acl_tensorizer": {
-    "framework_commit": "3b97c9c653a21d3382e9a88d6749883bd74cb792",
+    "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
     "flag": "JITTOR_VLLM_ACL_TENSORIZER",
     "original_entry": "vllm serve <serialized checkpoint> --load-format tensorizer",
     "activation_launcher": "jittor-vllm-acl",
     "loader_replaced": false,
     "checkpoint_identity": "config/tokenizer equal to pinned real offline OPT HF snapshot; original Tensorizer reads real model.tensors",
-    "NPU_validated": false
+    "NPU_validated": false,
+    "metadata_only_serialize": {
+      "flag": "JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY",
+      "HF_HUB_OFFLINE": "0",
+      "TRANSFORMERS_OFFLINE": "1",
+      "local_source_lookup": "unchanged exact revision and local_files_only=True",
+      "network": "fixed model metadata GET/HEAD only; all artifact body GET refused by public client hooks",
+      "SDK": "2.4.0 source-bound",
+      "Core_changes": false,
+      "NPU_validated": false
+    },
+    "sampler_unbacked_annotation": {
+      "upstream_commit": "9d17df5a4750f31f706f707763cc42d8ef957deb",
+      "backport_commit": "242b11e8b4f5e4ad56ccf9387ca50534044b72d4",
+      "semantics": "owned eager Tensor dimension metadata; advanced Dynamo constraints explicitly refused",
+      "compiler_source_sha256": "0ead8ce5effbd4a5a7b7354fc36dcf57c97f8e797a2056a96380d84e6ee6fb71",
+      "compiled_Dynamo_support": false,
+      "NPU_validated": false
+    }
+  },
+  "experimental_acl_jina_v3": {
+    "opt_in": "JITTOR_VLLM_ACL_JINA_V3=1 with ACL_POOLING_ENGINE=1",
+    "Framework": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "original_model": "jinaai/jina-embeddings-v3",
+    "revision": "ab036b023d30b4d1138c4c3bfa9f0c445ab455d6",
+    "code_revision": "bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3",
+    "implementation": "original RobertaEmbeddingModel/JinaRobertaModel, original checkpoint LoRA merge and MEAN/Matryoshka/normalization; actual bidirectional encoder backend without KV cache",
+    "scope": "one-rank unquantized BF16 V1/uni eager; original offline example or original HTTP/AsyncMP service",
+    "weights": "exact original safetensors SHA required before admission; no weight substitute",
+    "Host_validation": "Formal full Jina checkpoint, original Pooler and45full-forward original HTTP client cases accepted on prior642a/316e; current dependency revalidation is tracked separately, not NPU acceptance",
+    "CPU_development": "real unpacked GEMM only; no AMX/oneDNN/packed-kernel availability advertised",
+    "NPU_acceptance": false,
+    "Support11_PASS": false
+  },
+  "standalone_rms_cohort": {
+    "framework_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "framework_lineage": "PR18483 f2b plus the unique 6ad ACL BF16 Linear bias accumulator and P1 schema snapshot equality repair; frozen parent evidence remains separate",
+    "adapter_parent": "4691beaeb435587a2ed17f50818b4014a48e955b",
+    "scope": "original QKV/Linear and standalone RMSNorm interfaces; bounded no-grad inference Fake/HOP/FX/AOT contracts",
+    "source_guard_files": 51,
+    "actual_ACL": "NOT_RUN; requires independent source/configuration-matched ACL Core qualification and real B validation",
+    "SDK_return_capture": "AA9D specialized owned SDK return capture not included or claimed",
+    "models_Engine": "NOT_ACCEPTED_BY_THIS_COHORT; existing Engine/provider guards and failures remain",
+    "production_replacement": false,
+    "host_qualification": "Current combined-source normal-install CPU and opcheck requalification pending; previous f2b and component evidence is not inherited acceptance.",
+    "ACL_Core_requirement": "Independently qualify a source-current ABI/configuration-matched ACL Core for this combined cohort. The standalone P1 schema patch is compat-only and does not itself require rebuilding Core. No copying or editing stamps."
+  },
+  "experimental_acl_original_api_server": {
+    "entry": "untouched examples/applications/api_server/server.py with original client.py",
+    "admission": "exact source-qualified BF16 OPT Tensorizer; V1 AsyncMP/spawn/uni, original /generate handlers and HTTP launcher",
+    "worker_handshake": "existing independent collective_rpc + strict validate_reports before original HTTP bind",
+    "shutdown": "original serve_http configured signal timeout/drain plus exception-safe original client cleanup",
+    "NPU_validated": false,
+    "Support18_PASS": false
+  },
+  "experimental_acl_v1_grammar": {
+    "Framework": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "profile": "existing explicit ACL basic V1, private Generator excluded",
+    "scope": "owned V1 request/mask alignment and exact low32-bit mask composition; no global xgrammar/backend/device changes",
+    "Host_validation": "Original68NativeTorch2.13 source/math checks retained as historical. Unified staging snapshot RED->GREEN and8genuine JittorCPU regressions; changed staging/math paths52NativeTorch2.10 checks PASS. No full unified955Runtime or ACL acceptance claimed.",
+    "NPU_acceptance": false,
+    "Core_changes": false,
+    "historical_source_candidate": "18941490066651846ca4aa7c5369344ef6b8b740",
+    "historical_Host_validation_Framework": "242b11e8b4f5e4ad56ccf9387ca50534044b72d4"
+  },
+  "experimental_acl_pause_resume": {
+    "status": "SOURCE_BOUND_ORIGINAL_ENTRY_HOST_CHECKS_ONLY_NOT_DEVICE_ACCEPTANCE",
+    "profile": "Explicit single-rank V1 basic AsyncMP; normal cached OPT-125m weights, not Tensorizer",
+    "original_entry": "examples/features/pause_resume/pause_resume_offline.py",
+    "preserves": [
+      "originalmodelandautodtype",
+      "original30tokensampling",
+      "original3secondpause",
+      "originalassertionsandshutdown"
+    ],
+    "excluded": [
+      "distributedDP4",
+      "V2",
+      "othermodels"
+    ],
+    "framework_pin_unchanged": true,
+    "reuses_singleton_source_fix": "29a074a2f9c8ef882080d850f2a7f702231c6b20",
+    "NPU_acceptance": "NOT_RUN"
   }
 }

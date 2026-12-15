@@ -5,8 +5,11 @@ __all__ = ["register"]
 
 
 def register_acl_platform():
-    """Select the ACL platform only when both explicit backend flags agree."""
+    """Select an explicitly admitted backend through the public platform plugin."""
     import os
+    from .cpu_generation import selected
+    if selected():
+        return 'jittor_vllm.cpu_causal_platform.CPUCausalPlatform'
     if os.environ.get("JITTOR_VLLM_PLATFORM") != "acl":
         return None
     if os.environ.get("JT_BACKEND") != "acl":

@@ -6,6 +6,8 @@ and arithmetic stage results are explicit test inputs; no NPU is initialized.
 import hashlib
 import base64
 from importlib import metadata
+import os
+from pathlib import Path
 import sys
 import types
 from types import SimpleNamespace as NS
@@ -18,11 +20,31 @@ from test_acl_platform import platform, acl_env, fake_runtime  # noqa: F401
 
 
 @pytest.fixture
-def tensors(platform, acl_env, monkeypatch):
+def tensors(platform, acl_env, monkeypatch, provider_wheel, request):
     torch = sys.modules["torch"]
     source = compat_source() / "torch/installers/tensor/method_api.py"
-    assert hashlib.sha256(source.read_bytes()).hexdigest() == acl_doctor.DEVICE_GETTER_SHA256
-    compiled = compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
+    # Public historical and current private/Meta getters have distinct source
+    # contracts. Compile the actual bytes for the branch this fixture tests.
+    private_profile = "private_tensors" in request.fixturenames
+    if not private_profile:
+        from jittor_vllm import acl_scope
+        monkeypatch.setattr(acl_scope, "meta_profile_selected", lambda: False)
+        selected = os.environ.get("JITTOR_VLLM_TEST_PUBLIC_GETTER_SOURCE")
+        if selected:
+            source = Path(selected)
+    raw = source.read_bytes()
+    expected = (acl_doctor.PRIVATE_DEVICE_GETTER_SHA256 if private_profile else
+                acl_doctor.DEVICE_GETTER_SHA256)
+    assert hashlib.sha256(raw).hexdigest() == expected
+    # Real distribution metadata, RECORD and pinned getter bytes are the
+    # provenance witness. Tensor placement and SDK outputs remain opaque inputs.
+    relative = acl_doctor.DEVICE_GETTER_MODULE.replace(".", "/") + ".py"
+    site, info = provider_wheel("jittor-compat", {relative: raw})
+    source = site / relative
+    package = site / "jittor/__init__.py"
+    package.write_text("# Explicit Host provenance fixture; no native runtime.\n")
+    monkeypatch.setattr(platform.jt, "__file__", str(package), raising=False)
+    compiled = compile(raw, str(source), "exec", dont_inherit=True)
     code = next(c for c in compiled.co_consts if isinstance(c, types.CodeType) and c.co_name == "_device")
     module = types.ModuleType(acl_doctor.DEVICE_GETTER_MODULE)
     module.__file__ = str(source)
@@ -66,8 +88,8 @@ def tensors(platform, acl_env, monkeypatch):
         events.append(("factory", values, dtype, device))
         return Tensor()
     monkeypatch.setattr(torch, "tensor", factory, raising=False)
-    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: NS(
-        version="2.0.2", locate_file=lambda relative: source))
+    monkeypatch.setattr(acl_doctor.metadata, "distribution",
+                        lambda name: metadata.PathDistribution(info))
     monkeypatch.setattr(sys.modules["jittor.compat.torch"], "namespace_owner", lambda module: platform.jt, raising=False)
     monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES", "3")
     monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES", "3")
@@ -82,7 +104,7 @@ def tensors(platform, acl_env, monkeypatch):
     calls = []
     monkeypatch.setattr(platform, "_runtime", lambda: fake_runtime(calls=calls))
     return NS(jt=platform.jt, torch=torch, platform=platform, module=module, getter=getter,
-              Tensor=Tensor, result=result, source=source, core=core, events=events, sdk_calls=calls)
+              Tensor=Tensor, result=result, source=source, info=info, core=core, events=events, sdk_calls=calls)
 
 
 def checked(fixture, tensor=None, user=0):
@@ -117,12 +139,12 @@ def provider_wheel(tmp_path, monkeypatch):
 def private_tensors(tensors, monkeypatch, tmp_path):
     """Explicit metadata/layout simulation, not native ownership evidence.
 
-    Reuse the public fixture's actual getter bytes as a synthetic private pin.
-    The f09 file/RECORD pairing is audited separately without importing Core.
+    Reuse the exact current getter bytes in a canonical source layout, backed
+    by a real installed-wheel RECORD witness; never import native Core.
     """
     raw = tensors.source.read_bytes()
     digest = hashlib.sha256(raw).hexdigest()
-    monkeypatch.setattr(acl_doctor, "PRIVATE_DEVICE_GETTER_SHA256", digest)
+    assert digest == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
     monkeypatch.setenv("JITTOR_VLLM_ACL_PRIVATE_GENERATOR", "1")
     site = tmp_path / "site-packages"
     relative = "jittor/compat/torch/installers/tensor/method_api.py"
@@ -262,12 +284,28 @@ def test_private_provenance_rejects_drift_before_device(
 @pytest.mark.parametrize("key,value", [
     ("JITTOR_VLLM_ACL_PRIVATE_GENERATOR", "0"),
     ("JITTOR_VLLM_PLATFORM", "cuda"), ("JT_BACKEND", "cuda"),
+    ("JITTOR_VLLM_PLATFORM", None), ("JT_BACKEND", None),
 ])
-def test_private_source_admission_is_never_enabled_for_default_or_cuda(private_tensors, monkeypatch, key, value):
-    monkeypatch.setenv(key, value)
-    with pytest.raises(FileNotFoundError):
-        checked(private_tensors)
-    assert private_tensors.events == []
+def test_source_profiles_keep_provenance_and_non_acl_refusal(private_tensors, monkeypatch, key, value):
+    if value is None:
+        monkeypatch.delenv(key, raising=False)
+    else:
+        monkeypatch.setenv(key, value)
+    if key == "JITTOR_VLLM_ACL_PRIVATE_GENERATOR":
+        # Disabling private RNG does not disable the supported exact Meta
+        # source profile. Its canonical source still needs the real manifest.
+        from jittor_vllm.acl_scope import meta_profile_selected
+        assert meta_profile_selected()
+        assert checked(private_tensors)["device_getter_sha256"] == acl_doctor.PRIVATE_DEVICE_GETTER_SHA256
+        private_tensors.events.clear()
+        private_tensors.sdk_calls.clear()
+        (private_tensors.egg / "SOURCES.txt").write_text("other.py\n")
+        with pytest.raises(RuntimeError, match="manifest"):
+            checked(private_tensors)
+    else:
+        with pytest.raises(FileNotFoundError):
+            checked(private_tensors)
+    assert private_tensors.events == [] and private_tensors.sdk_calls == []
 
 
 def test_private_still_requires_real_placement(private_tensors):
@@ -379,22 +417,19 @@ def test_wrong_loaded_source_path_is_rejected(tensors, monkeypatch, tmp_path):
         checked(tensors)
 
 
-def test_changed_source_hash_is_rejected(tensors, monkeypatch, tmp_path):
-    copy = tmp_path / "method_api.py"
-    copy.write_bytes(tensors.source.read_bytes() + b"\n")
-    compiled = compile(copy.read_bytes(), str(copy), "exec", dont_inherit=True)
+def test_changed_source_hash_is_rejected(tensors, monkeypatch):
+    tensors.source.write_bytes(tensors.source.read_bytes() + b"\n")
+    compiled = compile(tensors.source.read_bytes(), str(tensors.source), "exec", dont_inherit=True)
     code = next(c for c in compiled.co_consts if isinstance(c, types.CodeType) and c.co_name == "_device")
     getter = types.FunctionType(code, vars(tensors.module), "_device")
-    monkeypatch.setattr(tensors.module, "__file__", str(copy))
     monkeypatch.setattr(tensors.module, "_device", getter)
     monkeypatch.setattr(tensors.Tensor, "device", property(getter))
-    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: NS(version="2.0.2", locate_file=lambda relative: copy))
     with pytest.raises(RuntimeError, match="SHA256"):
         checked(tensors)
 
 
 def test_wrong_distribution_version_rejected(tensors, monkeypatch):
-    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: NS(version="2.0.3"))
+    (tensors.info / "METADATA").write_text("Name: jittor-compat\nVersion: 2.0.3\n")
     with pytest.raises(RuntimeError, match="pinned compat"):
         checked(tensors)
 

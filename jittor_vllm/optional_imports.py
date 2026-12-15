@@ -13,6 +13,8 @@ unchanged. This does not provide an Inductor module or a replacement libdevice.
 The restricted ACL old-Runner entry keeps the original libdevice import and
 defers the sparse-MLA helper's V2 dependency into its original V2-only branches.
 Its unselected V2 metrics module is then not imported merely to define warmup.
+The explicitly opted-in CPU V1 profile reuses those same source-pinned V2
+deferrals; CPUWorker retains its own original CPU model warmup implementation.
 
 The unavailable CuMem allocator is imported by ordinary Worker shutdown. Defer
 only its pool-context return annotation so that an unsupported MemPool type is
@@ -241,11 +243,17 @@ def _acl_greedy_selected():
             and os.environ.get("JITTOR_VLLM_ACL_GREEDY_ENGINE") == "1")
 
 
+def _cpu_v1_selected():
+    return (os.environ.get(OPT_IN) == "1"
+            and cpu_variant_selected()
+            and os.environ.get("VLLM_USE_V2_MODEL_RUNNER") == "0")
+
+
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
     acl_greedy = _acl_greedy_selected()
     if fullname in (SPARSE_WARMUP_MODULE, GPU_WORKER_MODULE):
-        if not acl_greedy:
+        if not (acl_greedy or _cpu_v1_selected()):
             return None
     elif fullname != CUMEM_MODULE and (
             fullname not in (TARGET_MODULE, LOGITS_MODULE)

@@ -1011,6 +1011,10 @@ def _acl_compute_v1_slot_mapping(table, counts, starts, positions,
 
 def patch_v1_block_table_metadata(module):
     """Replace only the unavailable Triton slot kernel on Jittor ACL."""
+    from .cpu_generation import selected
+    if selected():
+        from .cpu_causal_slots import patch
+        return patch(module)
     cls = module.BlockTable
     marker = '_jittor_acl_slot_mapping'
     if getattr(cls, marker, False):
@@ -1650,6 +1654,11 @@ def _host_storage_array(tensor):
     from .version_contract import acl_variant_selected
     if acl_variant_selected():
         from .acl_host_storage import host_array
+        return host_array(tensor)
+    from .cpu_pooling_metadata import selected
+    from .cpu_generation import selected as causal_selected
+    if selected() or causal_selected():
+        from .cpu_host_storage import host_array
         return host_array(tensor)
     return tensor.data
 

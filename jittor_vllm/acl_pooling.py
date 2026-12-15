@@ -29,8 +29,8 @@ SOURCES = {
     "vllm.model_executor.model_loader.weight_tying": "8b950c56edb5f7586b522d13a045c415d391ce715e4590b16dbdf073e38a7af4",
 }
 FRAMEWORK_SOURCES = {
-    "compat/torch/nn_modules.py": "42026fb463ae26e79274ebf542fd21a04d12445c427c3f1e56669bfa2c873dcb",
-    "compat/torch/installers/nn/module_methods.py": "ab69fc4255718cc3591fa7f00a2dc80cabdb3ca4024794c007ae40ce09d723c3",
+    "compat/torch/nn_modules.py": "40c8ba7b45efc674bfd770852f50a6ee53eb117a0760b39cc1848414b9d92657",
+    "compat/torch/installers/nn/module_methods.py": "544e9d6a1cf0df02d461579164d87d02b7858b13342f53b2ef173df96973cb23",
 }
 _MARKER = "_jittor_acl_retired_pooling_stage"
 
@@ -38,7 +38,7 @@ _MARKER = "_jittor_acl_retired_pooling_stage"
 def _selected():
     from . import acl_pooling_engine
     # The explicit matched-Meta HTTP profile uses upstream's original
-    # no_init_weights and real Module.to("meta"), not legacy retirement.
+    # no_init_weights with genuine public Meta transfer, not legacy retirement.
     return (acl_variant_selected() and os.environ.get(FLAG) == "1"
             and not acl_pooling_engine.selected())
 
@@ -75,7 +75,7 @@ def _providers(module, original):
         raise RuntimeError("ACL pooling contextmanager owner changed")
     _verify_function(module, "no_init_weights", *sources[module.__name__], fn=wrapped)
     # Verify the real public reference-release and registration implementations.
-    root = Path(jt.__file__).resolve().parent
+    root = Path(inspect.getfile(jt)).resolve().parent
     for fn, relative in (
         (torch.nn.Module.register_parameter, "compat/torch/installers/nn/module_methods.py"),
         (module.register_module_module_registration_hook, "compat/torch/nn_modules.py"),

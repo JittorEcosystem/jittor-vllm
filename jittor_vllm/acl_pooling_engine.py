@@ -2,7 +2,9 @@
 
 No model, pooler, warmup, request, response encoder or Torch namespace is
 replaced. The matched Framework supplies genuine meta storage for vLLM's
-unchanged no_init_weights path; the legacy retirement hook is not needed.
+source-qualified no_init_weights path. The two value-discarding transfers
+use the real public Module.to_empty(meta) protocol; legacy reference-only
+retirement is not used.
 """
 import os
 
@@ -28,6 +30,9 @@ def selected(environment=None):
 
 
 def verify_sources(root):
+    from . import acl_jina
+    if acl_jina.production_selected():
+        acl_jina.verify_sources()
     import hashlib
     from pathlib import Path
     root = Path(root).resolve(strict=True)
@@ -38,8 +43,11 @@ def verify_sources(root):
 
 
 def require_model(config):
-    from . import acl_async
+    from . import acl_async, acl_jina
     from .acl_scope import meta_profile_selected
+    if acl_jina.production_selected():
+        if not meta_profile_selected():raise RuntimeError("Jina needs the matched Meta Framework")
+        return acl_jina.require_model(config)
     acl_async.require_environment()
     model, parallel = config.model_config, config.parallel_config
     if (not selected() or not acl_async.selected() or not meta_profile_selected()
@@ -63,7 +71,14 @@ def apply_defaults(config):
     from . import acl_async
     from vllm.config.compilation import CompilationMode, CUDAGraphMode
     from vllm.v1.attention.backends.registry import AttentionBackendEnum
-    acl_async.configure(config)
+    from . import acl_jina
+    if acl_jina.production_selected() and not acl_async.selected():
+        from .worker import EXTENSION
+        if config.parallel_config.worker_extension_cls not in (None,"",EXTENSION):
+            raise RuntimeError("Jina cannot replace a foreign Worker extension")
+        config.parallel_config.worker_extension_cls = EXTENSION
+    else:
+        acl_async.configure(config)
     model, parallel, scheduler = config.model_config, config.parallel_config, config.scheduler_config
     model.enforce_eager = True
     parallel.worker_cls = "vllm.v1.worker.gpu_worker.Worker"
@@ -107,6 +122,14 @@ def serve_arguments(argv):
     parser.add_argument("--convert", default="auto")
     parser.add_argument("--load-format", default="auto")
     known, _ = parser.parse_known_args(argv[2:])
+    from . import acl_jina
+    if acl_jina.production_selected():
+        if known.runner not in ("auto","pooling") or known.convert not in ("auto","none") or known.load_format != "auto":
+            raise PrerequisiteError("Keep original Jina pooling/auto conversion and loader")
+        acl_jina.require_source_arguments(argv[2:])
+        root = acl_jina.cached_model_root(argv[1])
+        acl_jina.inspect_assets(root,require_weights=True)
+        return root
     if (known.runner != "pooling" or known.convert != "embed"
             or known.load_format != "auto"):
         raise PrerequisiteError("ACL HTTP pooling needs explicit runner=pooling, convert=embed and the original auto loader")

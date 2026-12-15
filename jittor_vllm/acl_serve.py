@@ -8,12 +8,23 @@ import uuid
 from . import acl_async, runtime
 
 
-def launch_environment():
+def launch_environment(*, original_serialize=False):
     """Set local-asset/shim policy before HF import, without selecting MP0.
 
-    HF caches its offline policy at import time. A preloaded online policy
-    needs a fresh process; never mutate the dependency's cached constants.
+    HF caches its policy at import. Ordinary serving stays offline; only the
+    explicit original serialize metadata profile admits online metadata.
+    Never mutate the dependency's cached constants.
     """
+    from . import acl_tensorizer_metadata
+    policy = acl_tensorizer_metadata.launch_environment(original_serialize=original_serialize)
+    if policy is not None:
+        values = {"HF_HUB_OFFLINE": "1", "TRANSFORMERS_OFFLINE": "1",
+                  "JITTOR_TORCH_SHIM": "1", "JITTOR_TORCH_KEEP_HOME": "1",
+                  "VLLM_USE_FLASHINFER_SAMPLER": "0", "VLLM_NO_USAGE_STATS": "1",
+                  "DO_NOT_TRACK": "1", "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1",
+                  "VLLM_ENABLE_V1_MULTIPROCESSING": "1", "VLLM_WORKER_MULTIPROC_METHOD": "spawn"}
+        values.update(policy)
+        return values
     constants = sys.modules.get("huggingface_hub.constants")
     if constants is not None and not constants.HF_HUB_OFFLINE:
         raise runtime.PrerequisiteError(

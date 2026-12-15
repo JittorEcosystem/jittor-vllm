@@ -177,15 +177,23 @@ def arm(transaction=None, *, register_callback=None):
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, acl_model_memory, acl_single_rank,
-                   acl_pooling, acl_async, acl_service_entry, pooling_serialization, pooling_fp8_wire)
+                   acl_pooling, acl_pooling_meta, acl_vocab_load, acl_async, acl_service_entry, acl_api_server, acl_v1_grammar, pooling_serialization, pooling_fp8_wire, acl_jina, msgpack_tensor, cpu_linear, cpu_pooling_metadata, async_shutdown)
     registrar = register_module_patch if register_callback is None else register_callback
     cuda_attention = {} if acl_variant_selected() else triton_attn.PATCHES
     acl_memory = acl_model_memory.PATCHES if acl_variant_selected() else {}
     acl_singleton = acl_single_rank.PATCHES if acl_single_rank._selected() else {}
     acl_pooler = acl_pooling.PATCHES if acl_pooling._selected() else {}
+    acl_meta = acl_pooling_meta.PATCHES if acl_pooling_meta.acl_pooling_engine.selected() else {}
     acl_service = acl_service_entry.PATCHES if acl_async.selected() else {}
+    v1_grammar = acl_v1_grammar.PATCHES if acl_v1_grammar.selected() else {}
+    original_api_server = acl_api_server.PATCHES if acl_api_server.selected() else {}
     pooling_formats = pooling_serialization.PATCHES if pooling_serialization.selected() else {}
     pooling_fp8 = pooling_fp8_wire.PATCHES if pooling_fp8_wire.selected() else {}
+    jina_encoder = acl_jina.PATCHES if acl_jina.selected() else {}
+    tensor_wire = msgpack_tensor.PATCHES if msgpack_tensor.selected() else {}
+    cpu_gemm = cpu_linear.PATCHES if cpu_linear.selected() else {}
+    cpu_pooling = cpu_pooling_metadata.PATCHES if cpu_pooling_metadata.selected() else {}
+    http_shutdown = async_shutdown.PATCHES if async_shutdown.selected() else {}
 
     if not any(isinstance(finder, _ArmOnFirstImport) for finder in sys.meta_path):
         finder = _ArmOnFirstImport()
@@ -208,7 +216,7 @@ def arm(transaction=None, *, register_callback=None):
     for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
                     flash_attn.PATCHES, cuda_attention,
                     model_loader.PATCHES, buffers.PATCHES, acl_memory, acl_singleton,
-                    acl_pooler, acl_service, pooling_formats, pooling_fp8):
+                    acl_pooler, acl_meta, acl_vocab_load.PATCHES, acl_service, original_api_server, pooling_formats, pooling_fp8, jina_encoder, tensor_wire, cpu_gemm, cpu_pooling, http_shutdown, v1_grammar):
         for path, patch in patches.items():
             registrar(path, patch)
     return True

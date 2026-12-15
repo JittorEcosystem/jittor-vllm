@@ -646,3 +646,17 @@ def test_official_sdk_chat_example_assembly_only(monkeypatch, capsys, stream):
     assert calls[1][1]["model"] == "tiny" and calls[1][1]["stream"] is stream
     assert calls[1][1]["messages"] == [{"role": "user", "content": "你好"}]
     assert calls[-1] == ("closed", None)
+
+
+@pytest.mark.parametrize("device,backend,platform,accepted", [
+    ("cpu","cpu","cpu",True), ("cpu","cpu","acl",False),
+    ("cpu","acl","cpu",False), ("cuda","cpu","cpu",False),
+    ("cpu","cuda","cuda",False)])
+def test_doctor_cpu_distribution_requires_exact_explicit_cpu_profile(
+        installed, monkeypatch, device,backend,platform,accepted):
+    installed[0]["vllm"]="0.29.0+cpu"
+    monkeypatch.setenv("JT_BACKEND",backend)
+    monkeypatch.setenv("JITTOR_VLLM_PLATFORM",platform)
+    report=runtime.doctor(device=device)
+    assert report["preflight_ok"] is accepted
+    assert report["runtime_executed"] is False

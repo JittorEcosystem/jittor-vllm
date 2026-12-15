@@ -31,9 +31,15 @@ def validate_framework_source(matrix, project):
     acceptance from the selected commit.
     """
     source = matrix['framework_source']
-    if source.get('repository') != 'https://github.com/Jittor/jittor':
-        raise ValueError('framework source must use the official Jittor repository')
     commit = source.get('commit')
+    repository = source.get('repository')
+    # One reviewed unmerged RMS inference cohort; no arbitrary fork admission.
+    rms_fork = (repository == 'https://github.com/chk0410/jittor'
+                and commit == '955e57ffac13514a4523bb3ee8df35029fc0f1ac'
+                and source.get('upstream_repository') == 'https://github.com/Jittor/jittor'
+                and source.get('upstream_merged') is False)
+    if repository != 'https://github.com/Jittor/jittor' and not rms_fork:
+        raise ValueError('framework source must use official Jittor or the exact reviewed RMS fork')
     if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('framework source commit must be a full immutable SHA')
     version = source.get('version')
@@ -53,7 +59,7 @@ def validate_framework_source(matrix, project):
             or prerequisites.get('core_version') != version
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
-    archive = 'https://github.com/Jittor/jittor/archive/' + commit + '.tar.gz'
+    archive = repository + '/archive/' + commit + '.tar.gz'
     expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
     dependencies = {}
     for value in project.get('dependencies', []):
@@ -142,7 +148,7 @@ def validate(root=ROOT):
     acl = matrix.get("acl_candidate", {})
     profile = acl.get("framework_profile", {})
     if (acl.get("api_device_type") != "cuda" or acl.get("physical_backend") != "acl"
-            or profile.get("kind") != ("pinned_meta_backport" if matrix["framework_source"]["commit"] == "3b97c9c653a21d3382e9a88d6749883bd74cb792" else "unmodified_official_pin")
+            or profile.get("kind") != ("pinned_inference_functionalization" if matrix["framework_source"]["commit"] == "955e57ffac13514a4523bb3ee8df35029fc0f1ac" else "unmodified_official_pin")
             or profile.get("commit") != matrix["framework_source"]["commit"]
             or profile.get("source_override_allowed") is not False
             or profile.get("companion_required") is not False

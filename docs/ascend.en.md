@@ -1,11 +1,14 @@
-# Ascend ACL single-repository candidate
+# Ascend ACL and bounded RMSNorm candidate
 
 [中文](ascend.md) · [Development](development.en.md)
 
-Only jittor-vllm is modified. Both Jittor and compat use the unmodified official commit
-`fb556055ecaf740752f9a3c841d438ac54ff73cc`(2.0.2), without framework patches, source
-overrides or an unmerged companion. CPU/source checks are not device acceptance;
-Support records are unchanged.
+This independent development composition pins Jittor and compat to
+`f2b5739f149f80c13d696f45f6c282bcee115296` (2.0.2). It depends on unmerged native
+Meta/dispatch and Python FakeTensor/functionalization/inference-AOT changes.
+Its bounded RMSNorm CPU checks do not establish ACL execution: a matching ACL Core
+and independent device validation remain necessary. Existing production candidates
+and Support records are unchanged. The notes below retain earlier candidates and
+their original limits; their old pins or device results do not qualify this composition.
 
 ## Candidates for independent device validation
 
@@ -130,6 +133,16 @@ original device's `graph` interface. Missing interfaces fail explicitly at use;
 type-hint resolution does not pretend missing types exist. This import-only
 change does not establish continuous-batching, asynchronous-stream or graph
 capture support.
+
+## Model-free operator configuration
+
+The original vLLM `default_vllm_config` fixture uses `VllmConfig()` to create
+an operator context. The platform returns only when `model_config` is explicitly
+present and `None`, without mutating the config or entering a model profile.
+Missing fields and every non-`None` value retain the existing model guards.
+Device, Core, SDK mapping, Tensor ownership and zero-fallback checks are unchanged.
+This Python admission fix changes neither the Framework dependency nor Core
+sources and does not establish operator or device acceptance.
 
 ## Model remains BLOCKED
 
@@ -343,7 +356,7 @@ separate device evidence.
 AsyncMP service for BF16 Qwen3 with `runner=pooling, convert=embed`. It is
 mutually exclusive with the OPT basic, Tensorizer and private Generator
 profiles. Framework/compat remain pinned to
-`3b97c9c653a21d3382e9a88d6749883bd74cb792`. The original Worker, model loader,
+`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`. The original Worker, model loader,
 pooler warmup, scheduler and response implementations run unchanged; no
 generation model or fabricated vector substitutes for pooling.
 
@@ -395,3 +408,168 @@ clients decode the bytes through the original decoder. General Framework
 Tensor.to(FP8) remains explicitly unsupported: wire encoding is not FP8 compute
 support. Real model serving, Matryoshka and every complete Support contract
 still require independent evidence.
+
+
+## Original Tensorizer serialize: metadata-only policy
+
+The original exporter calls HfApi.snapshot_download with a fresh local_dir.
+The reviewed SDK cannot fill that directory in globally offline mode, even when
+all payloads already exist in the authenticated cache. For this source-qualified
+serialize entry only, set JITTOR_VLLM_ACL_TENSORIZER_METADATA_ONLY=1 and start
+with HF_HUB_OFFLINE=0 before importing Hugging Face. TRANSFORMERS_OFFLINE stays1;
+every source/model lookup retains the exact revision and local_files_only=True.
+
+The public SDK client request/response hooks admit only the fixed OPT model's
+metadata GETs and HEADs, verify the resolved commit, and refuse every artifact
+body GET. Existing caller factory/proxy/auth/transport and hooks are preserved.
+This is not an unrestricted online mode, SDK monkey patch or new download path.
+Missing payloads still fail. HF cached constants are never mutated.
+
+Use the unchanged original example/options through jittor-vllm-acl example.
+Unset the metadata flag for original deserialize and HTTP serve; those remain
+offline. No Framework/C++ source changes or new Core requirement are introduced;
+reuse only B's independently certified, source-current3b97 Core. Host acceptance
+of the public entry and original SDK cache copy is not whole Support68 or NPU
+acceptance.
+
+
+### Source-qualified Jina V3 Matryoshka candidate
+
+The additional `JITTOR_VLLM_ACL_JINA_V3=1` profile retains the original
+`jinaai/jina-embeddings-v3` architecture and upstream
+`RobertaEmbeddingModel/JinaRobertaModel`, checkpoint-private LoRA merge,
+MEAN pooling, allowed Matryoshka dimensions and normalization. It binds model
+revision `ab036b023d30b4d1138c4c3bfa9f0c445ab455d6` and configuration-code
+revision `bd55a5ec8e6c0fb1d6c26efb4b6a4a74ce8a88d3`. Actual original config,
+pooling files, configuration-class source and safetensors content are checked;
+an XLM-R label or a list of dimensions alone cannot pass admission.
+
+Unlike Qwen decoding, this encoder requires packed bidirectional attention and
+no KV cache. The new source-bound EncoderOnlyAttention forward uses real
+frontend backend operations with original forward-context sequence boundaries.
+It refuses quantized, causal, GQA and speculative variants. No generic backend
+capability, model registry entry, Torch namespace or upstream example is faked.
+The original profiling-without-metadata behavior is retained; formal Engine and
+pooler warmup are not removed. Default/CUDA and existing Qwen paths are unchanged.
+
+Real Host validation uses a two-layer, hidden-size128 structure and known small
+weights, actual original LoRA merging, original Pooler, dimensions32 and original
+response encoding. It is not pretrained Jina quality or NPU acceptance. The
+CPU-only development profile selects real unpacked frontend GEMM instead of
+probing unavailable AMX/oneDNN; it does not claim those kernels exist.
+
+After independently acquiring and authenticating the original model/tokenizer
+assets, B can receive this Adapter with the existing source-matched 3b97 ACL
+Core. A Python-only Adapter update does not require a new Core. Preserve the
+actual Framework installation path, Core/stamp identity and all resource/SDK/
+fallback/worker guards. No complete weights are included in this candidate.
+
+For the original server, select ACL_HTTP=1 and ACL_POOLING_ENGINE=1 in addition
+to the existing explicit V1/spawn/uni policy, then use the original public
+`serve <snapshot> --trust-remote-code --revision <model-revision>
+--code-revision <code-revision> --runner pooling` arguments. Keep automatic
+conversion; do not force convert=embed on this native embedding architecture.
+
+The public `example <original embed_matryoshka_fy_offline.py> -- <original args>`
+route also accepts this exact source under the Jina profile with HTTP=0 and
+V1 multiprocessing=0. Model/revision/code-revision are public original arguments;
+the six prompts and dimensions32 remain untouched. Production preflight
+requires the real original weights and therefore cannot succeed using the
+configuration-only Host fixture. Complete Support11 still requires B's real
+pretrained offline and HTTP workflow acceptance. Pooling success does not
+qualify the different token/reranker/Prithvi tasks in groups55/69.
+
+The public offline route authenticates the exact basename and full source SHA of
+`embed_jina_embeddings_v3_offline.py` and `embed_matryoshka_fy_offline.py`
+separately. The former retains the original `llm.embed(prompts)` default
+1024-dimensional output; the latter retains `PoolingParams(dimensions=32)`.
+Arguments and examples are not rewritten. Both retain the complete weights,
+tokenizer and model/code revision guards. The legacy pooling retirement route's
+two public registration API source pins match the declared bcaf Framework;
+original ownership and source refusals remain. Host source admission is separate
+from full device workflow and numerical acceptance for either entry.
+
+### Original EngineCore Tensor wire compatibility
+
+The owned CPU/ACL profile normalizes only Msgpack Tensor shape metadata to a
+standard tuple, after checking it against the native Var shape descriptor.
+The original source-qualified encoder still produces the inline Ext, external
+buffer or OOB consumer metadata; dtype and bytes remain unchanged. Insecure
+pickle is not enabled. The Tensor offered to an OOB consumer remains the
+original object. Scalars use a genuine one-element view only inside vLLM's
+raw-data helper, expressing native flatten semantics without altering global
+Framework APIs. Encoder/decoder and source drift/forged shape negatives are
+validated against the actual original Native Torch/vLLM protocol.
+
+This wire repair benefits real EngineCore pooling responses and other Tensor
+messages; it is not complete HTTP/AsyncMP, model or NPU acceptance by itself.
+
+The Jina public serve entry accepts the original repository ID as well as a local snapshot. Repository resolution uses snapshot_download with the fixed revision and local_files_only=True; it cannot download missing weights. Both public routes retain original arguments and require exact model/code revision pins before runtime loading. A configuration-only cache must still fail at the real safetensors/tokenizer asset guard; this is not complete production Host admission.
+
+The Tensorizer metadata policy explicitly binds the original SDK OPT `tree/main` directory GET to the immutable model revision, preserving query, authentication and transport. It does not admit a moving directory alias or artifact-body GET. Refusals expose only sanitized method/host/path so the first rejected request remains observable.
+
+The HTTP general plugin distinguishes authenticated upstream process roles. The registry inspector must match the original source, actual exec command, active `_run` frame and kernel parent identity; it receives no model scope or EngineCore receipt. Real EngineCore children still require spawn, frontend ownership and SDK/Tensor/Core contracts. Ordinary exec children cannot claim the registry role.
+
+### Matched Meta retirement and tokenizer metadata discovery
+
+The explicit ACL pooling service qualifies the exact upstream no_init_weights source and its two discarded-weight transfers. On Framework 3b97, generic Module.to("meta") is still unsupported. These two calls use the real public Module.to_empty(device="meta") instead: original registration hooks, placeholder forwarding, exceptions and recursion remain. Actual parameters, buffers and gradients become storage-free Meta tensors; tied input embeddings retain their original storage. This is not general Module.to support or reference-only retirement. The matched public provider source and owner are checked.
+
+Original Tensorizer serialization also queries the optional additional_chat_templates directory. Only that exact metadata directory and the repository root are admitted; moving main requests bind to the frozen model revision. A real optional-directory 404 is left to the SDK's normal error mapping. Model-body GET, other directories, foreign revisions/hosts and unsafe schemes remain refused. No empty listing or chat template is synthesized.
+
+
+### Registered children and hidden references
+
+This candidate adds genuine child-registration semantics above the original
+Meta/dispatch Framework: normal attribute and `_modules` writes register children,
+while hidden references written directly to `__dict__` are excluded from traversal.
+The original vLLM `StageMissingLayer` may retain a retired meta layer without
+post-load traversal trying to read nonexistent data. Registered parameters remain
+visible and loaded; copying data from meta to CPU still fails.
+The historical production composition pins `242b11e8b4f5e4ad56ccf9387ca50534044b72d4`; its installation checks
+verify both original Meta sources and `_core/module.py`. This increment is Python
+only: C++/generator inputs are unchanged from parent 3b97c9c6. Reusing a Core still
+requires actual installation-path, ABI and source-current validation; stamps are
+never edited. Host validation is not NPU service acceptance.
+
+Meta Tensor copy and pickle rebuild genuine storage-free metadata, preserving dtype, shape, dense strides, leaf status and Python state. Unsupported non-dense layouts fail explicitly; meta values remain unreadable.
+
+The new Framework dependency implements genuine `Module.to("meta")`: `_apply` converts registered parameters, gradients and buffers into storage-free metadata. Copying values out of meta still fails; materialization requires `to_empty` followed by real weight loading. This serves the original construction/loading protocol and never presents unloaded weights as real values. Historical `642a230a`/`316e322c` evidence is preserved; new Host validation and actual NPU acceptance are recorded separately.
+
+### Eager dimension annotations for Tensorizer requests
+
+The historical production dependency includes the unchanged `242b11e8` backport of upstream `9d17df5a`. Original Sampler.gather_logprobs calls remain; the Framework-owned `torch._dynamo.decorators` records Tensor dimension metadata. Installation verifies the implementation full-source SHA; the Adapter injects no Dynamo module. Advanced constraints fail explicitly. This does not claim Dynamo compilation, recompilation counts or dynamic AOT. The increment changes Python only, without changing Core sources; an existing Core must independently pass actual source-current, ABI and stamp checks. Host Sampler validation is separate from NPU workflow acceptance.
+
+### Independent bounded RMS inference cohort
+
+This separate development composition pins Framework `af2f8d1643ae94184d3a16dd69eec885d41cf5bd` from the `chk0410/jittor` fork and continues frozen Adapter `37b3a93` with official `32c79bbf`. The frozen `bc6d/37` evidence for23CPU nodes,92opchecks and24collection remains separate and is not installed qualification for the new composition. Four realCPU integration controls pass; affected gates and unified normal-install checks are recorded separately. Native C++/backend inputs are byte-identical to `bc6d`. A legitimate Core may be reused only when actual source, ABI, configuration and original stamp prove the exact match; otherwise B builds independently. Cores and stamps are never copied or edited. Exact distribution origins, complete wheel/source payloads and48native/Meta/Fake/HOP/AOT/FX files continue to bind the composition, without dependency overrides, runtime aliases or version substitution.
+
+The scope is the original RMSNorm standalone consumer with bounded no-grad inference checks. Genuine Meta logical `npu:N` metadata and CPU execution do not establish actual ACL execution. B requires an independently matched source-current ACL Core and real device evidence. The AA9D specialized owned SDK return-capture guarantee is not part of this candidate. Existing Engine/provider source gates and model failures remain; model or service acceptance cannot be inherited from another Framework pin.
+
+
+The successor pins Framework f2b5739f149f80c13d696f45f6c282bcee115296 (existing Draft PR #18483) and restores genuine Module initialization before Linear parameter allocation and reset hooks. Existing writable parameter, buffer and child views are retained without fabricated dictionaries or changes to Meta/dtype allocation. Prior AF/d708 evidence for23CPU cases,92opchecks and24collection belongs to that older composition. The successor requires separate qualification and implies no NPU acceptance. Core reuse still requires actual source, ABI, configuration and original-stamp proof, without copying or editing stamps.
+
+## Host cost of ACL source validation
+
+The candidate pins Framework commit `955e57ffac13514a4523bb3ee8df35029fc0f1ac`,
+which overlaps fresh source-root walks using at most four Host threads. Each
+validation remains fresh; no successful identity or file inventory is cached.
+Host timing does not replace original HTTP-timeout or real inference acceptance.
+Installation admission also checks the compiler source SHA. The compiler is part
+of Core generator identity and requires normal matching bootstrap qualification,
+never a manually edited old stamp.
+
+## In-place ACL Fused Add RMSNorm writeback
+
+The private vLLM operator on the explicit ACL path writes normalization and
+residual results through public `copy_`, retaining both destination allocations.
+Native `assign` rebinds a Var and does not satisfy the `maybe_inplace` pointer
+contract. Arithmetic still uses the same public `jt.nn.fused_add_rms_norm`;
+precision, weights and tolerances are unchanged. Non-target behavior is retained.
+CPU alias controls do not replace original ACL numerical, mutation and pointer
+assertions.
+
+## ACL attention-state merge
+
+Explicit ACL integration registers the pinned vLLM `_C.merge_attn_states` through real public Jittor operations. Attention states retain `[tokens,heads,head_size]`; LSE retains FP32 `[heads,tokens]` and natural-log units. Weights and accumulation use FP32 before the final output cast. Destination storage and aliases are preserved, and inputs are unchanged. Positions beyond the prefix boundary copy suffix states and their raw LSE. When both sides are empty, the original C++ contract retains prefix values and negative-infinite LSE. FP32, FP16, BF16 and logical strided views retain native head-pack alignment requirements.
+
+The integration reuses strict ACL source and current-user-device checks. CPU/default mode does not register this additional operator. FP8 output with `output_scale` is explicitly rejected before writes. This does not establish Triton-provider, chunked-Attention or complete-workflow support. Host arithmetic and registration regression results do not replace original official ACL-node revalidation.

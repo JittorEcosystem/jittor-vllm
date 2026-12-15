@@ -1,6 +1,6 @@
 # ACL Tensorizer正式入口
 
-本显式候选绑定Framework和compat提交`3b97c9c653a21d3382e9a88d6749883bd74cb792`、vLLM 0.29及Tensorizer 2.10.1。通过正式`tensorizer` extra正常安装依赖。原始示例和`vllm serve` CLI保留模型加载、warmup、采样及输出。
+本显式候选绑定Framework和compat提交`242b11e8b4f5e4ad56ccf9387ca50534044b72d4`、vLLM 0.29及Tensorizer 2.10.1。通过正式`tensorizer` extra正常安装依赖。原始示例和`vllm serve` CLI保留模型加载、warmup、采样及输出。
 
 先完成安装和Host预检，再在同一安装路径构建匹配的私有ACL Core。构建后移动或重装Framework会破坏源码和路径身份。本轮HTTP修改均为Python；Framework的Meta原生实现需要匹配Core。CPU Core不能替代ACL。API与模型进程分别加载同一个ACL二进制。
 

@@ -14,7 +14,7 @@ import math
 import os
 from pathlib import Path
 
-from .version_contract import acl_variant_selected, supported_distribution
+from .version_contract import acl_variant_selected, cpu_variant_selected, supported_distribution
 import shutil
 import struct
 import sys
@@ -98,7 +98,8 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
                           (name, FRAMEWORK_VERSION, versions[name]))
     if versions["vllm"] is not None and not supported_distribution(
-            versions["vllm"], acl_mode=device == "npu" and acl_variant_selected()):
+            versions["vllm"], acl_mode=device == "npu" and acl_variant_selected(),
+            cpu_mode=device == "cpu" and cpu_variant_selected()):
         issues.append("Experimental engine CLI requires vllm==%s; found %s" %
                       (ENGINE_API_VERSION, versions["vllm"]))
     entries = _entry_points()

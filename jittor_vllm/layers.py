@@ -21,6 +21,7 @@ import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .buffers import _acl_active, _native_cuda_active
+from .version_contract import acl_variant_selected, cpu_variant_selected
 
 _PATCHED = "_jittor_fused_forward"
 
@@ -72,10 +73,35 @@ def patch_rotary_embedding(module):
             cache = self._match_cos_sin_cache_dtype(query)
             if cache is None:
                 cache = self.cos_sin_cache
-            return jt.nn.rotary_embedding(
-                positions, query, key, cache,
+            normalize_heads = (
+                (acl_variant_selected() and _acl_active(jt))
+                or (cpu_variant_selected()
+                    and jt.compiler.build_config.backend == "cpu"))
+
+            def pack_heads(value):
+                shape = tuple(value.shape)
+                # vLLM also accepts [..., heads, head_size], including a
+                # sliced head inside padded storage. jt.nn's public helper
+                # expects [..., heads * head_size]. Match the position axes
+                # explicitly so an existing packed input keeps its layout.
+                if (normalize_heads and len(shape) == positions.ndim + 2
+                        and shape[:-2] == tuple(positions.shape)
+                        and shape[-1] == self.head_size):
+                    return value.reshape(
+                        shape[:-2] + (shape[-2] * self.head_size,)), shape
+                return value, None
+
+            packed_query, query_shape = pack_heads(query)
+            packed_key, key_shape = pack_heads(key)
+            rotated_query, rotated_key = jt.nn.rotary_embedding(
+                positions, packed_query, packed_key, cache,
                 head_size=self.head_size, rotary_dim=self.rotary_dim,
                 is_neox=self.is_neox_style)
+            if query_shape is not None:
+                rotated_query = rotated_query.reshape(query_shape)
+            if key_shape is not None:
+                rotated_key = rotated_key.reshape(key_shape)
+            return rotated_query, rotated_key
         return original(self, positions, query, key)
 
     set_attr(layer, "forward_native", forward)

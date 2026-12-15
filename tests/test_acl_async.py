@@ -1,6 +1,7 @@
 """Source/identity policy regressions only; synthetic receipts are not NPU evidence."""
 import copy
 import hashlib
+import json
 import multiprocessing
 import os
 from pathlib import Path
@@ -108,9 +109,23 @@ def _identity_child(connection):
     finally:connection.close()
 
 
-def test_real_spawn_identity_and_metadata_receipt_refusals(selected,tmp_path):
+def test_real_spawn_identity_and_metadata_receipt_refusals(selected,tmp_path,monkeypatch):
     # Process identity is real; ACL fields below are deliberately synthetic
     # policy fixtures. This test does not claim Tensor or physical execution.
+    # Real installed pinned vLLM sources, with explicit module/version policy
+    # fixtures only. No vLLM import, model, tensor or accelerator is executed.
+    from importlib import metadata
+    import sys
+    from types import SimpleNamespace
+    installed = metadata.distribution("vllm")
+    module_path = str(installed.locate_file("vllm/__init__.py").resolve())
+    module = SimpleNamespace(__version__="0.29.0", __file__=module_path,
+                             __spec__=SimpleNamespace(origin=module_path))
+    parent_dist = SimpleNamespace(version="0.29.0", locate_file=installed.locate_file)
+    original_distribution = metadata.distribution
+    monkeypatch.setattr(metadata, "distribution", lambda name:
+                        parent_dist if name == "vllm" else original_distribution(name))
+    monkeypatch.setitem(sys.modules, "vllm", module)
     acl_async.prepare_identity()
     session,parent=acl_async.validate_identity()
     context=multiprocessing.get_context("spawn")
@@ -140,6 +155,44 @@ def test_real_spawn_identity_and_metadata_receipt_refusals(selected,tmp_path):
                     acl_mapping=mapping,parameter_acl_identity=param,runtime_checks=checks,core_identity=core,
                     fallback_baseline=0,fallback_count=0,versions={"vllm":"0.29.0"})
         assert acl_async.validate_reports([report],session,parent["pid"])==[report]
+        parent_dist.version = "0.29.0+cpu"
+        report["versions"]["vllm"] = "0.29.0+cpu"
+        assert acl_async.validate_reports([report],session,parent["pid"])==[report]
+        for child_version in ("0.29.0", "0.29.0+cuda", "0.29.1", "0.29.0+cpu.1", None):
+            bad=copy.deepcopy(report);bad["versions"]["vllm"]=child_version
+            with pytest.raises(runtime.PrerequisiteError) as caught:
+                acl_async.validate_reports([bad],session,parent["pid"])
+            diagnostic=json.loads(caught.value.receipt_json)
+            assert diagnostic["reports"] == [bad]
+            assert diagnostic["checks"]["child_distribution_matches_parent"] is False
+            assert diagnostic["checks"]["parameter_physical_device"] is True
+        for attribute,bad_value in (("__version__","0.29.0+cpu"),
+                                    ("__version__","0.29.1")):
+            with monkeypatch.context() as patch:
+                patch.setattr(module,attribute,bad_value)
+                with pytest.raises(runtime.PrerequisiteError):
+                    acl_async.validate_reports([report],session,parent["pid"])
+        for version in ("0.29.0+cuda", "0.29.1"):
+            with monkeypatch.context() as patch:
+                patch.setattr(parent_dist,"version",version)
+                with pytest.raises(runtime.PrerequisiteError):
+                    acl_async.validate_reports([report],session,parent["pid"])
+        with monkeypatch.context() as patch:
+            def wrong_source(root):raise RuntimeError("ACL AsyncMP source changed: fixture")
+            patch.setattr(acl_async,"verify_sources",wrong_source)
+            with pytest.raises(runtime.PrerequisiteError) as caught:
+                acl_async.validate_reports([report],session,parent["pid"])
+            diagnostic=json.loads(caught.value.receipt_json)
+            assert diagnostic["checks"]["parent_sources"] is None
+            assert "RuntimeError" in diagnostic["errors"]["parent_sources"]
+        bad=copy.deepcopy(report);del bad["core_identity"]
+        bad["fallback_count"]=1
+        with pytest.raises(runtime.PrerequisiteError) as caught:
+            acl_async.validate_reports([bad],session,parent["pid"])
+        diagnostic=json.loads(caught.value.receipt_json)
+        assert diagnostic["checks"]["core_source_current"] is None
+        assert diagnostic["checks"]["zero_fallback"] is False
+        assert diagnostic["checks"]["parameter_physical_device"] is True
         for key,value in [
                 ("start_ticks",0),("uid",-1),("guard_pid",parent["pid"]),
                 ("parent_start_ticks",0),("session","foreign"),("start_method","fork"),
@@ -204,3 +257,14 @@ def test_real_hf_first_import_observes_launcher_offline_policy(monkeypatch):
         env=env, capture_output=True, text=True, timeout=30)
     assert result.returncode == 0, result.stderr
     assert "huggingface_hub" in result.stdout
+
+
+def test_rejected_receipt_diagnostic_handles_non_json_and_cycles(selected):
+    reports=[{"opaque":object()}];reports[0]["cycle"]=reports
+    with pytest.raises(runtime.PrerequisiteError) as caught:
+        acl_async.validate_reports(reports,"missing",os.getpid())
+    diagnostic=json.loads(caught.value.receipt_json)
+    assert diagnostic["checks"]["child_pid_type"] is None
+    assert diagnostic["reports"][0]["opaque"]["unserializable_type"] == "builtins.object"
+    assert diagnostic["reports"][0]["cycle"] == {"unserializable":"cycle"}
+    assert "receipt=" in str(caught.value)

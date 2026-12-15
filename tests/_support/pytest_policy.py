@@ -15,10 +15,22 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_pause_resume_entry.py',
+    'tests/test_acl_batch_entry.py',
+    'tests/test_acl_api_server.py',
+    'tests/test_async_shutdown.py',
+    'tests/test_acl_vocab_load.py',
+    'tests/test_acl_jina_contract.py',
+    'tests/test_cpu_linear_contract.py',
+    'tests/test_cpu_causal_contract.py',
+    'tests/test_msgpack_tensor_contract.py',
+    'tests/test_acl_tensorizer_metadata.py',
+    'tests/test_acl_pooling_meta.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
     'tests/test_acl_async.py',
+    'tests/test_acl_registry_role.py',
     'tests/test_acl_pooling_engine.py',
     'tests/test_pooling_serialization.py',
     'tests/test_pooling_fp8_wire.py',
@@ -37,14 +49,19 @@ HOST_FILES = frozenset((
     'tests/test_acl_pooling_retirement.py',
     'tests/test_acl_platform.py',
     'tests/test_acl_doctor.py',
+    'tests/test_acl_metadata_parse_cache.py',
     'tests/test_acl_model_memory.py',
     'tests/test_acl_host_storage.py',
+    'tests/test_acl_fused_storage.py',
+    'tests/test_acl_v1_grammar_registration.py',
+    'tests/test_acl_attention_merge.py',
     'tests/test_acl_greedy.py',
     'tests/test_acl_basic.py',
     'tests/test_acl_private_generator.py',
     'tests/test_acl_single_rank.py',
     'tests/test_version_contract.py',
     'tests/test_meta_profile_sources.py',
+    'tests/test_module_registration_profile.py',
     'tests/test_arming_ownership.py',
     'tests/test_async_fetch_output.py',
     'tests/test_aux_sampling_snapshots.py',
@@ -62,6 +79,12 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_acl_v1_grammar_native_cpu.py',
+    'tests/test_acl_v1_grammar_staging_runtime.py',
+    'tests/test_acl_vocab_load_runtime.py',
+    'tests/test_acl_sampler_runtime.py',
+    'tests/test_acl_doctor_parameter_cpu.py',
+    'tests/test_acl_vllm_parameter_native_cpu.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
@@ -70,6 +93,14 @@ RUNTIME_FILES = frozenset((
     'tests/test_layers.py',
     'tests/test_logprob_boundary.py',
     'tests/test_multigpu_metadata.py',
+    'tests/test_acl_pooling_meta_runtime.py',
+    'tests/test_acl_jina_runtime.py',
+    'tests/test_cpu_linear_runtime.py',
+    'tests/test_cpu_pooling_metadata_runtime.py',
+    'tests/test_cpu_host_storage_runtime.py',
+    'tests/test_cpu_pooling_worker_runtime.py',
+    'tests/test_cpu_causal_worker_runtime.py',
+    'tests/test_msgpack_tensor_runtime.py',
     'tests/test_repetition_penalties.py',
     'tests/test_rms_norm_precision.py',
     'tests/test_runner_host_metadata.py',
@@ -83,7 +114,8 @@ RUNTIME_FILES = frozenset((
 
 
 def inventory():
-    files = {path.relative_to(ROOT).as_posix()
+    files = {
+path.relative_to(ROOT).as_posix()
              for base in (ROOT / "tests", ROOT / "jittor_vllm")
              for path in base.rglob("test_*.py")}
     known = HOST_FILES | RUNTIME_FILES

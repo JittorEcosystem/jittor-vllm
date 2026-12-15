@@ -9,12 +9,21 @@ import os
 from pathlib import Path
 import runpy
 import sys
-from . import acl_async, acl_pooling_engine, acl_serve, acl_tensorizer, runtime
+from . import acl_async, acl_api_server, acl_pause_resume, acl_pooling_engine, acl_serve, acl_tensorizer, runtime
 
 EXAMPLE_SHA256 = "cd55dc20deeda625602cfbc97cf0cac47dd116bd5117d1af0ffb1921164b3b3d"
 
 
 def example_arguments(argv):
+    from . import acl_jina
+    if acl_jina.production_selected():
+        source,args,_ = acl_jina.example_arguments(argv)
+        return source,args
+    if acl_api_server.is_example(argv):
+        source, args, _ = acl_api_server.example_arguments(argv)
+        return source, args
+    if acl_pause_resume.is_example(argv):
+        return acl_pause_resume.example_arguments(argv)
     if len(argv) < 3 or argv[0] != "example":
         raise ValueError("Use example <original tensorize_vllm_model.py> -- <original args>")
     source = Path(argv[1]).resolve(strict=True)
@@ -35,7 +44,41 @@ def preflight(argv):
     from .serve import _require_guard_installation
     from importlib.metadata import distribution
     pooling = acl_pooling_engine.selected()
-    if pooling:
+    from . import acl_jina
+    jina_example = acl_jina.production_selected() and argv and argv[0] == "example"
+    if jina_example:
+        from .acl_greedy import require_environment,verify_sources
+        require_environment()
+        source,args,root=acl_jina.example_arguments(argv)
+        model=runtime._model_info(root)
+        verify_sources(distribution("vllm").locate_file(""))
+        acl_jina.verify_sources()
+        original_argv=[str(source)]+args
+    elif acl_pause_resume.is_example(argv):
+        acl_pause_resume.require_environment()
+        source, args = acl_pause_resume.example_arguments(argv)
+        source_root = distribution("vllm").locate_file("")
+        acl_async.verify_sources(source_root)
+        acl_pause_resume.verify_sources(source_root)
+        model = acl_pause_resume.model_info()
+        original_argv = [str(source)] + args
+    elif acl_api_server.is_example(argv):
+        acl_async.require_environment()
+        source, args, model = acl_api_server.example_arguments(argv)
+        source_root = distribution("vllm").locate_file("")
+        acl_async.verify_sources(source_root)
+        acl_api_server.verify_sources(source_root)
+        original_argv = [str(source)] + args
+    elif argv and argv[0] == "run-batch":
+        from . import acl_batch
+        model_path = acl_batch.model_argument(argv)
+        acl_async.require_environment()
+        source_root = distribution("vllm").locate_file("")
+        acl_async.verify_sources(source_root)
+        acl_batch.verify_sources(source_root)
+        model = acl_tensorizer.inspect_checkpoint(model_path)
+        original_argv = ["vllm"] + list(argv)
+    elif pooling:
         acl_async.require_environment()
         root = acl_pooling_engine.serve_arguments(argv)
         model = runtime._model_info(root)
@@ -71,9 +114,10 @@ def preflight(argv):
     from .acl_installation import verify as verify_installation
     checks["source_identity"] = verify_installation()
     checks["model"] = model
-    if not pooling:
+    pause_example = acl_pause_resume.is_example(argv)
+    if not pooling and not pause_example:
         checks["tensorizer_dependencies"] = acl_tensorizer.dependency_preflight()
-    checks["model_profile"] = "pooling" if pooling else "tensorizer"
+    checks["model_profile"] = "basic_async_pause" if pause_example else ("pooling" if pooling else "tensorizer")
     return dict(phase="host_source_asset_preflight", preflight=checks,
                 original_argv=original_argv, Core_loaded=False, NPU_probed=False,
                 full_inference_accepted=False)
@@ -84,6 +128,9 @@ def main(argv=None):
     if not args or args == ["--help"]:
         print("Usage: jittor-vllm-acl [--host-check-only] serve <local model> [original vllm options]")
         print("   or: jittor-vllm-acl [--host-check-only] example <original tensorize_vllm_model.py> -- <original options>")
+        print("   or: jittor-vllm-acl [--host-check-only] example <original api_server/server.py> -- --model <qualified OPT checkpoint> --load-format tensorizer --dtype bfloat16")
+        print("   or: jittor-vllm-acl [--host-check-only] example <original features/pause_resume/pause_resume_offline.py> --")
+        print("   or: jittor-vllm-acl [--host-check-only] run-batch -i INPUT -o OUTPUT --model <qualified OPT checkpoint> --load-format tensorizer [original options]")
         return 0 if args else 2
     check_only = bool(args and args[0] == "--host-check-only")
     if check_only:
@@ -91,19 +138,30 @@ def main(argv=None):
     is_example = bool(args and args[0] == "example")
     try:
         runtime._require_fresh_process()
-        values = acl_serve.launch_environment()
+        api_server_example = acl_api_server.is_example(args)
+        pause_example = acl_pause_resume.is_example(args)
+        original_serialize = False
+        if is_example and not api_server_example:
+            _, original_args = example_arguments(args)
+            modes = [value for value in original_args if value in ("serialize", "deserialize")]
+            original_serialize = modes == ["serialize"]
+        values = acl_serve.launch_environment(original_serialize=original_serialize)
         from .serve import _environ, _child_pythonpath
         from .worker import GUARD_NAME
-        values[acl_async.FLAG] = "0" if is_example else "1"
-        values.update(JITTOR_VLLM_SERVE="0" if is_example else "1",
-                      VLLM_ENABLE_V1_MULTIPROCESSING="0" if is_example else "1",
+        offline_example = is_example and not (api_server_example or pause_example)
+        values[acl_async.FLAG] = "0" if offline_example else "1"
+        values.update(JITTOR_VLLM_SERVE="0" if offline_example else "1",
+                      VLLM_ENABLE_V1_MULTIPROCESSING="0" if offline_example else "1",
                       VLLM_PLUGINS=GUARD_NAME+",jittor_vllm_acl")
-        with _environ(values):
+        values[acl_api_server.FLAG] = "1" if api_server_example else "0"
+        values[acl_api_server.SOURCE] = str(Path(args[1]).resolve(strict=True)) if api_server_example else ""
+        from .acl_tensorizer_metadata import metadata_requests
+        with _environ(values), metadata_requests(original_serialize=original_serialize):
             report = preflight(args)
             if check_only:
                 print(json.dumps(report, indent=2), flush=True)
                 return 0
-            if not is_example:
+            if not offline_example:
                 acl_async.prepare_identity()
             jt, torch = runtime._activate_frontend()
             from .acl_worker import worker_device
@@ -116,6 +174,11 @@ def main(argv=None):
                     sys.argv = report["original_argv"]
                     try:
                         if is_example:
+                            if pause_example:
+                                # Re-read the exact entry immediately before
+                                # runpy, after model/runtime initialization.
+                                acl_pause_resume.example_arguments(
+                                    ["example", sys.argv[0], "--", *sys.argv[1:]])
                             runpy.run_path(sys.argv[0], run_name="__main__")
                         else:
                             from vllm.entrypoints.cli.main import main as original_main
