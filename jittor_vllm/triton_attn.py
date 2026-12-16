@@ -182,6 +182,11 @@ def _direct_kv_enabled():
     return os.environ.get("JITTOR_VLLM_DIRECT_KV_CACHE", "1") != "0"
 
 
+def _is_scalar_causal(attn_metadata):
+    causal = getattr(attn_metadata, "causal", True)
+    return isinstance(causal, bool) and causal
+
+
 def _plain_causal_decoder_eligible(impl, attn_metadata=None,
                                    output_scale=None,
                                    output_block_scale=None):
@@ -226,11 +231,12 @@ def _plain_causal_decoder_eligible(impl, attn_metadata=None,
             return False
     if attn_metadata is not None:
         if (getattr(attn_metadata, "use_cascade", False)
+                or int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0
                 or getattr(attn_metadata, "rswa_window", None) is not None
                 or getattr(attn_metadata, "rswa_prefix_lens", None) is not None
                 or getattr(attn_metadata, "mm_prefix_range", None) is not None
                 or getattr(attn_metadata, "mm_prefix_range_tensor", None) is not None
-                or getattr(attn_metadata, "causal", True) is False
+                or not _is_scalar_causal(attn_metadata)
                 or getattr(attn_metadata, "block_bias", None) is not None
                 or getattr(attn_metadata, "dcp_local_seq_lens", None) is not None):
             return False
@@ -432,13 +438,19 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
         return None
     if (getattr(attn_metadata, "use_cascade", False)
             or getattr(attn_metadata, "rswa_window", None) is not None
+            or getattr(attn_metadata, "rswa_prefix_lens", None) is not None
+            or getattr(attn_metadata, "mm_prefix_range", None) is not None
+            or getattr(attn_metadata, "mm_prefix_range_tensor", None) is not None
             or int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0
-            or getattr(attn_metadata, "causal", True) is False):
+            or not _is_scalar_causal(attn_metadata)):
         return None
     max_q = int(getattr(attn_metadata, "max_query_len", 0))
     max_s = int(getattr(attn_metadata, "max_seq_len", 0))
     tokens = int(getattr(attn_metadata, "num_actual_tokens", 0))
-    if max_q <= 1 or max_q != max_s or tokens <= 0 or tokens > int(query.shape[0]):
+    if (max_q <= 1 or max_q != max_s or tokens <= 0
+            or tokens > int(query.shape[0])
+            or tokens > int(key.shape[0])
+            or tokens > int(value.shape[0])):
         return None
     num_reqs = int(attn_metadata.seq_lens.numel())
     if num_reqs <= 0 or int(attn_metadata.query_start_loc.numel()) != num_reqs + 1:
@@ -941,7 +953,9 @@ __global__ static void attn_key_warps(@ARGS_DEF) {
     const int bid=blockIdx.x;
     const int r=bid/H, h=bid%H, kh=h/(H/KH);
     for (int u=bid; u<in0_shape0; u+=gridDim.x) {
-        int slot=(int)@in6(u), b=slot/S, off=slot%S;
+        int slot=(int)@in6(u);
+        if (slot < 0) continue;
+        int b=slot/S, off=slot%S;
         for (int hh=0; hh<KH; ++hh) {
             for(int x=tid; x<W; x+=NW*32) {
                 @out1(b,hh,off,x)=(out1_type)(x<D ?
@@ -1371,6 +1385,7 @@ __global__ static void attn_update(@ARGS_DEF) {
     // Write the step's slot rows into the cache, which is an output here.
     for (int u = bid; u < R; u += gridDim.x) {
         int slot = (int)@in6(u);
+        if (slot < 0) continue;
         int b = slot / S;
         int o = slot % S;
         for (int hh = 0; hh < KH; ++hh) {
@@ -1484,8 +1499,9 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         return jt.code((requests, heads, head_dim), query.dtype,
                        [partial, seq_lens],
                        cuda_src=_MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC)
-    if is_bshd:
-        # Legacy non-vectorized kernels assume BHSD layout.
+    if is_bshd or getattr(cache, "_base", None) is not None:
+        # Legacy non-vectorized kernels assume standalone BHSD buffers; bound-output
+        # writes on sliced 5D KV pool views would invoke write_through_view.
         return None
     parallel_keys = head_dim == 128 and dtype in ("float32", "bfloat16") and key_warps != 0
     inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
@@ -1800,6 +1816,11 @@ def patch_triton_attention_impl(module):
     def forward(self, layer, query, key, value, kv_cache, attn_metadata,
                 output, output_scale=None, output_block_scale=None):
         raw_kv_cache = kv_cache
+        eligible = (
+            attn_metadata is not None
+            and _plain_causal_decoder_eligible(
+                self, attn_metadata, output_scale, output_block_scale)
+        )
         pending = _PENDING[0]
         deferred = None
         direct_phys = None
@@ -1811,7 +1832,7 @@ def patch_triton_attention_impl(module):
             direct_phys = pending[4]
             direct_bshd = pending[5]
         elif pending is not None:
-            if _MIRROR and _is_decode_step():
+            if _MIRROR and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
             if pending[0] is kv_cache or pending[0] is raw_kv_cache:
                 _PENDING[0] = None
@@ -1822,7 +1843,7 @@ def patch_triton_attention_impl(module):
                     _entry = _mirror_entry_of(pending[0])
                     if _entry is not None:
                         _entry[1] = kv_cache
-        elif _MIRROR and _is_decode_step():
+        elif _MIRROR and _is_decode_step() and eligible:
             kv_cache = _mirror_ready(kv_cache)
 
         def _flush_deferred():
@@ -1838,11 +1859,10 @@ def patch_triton_attention_impl(module):
                     return
                 original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
                 return
-            original_update(self, layer, d_key, d_val, kv_cache, d_slot)
+            target = raw_kv_cache if not eligible else kv_cache
+            original_update(self, layer, d_key, d_val, target, d_slot)
 
-        if (attn_metadata is not None
-                and _plain_causal_decoder_eligible(
-                    self, attn_metadata, output_scale, output_block_scale)):
+        if eligible:
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
                 attended = None
@@ -1877,6 +1897,12 @@ def patch_triton_attention_impl(module):
                     else:
                         _scatter_kv(deferred[0], deferred[1], kv_cache,
                                     deferred[2])
+                if attended is None and direct_phys is not None and direct_bshd:
+                    # Non-contiguous BSHD cache without fused vec kernel: let upstream
+                    # unified_attention handle it directly without a full BHSD copy.
+                    return original(self, layer, query, key, value,
+                                    raw_kv_cache, attn_metadata, output,
+                                    output_scale, output_block_scale)
                 if attended is None:
                     attended = _decode_attention_fused(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -1951,7 +1977,7 @@ def patch_triton_attention_impl(module):
                     return output
         _flush_deferred()
         return original(self, layer, query, key, value,
-                        raw_kv_cache if direct_phys is not None else kv_cache,
+                        raw_kv_cache if (not eligible or direct_phys is not None) else kv_cache,
                         attn_metadata, output, output_scale,
                         output_block_scale)
 
@@ -2011,6 +2037,9 @@ def patch_triton_attention_impl(module):
                         entry[2] = True
             _scatter_kv(key, value, kv_cache, slot_mapping)
             return
+        entry = _MIRRORS.get(id(kv_cache))
+        if entry is not None and entry[0] is kv_cache:
+            entry[2] = True
         return original_update(self, layer, key, value, kv_cache,
                                slot_mapping)
 

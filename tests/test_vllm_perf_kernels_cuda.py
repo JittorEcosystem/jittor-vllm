@@ -362,6 +362,42 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
             res_plain = impl_plain.forward(layer, q, k, v, kv_cache, meta, out_plain)
             self.assertAlmostEqual(float(res_plain[-1].float().mean().item()), 31.5, places=1)
 
+            # Multi-step sliding-window decode must NEVER read stale mirror KV values.
+            kv_sw_bshd = torch.zeros((4, 16, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda").transpose(1, 2)
+            with patch.object(jv_attn, "_is_decode_step", return_value=True):
+                for step_i, val_i in enumerate((10.0, 20.0, 30.0)):
+                    q_s = torch.zeros((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    k_s = torch.zeros((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    v_s = torch.full((1, kv_heads, head_dim), val_i, dtype=torch.bfloat16, device="cuda")
+                    o_s = torch.zeros_like(q_s)
+                    sm_s = torch.tensor([step_i], dtype=torch.int64, device="cuda")
+                    m_s = types.SimpleNamespace(
+                        num_actual_tokens=1, max_query_len=1, max_seq_len=step_i + 1,
+                        seq_lens=torch.tensor([step_i + 1], dtype=torch.int32, device="cuda"),
+                        query_start_loc=torch.tensor([0, 1], dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                        slot_mapping=sm_s, causal=True, use_cascade=False,
+                        rswa_window=None, rswa_prefix_lens=None, common_prefix_len=0,
+                        seq_threshold_3D=0, num_par_softmax_segments=0,
+                        softmax_segm_output=None, softmax_segm_max=None,
+                        softmax_segm_expsum=None, mm_prefix_range_tensor=None,
+                    )
+                    impl_sw.do_kv_cache_update(layer, k_s, v_s, kv_sw_bshd, sm_s)
+                    r_s = impl_sw.forward(layer, q_s, k_s, v_s, kv_sw_bshd, m_s, o_s)
+                    # sliding_window=2 -> averages latest min(step_i+1, 2) tokens: 10, 15, 25
+                    expected_sw = [10.0, 15.0, 25.0][step_i]
+                    self.assertAlmostEqual(float(r_s[0].float().mean().item()), expected_sw, places=1)
+
+            # Per-sequence tensor causal mask (non-causal) must defer to upstream and
+            # produce full bidirectional average (31.5 for token 0) rather than causal 0.0.
+            meta_noncausal = types.SimpleNamespace(**vars(meta))
+            meta_noncausal.causal = torch.tensor([False], dtype=torch.bool, device="cuda")
+            self.assertFalse(jv_attn._plain_causal_decoder_eligible(impl_plain, meta_noncausal))
+            self.assertIsNone(jv_attn._prefill_cudnn_sdpa(q, k, v, meta_noncausal, impl_plain.scale))
+            out_nc = torch.zeros_like(q)
+            res_nc = impl_plain.forward(layer, q, k, v, kv_cache, meta_noncausal, out_nc)
+            self.assertAlmostEqual(float(res_nc[0].float().mean().item()), 31.5, places=1)
+
     def test_padded_decode_fallback_flushes_deferred_kv_write(self):
         import vllm.v1.attention.backends.triton_attn as vta
         with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
@@ -543,6 +579,12 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 self.assertIsNone(jv_attn._attn_update_inplace(
                     q_chk, k_chk, v_chk, phys_chk, bt_chk, sl_chk, sm_chk,
                     head_dim ** -0.5, is_bshd=bshd_chk))
+            with patch.dict(os.environ, {"JITTOR_VLLM_GQA_DECODE_VEC": "0"}):
+                bhsd_view = base[1]  # contiguous 4D view of 5D pool (_base is not None)
+                self.assertIsNone(jv_attn._attn_update_inplace(
+                    q_chk, k_chk, v_chk, bhsd_view, bt_chk, sl_chk, sm_chk,
+                    head_dim ** -0.5, is_bshd=False))
+                del bhsd_view
             del phys_chk
 
             def decode_step(q, k, v, bt, sl, slot):
