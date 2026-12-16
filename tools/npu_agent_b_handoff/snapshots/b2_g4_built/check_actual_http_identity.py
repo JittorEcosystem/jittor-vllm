@@ -1,0 +1,9 @@
+"""Actual declared --identity-only worker, isolated fixture config, no Runtime path."""
+import importlib.util,json,pathlib,subprocess,time,os
+D=pathlib.Path(__file__).resolve().parent;s=importlib.util.spec_from_file_location('new_builder',D/'http_packet_binding.py');m=importlib.util.module_from_spec(s);s.loader.exec_module(m)
+core=dict(path=str(D/'private/jittor-home/UNBUILT/jittor_core.cpython-311-aarch64-linux-gnu.so'),sha256='0'*64,stamp_path=str(D/'private/jittor-home/UNBUILT/jittor_core.cpython-311-aarch64-linux-gnu.so.build_stamp.json'),stamp_sha256='0'*64)
+root=D/'host-identity-fixture';root.mkdir(exist_ok=True);c=m.make_config(0,core,dict(logical_device=0));c['worker_command'][-1]=str(root/'RUN_CONFIG.json');c['environment']['B2_ENGINE_SOURCE_CONFIG']=str(root/'RUN_CONFIG.json');(root/'RUN_CONFIG.json').write_text(json.dumps(c,indent=2)+'\n');command=c['worker_command']+['--identity-only'];r=subprocess.run(command,env=c['environment'],capture_output=True,text=True,timeout=30);(root/'worker.stdout').write_text(r.stdout);(root/'worker.stderr').write_text(r.stderr)
+result=dict(status='FAIL'if r.returncode else'PASS_ACTUAL_DECLARED_HTTP_WORKER_IDENTITY_ONLY',command=command,returncode=r.returncode,recorded_ns=time.time_ns(),Core_imports=0,NPU_calls=0,explicit_unbuilt_core_fixture_not_runtime_evidence=True)
+if r.returncode==0:
+ identity=json.loads(r.stdout);assert identity['framework_modules']==[]and identity['Core_loads']==identity['device_calls']==0;assert identity['actual_score_api_startup_hook']['Core_loads']==identity['actual_score_api_startup_hook']['NPU_calls']==0;result['identity']=identity
+(D/'ACTUAL_HTTP_WORKER_IDENTITY_HOST_RESULT.json').write_text(json.dumps(result,indent=2)+'\n');print(json.dumps(dict(status=result['status'],returncode=r.returncode)));assert r.returncode==0,r.stderr

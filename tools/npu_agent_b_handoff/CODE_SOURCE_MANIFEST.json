@@ -1,0 +1,2408 @@
+{
+  "schema": "NPU_AGENT_B_SOURCE_ARCHIVE_V1",
+  "remote_base_commit": "711d73060e2bfe02f853f871fea2cb3dc3aba63f",
+  "source_files": [
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/cache_holder_audit.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/cache_holder_audit.py",
+      "sha256": "d864c6824cd62bdf8b2203d077bbb7ff95ce33d2d64d8cbce70cc4a7f83c4668",
+      "size": 3735,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/check_f2b_installation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/check_f2b_installation.py",
+      "sha256": "f9806aa6eba342de55fb5957b458b9179e779a25d56e7aef4c901ac3c438117d",
+      "size": 1565,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/collection_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/collection_contract.py",
+      "sha256": "c69ad143b63a7a38cddd9cace9669b52eda480cb4f2b0f473233c676d947b6e8",
+      "size": 1786,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/complete_cache_snapshot.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/complete_cache_snapshot.py",
+      "sha256": "8f79d21e37ea2512e25d351fb8d0cee24ba591ccf0473dbf6a2ecee026f76323",
+      "size": 1924,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/f2b_compiler_lease.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/f2b_compiler_lease.py",
+      "sha256": "16a1a62c462a61ee3bd5fd42570183677553f110111726c7b527219980e5b707",
+      "size": 959,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/f2b_runtime_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/f2b_runtime_gate.py",
+      "sha256": "4eb0dd6c472ea108eb88dfc2fa3dea710d09037505b2489e751fea7ec2cda7da",
+      "size": 4627,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/f2b_spawn_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/f2b_spawn_guard.py",
+      "sha256": "6a8129129ec8fa9368a8d67b053d819d256bfc996b865d260ae8e29a45a9c10f",
+      "size": 1121,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/failure_inbox.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/failure_inbox.py",
+      "sha256": "ba4dc17a4239b33987ccc653d1d2a7a86c2f73ec02c2d74099f9ed1e25ea603b",
+      "size": 4419,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/fixed_candidate_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/fixed_candidate_contract.py",
+      "sha256": "46465e3f31c6a5bcbaef1b6716cf98f7382b9cfab81206e7f4674ffb858d7007",
+      "size": 8086,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/host_check_entry.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/host_check_entry.py",
+      "sha256": "cf9e3951547a59593d7f519f4d8e01fab6f6334d060c5f379ecc69804e3315a2",
+      "size": 996,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/missing_result_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/missing_result_contract.py",
+      "sha256": "1daddc3d44110350ffd4a94bcc4cf6fab819c8de8bb0e50894daab49f8b79f5c",
+      "size": 2510,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/npu_screen_context.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/npu_screen_context.py",
+      "sha256": "20577cf25f217e99995f9035969151a9f1ab258c6ebe489fe8c82125e74c79ba",
+      "size": 4224,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/phase_timing.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/phase_timing.py",
+      "sha256": "08abd44e7bf863ceb945c67fd06c5115d6e8ee93c0692cb15e03491d5687d37f",
+      "size": 2486,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/prelaunch_wait.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/prelaunch_wait.py",
+      "sha256": "21dca5f391d519222d870565eb78c25745573b852d3718194efbffa5504dc311",
+      "size": 6000,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/routine_shared_runtime_lowload.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/routine_shared_runtime_lowload.py",
+      "sha256": "49577fbee8c33f1036acfa1ed8f7172007ad1193fba8d0326cb2173b84e79252",
+      "size": 3544,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/runtime_jit_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/runtime_jit_contract.py",
+      "sha256": "b387899413c9878059146afb1f5bb1e2dd8062fe5273773d1b025131095e3f03",
+      "size": 11518,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/screening_bootstrap.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/screening_bootstrap.py",
+      "sha256": "3e4b4f676ca8bde409d182f7d1e9d123c2c4760d0aee4e86e57476397839d6b2",
+      "size": 190,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/screening_common.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/screening_common.py",
+      "sha256": "ca83e967336152cc523d99a1ac3ad9ae62e21ad732c56b1604768828ad0021ef",
+      "size": 12147,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/screening_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/screening_controller.py",
+      "sha256": "580253de93c7a5a3a66c66b1748aa6000791ceb037f3a9e1d8e2cd2ce0b0f669",
+      "size": 29550,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/screening_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/screening_worker.py",
+      "sha256": "bf1a0370f6475492dc60389247febb5a277954a5c7a70463603b03002989da7a",
+      "size": 9213,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/source_only_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/source_only_contract.py",
+      "sha256": "0115d8c4bab5c012d7f7644f9affcc9e7f82ef94b073401728dc1fb9388ccd44",
+      "size": 168,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_fixed121/runtime/unentered_recovery.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/runtime/unentered_recovery.py",
+      "sha256": "dcddaef7efa6e93248c13575ebe099f761ca091cf7e6788ac6d68dcbf3d15524",
+      "size": 3201,
+      "validation_scope": "ACTUAL_NPU_121_SCREENING"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/approved_cache_transition.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/approved_cache_transition.py",
+      "sha256": "b5ad4450fc1ef3d7101c169a1ac88d17b792865022b3db54c6278f7dc1e17497",
+      "size": 3491,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/basic_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/basic_batch.py",
+      "sha256": "6d8561ab73c133303bcbde749d690852adbed1336a3d0eda5d01adfb847bf476",
+      "size": 209293,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/basic_batch_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/basic_batch_controller.py",
+      "sha256": "088d11daed34ca4a2775055a2260ec26a57c48bea8fdd9d40616513659b66c15",
+      "size": 12027,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/basic_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/basic_packet_binding.py",
+      "sha256": "7fe21cd5211aa4032ad762e34c014c6e3bacdcd4768e9d79615d366098bff5e6",
+      "size": 5752,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/benchmark_acl.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/benchmark_acl.py",
+      "sha256": "787a258905b347505badd70b8f8e7afc522a449ae49a7c74b6fa96961ece0a51",
+      "size": 4933,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/benchmark_http.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/benchmark_http.py",
+      "sha256": "78d676168252f28bd85982bfd882c3315de0a213307b4aa516296d1a575319cc",
+      "size": 14344,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/check_artifacts.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/check_artifacts.py",
+      "sha256": "b4d90f2a82bbbb9bd3879c1a2f03050d7fd1ac1c6b656ee5f00ed80ea165cbf6",
+      "size": 6401,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/check_compatibility.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/check_compatibility.py",
+      "sha256": "c1c1abf278d3c5101c821014fde881daa3d27211b7f99e50c0428f1bcc99336e",
+      "size": 7999,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/classified_shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/classified_shared_admission.py",
+      "sha256": "f3a1f6ee9ec66ce961d6f43cd2c2eb43b677d2234628b6aac4dc9685f259f42e",
+      "size": 5221,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/example_tasks.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/example_tasks.py",
+      "sha256": "58a51ca7cd4916699055756a608fccd0a3008f686efc82787482f08f66c322e9",
+      "size": 15552,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/native_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/native_controller.py",
+      "sha256": "b979beaa32b49e3772286eb0164ec1a819ff3a871cf3e2fab83b741a915a148e",
+      "size": 4778,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/native_dataview.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/native_dataview.py",
+      "sha256": "103248cde5474093fe2d979a9c61f45e71ca95cda686e28804b382f50faf2301",
+      "size": 10024,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/native_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/native_packet_binding.py",
+      "sha256": "eb630f9579517fc769ce6a7fce348d55a392a0481978fff57a3ded9803d09ff8",
+      "size": 2003,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/pooler_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/pooler_batch.py",
+      "sha256": "deb201c735b408c863fe7ac384dcd899ce5022b5ef56f3df851fdefd12a57210",
+      "size": 27400,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/pooler_batch_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/pooler_batch_controller.py",
+      "sha256": "8ed6bcd2d396d3cd3a79cad9f604bcfbdaa3fc25c8f60105287876906248f08f",
+      "size": 12028,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/pooler_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/pooler_packet_binding.py",
+      "sha256": "1cf76f45e76ef7cdf35267019a13d5a6bd73da5412ee9850336ee61c630f533d",
+      "size": 5724,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/prepare_sampler_binding_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/prepare_sampler_binding_packet.py",
+      "sha256": "cf966eef62be5d975d743a2359fdfead774fe7b57268eaf61b940e7249c80628",
+      "size": 9294,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/projector_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/projector_host.py",
+      "sha256": "e1981e402d443fda0c010ad2547b4475fbfaaac3495faf2c3ba4ed3d6478ea30",
+      "size": 11031,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/projector_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/projector_packet.py",
+      "sha256": "59ef4dd0b4ecd8697e88f389f9cdfb2de61ca7247c57747a1f199daa9da8c008",
+      "size": 28160,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/projector_postcheck.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/projector_postcheck.py",
+      "sha256": "ea2ca72ac0ad23a20bbdfc232d78cc98214fa4bafee289fd1f6c411f31d3cb98",
+      "size": 5608,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/projector_scope_check.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/projector_scope_check.py",
+      "sha256": "beafea96061d2ad3d44512a4698a6047eb4279e4180316d635869a32693195dd",
+      "size": 1342,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/pytest_batch_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/pytest_batch_packet.py",
+      "sha256": "55b4e2b2ce503f7509248f1e168ef335e12429c45b004c7587c887620cb6c962",
+      "size": 28980,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/remaining_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/remaining_batch.py",
+      "sha256": "8d574fd909a0ca01fcd60964d494a39ad11e3252c6a623a90fa7b7b4b73be693",
+      "size": 463,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/remaining_batch_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/remaining_batch_controller.py",
+      "sha256": "64c5ee43ce88cf7f392e516be1c6e60f0855d518a4cff3ecf20ecbd2ea7f7845",
+      "size": 12166,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/remaining_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/remaining_packet_binding.py",
+      "sha256": "c6f93f53cbd5432951d81354f780d8f86d6373046b5763380385b912542a3f61",
+      "size": 7401,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/routine_host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/routine_host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/routine_selection.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/routine_selection.py",
+      "sha256": "5eb29fdda27e76fd8d461d9cabe4a234c29a9ae24e457c6ddc842f4e34826a7e",
+      "size": 473,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/routine_shared_runtime.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/routine_shared_runtime.py",
+      "sha256": "49577fbee8c33f1036acfa1ed8f7172007ad1193fba8d0326cb2173b84e79252",
+      "size": 3544,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/routine_supervision.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/routine_supervision.py",
+      "sha256": "3ed8ff48106b9d99c53b46042b3e8b402d3b598c6be20067eb8a8b228cc268a5",
+      "size": 14559,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/run_host_tests.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/run_host_tests.py",
+      "sha256": "1be8ce85c2c76bc8fc29fabfa42435157989a4787efff59af32e85b0125b4daf",
+      "size": 1483,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/run_upstream_tests.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/run_upstream_tests.py",
+      "sha256": "7307e4301085c453a22f7f45f5b4eb15dfddc91e9bb26325a696abb4e2471ae6",
+      "size": 58629,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/sampler_evidence.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/sampler_evidence.py",
+      "sha256": "952720b5bac08c02fa779a657acf0c6682d5f6ecca51ed1c95efeb2091d63dd2",
+      "size": 20968,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/sampler_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/sampler_packet_binding.py",
+      "sha256": "9db75cd16afe5b7e8fc4a8894a0616efdd762643c76358da7f540ecae8007600",
+      "size": 10574,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/single_pytest_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/single_pytest_batch.py",
+      "sha256": "aad528dbbb3e5df2931a6b67a1285cb2e984d043fb1fb313e36bef7de0e4e5eb",
+      "size": 5695,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/single_session_entry.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/single_session_entry.py",
+      "sha256": "c163ca2712ab7746d674d6af9cd5c8cc0e1e17717703c3fc0bf6464657aeda94",
+      "size": 2728,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/support_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/support_batch.py",
+      "sha256": "8659806f78f50ea75444110a087370074a198e16e41b24bc35ebdd1c77e91400",
+      "size": 12957,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/support_batch_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/support_batch_binding.py",
+      "sha256": "568780c6352df17280c5f64883d530e121ef3c0f592d1ed789b17ddd9b7b918a",
+      "size": 5584,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/support_batch_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/support_batch_controller.py",
+      "sha256": "ad3a95c4d0c555c72ddd657d4053bba176548f5fcbcd0dbab9bf9de7641918ff",
+      "size": 7929,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/support_l1_inventory.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/support_l1_inventory.py",
+      "sha256": "37bafe750f319550baaf086c5cf70e0f2ebf492a2a0b3c531e5bd114be28752b",
+      "size": 4676,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/support_matrix.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/support_matrix.py",
+      "sha256": "79173e5e2f7b4aa709d84d2b3ec6de048f82510504e5d77609155ec52b09f58f",
+      "size": 6395,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/tensor_lifecycle_observation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/tensor_lifecycle_observation.py",
+      "sha256": "022ab2330312f76ffbfa34811222777f65e8662406cc884c8144183452aa16a6",
+      "size": 748,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_allpool_copy_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_allpool_copy_cpu.py",
+      "sha256": "fe9d4f76b4c7df4c85e1b3fe16d2cca84262a5baaa9adcaeba9d8777a26604a3",
+      "size": 4674,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_allpool_multi_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_allpool_multi_cpu.py",
+      "sha256": "4e9cae3a7f4dc9ec6113824f08f5b1f7a98f357bfd9d8c57817b3fb8e91a5444",
+      "size": 3500,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_basic_batch_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_basic_batch_cpu.py",
+      "sha256": "983ccdb402787580a0d7ef8412b62125b5b1c77fedf8e034de7b4de44905da42",
+      "size": 30380,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_first_assert_history_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_first_assert_history_cpu.py",
+      "sha256": "0d73fa0c8ce6a192f1b53ce2b9c692f6bcac76fe878b882d3eef41883388b832",
+      "size": 3461,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_generic_rope_ids_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_generic_rope_ids_cpu.py",
+      "sha256": "85756956cf01ac8925dc9c9ace17e22a9a17bb9c2b3b0af55be833c9938e8cfe",
+      "size": 2283,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_generic_rope_scope_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_generic_rope_scope_cpu.py",
+      "sha256": "c97009eed0906c7d16762af5cc421f30dddfc0678dfb2f005c35d2c089bc20c6",
+      "size": 6670,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_linear_packet_boundaries_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_linear_packet_boundaries_cpu.py",
+      "sha256": "fcdb9bbf3e9bb8ffbf08d204d4b769b8be990c4696e5e1f98d7b9492e7be5ff0",
+      "size": 5243,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_math_residency_policy_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_math_residency_policy_cpu.py",
+      "sha256": "a38cf1be1d876207f9cd9135cad55dd5b550880dc2831400b33e55800aa5c2b9",
+      "size": 7937,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_native_remaining_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_native_remaining_cpu.py",
+      "sha256": "9cfea423b3cc5a88b748dfea0dfe4cfef160675163a6a1eaa90036dc12d39f6a",
+      "size": 7822,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_neoxfalse_partial32_boundary4_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_neoxfalse_partial32_boundary4_cpu.py",
+      "sha256": "6c75438daadc9b11540fa8bcdc0ee288b723c7f72df55eb66a819e59142c9a00",
+      "size": 5607,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_next_math_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_next_math_cpu.py",
+      "sha256": "d77d6dccfe6eae0ff3afb56640f1a53f5ea5e33a188c753b0ff3c60b920a59e7",
+      "size": 3624,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_observer_dispatch_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_observer_dispatch_cpu.py",
+      "sha256": "2678016376607a814984ac0ba276ed1931e3bb9f95d468a955a1231a6f1a442c",
+      "size": 2450,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_pooler_batch_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_pooler_batch_cpu.py",
+      "sha256": "8540c1c35884897db9f6a597fa05455b158ff6c86c2fd0b646a72a041c197081",
+      "size": 19424,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_pooler_coverage_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_pooler_coverage_cpu.py",
+      "sha256": "6f90a54f282d9db665456bc8c0f6bed79d0d209b6396a8f8c9d145aa2b2f2e67",
+      "size": 15008,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_pooler_list_metadata_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_pooler_list_metadata_cpu.py",
+      "sha256": "13061777b73496875ca21dd8c5b888917b342184906cfd379212cc375d5a00b7",
+      "size": 5764,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_projector_host_binding_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_projector_host_binding_cpu.py",
+      "sha256": "3a97345c45301c6236f9e08bc34ced88ea415cf51b7cec791ac9ef32b22ee1d1",
+      "size": 3730,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_remaining_five_profiles_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_remaining_five_profiles_cpu.py",
+      "sha256": "bb464372ab48b1a7996bdadb7b71efa9225d8c2cca8f13714ac14a6010f18111",
+      "size": 2775,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_rope_actual_numpy_boundary_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_rope_actual_numpy_boundary_cpu.py",
+      "sha256": "13517b1ad20cc8ab72ab52931c500320b3edeaa213c68f52424d2649cdfabe38",
+      "size": 3996,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_rope_comparison_sites_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_rope_comparison_sites_cpu.py",
+      "sha256": "0b345218bc8e6c637225865d0c5917c7566aab73219616b6db464dac9e653dfb",
+      "size": 2764,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_routine_grant_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_routine_grant_host.py",
+      "sha256": "02db44fc496dd115a97b558c693584805ee3bb0f08014a69b46aae7d41b36ecd",
+      "size": 3120,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_routine_long20_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_routine_long20_host.py",
+      "sha256": "493fd39b2eff1a783784682146b284d3121ed275e72da6327f5b41862a4b8fa4",
+      "size": 3849,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_routine_long8_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_routine_long8_host.py",
+      "sha256": "157cd2ca00464712b021430fd8885623ba3f200db7c99932d5b18f4c0128693c",
+      "size": 3015,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_routine_shared_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_routine_shared_host.py",
+      "sha256": "c4ec13305db142af047d27768ecb303aa50891c0228b573ce4da7e105b6f6a9c",
+      "size": 6645,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_routine_tail15_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_routine_tail15_host.py",
+      "sha256": "df111f0253303a0e289313f873bf796c9b4bb76286f3e359ddf616944af10d20",
+      "size": 4386,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_serial_math_policy_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_serial_math_policy_cpu.py",
+      "sha256": "46c877b343ba0f8e0eede1edb8f2db10ad88ff97deae4f862bcb02c243463647",
+      "size": 5431,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_step_pool_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_step_pool_cpu.py",
+      "sha256": "849f02ec2fe8b4cacfec9a7e282930c1cd85b9d4714edf3bd413fc3424955578",
+      "size": 3594,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/test_target_visible_history_cpu.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/test_target_visible_history_cpu.py",
+      "sha256": "11f74348e9b10a44b01c5f768ddf91157ed71b21c254c96912c23dc368679bd7",
+      "size": 5685,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/upstream_inventory.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/upstream_inventory.py",
+      "sha256": "dc56df2edce177ef0fa2b7699633e6397b02effbafb50523b2e440eafa90261b",
+      "size": 11793,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_reference_tools/validation_report.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu4-short-batch-20261209/tools/validation_report.py",
+      "sha256": "02a4191971ffaec03636527b13b8a0935b0e1002c8080a7fd45f5b55cdfd236f",
+      "size": 16559,
+      "validation_scope": "FROZEN_DEPENDENCIES"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/benchmark_acl.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/benchmark_acl.py",
+      "sha256": "787a258905b347505badd70b8f8e7afc522a449ae49a7c74b6fa96961ece0a51",
+      "size": 4933,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/benchmark_http.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/benchmark_http.py",
+      "sha256": "78d676168252f28bd85982bfd882c3315de0a213307b4aa516296d1a575319cc",
+      "size": 14344,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/check_artifacts.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/check_artifacts.py",
+      "sha256": "b4d90f2a82bbbb9bd3879c1a2f03050d7fd1ac1c6b656ee5f00ed80ea165cbf6",
+      "size": 6401,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/check_compatibility.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/check_compatibility.py",
+      "sha256": "c1c1abf278d3c5101c821014fde881daa3d27211b7f99e50c0428f1bcc99336e",
+      "size": 7999,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/example_tasks.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/example_tasks.py",
+      "sha256": "58a51ca7cd4916699055756a608fccd0a3008f686efc82787482f08f66c322e9",
+      "size": 15552,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen.py",
+      "sha256": "99a70b018bf20bfe295d85f2d420bd8024b8ae0f1f6fbaf14bac62e006c2f95c",
+      "size": 40315,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_context.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_context.py",
+      "sha256": "20577cf25f217e99995f9035969151a9f1ab258c6ebe489fe8c82125e74c79ba",
+      "size": 4224,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_generic.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_generic.py",
+      "sha256": "9c8f403ed0a269ea63cf7a7958e3b7275151f76a03afcf14f7df7e6a7b0638b0",
+      "size": 19938,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_history.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_history.py",
+      "sha256": "bbbb5d98289ed3a914838661b2460a8a330dab4c4079fad3ccf7232014db9ac8",
+      "size": 6282,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_ledger.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_ledger.py",
+      "sha256": "e7e94facb930f0f3ed826da0d834f237419c46e936d07da57e67b241d20dd2dd",
+      "size": 17572,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_projector.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_projector.py",
+      "sha256": "bb6e1f20c68f1d08dfa27ee1c1babf1d62f5fafc080ba1f3843ae7c5e1f39e1d",
+      "size": 27936,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_queue.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_queue.py",
+      "sha256": "5213a8537bc0bf074c419824b564a2bd9bbc605e12dc2a09a4e35206f5e9042c",
+      "size": 81675,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_shared_verifier.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_shared_verifier.py",
+      "sha256": "b0e3519465c09c928f666a25278c946f713fbd78cc19fc184d104004001a1fff",
+      "size": 37365,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_single_pytest.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_single_pytest.py",
+      "sha256": "0c9541df9966606049449b99475425233518759f98582f0f45d3b223ed20e12a",
+      "size": 16262,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_screen_unaccepted.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_screen_unaccepted.py",
+      "sha256": "207c9d6aa343945079f1462260ed7f8bcb0b9925c7d9941e1c6a846567151259",
+      "size": 4063,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_simt_cache.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_simt_cache.py",
+      "sha256": "cf172ac268c90771a01c503210faab76ea3b1eb15eb451e8e7b14f1cb970a9a7",
+      "size": 7174,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_simt_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_simt_packet.py",
+      "sha256": "23fb5e3e80665ea06bfa3d35b2c15f9d7c29574bcd77496697cda189d39c9c51",
+      "size": 20735,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_simt_packet_notes.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_simt_packet_notes.py",
+      "sha256": "acded247302f9f36bb1539b9a3218979542c60f4f78cae2dcc230f1edd3edb5f",
+      "size": 4371,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_simt_policy.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_simt_policy.py",
+      "sha256": "ad676baebac0a9854a659b0f0d3a78ea6c039549e8a0586c6e6c5ce82bd5bd07",
+      "size": 7280,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/npu_simt_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/npu_simt_worker.py",
+      "sha256": "8608e9f8d95c639b7429aa88c90cbb386af06aa883bc10cf540fc36cab5e9a8f",
+      "size": 13537,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/run_host_tests.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/run_host_tests.py",
+      "sha256": "1be8ce85c2c76bc8fc29fabfa42435157989a4787efff59af32e85b0125b4daf",
+      "size": 1483,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/run_upstream_tests.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/run_upstream_tests.py",
+      "sha256": "c69370833606a70215996476ee1c7602b726931f0e408619b91402eaf7347c55",
+      "size": 6530,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/support_matrix.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/support_matrix.py",
+      "sha256": "79173e5e2f7b4aa709d84d2b3ec6de048f82510504e5d77609155ec52b09f58f",
+      "size": 6395,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/upstream_inventory.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/upstream_inventory.py",
+      "sha256": "dc56df2edce177ef0fa2b7699633e6397b02effbafb50523b2e440eafa90261b",
+      "size": 11793,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_scheduler_reference/validation_report.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-npu-screening-scheduler-20261208/tools/validation_report.py",
+      "sha256": "02a4191971ffaec03636527b13b8a0935b0e1002c8080a7fd45f5b55cdfd236f",
+      "size": 16559,
+      "validation_scope": "EARLIER_SCHEDULER_REFERENCE"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/host_preflight.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/host_preflight.py",
+      "sha256": "206a1dc7350f71ce8f5337b241bd93c626c667535f091e1652e152de70b47f59",
+      "size": 2849,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/native_common.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/native_common.py",
+      "sha256": "fe5064bb8d73c50cc3599303670a2943ba33347b54a68b5dceebe48d8d03fed1",
+      "size": 7570,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/native_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/native_controller.py",
+      "sha256": "a496949fd4a1b863dfd77feae2c0c2ef020279b858558c6972df255961c722ff",
+      "size": 10566,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/native_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/native_worker.py",
+      "sha256": "9167b0fdcae7f2114b1a22bacd1f400919d17df969dc8a6059bbf3ae78d4bd36",
+      "size": 10768,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/pytest_failure_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/pytest_failure_contract.py",
+      "sha256": "1db956722784ddc816d3e19e9195b30978df9d09dcfd667f7061f0b699cd97fd",
+      "size": 776,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v6/readonly_host_process.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v6/readonly_host_process.py",
+      "sha256": "2642bff5ba6bc3d1a0d2d8bc442b30b931c6a17fab63a838e228608d36387ab6",
+      "size": 5767,
+      "validation_scope": "ACTUAL_COLLECTION_BLOCKED_CALL_ZERO"
+    },
+    {
+      "archive_path": "snapshots/b1_native_pair/native_host_collect.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native_host_collect.py",
+      "sha256": "2fba924f418280bf095349089507c6a979e0330e8d969204c54a3daad8f915bc",
+      "size": 3649,
+      "validation_scope": "HOST_PROTOCOL_NOT_STRICT_NPU_PAIR"
+    },
+    {
+      "archive_path": "snapshots/b1_native_pair/native_pair.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native_pair.py",
+      "sha256": "6e501dd76d2a64b20f628cf22df13baa8d813de720bcb203e4b1097baf65c9a4",
+      "size": 10738,
+      "validation_scope": "HOST_PROTOCOL_NOT_STRICT_NPU_PAIR"
+    },
+    {
+      "archive_path": "snapshots/b1_native_pair/test_native_pair_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/test_native_pair_host.py",
+      "sha256": "fd5971d7010d4c1c6a69e06a1196f1f3d832aa9a61f1f7e22545486382f6173b",
+      "size": 5477,
+      "validation_scope": "HOST_PROTOCOL_NOT_STRICT_NPU_PAIR"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/auto_refill.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/auto_refill.py",
+      "sha256": "b15a871dbeae3735d2349a6fd5d4d4e3ac5cadb8851878fcfae7f60b547401f0",
+      "size": 12220,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/child_source_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/child_source_contract.py",
+      "sha256": "960908d53e1d40cba53bdabeaee7174fa132ac49a3906d80b92131f6a777767c",
+      "size": 2471,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/continuous_parent.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/continuous_parent.py",
+      "sha256": "5905ae008a4a00a55400b1baa455bc09f87420634539d79401158d365f472c8b",
+      "size": 8206,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/legacy_parent_derived_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/legacy_parent_derived_binding.py",
+      "sha256": "effc93694e28b061a41714760f4a99a21d582aaced43f6f09376b1097993184b",
+      "size": 10908,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/legacy_produce_child_drafts.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/legacy_produce_child_drafts.py",
+      "sha256": "22102404825e55a7e562e5c0e9b83e0c4d254508e4a9abfd6daaa3773d9734af",
+      "size": 17825,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/parent_controller_adapter.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/parent_controller_adapter.py",
+      "sha256": "412b0ca193958f49ccb2fc7537e1824725b3545e80a53edc14799a59cbc62eb5",
+      "size": 14822,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/prepare_seed.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/prepare_seed.py",
+      "sha256": "fbc54cecd79279d33ca06f4f7c90a8f8eba54e13288b7a4302af1a1180bec22f",
+      "size": 1038,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/produce_child_drafts.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/produce_child_drafts.py",
+      "sha256": "9d42e256596612f1f41e03c5dbd7a9ac2b362d3b497bbe3518d390aeb9cef5c4",
+      "size": 22525,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/test_actual_refill.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/test_actual_refill.py",
+      "sha256": "1e0cd95527e98155340903507aba5df5d374abb6528f0e8e278340e05cec1668",
+      "size": 9869,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/verify_final_v4.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/verify_final_v4.py",
+      "sha256": "404a58670e984ce6ca0fe41c6830d00f42ba1d24a4a74c73ed6bad90db4f548b",
+      "size": 4249,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/verify_real_cache_module_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/verify_real_cache_module_guard.py",
+      "sha256": "8694e8b48a3aecb2f1484c4cb3bc59228c1c971fcbb35ed8f2901c55159aadd4",
+      "size": 2502,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/verify_remaining_budget.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/verify_remaining_budget.py",
+      "sha256": "12f998b3eb0c942bfc8e6d1e7341d4d36ac14b9ce779daf5a82866600aaaffa7",
+      "size": 1782,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/cache_holder_audit.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/cache_holder_audit.py",
+      "sha256": "267c4c2f0626d4b3d4155fd4673aa0ce143477f69e18771af1f3f37b543ab0f0",
+      "size": 4627,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/check_f2b_installation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/check_f2b_installation.py",
+      "sha256": "f9806aa6eba342de55fb5957b458b9179e779a25d56e7aef4c901ac3c438117d",
+      "size": 1565,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/collection_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/collection_contract.py",
+      "sha256": "c69ad143b63a7a38cddd9cace9669b52eda480cb4f2b0f473233c676d947b6e8",
+      "size": 1786,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/complete_cache_snapshot.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/complete_cache_snapshot.py",
+      "sha256": "8f79d21e37ea2512e25d351fb8d0cee24ba591ccf0473dbf6a2ecee026f76323",
+      "size": 1924,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/f2b_compiler_lease.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/f2b_compiler_lease.py",
+      "sha256": "16a1a62c462a61ee3bd5fd42570183677553f110111726c7b527219980e5b707",
+      "size": 959,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/f2b_runtime_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/f2b_runtime_gate.py",
+      "sha256": "4eb0dd6c472ea108eb88dfc2fa3dea710d09037505b2489e751fea7ec2cda7da",
+      "size": 4627,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/f2b_spawn_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/f2b_spawn_guard.py",
+      "sha256": "6a8129129ec8fa9368a8d67b053d819d256bfc996b865d260ae8e29a45a9c10f",
+      "size": 1121,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/failure_inbox.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/failure_inbox.py",
+      "sha256": "ba4dc17a4239b33987ccc653d1d2a7a86c2f73ec02c2d74099f9ed1e25ea603b",
+      "size": 4419,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/fixed_candidate_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/fixed_candidate_contract.py",
+      "sha256": "642c04563a926a2c083f6842f235b8326bd49aaa56b06b5a3146d2f21f149788",
+      "size": 8438,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/host_check_entry.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/host_check_entry.py",
+      "sha256": "cf9e3951547a59593d7f519f4d8e01fab6f6334d060c5f379ecc69804e3315a2",
+      "size": 996,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/missing_result_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/missing_result_contract.py",
+      "sha256": "1daddc3d44110350ffd4a94bcc4cf6fab819c8de8bb0e50894daab49f8b79f5c",
+      "size": 2510,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/npu_screen_context.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/npu_screen_context.py",
+      "sha256": "20577cf25f217e99995f9035969151a9f1ab258c6ebe489fe8c82125e74c79ba",
+      "size": 4224,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/phase_timing.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/phase_timing.py",
+      "sha256": "08abd44e7bf863ceb945c67fd06c5115d6e8ee93c0692cb15e03491d5687d37f",
+      "size": 2486,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/prelaunch_wait.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/prelaunch_wait.py",
+      "sha256": "70c29382042eb870a1c352158ab9999251a9cb48415a9512084e3bc20e31b03a",
+      "size": 6129,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/routine_shared_runtime_lowload.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/routine_shared_runtime_lowload.py",
+      "sha256": "49577fbee8c33f1036acfa1ed8f7172007ad1193fba8d0326cb2173b84e79252",
+      "size": 3544,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/runtime_jit_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/runtime_jit_contract.py",
+      "sha256": "b387899413c9878059146afb1f5bb1e2dd8062fe5273773d1b025131095e3f03",
+      "size": 11518,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/screening_bootstrap.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/screening_bootstrap.py",
+      "sha256": "3e4b4f676ca8bde409d182f7d1e9d123c2c4760d0aee4e86e57476397839d6b2",
+      "size": 190,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/screening_common.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/screening_common.py",
+      "sha256": "ca83e967336152cc523d99a1ac3ad9ae62e21ad732c56b1604768828ad0021ef",
+      "size": 12147,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/screening_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/screening_controller.py",
+      "sha256": "b69df1fafacdfbf582462807de25404b52040ad741aeab9fe205efd9eaad1eb7",
+      "size": 30788,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/screening_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/screening_worker.py",
+      "sha256": "bf1a0370f6475492dc60389247febb5a277954a5c7a70463603b03002989da7a",
+      "size": 9213,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/source_only_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/source_only_contract.py",
+      "sha256": "0115d8c4bab5c012d7f7644f9affcc9e7f82ef94b073401728dc1fb9388ccd44",
+      "size": 168,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b1_refill_draft/runtime/unentered_recovery.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/runtime/unentered_recovery.py",
+      "sha256": "dcddaef7efa6e93248c13575ebe099f761ca091cf7e6788ac6d68dcbf3d15524",
+      "size": 3201,
+      "validation_scope": "HOST_ONLY_UNAPPROVED_PARENT_DRAFT"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/auxiliary_import_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/auxiliary_import_guard.py",
+      "sha256": "f05d17f4007739ac890e3104bd28dad7dfd80d31fa53ea984067b63fdeec0a65",
+      "size": 2462,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/bootstrap_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/bootstrap_gate.py",
+      "sha256": "1c3df074c39d933f1bd9189c8899ca0025d362b01fab8084d788bd07dbd54612",
+      "size": 2540,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/bootstrap_spawn_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/bootstrap_spawn_contract.py",
+      "sha256": "112f7f17f4ca8853def5fa17a3f5f03387167c8b0ceff4fa5f2f41dbf38c52e2",
+      "size": 2765,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/compiler-candidate/compiler_deadline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/compiler-candidate/compiler_deadline.py",
+      "sha256": "33b6f5e7a91917ecad55a82b7f95eb7e950ef06302d3df7f224b54b3be8cb1c7",
+      "size": 3775,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/core_and_minimal_validation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/core_and_minimal_validation.py",
+      "sha256": "d125e0c9ff1c3dd75197e9f01ae842948a4cc95b26e96fc125cffe2440ea869c",
+      "size": 12406,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/executor_support.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/executor_support.py",
+      "sha256": "6fa45881f9b4266fa82640d6f848640a78acf2381e2f35026292f6f232aea504",
+      "size": 1317,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/fd_forwarding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/fd_forwarding.py",
+      "sha256": "1b4ffb281b132bc23787e4ae54052ffb53bde766d584845e70f1cad6853e535a",
+      "size": 9244,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/host_installation_check.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/host_installation_check.py",
+      "sha256": "85475739d076b1dcede33a554c9f190e3dc853a50c4f69552729d3eb77129450",
+      "size": 2855,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/lease_site/sitecustomize.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/lease_site/sitecustomize.py",
+      "sha256": "cdbd1895e3d984c21d24fa1c71e0b62cd85511ce797592a2b074bab89a1ee4c8",
+      "size": 1019,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/cache_audit.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/cache_audit.py",
+      "sha256": "3e3a45cfe67f1123407fd4470a7226827ab8d330cf747e4cc3df0d1124296f42",
+      "size": 12541,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/fd_forwarding_g55.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/fd_forwarding_g55.py",
+      "sha256": "b1364637f26f5fa05039db5545fdef6a28521fa3a7b8b4aad7ae268bbd49112a",
+      "size": 8058,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/g55_device.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/g55_device.py",
+      "sha256": "4d442309326abfeabd9e71b9e301ea645504a1ee7846f82470d3cfcb61dd7039",
+      "size": 2324,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/g55_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/g55_lifecycle.py",
+      "sha256": "fd511be849303b00bcd28217da51fa8a13fc95c14470647144000bda7f975af7",
+      "size": 3028,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/g55_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/g55_purpose.py",
+      "sha256": "192f4b38ea98f02a014ac0dc1818d320f37ce61b0ebf578dcd23d6833b9fbab2",
+      "size": 5682,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/g55_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/g55_worker.py",
+      "sha256": "dcfa6579cdf2c606321103bfc4ea7e59f13a0b97796124ac263313e020308d5a",
+      "size": 5069,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/lease_site/sitecustomize.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/lease_site/sitecustomize.py",
+      "sha256": "13405027c7b8289902e4c43011d5c0f78687584cc7288cbf7b1f627c8b96890b",
+      "size": 769,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/run_official_embed.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/run_official_embed.py",
+      "sha256": "0d44aa1b5c3972667734e68426ba5f1928a7a48fe9e18a157666ead127a4c86d",
+      "size": 14248,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main-tools/sodium_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main-tools/sodium_purpose.py",
+      "sha256": "769afb85d36a72e63ba41d159fe9ffe816b0bd177c430760cfe4107453e8c092",
+      "size": 5156,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/main_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/main_packet_binding.py",
+      "sha256": "9e1f3549a03f52bad64de20f07ab5e1de157f8aa789ef1eb5413911a423a6653",
+      "size": 5824,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/metadata/metadata_deadline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/metadata/metadata_deadline.py",
+      "sha256": "49b13edf766a87c53ba3238332b6009e4d56127b647486ec6137d8ac9f391825",
+      "size": 1854,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/metadata/readonly_file_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/metadata/readonly_file_contract.py",
+      "sha256": "19b2554eec810e0c0198676d9cb3c8e7c470351cb453ed186a443703a2a60674",
+      "size": 2522,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/packet_checks.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/packet_checks.py",
+      "sha256": "dcc12bcb20ef1c63184156edb98273bb645e7f700d35ca98a43282a095070df6",
+      "size": 4134,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/phase_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/phase_controller.py",
+      "sha256": "de62a96135c6b1a6ea479f2a41948419aca370056e1d68523e5d13b1a5c6e6e5",
+      "size": 9154,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/shared_admission.py",
+      "sha256": "da52dd45796f883c9b9794a9e6eccd857f423cf666b3b60d78f39576e630c994",
+      "size": 5110,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/sodium_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/sodium_purpose.py",
+      "sha256": "adb7bb2e2f7a36c4e4b5be0032a6d0d36acf6db0c876df66a64260fba271bdff",
+      "size": 5160,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/source_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/source_purpose.py",
+      "sha256": "74432cefc7f3ae3038b2bbe130980bf87141fc11122ff966670e5f5c6e147fd0",
+      "size": 13462,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g55/supervision_shared.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/supervision_shared.py",
+      "sha256": "df955b904937a8de35c6bcf099cdec5dd17eba3f0879cbb8663a4343346b863a",
+      "size": 15348,
+      "validation_scope": "ACTUAL_BUILD_INCOMPLETE_OFFLINE_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/auxiliary_import_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/auxiliary_import_guard.py",
+      "sha256": "f05d17f4007739ac890e3104bd28dad7dfd80d31fa53ea984067b63fdeec0a65",
+      "size": 2462,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/bootstrap_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/bootstrap_gate.py",
+      "sha256": "1c3df074c39d933f1bd9189c8899ca0025d362b01fab8084d788bd07dbd54612",
+      "size": 2540,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/bootstrap_spawn_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/bootstrap_spawn_contract.py",
+      "sha256": "112f7f17f4ca8853def5fa17a3f5f03387167c8b0ceff4fa5f2f41dbf38c52e2",
+      "size": 2765,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/check_actual_http_identity.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/check_actual_http_identity.py",
+      "sha256": "8bcb8858fd56cfd993adac90324649392bf4700f3627ad965e949785fbd64ec6",
+      "size": 1830,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/check_received_install.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/check_received_install.py",
+      "sha256": "d86702bf2099bea75b85278da44baac252bcec3bfb5df3ccf39a7b05e7c4ea9b",
+      "size": 1640,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/compiler-candidate/compiler_deadline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/compiler-candidate/compiler_deadline.py",
+      "sha256": "33b6f5e7a91917ecad55a82b7f95eb7e950ef06302d3df7f224b54b3be8cb1c7",
+      "size": 3775,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/core_and_minimal_validation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/core_and_minimal_validation.py",
+      "sha256": "ab817cf9dc9611ce6b18f5832a0d3ac1fcb3760452e285d58dfe161c6af77eff",
+      "size": 10594,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/executor_support.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/executor_support.py",
+      "sha256": "6fa45881f9b4266fa82640d6f848640a78acf2381e2f35026292f6f232aea504",
+      "size": 1317,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/fd_forwarding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/fd_forwarding.py",
+      "sha256": "6a02e3f19cb231464d33072f02ccce166e8c7b757affb45097a0b0c849fd4567",
+      "size": 9258,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/freeze_request.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/freeze_request.py",
+      "sha256": "9f208ab9d5200fbe353131422ad349d4d748b7c230dbfd7593905d261c47d52f",
+      "size": 8713,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/classified_shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/classified_shared_admission.py",
+      "sha256": "c31b05bff352f6fa2e410528c5c8f620f28fffd6a0dacd3f81e5c48ae09ee33b",
+      "size": 8239,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/engine_subprocess_site/core_current_passive_counter.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/engine_subprocess_site/core_current_passive_counter.py",
+      "sha256": "4382c185cf97a3f569e20bb5e2ecccf356ebdbe951f481704fdf9aff23f0078e",
+      "size": 5955,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/engine_subprocess_site/sitecustomize.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/engine_subprocess_site/sitecustomize.py",
+      "sha256": "ed25586ab824f4a80423ff10d679a921981f2927a2f8a1b55cc561a4575a202c",
+      "size": 27875,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group12_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group12_http_workflow.py",
+      "sha256": "a5af9e07a3af3249ccb5e893eb62fc48b5bcd647ace3c8ba3369c5335c7dfac4",
+      "size": 3248,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group12_score_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group12_score_contract.py",
+      "sha256": "b31b423dab9d3ae8d4b969b2d672f130117a410f797236ec17534c2eacd15083",
+      "size": 4136,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group18_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group18_contract.py",
+      "sha256": "b9798c7e2eb040441e46890b2c417e076b662939a191fb2b45040852d4698aa4",
+      "size": 4196,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group18_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group18_http_workflow.py",
+      "sha256": "f78695cd6f40ab00e391193cf2be511cbbc1d2c19b4f3112b0d1cae09ee7d166",
+      "size": 3589,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group3_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group3_http_workflow.py",
+      "sha256": "c4295045f4d4f61d6ac150f203a1e5c5e90c56c39fcc3e3fcf57c49b1d3dfb2f",
+      "size": 8347,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group4_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group4_contract.py",
+      "sha256": "26a3d95027bc9e561e77b6279e69169327b71ebdad190c917e8417249a7790d4",
+      "size": 8145,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group4_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group4_http_workflow.py",
+      "sha256": "4bb90cc6f1108f2b04b1a75364377f9af7d1c006d4c5fedf6d7fed4d2e9847c1",
+      "size": 8240,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group4_passive_timing.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group4_passive_timing.py",
+      "sha256": "ca50b195788cfba017dd21d771fd16ee478e514eb31845ed36cbb88aaf028c5e",
+      "size": 25623,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group62_collector.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group62_collector.py",
+      "sha256": "fa949c644afdb13f5d7dfd54a84fbc7e669d7c062dc14818755f0903d26dae92",
+      "size": 5473,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group62_fastapi_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group62_fastapi_contract.py",
+      "sha256": "14229bd94fef586ba71bcc978fa241352cfacbb5158958ff41d479ff4c113c91",
+      "size": 3479,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group62_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group62_http_workflow.py",
+      "sha256": "dc3905e221385cfee88d7f74e50e1e296f92651add72ecaf431cf7db43630a84",
+      "size": 6203,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/group62_trace_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/group62_trace_contract.py",
+      "sha256": "e42ed00eaf6204cfa3b4c51579c6281fca0a6c9acf5453a81fa55e2f50ebe94e",
+      "size": 2921,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/host_proxy_projection.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/host_proxy_projection.py",
+      "sha256": "4f4a8ce3a8fd0e839c757c5a6a1f8011c65198747e31fc7a04a4e9a095c1cc9d",
+      "size": 1070,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/http_original_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/http_original_workflow.py",
+      "sha256": "af54171c5d8dbb0d657e4a0ac2709fbfed69054d0b8bd65388104d3d03b59786",
+      "size": 15778,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/http_receiver_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/http_receiver_contract.py",
+      "sha256": "d545027d8ea6ea07cd2bcd0429c1da6b76e34d1dce21966fa6eb873f351cb3b7",
+      "size": 6725,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/jina_native_launch_observation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/jina_native_launch_observation.py",
+      "sha256": "23f3b62213d2ca8c9191e514f9fbcc338ef40cbec6ca28b2f285e91d7e83c7c9",
+      "size": 20773,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/jina_observation_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/jina_observation_contract.py",
+      "sha256": "b5717dd781d3ba0441faae94241d78f768b83f8986fb5c8013d5eeb5b28a3dc6",
+      "size": 2253,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/jina_offline_stages.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/jina_offline_stages.py",
+      "sha256": "cccbc54313ab7e449c69f241c68fefd54acb1dfeb4c5aef6723fdf0bf827a609",
+      "size": 2413,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/jina_passive_observation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/jina_passive_observation.py",
+      "sha256": "758d14562a560cd2c6fdb2b7cae8ea1ac50e7744aa9b98a773be552817057b79",
+      "size": 5726,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/lifecycle_source_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/lifecycle_source_gate.py",
+      "sha256": "2c46f73a4c9a9831de6bea256c959397b9c53574c68ec5c077dd7c0a0f424c78",
+      "size": 1245,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/observe_original_pooling_client.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/observe_original_pooling_client.py",
+      "sha256": "dc30253bf0f9481dffe79e43a1f281161c16cdf17a77e8d2245486c2f7f358ea",
+      "size": 8374,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/passive_comm_sources.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/passive_comm_sources.py",
+      "sha256": "f5b4884e7faf470a29a7cfd420123ba82c1fc5fc935b4ae304a5d7b544034be8",
+      "size": 15848,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/physical_device_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/physical_device_binding.py",
+      "sha256": "1331cda207d9a38e7cf9e66e741727303d04e298c86e65d7592aceb788368ed1",
+      "size": 2430,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/pooling_http_output_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/pooling_http_output_contract.py",
+      "sha256": "e636dcff437db694ba3c1378a6c42459ea6575fd88a618256d75ab0bb258bda0",
+      "size": 5574,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/prepare_group4_config.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/prepare_group4_config.py",
+      "sha256": "d05cd3ae4d06a209f2163a48016429d1fe182f3d5544a94a1cc953ac63f3d714",
+      "size": 6973,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/process_lease_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/process_lease_lifecycle.py",
+      "sha256": "03f5359671f067c88fa94abb3b4dc0645122df1efd5fc72651caa0b9ec02c5e7",
+      "size": 6654,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/received_engine_environment.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/received_engine_environment.py",
+      "sha256": "a6b5a47e08ef32e334329bece5912f550ac439b9f9628bc2dd5464e753e281fc",
+      "size": 4297,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/received_engine_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/received_engine_packet.py",
+      "sha256": "6a0f887e44d6baf6acda79963cfe374f222468ebb4ecfbf627f23715c8683726",
+      "size": 37779,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/received_engine_temporary.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/received_engine_temporary.py",
+      "sha256": "4e12069db9c87085cbd36ddb1789f8f5fb8521b149c911cb0e034cb60be6a567",
+      "size": 2658,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/received_engine_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/received_engine_worker.py",
+      "sha256": "64ba2495cbd3f83865667c518580a5750e86b17c54d735391367fdc108b5e7cb",
+      "size": 10489,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_completion_timed.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_completion_timed.py",
+      "sha256": "dc45d7c825a72918eec1bd92c886506e18c9c8cb300734b22643a82d52f6083b",
+      "size": 6481,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_group12_score.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_group12_score.py",
+      "sha256": "617895fb6fa8633e8681ba0442bc59e8e5d133373c027b2c5829534c30587505",
+      "size": 2987,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_group18.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_group18.py",
+      "sha256": "680a8844a755093b1435e728caf36dc138ec12ef5a88dee4187667163b8723b5",
+      "size": 2164,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_group3.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_group3.py",
+      "sha256": "25b46244e14f703772b31feef91d73a967692898e36e5f9246c9251c169bc1d2",
+      "size": 3040,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_group4.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_group4.py",
+      "sha256": "dcebd86fbef7f63a0e71fda4aabb2797672cadd1fc89be0688c7fef12e09784c",
+      "size": 6839,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_original_group62.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_original_group62.py",
+      "sha256": "0cb40d177d74aedcda76a07fc0f18301ff9692d8806f021723f7740369df234d",
+      "size": 4968,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_public_jina_offline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_public_jina_offline.py",
+      "sha256": "969621059b670dabc0fc24512f5c1109c82d851cbb65655d0cee26f637e70098",
+      "size": 1861,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_public_pooling.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_public_pooling.py",
+      "sha256": "a3449d192ec1fb25b52fb758e0a47377f21c4c0c99741902164c1a1dde999d6e",
+      "size": 1524,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/run_public_tensorizer.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/run_public_tensorizer.py",
+      "sha256": "0815af8946c13163c361d46761022a6ebe5a41219376a6da7531a7c17f7bbb80",
+      "size": 5729,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/supervision_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/supervision_lifecycle.py",
+      "sha256": "e48c36e2f5cff1bc65c7656fa978d6ac1601b6e9bf88fb47eb6cd01023d8ff2f",
+      "size": 16200,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/support62_startup_chain.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/support62_startup_chain.py",
+      "sha256": "2dd7c703853a683658eb67b22fea7ba892420ad85fbcfbc4b83a7b912a572c67",
+      "size": 908,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/support68_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/support68_http_workflow.py",
+      "sha256": "7601aaca055abf9626f41698ebd2680e1c9e10b752e14dd10bf28834d42c6812",
+      "size": 19688,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/support68_step_trace.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/support68_step_trace.py",
+      "sha256": "6f3d607d439d71ba516037cd0858676c5943e05df90468da223a02227f96fb1e",
+      "size": 29384,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_core_current_integration_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_core_current_integration_host.py",
+      "sha256": "da017e35a6dd7e67a59dd1d30499d0a8a5469bbff3439b08898dc20b56c0d05a",
+      "size": 7322,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_group18_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_group18_host.py",
+      "sha256": "0d5c2ddf4e5234ca59b3802af9ac511d919a4c204e61cb049088a069f8db927a",
+      "size": 4385,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_group62_fastapi_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_group62_fastapi_host.py",
+      "sha256": "821df0af2474a773434009504fe68850edeaab946cd8237c3757c613032f5f97",
+      "size": 4006,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_host_lifecycle.py",
+      "sha256": "4e0a6bd94a66510829df38a5a2b2a79ef3d8a75000c879e6013f1c7144f4f90b",
+      "size": 11565,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_http_incremental_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_http_incremental_host.py",
+      "sha256": "97ef36b0a7ec0ce0e194925da11ccd50e6ff5ab8a44758d3647110464635838b",
+      "size": 11667,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_http_original_failure_preservation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_http_original_failure_preservation.py",
+      "sha256": "1783d2769c726fd1a3bfa62aa43cc8e465c8d43d9181e4818270445a65204a7e",
+      "size": 4375,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_loopback_proxy_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_loopback_proxy_contract.py",
+      "sha256": "a570875146e08dafb4591192ca3c0583e257e11df58ad85b3c2f57f7aa37fe23",
+      "size": 5785,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_native_range_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_native_range_host.py",
+      "sha256": "7ceed19d1648d95f9b033dafa0dc8176e69f973f1cb497f8e70a1a69e111bf85",
+      "size": 6098,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_pre_final_native_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_pre_final_native_host.py",
+      "sha256": "5973960db2e0758152343454ff82b28995cc6bb1050606bc062aed4cbcf6634a",
+      "size": 5506,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_support68_boundary_incremental.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_support68_boundary_incremental.py",
+      "sha256": "52aa3cfacdfdeeac7e36fa9a99176c1e749c23f59cb5532f3483b01bf7d50075",
+      "size": 7303,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http-tools/test_support68_passive_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http-tools/test_support68_passive_host.py",
+      "sha256": "cddcb330717f6276b1c26fcbe6e3faa905dd14e22e2a66ab4b0ce6bd1ff4a34a",
+      "size": 8171,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http_lease_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http_lease_worker.py",
+      "sha256": "e2968f67e0065cfb3f7ade09c7871d6b0b15e9cfe17ee12447f9cb81f2d581cf",
+      "size": 436,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/http_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/http_packet_binding.py",
+      "sha256": "d03f61634203646f9747af8128e8da1863616710daebb8ab3a271ebd5d90dd24",
+      "size": 7454,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/lease_site/sitecustomize.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/lease_site/sitecustomize.py",
+      "sha256": "cdbd1895e3d984c21d24fa1c71e0b62cd85511ce797592a2b074bab89a1ee4c8",
+      "size": 1019,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/metadata/metadata_deadline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/metadata/metadata_deadline.py",
+      "sha256": "49b13edf766a87c53ba3238332b6009e4d56127b647486ec6137d8ac9f391825",
+      "size": 1854,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/metadata/readonly_file_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/metadata/readonly_file_contract.py",
+      "sha256": "19b2554eec810e0c0198676d9cb3c8e7c470351cb453ed186a443703a2a60674",
+      "size": 2522,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/packet_checks.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/packet_checks.py",
+      "sha256": "dfdb9967466b86760e4e04c92bc3e6cb436b3236cd36d22db62e247d30d6d3ee",
+      "size": 4134,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/phase_cache_audit.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/phase_cache_audit.py",
+      "sha256": "56cca1b48dbbbe468a8450de7527020fafc76b1412a7850dd4b7cd53847cbce6",
+      "size": 7079,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/phase_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/phase_controller.py",
+      "sha256": "6be9616c383414cf44aa7cf75cf4a1b2bce191064d3fd37e65d07e83f2bdf438",
+      "size": 10928,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/prepare_executor_rebinding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/prepare_executor_rebinding.py",
+      "sha256": "39c89cabec9e50e88fa2f728f00c1ae515e16bd52a8f9f3b73754c40b8856dcd",
+      "size": 4000,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/prepare_formal_input_proposal.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/prepare_formal_input_proposal.py",
+      "sha256": "46cdb37de6c24b54a4d69916203ffb4a68685652844b523415f5b53fd964c0dc",
+      "size": 10570,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/shared_admission.py",
+      "sha256": "da52dd45796f883c9b9794a9e6eccd857f423cf666b3b60d78f39576e630c994",
+      "size": 5110,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/sodium_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/sodium_purpose.py",
+      "sha256": "161f76b22054bfaf944aebeef01fb4da40fe7033276fbf43db2bd0b8be7ebbc1",
+      "size": 5154,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/source_purpose.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/source_purpose.py",
+      "sha256": "b6e360f0354aa38f820f8482eb0a424efc9f52143a2f9d011977b4b7d627a394",
+      "size": 13476,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/supervision_shared.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/supervision_shared.py",
+      "sha256": "df955b904937a8de35c6bcf099cdec5dd17eba3f0879cbb8663a4343346b863a",
+      "size": 15348,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/test_phase_grant_and_guard.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/test_phase_grant_and_guard.py",
+      "sha256": "f72531128eb1977f3d039d01e7db18e39adce8520948e10b6be6973591b9a1d7",
+      "size": 4990,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_built/test_phase_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/test_phase_host.py",
+      "sha256": "38ac3fd9797ed528f0209e6abbb6e3fee7c5417104ed240a389c2ffba7f451f2",
+      "size": 2615,
+      "validation_scope": "ACTUAL_CORE_QUALIFIED_HTTP_NOT_RUN"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/executor_support.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/executor_support.py",
+      "sha256": "e776309fdadb722fce467c1cce8ce463b6dd05d4446dc1fe80b75b4dddd65d98",
+      "size": 1388,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/fd_forwarding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/fd_forwarding.py",
+      "sha256": "6a02e3f19cb231464d33072f02ccce166e8c7b757affb45097a0b0c849fd4567",
+      "size": 9258,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/freeze_request.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/freeze_request.py",
+      "sha256": "40a3c71b9ae9bfcbbdae1acaaee73fcd334f3998fcf917eb6254f40b44841b1d",
+      "size": 7642,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/host_regression.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/host_regression.py",
+      "sha256": "800c00c2a5bc6fc5f5624256905de31d1f0544f5e4640564d04f55652d314c69",
+      "size": 4278,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/classified_shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/classified_shared_admission.py",
+      "sha256": "c31b05bff352f6fa2e410528c5c8f620f28fffd6a0dacd3f81e5c48ae09ee33b",
+      "size": 8239,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/engine_subprocess_site/core_current_passive_counter.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/engine_subprocess_site/core_current_passive_counter.py",
+      "sha256": "4382c185cf97a3f569e20bb5e2ecccf356ebdbe951f481704fdf9aff23f0078e",
+      "size": 5955,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/engine_subprocess_site/sitecustomize.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/engine_subprocess_site/sitecustomize.py",
+      "sha256": "ed25586ab824f4a80423ff10d679a921981f2927a2f8a1b55cc561a4575a202c",
+      "size": 27875,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group12_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group12_http_workflow.py",
+      "sha256": "a5af9e07a3af3249ccb5e893eb62fc48b5bcd647ace3c8ba3369c5335c7dfac4",
+      "size": 3248,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group12_score_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group12_score_contract.py",
+      "sha256": "b31b423dab9d3ae8d4b969b2d672f130117a410f797236ec17534c2eacd15083",
+      "size": 4136,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group18_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group18_contract.py",
+      "sha256": "b9798c7e2eb040441e46890b2c417e076b662939a191fb2b45040852d4698aa4",
+      "size": 4196,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group18_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group18_http_workflow.py",
+      "sha256": "f78695cd6f40ab00e391193cf2be511cbbc1d2c19b4f3112b0d1cae09ee7d166",
+      "size": 3589,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group3_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group3_http_workflow.py",
+      "sha256": "c4295045f4d4f61d6ac150f203a1e5c5e90c56c39fcc3e3fcf57c49b1d3dfb2f",
+      "size": 8347,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group4_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group4_contract.py",
+      "sha256": "26a3d95027bc9e561e77b6279e69169327b71ebdad190c917e8417249a7790d4",
+      "size": 8145,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group4_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group4_http_workflow.py",
+      "sha256": "4bb90cc6f1108f2b04b1a75364377f9af7d1c006d4c5fedf6d7fed4d2e9847c1",
+      "size": 8240,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group4_passive_timing.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group4_passive_timing.py",
+      "sha256": "ca50b195788cfba017dd21d771fd16ee478e514eb31845ed36cbb88aaf028c5e",
+      "size": 25623,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group62_collector.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group62_collector.py",
+      "sha256": "fa949c644afdb13f5d7dfd54a84fbc7e669d7c062dc14818755f0903d26dae92",
+      "size": 5473,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group62_fastapi_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group62_fastapi_contract.py",
+      "sha256": "14229bd94fef586ba71bcc978fa241352cfacbb5158958ff41d479ff4c113c91",
+      "size": 3479,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group62_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group62_http_workflow.py",
+      "sha256": "dc3905e221385cfee88d7f74e50e1e296f92651add72ecaf431cf7db43630a84",
+      "size": 6203,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/group62_trace_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/group62_trace_contract.py",
+      "sha256": "e42ed00eaf6204cfa3b4c51579c6281fca0a6c9acf5453a81fa55e2f50ebe94e",
+      "size": 2921,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/host_lifecycle.py",
+      "sha256": "f692a3359cd0f6d2067af3d77275d4480c67e6d4dcaf4d700dae99dd39eab213",
+      "size": 10152,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/host_proxy_projection.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/host_proxy_projection.py",
+      "sha256": "4f4a8ce3a8fd0e839c757c5a6a1f8011c65198747e31fc7a04a4e9a095c1cc9d",
+      "size": 1070,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/http_original_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/http_original_workflow.py",
+      "sha256": "af54171c5d8dbb0d657e4a0ac2709fbfed69054d0b8bd65388104d3d03b59786",
+      "size": 15778,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/http_receiver_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/http_receiver_contract.py",
+      "sha256": "d545027d8ea6ea07cd2bcd0429c1da6b76e34d1dce21966fa6eb873f351cb3b7",
+      "size": 6725,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/jina_native_launch_observation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/jina_native_launch_observation.py",
+      "sha256": "23f3b62213d2ca8c9191e514f9fbcc338ef40cbec6ca28b2f285e91d7e83c7c9",
+      "size": 20773,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/jina_observation_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/jina_observation_contract.py",
+      "sha256": "b5717dd781d3ba0441faae94241d78f768b83f8986fb5c8013d5eeb5b28a3dc6",
+      "size": 2253,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/jina_offline_stages.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/jina_offline_stages.py",
+      "sha256": "cccbc54313ab7e449c69f241c68fefd54acb1dfeb4c5aef6723fdf0bf827a609",
+      "size": 2413,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/jina_passive_observation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/jina_passive_observation.py",
+      "sha256": "758d14562a560cd2c6fdb2b7cae8ea1ac50e7744aa9b98a773be552817057b79",
+      "size": 5726,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/lifecycle_source_gate.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/lifecycle_source_gate.py",
+      "sha256": "2c46f73a4c9a9831de6bea256c959397b9c53574c68ec5c077dd7c0a0f424c78",
+      "size": 1245,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/observe_original_pooling_client.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/observe_original_pooling_client.py",
+      "sha256": "dc30253bf0f9481dffe79e43a1f281161c16cdf17a77e8d2245486c2f7f358ea",
+      "size": 8374,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/passive_comm_sources.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/passive_comm_sources.py",
+      "sha256": "f5b4884e7faf470a29a7cfd420123ba82c1fc5fc935b4ae304a5d7b544034be8",
+      "size": 15848,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/physical_device_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/physical_device_binding.py",
+      "sha256": "1331cda207d9a38e7cf9e66e741727303d04e298c86e65d7592aceb788368ed1",
+      "size": 2430,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/pooling_http_output_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/pooling_http_output_contract.py",
+      "sha256": "e636dcff437db694ba3c1378a6c42459ea6575fd88a618256d75ab0bb258bda0",
+      "size": 5574,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/prepare_group4_config.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/prepare_group4_config.py",
+      "sha256": "d05cd3ae4d06a209f2163a48016429d1fe182f3d5544a94a1cc953ac63f3d714",
+      "size": 6973,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/process_lease_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/process_lease_lifecycle.py",
+      "sha256": "03f5359671f067c88fa94abb3b4dc0645122df1efd5fc72651caa0b9ec02c5e7",
+      "size": 6654,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/received_engine_environment.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/received_engine_environment.py",
+      "sha256": "a6b5a47e08ef32e334329bece5912f550ac439b9f9628bc2dd5464e753e281fc",
+      "size": 4297,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/received_engine_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/received_engine_packet.py",
+      "sha256": "6a0f887e44d6baf6acda79963cfe374f222468ebb4ecfbf627f23715c8683726",
+      "size": 37779,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/received_engine_temporary.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/received_engine_temporary.py",
+      "sha256": "4e12069db9c87085cbd36ddb1789f8f5fb8521b149c911cb0e034cb60be6a567",
+      "size": 2658,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/received_engine_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/received_engine_worker.py",
+      "sha256": "64ba2495cbd3f83865667c518580a5750e86b17c54d735391367fdc108b5e7cb",
+      "size": 10489,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_completion_timed.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_completion_timed.py",
+      "sha256": "dc45d7c825a72918eec1bd92c886506e18c9c8cb300734b22643a82d52f6083b",
+      "size": 6481,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_group12_score.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_group12_score.py",
+      "sha256": "617895fb6fa8633e8681ba0442bc59e8e5d133373c027b2c5829534c30587505",
+      "size": 2987,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_group18.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_group18.py",
+      "sha256": "680a8844a755093b1435e728caf36dc138ec12ef5a88dee4187667163b8723b5",
+      "size": 2164,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_group3.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_group3.py",
+      "sha256": "25b46244e14f703772b31feef91d73a967692898e36e5f9246c9251c169bc1d2",
+      "size": 3040,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_group4.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_group4.py",
+      "sha256": "dcebd86fbef7f63a0e71fda4aabb2797672cadd1fc89be0688c7fef12e09784c",
+      "size": 6839,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_original_group62.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_original_group62.py",
+      "sha256": "0cb40d177d74aedcda76a07fc0f18301ff9692d8806f021723f7740369df234d",
+      "size": 4968,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_public_jina_offline.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_public_jina_offline.py",
+      "sha256": "969621059b670dabc0fc24512f5c1109c82d851cbb65655d0cee26f637e70098",
+      "size": 1861,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_public_pooling.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_public_pooling.py",
+      "sha256": "a3449d192ec1fb25b52fb758e0a47377f21c4c0c99741902164c1a1dde999d6e",
+      "size": 1524,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/run_public_tensorizer.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/run_public_tensorizer.py",
+      "sha256": "0815af8946c13163c361d46761022a6ebe5a41219376a6da7531a7c17f7bbb80",
+      "size": 5729,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/supervision_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/supervision_lifecycle.py",
+      "sha256": "e48c36e2f5cff1bc65c7656fa978d6ac1601b6e9bf88fb47eb6cd01023d8ff2f",
+      "size": 16200,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/support62_startup_chain.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/support62_startup_chain.py",
+      "sha256": "2dd7c703853a683658eb67b22fea7ba892420ad85fbcfbc4b83a7b912a572c67",
+      "size": 908,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/support68_http_workflow.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/support68_http_workflow.py",
+      "sha256": "5f467424ea51c461760163dd051db28ed10c184980a6c120afd645831e99ca52",
+      "size": 19648,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/support68_step_trace.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/support68_step_trace.py",
+      "sha256": "6f3d607d439d71ba516037cd0858676c5943e05df90468da223a02227f96fb1e",
+      "size": 29384,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_core_current_integration_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_core_current_integration_host.py",
+      "sha256": "da017e35a6dd7e67a59dd1d30499d0a8a5469bbff3439b08898dc20b56c0d05a",
+      "size": 7322,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_group18_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_group18_host.py",
+      "sha256": "0d5c2ddf4e5234ca59b3802af9ac511d919a4c204e61cb049088a069f8db927a",
+      "size": 4385,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_group62_fastapi_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_group62_fastapi_host.py",
+      "sha256": "821df0af2474a773434009504fe68850edeaab946cd8237c3757c613032f5f97",
+      "size": 4006,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_host_lifecycle.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_host_lifecycle.py",
+      "sha256": "4e0a6bd94a66510829df38a5a2b2a79ef3d8a75000c879e6013f1c7144f4f90b",
+      "size": 11565,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_http_incremental_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_http_incremental_host.py",
+      "sha256": "97ef36b0a7ec0ce0e194925da11ccd50e6ff5ab8a44758d3647110464635838b",
+      "size": 11667,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_http_original_failure_preservation.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_http_original_failure_preservation.py",
+      "sha256": "1783d2769c726fd1a3bfa62aa43cc8e465c8d43d9181e4818270445a65204a7e",
+      "size": 4375,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_loopback_proxy_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_loopback_proxy_contract.py",
+      "sha256": "a570875146e08dafb4591192ca3c0583e257e11df58ad85b3c2f57f7aa37fe23",
+      "size": 5785,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_native_range_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_native_range_host.py",
+      "sha256": "7ceed19d1648d95f9b033dafa0dc8176e69f973f1cb497f8e70a1a69e111bf85",
+      "size": 6098,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_pre_final_native_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_pre_final_native_host.py",
+      "sha256": "5973960db2e0758152343454ff82b28995cc6bb1050606bc062aed4cbcf6634a",
+      "size": 5506,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_support68_boundary_incremental.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_support68_boundary_incremental.py",
+      "sha256": "52aa3cfacdfdeeac7e36fa9a99176c1e749c23f59cb5532f3483b01bf7d50075",
+      "size": 7303,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http-tools/test_support68_passive_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http-tools/test_support68_passive_host.py",
+      "sha256": "cddcb330717f6276b1c26fcbe6e3faa905dd14e22e2a66ab4b0ce6bd1ff4a34a",
+      "size": 8171,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/http_packet_binding.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/http_packet_binding.py",
+      "sha256": "9cb57ef05bbd31b7231104d255ff0a00d5c3578fb1c406f4b56a30642b2b484d",
+      "size": 7625,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/packet_checks.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/packet_checks.py",
+      "sha256": "caba603698952f9ec54e3b1f0c22d5c326d2f4a6b51818413093bc13122b86a1",
+      "size": 5863,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/phase_cache_audit.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/phase_cache_audit.py",
+      "sha256": "db2c2546ad5d9c100a8400d7eedbf174bec36d00621eddc82f35c592af14af4f",
+      "size": 7130,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/phase_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/phase_controller.py",
+      "sha256": "20b4da5430fac30c715d7c2bc83914b86705feddde84cb894400414e68112a53",
+      "size": 9226,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/shared_admission.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/shared_admission.py",
+      "sha256": "da52dd45796f883c9b9794a9e6eccd857f423cf666b3b60d78f39576e630c994",
+      "size": 5110,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/b2_g4_continuation/supervision_shared.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/supervision_shared.py",
+      "sha256": "df955b904937a8de35c6bcf099cdec5dd17eba3f0879cbb8663a4343346b863a",
+      "size": 15348,
+      "validation_scope": "HOST_ONLY_PENDING_APPROVAL"
+    },
+    {
+      "archive_path": "snapshots/manual_unaccepted/basic_batch.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/worktrees/agent-b-native-witness-boundary-fix-20261209/tools/basic_batch.py",
+      "sha256": "0b5c120d6b1bcfbfbb6fab4341b22a564c53cb91d9cec9e98bb41e1c541df9e2",
+      "size": 241345,
+      "validation_scope": "UNCOMMITTED_MANUAL_CHANGE_NOT_ACCEPTED"
+    }
+  ],
+  "execution_policy": "Reference source only. No authority, grants, runtime configuration, binaries, model assets or logs included. Original server packages remain authoritative; do not relocate them or rewrite stamps."
+}

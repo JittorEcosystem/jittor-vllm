@@ -1,0 +1,86 @@
+{
+  "as_of": "2026-12-16 handoff; execution results from 2026-12-15",
+  "authoritative_checkpoint": "CURRENT_NPU_GOAL_STATUS_V51",
+  "formal_ledgers": {
+    "Support": {
+      "PASS": 11,
+      "PARTIAL": 10,
+      "FAIL": 2,
+      "BLOCKED": 46
+    },
+    "official_npu": {
+      "distinct": 456,
+      "PASS": 433,
+      "FAIL": 23
+    },
+    "fixed200": {
+      "PASS": 159,
+      "FAIL": 19,
+      "BLOCKED": 22
+    }
+  },
+  "B1": {
+    "status": "QUEUE_EXHAUSTED",
+    "actual_nodes": 121,
+    "new_nodes": 119,
+    "historical_fail_revalidations": 2,
+    "screening_assertions_pass_acl_window": 121,
+    "screening_fail": 0,
+    "formal_pass_increment": 0,
+    "strict_pairs_increment": 0,
+    "automatic_batches": [
+      1,
+      1,
+      50,
+      50,
+      19
+    ],
+    "controller_pid_historical": 2641199,
+    "Core_builds": 0,
+    "Core_imports": 5,
+    "result": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/ACTUAL_FIXED121_CONTINUOUS_SCREENING_RESULT_V2_20261215.json",
+    "result_sha256": "7fb1125e345361b21f4cbfdd35e47b7738cb4206f82dbf143d13fcf46e1f8249",
+    "controller_nodes_per_hour": 904.1490075995756,
+    "bulk_three_batches_nodes_per_hour": 1584.221328123326,
+    "all_workers_natural_exit": true,
+    "V2_released": true,
+    "further_nodes_authorized_in_this_phase": 0
+  },
+  "B2": {
+    "G55": "BUILD_QUALIFICATION_LEASE_DEADLINE_INCOMPLETE_CORE_OFFLINE_NOT_RUN",
+    "G4": "EXACT_CORE_AND_SDK_QUALIFIED_PASS_HTTP_NOT_RUN_REMAINING_PHASE_BUDGET",
+    "Support_increment": 0,
+    "both_once_stage_permissions_consumed": true,
+    "preserved_new_G4_Core_SHA256": "1730853857164364beb1a04cbd3aa998fd64eece6e619e92771b736c5606dc02",
+    "next_host_task": "G4 reuse qualified Core zero-build HTTP-only continuation package, no new approval inferred, independent Root review pending",
+    "zero_build_HTTP_continuation": {
+      "status": "HOST_PREPARED_ROOT_REVIEW_PASS_PENDING_DIRECT_USER_APPROVAL_AND_TOOL_REVIEW",
+      "package": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215",
+      "manifest_sha256": "edadc49fd395ebe11df711429628f115532e55da1f0a2867ee3c6383aea99776",
+      "request_sha256": "0376c6b067c587a8ca1fec90d27450696e58b4de4e78873d2578bae6776d7550",
+      "physical_devices": [
+        0
+      ],
+      "Core_builds": 0,
+      "Core_imports_max": 2,
+      "formal_HTTP_executions_max": 1,
+      "original_request_timeout_seconds": 60,
+      "HTTP_device_seconds": 1080,
+      "Host_precheck_seconds": 120,
+      "Host_closeout_seconds": 120,
+      "outer_wall_seconds_max": 1330,
+      "Root_review": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b-native-paired-support-resume-20261213/ROOT_G4_ZERO_BUILD_CONTINUATION_REVIEW_20261215.json",
+      "ROOT_GO_created": false,
+      "new_actual_NPU_calls": 0
+    }
+  },
+  "current_device_workers": {
+    "B1": false,
+    "B2": false,
+    "checked_on_host": true
+  },
+  "original_npu_goal_complete": false,
+  "all_prior_three_once_permissions_consumed": true,
+  "new_G4_Request_pending": "0376c6b067c587a8ca1fec90d27450696e58b4de4e78873d2578bae6776d7550",
+  "historical_device_snapshot_is_not_current_admission": true
+}

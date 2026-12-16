@@ -1,0 +1,106 @@
+{
+  "schema": "READ_ONLY_SERVER_ARTIFACT_INDEX_V1",
+  "artifacts": [
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b-native-paired-support-resume-20261213/CURRENT_STATUS_INDEX.json",
+      "sha256": "0d60e0e9188492f72c66a625111bd6d93f02d905f469814f9fd6a5ef936a4f62",
+      "bytes": 264
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b-native-paired-support-resume-20261213/CURRENT_STATUS_V51.json",
+      "sha256": "af203990be4dc9096e4803f802a8aefecaa9bdcda1e16414741449694decfee1",
+      "bytes": 5056
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b-native-paired-support-resume-20261213/ACTUAL_THREE_APPROVED_STAGE_RESULTS_20261215.md",
+      "sha256": "e11bc26ca3412a648b9fb4fba368d3d8116e918faa17df90813f280599e4d6b8",
+      "bytes": 4035
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/physical0/CONFIG.json",
+      "sha256": "7895917fef557017bf0770c0ce525ba63bbdf598c702be777fc70550aab9d00a",
+      "bytes": 1293669
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/ACTUAL_FIXED121_CONTINUOUS_SCREENING_RESULT_V2_20261215.json",
+      "sha256": "7fb1125e345361b21f4cbfdd35e47b7738cb4206f82dbf143d13fcf46e1f8249",
+      "bytes": 77374
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-9456-alias-merge-reception-20261215/ACTUAL_SCREENING_121_NODES_20261215.tsv",
+      "sha256": "a7b0fe64e6c29b78ab8758e01cb4832b69859d42e5fdfebdf9553cc417d0c5d7",
+      "bytes": 59225
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/ACTUAL_QUALIFICATION_TIMEOUT_DISPOSITION_V2_20261215.json",
+      "sha256": "32f0390484c850fa695bcc5587fa7100a9743b4592ff09a4b39ad83daf8344ae",
+      "bytes": 1808
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-g55-21db-core-offline-request-20261214/PRESERVED_PARTIAL_BUILD_INVENTORY_20261215.json",
+      "sha256": "fb79ee65fb89dfeeb6159fd3a32d126732cc7d725b20b764b7e8e450e059c11f",
+      "bytes": 508616
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-bootstrap-corrected-request-20261214/ACTUAL_CORE_PASS_HTTP_NOT_RUN_DISPOSITION_20261215.json",
+      "sha256": "e472cc418b42d202fb6de4dab7181460f19694a26b0e8b58aa5f046f2097c3e7",
+      "bytes": 24671
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/PERMISSION_REQUEST.json",
+      "sha256": "0376c6b067c587a8ca1fec90d27450696e58b4de4e78873d2578bae6776d7550",
+      "bytes": 7068
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/RUN_MANIFEST.json",
+      "sha256": "edadc49fd395ebe11df711429628f115532e55da1f0a2867ee3c6383aea99776",
+      "bytes": 2603179
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b2-http955e-zero-build-continuation-request-20261215/HOST_REGRESSION_RESULT.json",
+      "sha256": "4bd302f0397d7903387f40f5f5297bd65110859de58de1d8530a7d13acd35442",
+      "bytes": 4203
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b-native-paired-support-resume-20261213/ROOT_G4_ZERO_BUILD_CONTINUATION_REVIEW_20261215.json",
+      "sha256": "c324d672d3f0b635182ec17baeeabf972317490a4a1e9926bb77d61c7e42006f",
+      "bytes": 1074
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/npu-test-coordination-20261118/PROGRESS_1_TO_69.json",
+      "sha256": "5d2f6541182a2d90a18b72dc0c9881e9ade644e2bc7e29ffdb4787337bec01fb",
+      "bytes": 778789
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/npu-test-coordination-20261118/OFFICIAL_NODE_RESULTS.json",
+      "sha256": "59651eaa480c128e9daea5dc332c6ea7d7fe2edd388ec1633cf290ca88816bdc",
+      "bytes": 3143665
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/subagent-b1-unit-20261118/key-node-inventory-20261125/CURRENT_KEY_NODE_COVERAGE.json",
+      "sha256": "4c15b17725f44f65f7d36f44ab3a85ee01b73324adf502b7ae3426ea7c37ca02",
+      "bytes": 34039
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/official-npu-inventory-20261207/NPU_UNIT_TEST_STATUS_REPORT.md",
+      "sha256": "bf9cb61a99c66f9b7ae9e7af54126a3f6291c88cc2ff867f129e530d89e52b06",
+      "bytes": 31884
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/official-npu-inventory-20261207/OFFICIAL_TEST_NODES.tsv",
+      "sha256": "3607b03a29ebc8e0c323a9aedb82cab9d57da934dc1e0620fc515aad1338479e",
+      "bytes": 65980030
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/PERMISSION_REQUEST.json",
+      "sha256": "524eb4dcf43d05766c0a3b5812370926686dd41e11a420a6226c82aa2f44e93d",
+      "bytes": 7602
+    },
+    {
+      "path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-parent-producer-refill-v4-20261215/MANUAL_RUN.md",
+      "sha256": "2d2b8000ffef2d136c02b9abb4033a0d665777a8a806b2184852c8fcd1fd550a",
+      "bytes": 6302
+    }
+  ],
+  "raw_artifacts_not_uploaded": true
+}
