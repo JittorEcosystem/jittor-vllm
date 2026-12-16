@@ -13,7 +13,7 @@
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 746 个节点; Linux x86_64, Linux x86_64 CPU, x86_64 CPU | 未验证 | [Jittor：b1 r122 jittor cpu 01](#execution-b1-r122-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu 01](#execution-b1-r123-jittor-cpu-01)<br>[Jittor：b1 r123 jittor cpu noflashinfer 03](#execution-b1-r123-jittor-cpu-noflashinfer-03)<br>[Jittor：b1 r123 jittor cpu retry 02](#execution-b1-r123-jittor-cpu-retry-02)<br>[Jittor：b1 r124 jittor cpu 01](#execution-b1-r124-jittor-cpu-01)<br>[Jittor：b1 r125 jittor cpu 01](#execution-b1-r125-jittor-cpu-01)<br>[Jittor：b1 r126 jittor cpu 01](#execution-b1-r126-jittor-cpu-01)<br>[Jittor：b1 r127 jittor cpu 01](#execution-b1-r127-jittor-cpu-01)<br>[Jittor：b1 r129 jittor cpu 01](#execution-b1-r129-jittor-cpu-01)<br>[Jittor：b1 r130 jittor cpu 01](#execution-b1-r130-jittor-cpu-01)<br>[Jittor：b1 r131 jittor cpu 01](#execution-b1-r131-jittor-cpu-01)<br>[Jittor：b1 r138 jittor cpu attention 01](#execution-b1-r138-jittor-cpu-attention-01)<br>[Jittor：b1 r138 jittor cpu head 01](#execution-b1-r138-jittor-cpu-head-01)<br>[Jittor：b1 r139 jittor cpu 01](#execution-b1-r139-jittor-cpu-01)<br>[Jittor：b1 r140 jittor cpu 01](#execution-b1-r140-jittor-cpu-01)<br>[Jittor：b1 r143 jittor cpu 01](#execution-b1-r143-jittor-cpu-01)<br>[Jittor：b1 r144 jittor cpu 01](#execution-b1-r144-jittor-cpu-01)<br>[Jittor：b1 r145 jittor cpu 01](#execution-b1-r145-jittor-cpu-01)<br>[Jittor：b1 r146 jittor cpu 01](#execution-b1-r146-jittor-cpu-01)<br>[Jittor：b1 r147 jittor cpu 01](#execution-b1-r147-jittor-cpu-01)<br>[Jittor：b1 r148 jittor cpu 01](#execution-b1-r148-jittor-cpu-01)<br>[Jittor：b1 r150 jittor cpu 01](#execution-b1-r150-jittor-cpu-01)<br>[Jittor：b1 r156 jittor cpu 01](#execution-b1-r156-jittor-cpu-01)<br>[Jittor：b1 r157 jittor cpu 01](#execution-b1-r157-jittor-cpu-01)<br>[Jittor：b1 r158 jittor cpu 01](#execution-b1-r158-jittor-cpu-01)<br>[Jittor：参数与数据结构](#execution-jittor-host)<br>[Jittor：r104 jittor mm cache cpu 01](#execution-r104-jittor-mm-cache-cpu-01)<br>[Jittor：r121 jittor cpu 02](#execution-r121-jittor-cpu-02)<br>[Jittor：r95 jittor official host admissible 01](#execution-r95-jittor-official-host-admissible-01)<br>[Jittor：r95 jittor official host extra 01](#execution-r95-jittor-official-host-extra-01)<br>[Jittor：r97 jittor test cache 02](#execution-r97-jittor-test-cache-02)<br>[Jittor：r97 jittor test gc utils 01](#execution-r97-jittor-test-gc-utils-01)<br>[Jittor：r97 jittor test hashing 02](#execution-r97-jittor-test-hashing-02)<br>[Jittor：r97 jittor test import utils 02](#execution-r97-jittor-test-import-utils-02)<br>[Jittor：r97 jittor test system utils 01](#execution-r97-jittor-test-system-utils-01) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 333 个节点; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor：b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor：b r142 jittor batched rmsnorm](#execution-b-r142-jittor-batched-rmsnorm)<br>[Jittor：b r154 jittor kv acceptance bundle](#execution-b-r154-jittor-kv-acceptance-bundle)<br>[Jittor：b r166 jittor concat mla original storage](#execution-b-r166-jittor-concat-mla-original-storage)<br>[Jittor：b r188 jittor moe shuffle runtime](#execution-b-r188-jittor-moe-shuffle-runtime)<br>[Jittor：b r197 jittor gelu model](#execution-b-r197-jittor-gelu-model)<br>[Jittor：b r208 jittor batched moe official](#execution-b-r208-jittor-batched-moe-official)<br>[Jittor：b r224 jittor kimi decode official](#execution-b-r224-jittor-kimi-decode-official)<br>[Jittor：b r4828 jittor grouped router 156 current official bundle](#execution-b-r4828-jittor-grouped-router-156-current-official-bundle)<br>[Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 333 个节点; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r139 jittor head cuda](#execution-b-r139-jittor-head-cuda)<br>[Jittor：b r140 jittor merge cuda](#execution-b-r140-jittor-merge-cuda)<br>[Jittor：b r142 jittor batched rmsnorm](#execution-b-r142-jittor-batched-rmsnorm)<br>[Jittor：b r154 jittor kv acceptance bundle](#execution-b-r154-jittor-kv-acceptance-bundle)<br>[Jittor：b r166 jittor concat mla original storage](#execution-b-r166-jittor-concat-mla-original-storage)<br>[Jittor：b r188 jittor moe shuffle runtime](#execution-b-r188-jittor-moe-shuffle-runtime)<br>[Jittor：b r197 jittor gelu model](#execution-b-r197-jittor-gelu-model)<br>[Jittor：b r208 jittor batched moe official](#execution-b-r208-jittor-batched-moe-official)<br>[Jittor：b r224 jittor kimi decode official](#execution-b-r224-jittor-kimi-decode-official)<br>[Jittor：b r4828 jittor grouped router 156 current official bundle](#execution-b-r4828-jittor-grouped-router-156-current-official-bundle)<br>[Jittor：输出契约与比较计数](#execution-jittor-outputs)<br>[Jittor：r101 jittor block table 01](#execution-r101-jittor-block-table-01)<br>[Jittor：r101 jittor input batch v2 01](#execution-r101-jittor-input-batch-v2-01)<br>[Jittor：r105 jittor test gpu rejection sampler chunking 02](#execution-r105-jittor-test-gpu-rejection-sampler-chunking-02)<br>[Jittor：r105 jittor test gpu warmup blocks 02](#execution-r105-jittor-test-gpu-warmup-blocks-02)<br>[Jittor：r121 jittor cuda 01](#execution-r121-jittor-cuda-01)<br>[Jittor：r95 jittor gpu admissible 01](#execution-r95-jittor-gpu-admissible-01)<br>[Jittor：r95 jittor gpu states 01](#execution-r95-jittor-gpu-states-01)<br>[Jittor：r98 jittor test gpu bad words 01](#execution-r98-jittor-test-gpu-bad-words-01)<br>[Jittor：r98 jittor test gpu sampler flags 01](#execution-r98-jittor-test-gpu-sampler-flags-01) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -119,11 +119,14 @@
 | `official:tests/test_attention_backend_registry.py` / cpu | — | 未验证（旧基线：通过）; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `official:tests/v1/sample/test_batched_count_greater_than.py` / cuda | — | 未验证（旧基线：通过）; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `official:tests/v1/test_outputs.py` / cuda | — | 未验证（旧基线：通过）; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `test_file:tests/kernels/attention/test_merge_attn_states.py` / cuda | reason: Independent bounded acceptance of the vLLM-private compiled merge ABI and Native empty-state behavior; target_level: L2; command: python &lt;private-controller> jittor merge_runtime; reference_command: python &lt;private-controller> native merge_runtime | 部分验证; ["Six selected official nodes only; thousands of remaining merge/attention variants, FP8 and other backends are not covered.", "Eighteen Adapter-owned fixed cases validate finite/single-empty/both-empty/cutoff, optionalLSE and original storage after two calls; they are not additional official upstream nodes.", "L2 covers27 captured deterministic output/LSE arrays only; expected infinities and masks are explicit. No model Raw Logits, KV-content, quality or performance claim."] |
-| `test_file:tests/kernels/attention/test_minimax_m3.py` / cuda | reason: Independently verify missing private binding publication, original storage and actual paged Attention visibility; not full MiniMax/unit-tests; target_level: L2; command: Original3 official nodes+Adapter9 storage cases; separate six-fixture pipeline actual process identified; reference_command: Same original nodes/deterministic fixtures in independent Native environment | 部分验证; ["Only three official nodes in this file are selected; other MiniMax tests/model inference remain unverified. Whole unit-tests PARTIAL.", "The old zero-dimensional integer Tensor storage-alias Framework failure is separate and not fixed by binding publication.", "Earlier missing-binding official failures and Native timeout retained under their real identities. No rewrite or extra unique-node claim for this independent retest.", "No FP8/5D/otherdevice/racing or out-of-range slot support, no latency/memory-scale equivalence claim."] |
-| `test_file:tests/kernels/core/test_batched_weight_rms_norm.py` / cuda | reason: Independent private vLLM batched weight normalization ABI, outer index and output storage acceptance; target_level: L2; command: python &lt;private-controller> jittor rmsnorm_runtime; reference_command: python &lt;private-controller> native rmsnorm_reference_valid | 部分验证; ["Only selected private RMSNorm contract; this local file PASS is not complete upstream unit-tests PASS.", "Descriptive L2 covers1530 output elements in three deterministic rank4 fixtures; official RNG sequences are not asserted equal across backends.", "Extra rank2 input/storage assertions pass in Jittor; Native row-loop reference on1D slices is unsupported and original three failures retained.", "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."] |
-| `test_file:tests/kernels/moe/test_routing.py` / cuda | reason: Register independently audited existing core router coverage; maintain partial whole-file and whole-unit-tests status.; target_level: L1; command: Eleven original Jittor pytest invocations in the hashed bundle.; reference_command: Matching eleven original Native pytest invocations in the hashed bundle. | 部分验证; ["Aggregate of eleven independently recorded CUDA processes per backend; not one new process or model run.", "All 156 IDs ran on exact86f406. Four had earlier PR203 B official PASS evidence; no all-agent first-execution claim.", "Official assertions and tolerances unchanged; backend RNG streams and frozen crossbackend outputs were not captured.", "L2 numerical comparison, model inference, other routing functions, FP16/BF16 and full MoE support not certified.", "Historical192-scope records and previous failures retain their original source identities outside this current156 subset.", "No CUDA rerun performed for this registration. Recorded fallback counters apply to the eleven counter-owning test processes."] |
-| `test_file:tests/kernels/test_concat_mla_q.py` / cuda | reason: Independent concatMLA publication/storage acceptance plus existing binding regression; no whole unit-tests promotion; target_level: L2; command: Unmodified official32 nodes+Adapter4 storage cases; separate six-fixture existing KVwrite→Attention process; reference_command: Same officialnodes and deterministicfixtures in independent Native environment | 部分验证; ["All32 currently collected concatMLA nodes selected; whole unit-tests remains PARTIAL, this file not used to claim whole task completeness.", "Intentional nonfinite bitpatterns are preserved test inputs; finite error metrics apply only to finite paired values.", "Earlier missing-binding official FAIL is retained unchanged in its historical record; this retest is not automatically32 new global unique nodes.", "No full MLA model, performance, arbitrary overlapping views or input/output alias guarantee; old MiniMax zero-dimensional Framework alias issue remains separate."] |
+| `test_file:tests/entrypoints/llm/test_generate.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only unchanged single_prompt_priority selected;rest of officialfile notcovered;unit-tests remainsPARTIAL.", "Historic A firstToken divergence5 lacks Raw;independentB firstdivergence6 withsameprefix/seed/pos explained by Processed198+0.5 flipping Gumbelwinner;earliest internaloporiginUNKNOWN.", "OriginalA300s timeout retained;successfulA201s/B271s aredifferentCore/cache/observerconditions,no coldstartupfix/performanceclaim.", "After firstdifferentToken,10laterrows retainedbutnotcrosspaired;no fullmodel/bitwisequalityclaim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/attention/test_kimi_k3_mla_fused_epilogue.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only one selected no-RoPE Decode official node; all other Kimi sources/configurations remain unverified. unit-tests remains PARTIAL.", "FP16/BF16 aligned nonoverlapping caller storage; complete32localarrays/21424016bitunits exact, including intentional NaN/Inf/signed-zero payloads and negative-slot skip. No floating model equivalence or performance claim.", "RoPE, FP8/ds_mla, Prefill/Kconcat, fullKimi model and Attention-read are outside this ABI acceptance. Native valid distinct nonnegative slot indices remain caller precondition.", "Candidateccf7 runtime is preserved. Integration adds only separately accepted ordinaryMoE twofiles; all three Kimi files remain byte-identical."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/attention/test_merge_attn_states.py` / cuda | — | 未验证（旧基线：部分验证）; ["Six selected official nodes only; thousands of remaining merge/attention variants, FP8 and other backends are not covered.", "Eighteen Adapter-owned fixed cases validate finite/single-empty/both-empty/cutoff, optionalLSE and original storage after two calls; they are not additional official upstream nodes.", "L2 covers27 captured deterministic output/LSE arrays only; expected infinities and masks are explicit. No model Raw Logits, KV-content, quality or performance claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/attention/test_minimax_m3.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only three official nodes in this file are selected; other MiniMax tests/model inference remain unverified. Whole unit-tests PARTIAL.", "The old zero-dimensional integer Tensor storage-alias Framework failure is separate and not fixed by binding publication.", "Earlier missing-binding official failures and Native timeout retained under their real identities. No rewrite or extra unique-node claim for this independent retest.", "No FP8/5D/otherdevice/racing or out-of-range slot support, no latency/memory-scale equivalence claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/core/test_batched_weight_rms_norm.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only selected private RMSNorm contract; this local file PASS is not complete upstream unit-tests PASS.", "Descriptive L2 covers1530 output elements in three deterministic rank4 fixtures; official RNG sequences are not asserted equal across backends.", "Extra rank2 input/storage assertions pass in Jittor; Native row-loop reference on1D slices is unsupported and original three failures retained.", "Conservative O(outer_rows) primitive calls and output-size temporaries; full model latency, memory peak scaling, CUDA graph and general layout performance NOT_EVALUATED."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/moe/test_moe_align_block_size.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only4selected batchednodes tested;regular_moe_align_block_size has separate current606b acceptance evidence;unit-tests PARTIAL.", "Sameinput8localcases/twowrites/48arrays91858integers exact;randomofficialCPUinputs compared against each originals ownreference rather than falsely sameinput.", "Count range[0,max] Native callerprecondition;invalidcounts notdefined. OnlycontiguoussameGPUint32vectors,1..1024experts.", "Two launches/up to4KiB scratch, no performance or fullMoEmodel claim. PR127 width1 commonNativefailure retained, notthisbatchABI.", "Additional ordinary MoE6official and7local CUDA regressions perbackend at actual606b passed. Complete36output arrays/59748 integers have equal Expert membership/padding/original-ID restoration;8110 raw sorted-ID ordering differences are retained. Existing selected batched nodes and their actualca195 claim are preserved; no mixed-SHA aggregate or fullMoE model claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/moe/test_routing.py` / cuda | — | 未验证（旧基线：部分验证）; ["Aggregate of eleven independently recorded CUDA processes per backend; not one new process or model run.", "All 156 IDs ran on exact86f406. Four had earlier PR203 B official PASS evidence; no all-agent first-execution claim.", "Official assertions and tolerances unchanged; backend RNG streams and frozen crossbackend outputs were not captured.", "L2 numerical comparison, model inference, other routing functions, FP16/BF16 and full MoE support not certified.", "Historical192-scope records and previous failures retain their original source identities outside this current156 subset.", "No CUDA rerun performed for this registration. Recorded fallback counters apply to the eleven counter-owning test processes."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `test_file:tests/kernels/test_concat_mla_q.py` / cuda | — | 未验证（旧基线：部分验证）; ["All32 currently collected concatMLA nodes selected; whole unit-tests remains PARTIAL, this file not used to claim whole task completeness.", "Intentional nonfinite bitpatterns are preserved test inputs; finite error metrics apply only to finite paired values.", "Earlier missing-binding official FAIL is retained unchanged in its historical record; this retest is not automatically32 new global unique nodes.", "No full MLA model, performance, arbitrary overlapping views or input/output alias guarantee; old MiniMax zero-dimensional Framework alias issue remains separate."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/kernels/test_shuffle_rows.py` / cuda | — | 阻塞; ["Original official width1 case fails both Native and Jittor; actual suite/OSexit1 retained, no skip/xfail/assertion edit.", "Only contiguous same-device unquantizedFP16/BF16/FP32,int32maps;Native128bitwidthconstraint. Not fullMoE/model/performance acceptance.", "Actual pointer stability assertions passed; numeric MoE pointer addresses not separately collected; actual pipeline pointers preserved privately."] |
 | `test_file:tests/model_executor/model_loader/test_checkpoint_weight_patch.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：阻塞）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file has a real failing assertion."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/model_executor/model_loader/test_filter_duplicate_safetensors.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：阻塞）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "The original mixed-file Jittor process exited1. This file assertions allPASS, but a different file failed in the same process; cannot bind a supported/partial claim to exit1. No isolated exit0 run is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -152,7 +155,7 @@
 | `test_file:tests/v1/core/test_swa_inflight_window_free.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：通过）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/core/test_worker_slot_overflow.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：通过）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/sample/test_head_dtype.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：部分验证）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.", "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.", "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS.", "Current CUDA claim covers seven selected official nodes and declared operator fixtures only; full-file OPT E2E remains blocked before generation by torch.torch_version import.", "FP32 copies of low-precision operands are made on every selected projection; peak model memory and throughput equivalence not measured.", "Earlier CPU records retain their original Framework/Adapter identity; they are not recertified by this CUDA run."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `test_file:tests/v1/sample/test_head_dtype.py` / cuda | reason: Independent acceptance of Adapter-local FP32 LM Head compatibility, without changing global torch.mm or claiming full OPT generation; target_level: L2; command: python &lt;private-controller> jittor official_numeric; reference_command: python &lt;private-controller> native official_numeric | 部分验证; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.", "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.", "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS.", "Current CUDA claim covers seven selected official nodes and declared operator fixtures only; full-file OPT E2E remains blocked before generation by torch.torch_version import.", "FP32 copies of low-precision operands are made on every selected projection; peak model memory and throughput equivalence not measured.", "Earlier CPU records retain their original Framework/Adapter identity; they are not recertified by this CUDA run."] |
+| `test_file:tests/v1/sample/test_head_dtype.py` / cuda | — | 未验证（旧基线：部分验证）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Six ordinary head functions passed across two actual Jittor processes; only three retry nodes bind this partial claim because initial7-node process exited1.", "Initial3 NO_BUILD CPU-BLAS environment failures retained; explicit public CPU BLAS preparation4.422430695s left Core SHA unchanged.", "CUDA mm fastpath and OPT e2e NOT_RUN; no whole-file or CUDA PASS.", "Current CUDA claim covers seven selected official nodes and declared operator fixtures only; full-file OPT E2E remains blocked before generation by torch.torch_version import.", "FP32 copies of low-precision operands are made on every selected projection; peak model memory and throughput equivalence not measured.", "Earlier CPU records retain their original Framework/Adapter identity; they are not recertified by this CUDA run."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/sample/test_thinking_budget_state.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 未验证（旧基线：通过）; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/sample/test_topk_topp_sampler.py` / cpu | reason: Previously unexecuted core model loading/KV/request/sampling nodes; original assertions retained; target_level: Host; command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt; reference_command: python -B &lt;private-official-pytest-collector.py>; exact argv and original pytest node selection in hash-bound private receipt | 未验证（旧基线：阻塞）; ["Full1468-file unit-tests aggregate remainsPARTIAL; no formal CUDA task PASS added.", "Every run retains actualAdapter cae4464 and real exit/result; not relabeled as targetPR99 execution.", "No cross-backend raw floating vectors were collected for these CPU units; no descriptive model L2 completion claim.", "Default constructor fails in FlashInfer import because public compat lacks torch.torch_version. Default failure retained.", "Remaining whole-file top-k/top-p/Triton/FlashInfer sampling and distribution tests NOT_RUN."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `test_file:tests/v1/test_kv_cache_spec_registry.py` / cpu | reason: Complete additional official test files;no repeat of85 valid historical nodes. Mixed failed batches retained;passing files rerun only to obtain real exit0 required by registry.; target_level: Host; command: tools/run_upstream_tests.py --backend jittor --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short; reference_command: tools/run_upstream_tests.py --backend torch --device cpu --evidence &lt;private-new-json> -- tests/test_sequence.py tests/test_access_log_filter.py tests/utils_/test_collection_utils.py tests/utils_/test_func_utils.py tests/utils_/test_jsontree.py tests/v1/sample/test_thinking_budget_state.py tests/v1/test_kv_cache_spec_registry.py -q --tb=short | 未验证（旧基线：通过）; ["Full1468-file unit-tests task is NOT complete. This record covers only the named original file on the declared device;other devices and configurations remain unverified.", "Adapter Host404 and Runtime157 are separate inventories,not official upstream task coverage.", "Pure Host API/data-structure contracts;no model,numeric tensor or CUDA claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -207,7 +210,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r141 jittor official generate fp32 public 2e46](#execution-r141-jittor-official-generate-fp32-public-2e46)<br>[Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor：r244 jittor official generate fp32 public 855f](#execution-r244-jittor-official-generate-fp32-public-855f) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -215,15 +218,15 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2", "input": "four unchanged official prompts", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r141_native_official_generate_fp32_public_2e46"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 2e46cfc / b40ba99 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
+| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45", "input": "four unchanged official prompts", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r244_native_official_generate_fp32_public_855f"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 855ffe5 / e1a4f13 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
 | `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8", "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2", "input": "original single,batch10,explicit-checkpoint-template batch10", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r142_native_official_chat_fp32_public_2e46"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 2e46cfc / b40ba99 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.", "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."] |
 | `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2", "input": "four unchanged official prompts", "kv_cache_memory_bytes": 67108864, "max_model_len": 256, "max_num_batched_tokens": 256, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0.8, "top_k": 0, "top_p": 0.95, "tp": 1, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r142_native_official_basic_fp32_public_2e46"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 2e46cfc / b40ba99 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `offline-generation` / cuda | reason: All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing; target_level: L2; command: python &lt;private-controller> jittor generate float32; reference_command: python &lt;private-controller> native generate float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
-| `offline-chat` / cuda | reason: All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing; target_level: L2; command: python &lt;private-controller> jittor chat float32; reference_command: python &lt;private-controller> native chat float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.", "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."] |
-| `example:examples/basic/offline_inference/basic.py` / cuda | reason: All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing; target_level: L2; command: python &lt;private-controller> jittor basic float32; reference_command: python &lt;private-controller> native basic float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."] |
+| `offline-generation` / cuda | reason: Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter e1a4f1359 against independent Native PyTorch on the same RTX 4090.; target_level: L2; command: python -B &lt;private-original-workflow-observer> jittor generate float32; reference_command: python -B &lt;private-original-workflow-observer> native generate float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
+| `offline-chat` / cuda | — | 未验证（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.", "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/basic/offline_inference/basic.py` / cuda | — | 未验证（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -235,7 +238,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r146 new framework jittor online chat completion](#execution-r146-new-framework-jittor-online-chat-completion)<br>[Jittor：r146 new framework jittor online completion](#execution-r146-new-framework-jittor-online-completion) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r146 new framework jittor online chat completion](#execution-r146-new-framework-jittor-online-chat-completion)<br>[Jittor：r146 new framework jittor online completion](#execution-r146-new-framework-jittor-online-completion) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -248,8 +251,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `http-chat` / cuda | reason: Complete all original client modes for this case on public2e within the existingdeclared representativeconfiguration; target_level: L2; command: python &lt;private-controller> jittor online_original_client stream/nonstream; reference_command: python &lt;private-controller> native online_original_client stream/nonstream | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Complete both required officialmodes, source/modeldiscovery, validchoices/terminals, CUDA/fallback and normalclient/server/Coreexit |
-| `http-completions` / cuda | reason: Complete all original client modes for this case on public2e within the existingdeclared representativeconfiguration; target_level: L2; command: python &lt;private-controller> jittor online_original_client stream/nonstream; reference_command: python &lt;private-controller> native online_original_client stream/nonstream | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Complete both required officialmodes, source/modeldiscovery, validchoices/terminals, CUDA/fallback and normalclient/server/Coreexit |
+| `http-chat` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `http-completions` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -261,7 +264,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r148 new framework jittor batched chat low profile](#execution-r148-new-framework-jittor-batched-chat-low-profile) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r148 new framework jittor batched chat low profile](#execution-r148-new-framework-jittor-batched-chat-low-profile) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -273,7 +276,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/generate/batched_chat_completions_online.py` / cuda | reason: Complete all original requests and constraints on public2e using the existing declaredQwenFP32 configuration; no Core-global diagnostic profile in the final functionalrun; target_level: L2; command: python &lt;private-controller> jittor original_batched_chat; reference_command: Reuse frozen original Native public2e five-request run; no Native model rerun | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.", "Streaming, tools and beam search are excluded by the original batch endpoint limitations.", "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.", "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.", "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.", "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.", "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."]; All required original requests/constraints, NumPy mask/XGrammar/DLPack checks, actualCUDA/fallback0 and normal client/server/Coreexit |
+| `example:examples/generate/batched_chat_completions_online.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.", "Streaming, tools and beam search are excluded by the original batch endpoint limitations.", "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.", "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.", "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.", "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.", "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -285,7 +288,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r149 new framework jittor openai batch](#execution-r149-new-framework-jittor-openai-batch) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r149 new framework jittor openai batch](#execution-r149-new-framework-jittor-openai-batch) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -297,7 +300,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/openai_batch/README.md` / cuda | reason: Allfour existing required transport configurations on documented own-input CLI; no contract or assertion changes; target_level: L2; command: python &lt;private-controller> jittor local/remote/put_memory/put_file; reference_command: python &lt;independent-private-controller> native samefourmodes | 通过（旧基线：通过）; ["Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.", "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.", "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.", "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.", "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.", "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."]; Complete declared QwenFP32TP1eager Chat Batch FILE workflow, generic HTTP GET/PUT; other endpoint models and cloud credentials not claimed |
+| `example:examples/features/openai_batch/README.md` / cuda | — | 未验证（旧基线：通过）; ["Complete existing declared Qwen3-0.6B FP32 TP1 eager/TRITON Batch FILE workflow in local/GET/PUT-memory/PUT-file modes; no full Batch REST, other models/dtypes, embedding/score/audio or cloud credentials/signing claim.", "All32 selected and64 Top2 public Logprobs compared at matching actual prompt/generated histories. Internal Logprob tensor dtype, Raw/Processed Logits, Attention intermediates and full KV bytes NOT_COLLECTED. No new numerical tolerance or bitwise requirement.", "Initial Native PUT-file01 model generation and Core teardown completed, but private runner omitted upload_tmp directory and original CLI returned FileNotFoundError. That failed attempt is retained, not relabeled PASS; only this mode was repeated after private directory preparation.", "Original upstream write_file branches verified by actual CLI options and successful GET/PUT payload hashes; informational branch messages were not emitted, and are not claimed as observed logs.", "Public shutdown_timeout30 used in both backends; no default0 lifecycle or performance equivalence claim.", "Model/tokenizer identity reuses the read-only same-path postrun manifest already independently hashed for the preceding task, not a newly instrumented runtime weight dump."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -309,7 +312,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r151 jittor structured client](#execution-r151-jittor-structured-client)<br>[Jittor：r151 jittor structured offline](#execution-r151-jittor-structured-offline) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r151 jittor structured client](#execution-r151-jittor-structured-client)<br>[Jittor：r151 jittor structured offline](#execution-r151-jittor-structured-offline) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -322,8 +325,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/structured_outputs/structured_outputs_client.py` / cuda | reason: All existing required source workloads and constraints; explicit permitted representative model/dtype configuration, historical runs not promoted; target_level: L2; command: python &lt;private-controller> jittor original_client; reference_command: Original Native Client stages plus separate numeric supplement; no rerun of successful clients | 通过（旧基线：通过）; ["Complete both original transports and five structural constraints under declared Qwen3-0.6B FP32 TP1 eager/TRITON config. Prior Qwen2.5-0.5B BF16 evidence remains old baseline; other models/dtypes/default compilation/reasoning parsers are not claimed.", "Original Client requests do not request Token IDs/Logprobs. Complete actual SDK response/chunks and text retained; original Token IDs and raw HTTP request bodies NOT_COLLECTED. Original source/runpy and server HTTP200 logs verified; no missing body claim is manufactured.", "Five separately labeled greedy seed7 max128 API numerical probes supply actual Token IDs and selected/Top2 Logprobs. Their195 Token positions/585 floating values are not relabeled as original Client data. Structural-tag numerical probe ends at length128; full original structural-tag outputs finish stop and validate.", "Full Raw/Processed Logits, internal Logprob dtype, later model intermediates and KV NOT_COLLECTED. No numerical threshold, bitwise or performance equivalence claim.", "Native original two official clients exit0 and server/actual Core exit0, but subsequent private system-Python3.9 controller import lacked openai and outer controller truly exited1. That FIRST_ERROR run is preserved as failure. Separate Native numeric02 only executed five missing LP calls and exits0; no original Client rerun. Outer failure OS1 source is saved tool session exit, not a separate raw shell.wait file.", "SDK observation is client-side only. Actual model Core has no global profile/trace or diagnostic observer modules."]; Complete declared Qwen3 FP32TP1eager client workflow, other models/default compile unverified |
-| `example:examples/features/structured_outputs/structured_outputs_offline.py` / cuda | reason: All existing required source workloads and constraints; explicit permitted representative model/dtype configuration, historical runs not promoted; target_level: L2; command: python &lt;private-controller> jittor original_offline; reference_command: python &lt;independent-private-controller> native original_offline | 通过（旧基线：通过）; ["Complete four original prompts, SamplingParams, call order and max_model_len100, under explicit contract-permitted Qwen3-0.6B FP32 TP1 eager seed7 TRITON constructor kwargs. Hardcoded Qwen2.5-3B/default compilation remain NOT_RUN/UNVERIFIED; no original default model claim.", "Four actual first-position compute_logits rows before grammar/sampling captured with complete prompt/input Token/position matching.607744 FP32 values audited; later Raw/Processed Logits,Logprobs,KV and gradients NOT_COLLECTED; pure inference has no backward claim.", "Original temperature1.0 and sampling seedNone preserved; structural validity does not assert sentiment/factual model quality or unmasked Raw argmax equality. Full outputs and stop reasons retained.", "Regex newline restored for validation only when original actual stop_reason is newline. Method-local observers may affect timing; no performance equivalence claim.", "Same read-only checkpoint/tokenizer identity manifest reused from preceding task, not relabeled as a new runtime parameter dump."]; Complete declared Qwen3 FP32TP1eager offline workflow, other models/default compile unverified |
+| `example:examples/features/structured_outputs/structured_outputs_client.py` / cuda | — | 未验证（旧基线：通过）; ["Complete both original transports and five structural constraints under declared Qwen3-0.6B FP32 TP1 eager/TRITON config. Prior Qwen2.5-0.5B BF16 evidence remains old baseline; other models/dtypes/default compilation/reasoning parsers are not claimed.", "Original Client requests do not request Token IDs/Logprobs. Complete actual SDK response/chunks and text retained; original Token IDs and raw HTTP request bodies NOT_COLLECTED. Original source/runpy and server HTTP200 logs verified; no missing body claim is manufactured.", "Five separately labeled greedy seed7 max128 API numerical probes supply actual Token IDs and selected/Top2 Logprobs. Their195 Token positions/585 floating values are not relabeled as original Client data. Structural-tag numerical probe ends at length128; full original structural-tag outputs finish stop and validate.", "Full Raw/Processed Logits, internal Logprob dtype, later model intermediates and KV NOT_COLLECTED. No numerical threshold, bitwise or performance equivalence claim.", "Native original two official clients exit0 and server/actual Core exit0, but subsequent private system-Python3.9 controller import lacked openai and outer controller truly exited1. That FIRST_ERROR run is preserved as failure. Separate Native numeric02 only executed five missing LP calls and exits0; no original Client rerun. Outer failure OS1 source is saved tool session exit, not a separate raw shell.wait file.", "SDK observation is client-side only. Actual model Core has no global profile/trace or diagnostic observer modules."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/structured_outputs/structured_outputs_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Complete four original prompts, SamplingParams, call order and max_model_len100, under explicit contract-permitted Qwen3-0.6B FP32 TP1 eager seed7 TRITON constructor kwargs. Hardcoded Qwen2.5-3B/default compilation remain NOT_RUN/UNVERIFIED; no original default model claim.", "Four actual first-position compute_logits rows before grammar/sampling captured with complete prompt/input Token/position matching.607744 FP32 values audited; later Raw/Processed Logits,Logprobs,KV and gradients NOT_COLLECTED; pure inference has no backward claim.", "Original temperature1.0 and sampling seedNone preserved; structural validity does not assert sentiment/factual model quality or unmasked Raw argmax equality. Full outputs and stop reasons retained.", "Regex newline restored for validation only when original actual stop_reason is newline. Method-local observers may affect timing; no performance equivalence claim.", "Same read-only checkpoint/tokenizer identity manifest reused from preceding task, not relabeled as a new runtime parameter dump."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -335,7 +338,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 6 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r213 jittor tool calling shared service](#execution-b-r213-jittor-tool-calling-shared-service)<br>[Jittor：b r345 jittor xlam two originals](#execution-b-r345-jittor-xlam-two-originals) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 6 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r213 jittor tool calling shared service](#execution-b-r213-jittor-tool-calling-shared-service)<br>[Jittor：b r345 jittor xlam two originals](#execution-b-r345-jittor-xlam-two-originals) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -353,11 +356,11 @@
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
 | `example:examples/tool_calling/chat_with_tools_offline.py` / cuda | — | 阻塞; ["BLOCKED_MISSING_MISTRAL_MODEL_AND_ITS_TOKENIZER_CONFIG_LOAD_FORMAT; no mismatchedQwen substitution", "No successful model run or Jittor product failure inferred."] |
-| `example:examples/tool_calling/openai_chat_completion_client_with_tools.py` / cuda | reason: Earliest eligible current2e Qwen ToolCalling sources with existing model and publichermes sampler0; oldR1240a23 not promoted.; target_level: L2; command: One isolated Jittor Qwen3-0.6B FP16TP1eagerTRITON/hermes service; unchangedofficial openai_chat_completion_client_with_tools.py; reference_command: IndependentNative same configuration/GPU/sharedservice and unchangedofficial openai_chat_completion_client_with_tools.py | 部分验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Selected original auto current2e L1 complete; boundedRaw scope explicit, wholeToolCallingPARTIAL |
-| `example:examples/tool_calling/openai_chat_completion_client_with_tools_required.py` / cuda | reason: Earliest eligible current2e Qwen ToolCalling sources with existing model and publichermes sampler0; oldR1240a23 not promoted.; target_level: L1; command: One isolated Jittor Qwen3-0.6B FP16TP1eagerTRITON/hermes service; unchangedofficial openai_chat_completion_client_with_tools_required.py; reference_command: IndependentNative same configuration/GPU/sharedservice and unchangedofficial openai_chat_completion_client_with_tools_required.py | 部分验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Selected original required current2e L1 complete; boundedRaw scope explicit, wholeToolCallingPARTIAL |
-| `example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py` / cuda | reason: Earliest model-resource unblock;authorized official-supported xLAM3B model restored and verified; target_level: L2; command: Isolated Jittor xLAM3B FP16TP1eagerV1 service; unchanged official examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py;external endpoint mapping and declared response-token metadata flag; reference_command: Independent Native same model/GPU/config and same source;no Native repeat | 部分验证; ["All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.", "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.", "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.", "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.", "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.", "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.", "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."]; Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL. |
-| `example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py` / cuda | reason: Earliest model-resource unblock;authorized official-supported xLAM3B model restored and verified; target_level: L2; command: Isolated Jittor xLAM3B FP16TP1eagerV1 service; unchanged official examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py;external endpoint mapping and declared response-token metadata flag; reference_command: Independent Native same model/GPU/config and same source;no Native repeat | 部分验证; ["All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.", "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.", "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.", "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.", "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.", "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.", "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."]; Model dependency restored;execution and tools complete;final-answer quality unresolved. Wholegroup PARTIAL. |
-| `example:examples/tool_calling/openai_responses_client_with_tools.py` / cuda | reason: Earliest eligible current2e Qwen ToolCalling sources with existing model and publichermes sampler0; oldR1240a23 not promoted.; target_level: L1; command: One isolated Jittor Qwen3-0.6B FP16TP1eagerTRITON/hermes service; unchangedofficial openai_responses_client_with_tools.py; reference_command: IndependentNative same configuration/GPU/sharedservice and unchangedofficial openai_responses_client_with_tools.py | 部分验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Selected original responses current2e L1 complete; boundedRaw scope explicit, wholeToolCallingPARTIAL |
+| `example:examples/tool_calling/openai_chat_completion_client_with_tools.py` / cuda | — | 未验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/tool_calling/openai_chat_completion_client_with_tools_required.py` / cuda | — | 未验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam.py` / cuda | — | 未验证（旧基线：部分验证）; ["All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.", "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.", "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.", "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.", "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.", "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.", "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/tool_calling/openai_chat_completion_client_with_tools_xlam_streaming.py` / cuda | — | 未验证（旧基线：部分验证）; ["All four original client invocations completed,20 real tool executions and their return messages correct,64 HTTP responses200. These execution facts do not establish complete final-answer semantics.", "Jittor nonstream arithmetic followup answers [] after correct tool result456; Native streaming arithmetic followup emits textual unregistered display_result-style JSON containing456. CauseUNKNOWN under retained stochastic defaults; not a confirmed Adapter bug or numerical threshold failure.", "Only15/16 first-prefill full-prompt/row-matched151936-element Raw vectors compared. Request index1 excluded because its previous sampled reply makes the full prompt different; later decode Raw/Processed/KV NOT_COLLECTED.", "Complete output Token sequences12/16 equal; all32 sequences retained. No bitwise requirement or invented numeric tolerance.", "Official source bytes unchanged, but response-token observation flag changes HTTP metadata and SSE chunking; source/parameter parity review retained.", "Both backends emit AsyncLLM EngineDeadError after explicit shutdown; actual owner/server/client/Core exits independently0. Jittor optional deep_gemm warning retained.", "Only official-supported xLAM3B FP16TP1eagerV1 configuration selected; Mistral offline checkpoint/tokenizer still absent. Whole six-original ToolCalling group remainsPARTIAL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/tool_calling/openai_responses_client_with_tools.py` / cuda | — | 未验证（旧基线：部分验证）; ["Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.", "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.", "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.", "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.", "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.", "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.", "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.", "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -369,7 +372,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r152 jittor reasoning originals](#execution-r152-jittor-reasoning-originals) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r152 jittor reasoning originals](#execution-r152-jittor-reasoning-originals) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -384,10 +387,10 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py` / cuda | reason: Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors; target_level: L1; command: python &lt;private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately; reference_command: python &lt;independent-private-controller> native native_03; all original Reasoning clients and independent128sample | 通过（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED |
-| `example:examples/reasoning/openai_chat_completion_with_reasoning.py` / cuda | reason: Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors; target_level: L2; command: python &lt;private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately; reference_command: python &lt;independent-private-controller> native native_03; all original Reasoning clients and independent128sample | 通过（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED |
-| `example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py` / cuda | reason: Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors; target_level: L2; command: python &lt;private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately; reference_command: python &lt;independent-private-controller> native native_03; all original Reasoning clients and independent128sample | 通过（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED |
-| `example:examples/reasoning/openai_responses_client.py` / cuda | reason: Complete all four unchanged official sources/nine original requests and existing ten conditions; preserve old-baseline evidence and private harness errors; target_level: L1; command: python &lt;private-controller> jittor jittor_02; all original Reasoning clients; independent128sample identified separately; reference_command: python &lt;independent-private-controller> native native_03; all original Reasoning clients and independent128sample | 通过（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Complete declared Qwen3-8B FP16 TP1 eager Reasoning workflow; full Raw/Processed Logits NOT_COLLECTED |
+| `example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py` / cuda | — | 未验证（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/reasoning/openai_chat_completion_with_reasoning.py` / cuda | — | 未验证（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py` / cuda | — | 未验证（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/reasoning/openai_responses_client.py` / cuda | — | 未验证（旧基线：通过）; ["Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.", "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.", "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.", "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.", "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.", "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.", "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.", "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -411,7 +414,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 8 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r136 jittor encoder decoder multimodal whisper tiny](#execution-r136-jittor-encoder-decoder-multimodal-whisper-tiny)<br>[Jittor：r156 jittor multimodal multi](#execution-r156-jittor-multimodal-multi)<br>[Jittor：r156 jittor multimodal single](#execution-r156-jittor-multimodal-single)<br>[Jittor：r163 jittor multimodal online skip profile](#execution-r163-jittor-multimodal-online-skip-profile) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 8 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r136 jittor encoder decoder multimodal whisper tiny](#execution-r136-jittor-encoder-decoder-multimodal-whisper-tiny)<br>[Jittor：r156 jittor multimodal multi](#execution-r156-jittor-multimodal-multi)<br>[Jittor：r156 jittor multimodal single](#execution-r156-jittor-multimodal-single)<br>[Jittor：r163 jittor multimodal online skip profile](#execution-r163-jittor-multimodal-online-skip-profile) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -433,11 +436,11 @@
 | `example:examples/generate/multimodal/audio_language_offline.py` / cuda | — | 阻塞; ["Default Ultravox checkpoint and other dedicated audio architecture checkpoints absent. Whisper branch hardcodes turbo; --model only applies to funaudiochat. Local tiny alternative would require declared replacement and has actual2e R136 initialization failure, not a source-specific executed failure.", "Source-specific actual model execution NOT_RUN. Qwen3VL image/text cannot validate the missing architecture. Whole Multimodal remains PARTIAL."]; BLOCKED_MODEL_OR_KNOWN_WHISPER_PREREQUISITE / A real audio-capable checkpoint for selected official branch (e.g. Ultravox, Qwen2-Audio/Qwen-Omni/Whisper). / Whisper-tiny checkpoint exists; public Framework unbatched Conv1d encoder initialization failure already independently recorded in R77. Audio original not run here; source-specific failure not fabricated. / support-speech-openai-b-r77/SPEECH_FAILURE_AUDIT.json |
 | `example:examples/generate/multimodal/encoder_decoder_multimodal_offline.py` / cuda | — | 阻塞; ["Official whisper branch with explicitly declared local Whisper-tiny family checkpoint replacing hardcoded turbo; FP16 TP1 eager TRITON_ATTN seed7 KV256MiB, original2audio/prompt structures and greedy64-token cap preserved. Not original turbo/default compilation/FireRedASR acceptance.", "Actual public2e/2d004 Native2requests50/64Tokens owner/Core0; Jittor0requests owner/Core1 after weight load: public Conv1d requires (N,C,L).", "No paired Jittor output/L2/final fallback/input shape/in-worker Core hash; no new3c338 run. Original turbo/FireRed models absent."]; BLOCKED_FRAMEWORK_CONV1D; actual older Adapter2d004 with same public2e pin; not fabricated latestHEAD execution |
 | `example:examples/generate/multimodal/mistral-small_offline.py` / cuda | — | 阻塞; ["Mistral-Small-3.1-24B-Instruct-2503 absent; simple/advanced and HF/Mistral tokenizer/load formats not covered by Qwen3VL.", "Source-specific actual model execution NOT_RUN. Qwen3VL image/text cannot validate the missing architecture. Whole Multimodal remains PARTIAL."]; BLOCKED_MISSING_SPECIALIZED_MODEL / mistralai/Mistral-Small-3.1-24B-Instruct-2503; simple+advanced and HF/Mistral formats need this architecture and weights. / No such checkpoint in inventoried roots; existing Qwen-VL cannot validate Mistral tokenizer/config/load formats. Original TP2 24B FP16 resource demand also exceeds available per-GPU headroom. |
-| `example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py` / cuda | reason: Complete original singleimageclient in declaredBF16configurationusingofficialstartupskipprofile; fiveotherofficialsources remainblocked,wholegroupPARTIAL; target_level: L2; command: Unchanged official single-image client against Qwen3VL2B BF16 TP1 eager/TRITON/TORCH_SDPA service with official --skip-mm-profiling; private exact command retained; reference_command: Same original client/model/inputs/configuration on independentNativeCUDAservice | 通过（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct replacement, BF16 TP1 eager/TRITON_ATTN and TORCH_SDPA vision; exact original URL/base64 bytes,4176 inputTokens,max32/source-model sampling retained. DefaultLlava,otherchattypes,optional absentlocalfile,otherdtypes/defaultcompilation unverified.", "Official skip-mm-profiling disables startup dummy visual memory profiling only. Actual two requests execute CUDA vision encoding and in-place embedding merge. OldR156 profiling/guard failures remain immutable; this is a distinct config/source/GPU pair, not a corrected label or proof of a unique memory root cause.", "Exactly two complete first-generated-position Raw returns, BF16 compute_logits storedFP32,151936 values each. Full inputTokens/positions/actual acceptedrequest mapping/row/stage/dtype verified. LaterRaw/ProcessedLogits/Logprobs/KV/fullvisualvalues NOT_COLLECTED.", "Complete generatedToken/text differences,firstdivergence,nearzero relativeerrors,nonfinite andfinishreasons retained without new thresholds or universal bitwise/quality/performance claim.", "The shared Native Python original SDK client is a protocol consumer, not a Jittor-client compatibility claim. HTTP wire payload is not separately captured; source inputs,imagebytes,SDKresponses,acceptedengineTokens and matchedmodelinputs are retained.", "All original32Token requests complete; length is a legitimate cap termination,not a natural-stop claim. Raw sampling defaults are preserved,not forced greedy.", "Whole Multimodal remainsPARTIAL: five other official source members still have dedicatedmodel/audio prerequisites; completed single/multi/online visual configurations do not prove missingarchitectures."]; Only declared original single-image URL/base64 workflow; not entireMultimodal |
+| `example:examples/generate/multimodal/openai_chat_completion_client_for_multimodal.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct replacement, BF16 TP1 eager/TRITON_ATTN and TORCH_SDPA vision; exact original URL/base64 bytes,4176 inputTokens,max32/source-model sampling retained. DefaultLlava,otherchattypes,optional absentlocalfile,otherdtypes/defaultcompilation unverified.", "Official skip-mm-profiling disables startup dummy visual memory profiling only. Actual two requests execute CUDA vision encoding and in-place embedding merge. OldR156 profiling/guard failures remain immutable; this is a distinct config/source/GPU pair, not a corrected label or proof of a unique memory root cause.", "Exactly two complete first-generated-position Raw returns, BF16 compute_logits storedFP32,151936 values each. Full inputTokens/positions/actual acceptedrequest mapping/row/stage/dtype verified. LaterRaw/ProcessedLogits/Logprobs/KV/fullvisualvalues NOT_COLLECTED.", "Complete generatedToken/text differences,firstdivergence,nearzero relativeerrors,nonfinite andfinishreasons retained without new thresholds or universal bitwise/quality/performance claim.", "The shared Native Python original SDK client is a protocol consumer, not a Jittor-client compatibility claim. HTTP wire payload is not separately captured; source inputs,imagebytes,SDKresponses,acceptedengineTokens and matchedmodelinputs are retained.", "All original32Token requests complete; length is a legitimate cap termination,not a natural-stop claim. Raw sampling defaults are preserved,not forced greedy.", "Whole Multimodal remainsPARTIAL: five other official source members still have dedicatedmodel/audio prerequisites; completed single/multi/online visual configurations do not prove missingarchitectures."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/generate/multimodal/qwen2_5_omni/only_thinker.py` / cuda | — | 阻塞; ["Qwen2.5-Omni-7B absent; mixed_modalities/use_audio_in_video/multi_audios/multi_images not run. Qwen3VL cannot substitute Omni architecture.", "Source-specific actual model execution NOT_RUN. Qwen3VL image/text cannot validate the missing architecture. Whole Multimodal remains PARTIAL."]; BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen2.5-Omni-7B, four original query types (mixed,video-audio,multi-audio,multi-image). / No Omni/audio-capable checkpoint in inventoried roots. Qwen3-VL image/text model cannot substitute for auditory/mixed capabilities. |
 | `example:examples/generate/multimodal/qwen3_omni/only_thinker.py` / cuda | — | 阻塞; ["Qwen3-Omni-30B-A3B-Instruct absent; all4 original query types not run. Local text Qwen3-30B-A3B FP8 is not Omni.", "Source-specific actual model execution NOT_RUN. Qwen3VL image/text cannot validate the missing architecture. Whole Multimodal remains PARTIAL."]; BLOCKED_MISSING_SPECIALIZED_MODEL / Qwen/Qwen3-Omni-30B-A3B-Instruct or genuinely compatible Omni checkpoint; four original query types. / No Omni checkpoint in inventoried roots. Local Qwen3-30B-A3B-FP8 is text-only Qwen3Moe, not an Omni model. |
-| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` / cuda | reason: Complete selected original source workflow on actual public2e; six other source members remain blocked, whole groupPARTIAL; target_level: L2; command: Unchanged official source with declared external Qwen3VL2B float16 TP1 eager configuration; private commands retained; reference_command: Same actual source/configuration/inputs on independent Native environment | 通过（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.", "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.", "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.", "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.", "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.", "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.", "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.", "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.", "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.", "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."]; Only declared multi representative, not entire Multimodal group |
-| `example:examples/generate/multimodal/vision_language_offline.py` / cuda | reason: Complete selected original source workflow on actual public2e; six other source members remain blocked, whole groupPARTIAL; target_level: L2; command: Unchanged official source with declared external Qwen3VL2B float16 TP1 eager configuration; private commands retained; reference_command: Same actual source/configuration/inputs on independent Native environment | 通过（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.", "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.", "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.", "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.", "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.", "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.", "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.", "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.", "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.", "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."]; Only declared single representative, not entire Multimodal group |
+| `example:examples/generate/multimodal/vision_language_multi_image_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.", "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.", "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.", "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.", "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.", "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.", "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.", "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.", "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.", "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/generate/multimodal/vision_language_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-VL-2B-Instruct substitutes for original single4B/multiQwen2.5-VL3B/onlineLlava defaults. FP16 offline, BF16 online, TP1 eager/TRITON_ATTN and TORCH_SDPA vision only; original images/questions/caps preserved. Other architectures, default compilation and performance unverified.", "Six other source members remain blocked or not run with explicit model/Framework prerequisites. Two visual source successes do not make whole Multimodal PASS.", "Three complete paired first-prefill compute_logits returns of151936 values each; actual FP16 storedfloat32; two Native-only BF16 online vectors are not paired L2, matched original image bytes/promptIDs/logicalpositions/row/stage/dtype. Later Raw/Processed/Logprobs/KV/internalMRoPE/full visual tensors NOT_COLLECTED.", "Large actual numerical errors, near-zero relative-error outliers, complete generated Token differences and first divergence retained. No bitwise, universal numerical threshold or image-quality equivalence claim.", "Current full parameter dtype sets are FP16 offline or BF16 online on both sides. Historical mixed LayerNorm dtype is not inferred. Single/multi-generate all_jittor_vars per-parameter field NOT_COLLECTED; public frontend guard and real Jittor CUDA kernels separately verified.", "Native online original controller mishandled empty health body. Same existing service completed original URL/base64 once through Host recovery; actual client exit0, API kernel exit_status0 and held Core wait0. Original controller error preserved, no model reload or original-request repeat.", "Jittor online01 private10GiB resource guard interrupted initialization: actualCore1, zero official requests, final fallback NOT_COLLECTED. Online02 identical model/config became ready then guard terminated at20848MiB/free115MiB, before official inference; Core-15 and client1 retained. Guard interruption is not a model product FAIL.", "Original single64/online32 caps intentionally permit finish_reason=length. Online source uses model/source sampling defaults, not forced greedy. Optional absent local image branch skipped by original client; not claimed.", "Online shared Native Python original client against distinct CUDA services; direct Jittor Python client and wire HTTP transport payload not claimed. Actual SDK IDs, accepted engine Token IDs, actual vision computation and merge storage verified.", "Whisper-tiny encoder-decoder actual prior2e failure retains actual2d004 source, not relabeled as3c338. Weight load succeeded then public Conv1d profile failed before requests; no paired L2/final fallback claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -449,7 +452,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 7 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b2 support11 exact6b0 gpu1 original base64 fullstate 20261209](#execution-b2-support11-exact6b0-gpu1-original-base64-fullstate-20261209)<br>[Jittor：b2 support11 exact6b0 gpu1 original bytes fullstate 20261209](#execution-b2-support11-exact6b0-gpu1-original-bytes-fullstate-20261209)<br>[Jittor：b2 support11 jina matryoshka formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-matryoshka-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 jina online formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-online-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 jina ordinary formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-ordinary-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 main4f formal2e offline state 20261209 jittor](#execution-b2-support11-main4f-formal2e-offline-state-20261209-jittor)<br>[Jittor：b2 support11 main4f formal2e sdk state 20261209 jittor](#execution-b2-support11-main4f-formal2e-sdk-state-20261209-jittor) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 7 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b2 support11 exact6b0 gpu1 original base64 fullstate 20261209](#execution-b2-support11-exact6b0-gpu1-original-base64-fullstate-20261209)<br>[Jittor：b2 support11 exact6b0 gpu1 original bytes fullstate 20261209](#execution-b2-support11-exact6b0-gpu1-original-bytes-fullstate-20261209)<br>[Jittor：b2 support11 jina matryoshka formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-matryoshka-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 jina online formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-online-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 jina ordinary formal2e exact6b V2 gpu1 actual 20261209](#execution-b2-support11-jina-ordinary-formal2e-exact6b-v2-gpu1-actual-20261209)<br>[Jittor：b2 support11 main4f formal2e offline state 20261209 jittor](#execution-b2-support11-main4f-formal2e-offline-state-20261209-jittor)<br>[Jittor：b2 support11 main4f formal2e sdk state 20261209 jittor](#execution-b2-support11-main4f-formal2e-sdk-state-20261209-jittor) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -467,13 +470,13 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/basic/offline_inference/embed.py` / cuda | reason: Only necessary same-run all-state supplement missing from old source evidence; target_level: L2; command: Unchanged original examples/basic/offline_inference/embed.py; exact declared E5 FP32/TP1/eager/seed7/V1/TRITON configuration; reference_command: Same unchanged source/input/config on independent Native same physical GPU1 | 通过; ["Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.", "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.", "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.", "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.", "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.", "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/embed_jina_embeddings_v3_offline.py` / cuda | target_level: L2; reason: Complete originalsource actualpair withsame-run allstate; command: Unchanged original examples/pooling/embed/embed_jina_embeddings_v3_offline.py; actualfullargv in hash-boundreceipt; reference_command: Same unchanged source/config on Native sameGPU1; originalreceipt retained | 通过; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/embed_matryoshka_fy_offline.py` / cuda | target_level: L2; reason: Complete originalsource actualpair withsame-run allstate; command: Unchanged original examples/pooling/embed/embed_matryoshka_fy_offline.py; actualfullargv in hash-boundreceipt; reference_command: Same unchanged source/config on Native sameGPU1; originalreceipt retained | 通过; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/embedding_requests_base64_online.py` / cuda | target_level: L2; reason: Actualsame-runfullstate45originalprotocolrequestsatacceptedwirecandidate; command: CommonNativeCPU official examples/pooling/embed/embedding_requests_base64_online.py againstsameGPU1 J exact6b formal2e E5server; reference_command: Sameunchangedclient/config atNative sameGPU1 | 通过; ["SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures", "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure", "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping", "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed", "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/embedding_requests_bytes_online.py` / cuda | target_level: L2; reason: Actualsame-runfullstate45originalprotocolrequestsatacceptedwirecandidate; command: CommonNativeCPU official examples/pooling/embed/embedding_requests_bytes_online.py againstsameGPU1 J exact6b formal2e E5server; reference_command: Sameunchangedclient/config atNative sameGPU1 | 通过; ["SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures", "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure", "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping", "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed", "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/openai_embedding_client.py` / cuda | reason: Only necessary same-run all-state supplement missing from old source evidence; target_level: L2; command: Unchanged original examples/pooling/embed/openai_embedding_client.py; exact declared E5 FP32/TP1/eager/seed7/V1/TRITON configuration; reference_command: Same unchanged source/input/config on independent Native same physical GPU1 | 通过; ["Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.", "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.", "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.", "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.", "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.", "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
-| `example:examples/pooling/embed/openai_embedding_matryoshka_fy_client.py` / cuda | target_level: L2; reason: Complete originalsource actualpair withsame-run allstate; command: Unchanged original examples/pooling/embed/openai_embedding_matryoshka_fy_client.py; actualfullargv in hash-boundreceipt; reference_command: Same unchanged source/config on Native sameGPU1; originalreceipt retained | 通过; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Native originalHTTPbody NOT_COLLECTED; full32SDKstdout, originalclient, actual8Token/hidden and uniquePOST200 retained. J realhttpx2 rawHTTP captured and decoded32equals actualSDKstdout.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Complete declared original source; part of the independently reviewed seven-source Embedding candidate. No other model, dtype, runner or backend is claimed. |
+| `example:examples/basic/offline_inference/embed.py` / cuda | — | 未验证（旧基线：通过）; ["Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.", "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.", "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.", "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.", "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.", "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/embed_jina_embeddings_v3_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/embed_matryoshka_fy_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/embedding_requests_base64_online.py` / cuda | — | 未验证（旧基线：通过）; ["SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures", "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure", "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping", "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed", "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/embedding_requests_bytes_online.py` / cuda | — | 未验证（旧基线：通过）; ["SelectedE5FP32TP1eagerV1TRITONsameGPU1 only, notdefaultV2/otherarchitectures", "All historical9-success/firstFP8501/privatecollectorerrorsretained; not currentfailure", "All original15or30protocolrequests and actualwiredecodedarrays preserved, no loopskipping", "PublicJnamed_buffers still1, actual49registeredTensorfields readwithoutAPIrepair; do not claimFrameworkenumerationfixed", "Nativebase64before149/49fullhashvalid, afterpayload/ptrNOT_COLLECTED; no borrowingNativebytes/Jtosynthesize", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/openai_embedding_client.py` / cuda | — | 未验证（旧基线：通过）; ["Only this declared E5-small-v2 FP32 TP1 eager V1 TRITON configuration, with original four offline or two SDK inputs; no other architecture/dtype claim.", "Historical r176/r183 L1/final-vector evidence is retained as historical; missing old all-state snapshots are not retroactively filled.", "This new pair actually executed at main4f/formal2e; product6b and delivery8c applicability is a separately reviewed runtime/pin/real regression bridge, not a new execution at8c.", "Numerics are descriptive Max/Mean/P99/RMSE/relative/nonfinite per existing contract; no new threshold or bitwise output requirement.", "SDK shutdown EngineDeadError warning is retained after successful Core teardown/manager stop; actual client/API/Core waits0 and no surviving owned processes.", "Historical two-source proposal observation (superseded by the current seven-source review): Only two source-level supported proposals; whole seven-source Embedding task and formal35/69 remain unchanged, Jina candidate model scope pending.", "Whole seven-source current candidate uses formalFramework2e/product6b; prior historical limitation texts retained in originalcases and historicalruns, not overwritten.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/openai_embedding_matryoshka_fy_client.py` / cuda | — | 未验证（旧基线：通过）; ["Selected original FP32TP1/eager publicV2/TRITON max512 sameGPU1 configuration; oldV1FAIL remains and is not repaired byV2 success.", "Actualpublic J named_buffers count1 differs from97 real registeredTensor fields; full97 read privately without API repair.", "No new numerical tolerance or bitwise fullmodel criterion; relative error uses original denominator abs(N) onlyN!=0, no floor.", "Actual0d priorPASS remains distinct and not relabeled asformal2e.", "All original optionalimport/tokenizer/shutdown warnings retained; actualparent/Core exits0 do not mean warning-free.", "Native originalHTTPbody NOT_COLLECTED; full32SDKstdout, originalclient, actual8Token/hidden and uniquePOST200 retained. J realhttpx2 rawHTTP captured and decoded32equals actualSDKstdout.", "Current whole-group candidate: all seven original Embedding workflows independently reviewed on formal Framework2e/product6b in the exact declared per-source configurations. Final delivery metadata/Host/CI/package gates remain separate; formal main registration and publication are unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -485,7 +488,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b 20261201 r22 jittor bge original pair](#execution-b-20261201-r22-jittor-bge-original-pair)<br>[Jittor：b 20261201 r38 jittor qwen reranker online original02](#execution-b-20261201-r38-jittor-qwen-reranker-online-original02)<br>[Jittor：b r179 jittor e5 score offline](#execution-b-r179-jittor-e5-score-offline)<br>[Jittor：b r179 jittor e5 score online](#execution-b-r179-jittor-e5-score-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b 20261201 r22 jittor bge original pair](#execution-b-20261201-r22-jittor-bge-original-pair)<br>[Jittor：b 20261201 r38 jittor qwen reranker online original02](#execution-b-20261201-r38-jittor-qwen-reranker-online-original02)<br>[Jittor：b r179 jittor e5 score offline](#execution-b-r179-jittor-e5-score-offline)<br>[Jittor：b r179 jittor e5 score online](#execution-b-r179-jittor-e5-score-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -501,11 +504,11 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/basic/offline_inference/score.py` / cuda | reason: The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate; target_level: L2; command: Byte-preserved examples/basic/offline_inference/score.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration; reference_command: Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment | 部分验证; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
-| `example:examples/pooling/score/cohere_rerank_client.py` / cuda | reason: Authorized original BGE checkpoint and Cohere SDK restored; unchanged complete source workflow independently paired and reviewed; target_level: L2; command: Byte-preserved examples/pooling/score/cohere_rerank_client.py original full functions with private lo:8000 deployment;FP32 TP1 V1 eager TRITON; reference_command: Same official source/model/tokenizer/inputs/publicconfig independently in Native CUDA | 部分验证; ["Shutdown EngineDeadError warnings retained despite actual Core0", "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved", "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits", "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized", "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory", "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim", "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated", "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers", "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.", "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.", "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."] |
-| `example:examples/pooling/score/qwen3_reranker_online.py` / cuda | reason: Authorized dedicated checkpoint and independently reviewed initial-head-only fix permit complete original request; target_level: L2; command: Unchanged qwen3_reranker_online.py complete main against FP32 TP1 V1 eager TRITON public server with original template/no-yes conversion; reference_command: Same unchanged source/checkpoint/tokenizer/inputs/publicconfig Native CUDA actual4c | 部分验证; ["Only declared FP32 TP1 V1 eager TRITON Qwen original online config; wholeScore PARTIAL33/69.", "No required_conditions added;coverage_complete remainsfalse under unchanged source-case validator.", "Native actual4c1e11cd and J actual4df81021 remain distinct; future current-version review needs independent product-impact proof.", "Native physical batch[2,1024], J two[1,1024]; logical request/TokenID/position matching does not claim same physical batch.", "Native113registered+56private versusJ1registered+168private retained;396canonical parameters/state content matches do not fix Framework buffer registry.", "Native full arrays once;J actual complete contenthash only.", "Pooling raw score-head captured; no generation Raw/Processed logits, output-token sampling or modelwide hidden/KV capture.", "D2H observer synchronization precludes observer-free performance claims; no new numerical tolerance.", "Both shutdown EngineDeadError warnings retained; actual independent Core exit0.", "Original J zero-request meta initialization failure preserved; fixed local initial discard context does not implement Framework meta.", "Other dedicated models/media and hardcoded offline .92 budget remain separate gaps."] |
-| `example:examples/pooling/score/rerank_api_online.py` / cuda | reason: Authorized original BGE checkpoint and Cohere SDK restored; unchanged complete source workflow independently paired and reviewed; target_level: L2; command: Byte-preserved examples/pooling/score/rerank_api_online.py original full functions with private lo:8000 deployment;FP32 TP1 V1 eager TRITON; reference_command: Same official source/model/tokenizer/inputs/publicconfig independently in Native CUDA | 部分验证; ["Shutdown EngineDeadError warnings retained despite actual Core0", "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved", "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits", "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized", "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory", "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim", "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated", "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers", "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.", "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.", "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."] |
-| `example:examples/pooling/score/score_api_online.py` / cuda | reason: The official model CLI supports this available E5 bi-encoder; selected Bert warmup was independently fixed,while crossencoder/meta and specialized architecture gaps remain separate; target_level: L2; command: Byte-preserved examples/pooling/score/score_api_online.py with public --model E5-small-v2 and declared FP32 TP1 eager V1 TRITON configuration; reference_command: Same official source,checkpoint,tokenizer,inputs and public configuration in independent Native CUDA environment | 部分验证; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."] |
+| `example:examples/basic/offline_inference/score.py` / cuda | — | 未验证（旧基线：部分验证）; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/score/cohere_rerank_client.py` / cuda | — | 未验证（旧基线：部分验证）; ["Shutdown EngineDeadError warnings retained despite actual Core0", "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved", "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits", "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized", "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory", "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim", "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated", "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers", "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.", "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.", "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/score/qwen3_reranker_online.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only declared FP32 TP1 V1 eager TRITON Qwen original online config; wholeScore PARTIAL33/69.", "No required_conditions added;coverage_complete remainsfalse under unchanged source-case validator.", "Native actual4c1e11cd and J actual4df81021 remain distinct; future current-version review needs independent product-impact proof.", "Native physical batch[2,1024], J two[1,1024]; logical request/TokenID/position matching does not claim same physical batch.", "Native113registered+56private versusJ1registered+168private retained;396canonical parameters/state content matches do not fix Framework buffer registry.", "Native full arrays once;J actual complete contenthash only.", "Pooling raw score-head captured; no generation Raw/Processed logits, output-token sampling or modelwide hidden/KV capture.", "D2H observer synchronization precludes observer-free performance claims; no new numerical tolerance.", "Both shutdown EngineDeadError warnings retained; actual independent Core exit0.", "Original J zero-request meta initialization failure preserved; fixed local initial discard context does not implement Framework meta.", "Other dedicated models/media and hardcoded offline .92 budget remain separate gaps."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/score/rerank_api_online.py` / cuda | — | 未验证（旧基线：部分验证）; ["Shutdown EngineDeadError warnings retained despite actual Core0", "J namespace receipt-reading JSONDecodeError once retained; every actual API/Core PID identity separately proved", "No Raw/Processed generation logits applicability to rerank score head; captured raw score-head outputs, not generation logits", "10 mandatory remaining Score sources require dedicated models or original media; no replacement/downloading authorized", "No model-wide hidden states or KV tensors collected; poolinghasno generated token trajectory", "D2H snapshots synchronize observed inputs/head outputs; no observer-free performance or bitwise claim", "Full Score group remains PARTIAL; ten other dedicated originals remain prerequisite-gated", "Native registered/private buffers and J private attributes remain separately enumerated, not reclassified as official Framework buffers", "Jittor full-state evidence is actual runtime content hashes only; Native226 full arrays exist. No second Jittor226 fullstate export.", "Existing source cases have no required_conditions; coverage_complete remainsfalse, no wholeScore promotion.", "Shared physical run contains two official source workflows; passed2 is not nine official tests or duplicate modelruns."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/score/score_api_online.py` / cuda | — | 未验证（旧基线：部分验证）; ["Selected E5-small-v2 FP32 TP1 eager V1 TRITON public model-CLI configuration only; original default BGE/trained crossencoder,defaultV2 and other models not covered.", "Complete original score workflow is L1 PASS and final-score/actual-input-vector L2 complete. Existing source case has no required_conditions field; coverage_complete remainsFalse under unchanged validator rather than inventing clauses.", "Score whole16-source group remainsPARTIAL: two new CUDA originals,one prior CPU conversion-only workflow,13 other originals with dedicated-checkpoint or model-construction prerequisites.", "Private observer records owner-local actual post-model cosine inputs/outputs without replacing original F.cosine_similarity; no extra forward/request and no global Core profile/trace.", "No quality/performance or bitwise equivalence claim; model-internal Raw/ProcessedLogits/Logprobs/KV not collected."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -517,7 +520,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r158 jittor apc second](#execution-r158-jittor-apc-second)<br>[Jittor：r158 jittor apc table](#execution-r158-jittor-apc-table) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r158 jittor apc second](#execution-r158-jittor-apc-second)<br>[Jittor：r158 jittor apc table](#execution-r158-jittor-apc-table) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -530,8 +533,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py` / cuda | reason: Complete original source in explicitly recorded FP32 representative config; both source contracts/all original requests retained; target_level: L2; command: Unchanged official automatic_prefix_caching_offline.py via declared Qwen3-0.6B FP32 TP1 eager controller; exact private commands retained; reference_command: Same unchanged original/configuration/inputs in independent Native CUDA environment | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.", "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.", "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.", "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.", "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.", "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.", "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.", "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."]; Complete declared table original workflow; no defaultmodel/defaultcompile/speedup claim |
-| `example:examples/features/automatic_prefix_caching/prefix_caching_offline.py` / cuda | reason: Complete original source in explicitly recorded FP32 representative config; both source contracts/all original requests retained; target_level: L2; command: Unchanged official prefix_caching_offline.py via declared Qwen3-0.6B FP32 TP1 eager controller; exact private commands retained; reference_command: Same unchanged original/configuration/inputs in independent Native CUDA environment | 通过（旧基线：通过）; ["Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.", "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.", "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.", "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.", "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.", "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.", "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.", "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."]; Complete declared second original workflow; no defaultmodel/defaultcompile/speedup claim |
+| `example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.", "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.", "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.", "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.", "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.", "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.", "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.", "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/automatic_prefix_caching/prefix_caching_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen3-0.6B FP32 TP1 eager/TRITON_ATTN seed7; same physical CUDA GPU verified privately. Original LongChat13B/OPT125M/default compilation/other dtypes and layouts unverified.", "Both official sources are byte preserved; original prompts, SamplingParams, call order and caps retained. Table2x100Tokens; second4+1+4 requests with original default16-token cap. All finishlength; no natural-stop/answer-quality or performance claim.", "Each original generate first scheduler step actually contains one request. Five complete151936-vocab FP32 rows are paired in total, not every request in each four-output API batch. Later Raw/ProcessedLogits/Logprobs/KV bytes/gradients NOT_COLLECTED.", "Actual complete11 output sequences per backend are equal in this selected execution. All five sampled Raw vectors have Max/Mean/P99/RMSE/relative error0 and nonfinite0; this is descriptive, not a universal bitwise or tolerance claim.", "Table actual1600 cachedTokens and100 reused16-token block IDs verified. Second four cached outputs each report112 cachedTokens; warmup and first cached scheduler request reuse7 actual blocks. Other three cached physical block-ID lists NOT_COLLECTED; real RequestOutput counters and shared logical prefix retained.", "The second original regular constructor omits enable_prefix_caching; current vLLM default isTrue, so both original engines actually enableAPC. Baseline counters[0,112,112,112], warmup0 and cached counters[112,112,112,112] are retained. No cache-disabled baseline or explicitFalse supplemental run claimed.", "Public Core.shutdown(timeout60) occurs after the last completed original generate per engine, before original printing/del/cleanup. Actual owner/Core exits0 retained. Printed timing includes observation/lifecycle overhead and is not speedup evidence.", "Actual model runs retain3c338/Framework2e/Coref998. Target8898 source-impact review is limited to the added cache ABI registration and uses already registered current-candidate FP32 KVwrite-to-Attention fixtures. No historical run identity is rewritten."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -543,7 +546,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r307 jittor ngram frozen reanalysis](#execution-b-r307-jittor-ngram-frozen-reanalysis)<br>[Jittor：ngram jittor numerical](#execution-ngram-jittor-numerical)<br>[Jittor：r102 jittor extract hidden states](#execution-r102-jittor-extract-hidden-states) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 4 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r307 jittor ngram frozen reanalysis](#execution-b-r307-jittor-ngram-frozen-reanalysis)<br>[Jittor：ngram jittor numerical](#execution-ngram-jittor-numerical)<br>[Jittor：r102 jittor extract hidden states](#execution-r102-jittor-extract-hidden-states) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -559,7 +562,7 @@
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
 | `example:examples/features/speculative_decoding/mlpspeculator_offline.py` / cuda | — | 阻塞; ["NOT_RUN: unchanged official header explicitly says this example is out of date and unsupported in vLLM V1.", "Original Llama-2-13b-chat target and ibm-ai-platform/llama-13b-accelerator draft checkpoint are absent in reviewed local roots. No Qwen draft substitution or fake execution.", "Whole speculative_decoding remains PARTIAL; N-gram success does not satisfy this independent source."] |
-| `example:examples/features/speculative_decoding/spec_decode_offline.py` / cuda | reason: Only fill prior Native actualowner1/formal reference gap; frozen successful Jittor reused, whole speculative group still incomplete.; target_level: L2; command: Reuse frozen R211 original Jittor CLI workflow; postprocess only, no new Jittor execution.; reference_command: &lt;NATIVE_PYTHON> -B &lt;R307>/run_ngram.py native native_ngram_reference_01 | 部分验证（旧基线：部分验证）; ["Only selected official Ngram Qwen0.6B BF16 TP1 eager V1 TRITON k2/lookup1..4 random128x4/max64. Hidden-state FX and MLP dedicated checkpoints remain separate blockers; whole Speculative Decoding staysPARTIAL.", "New Native GPU0 and frozen Jittor GPU4 are distinct physical RTX4090 cards; same CUDA/SM89 family, not falsely same UUID. This difference and actual source-batch composition are disclosed; no identical hardware placement or full batch peer equality claim.", "Strict per-request first-prefill input/position/row/stage/dtype matched; complete source batch metadata and differences retained. Only four complete first-Prefill BF16 arrays, storedFP32; laterRaw/Processed/logprobs/KV NOT_COLLECTED.", "Three full64Token outputs equal; request3 firstToken differs, both selections belong to their own exact Raw maximum sets. No new threshold, forced sampler, semantic quality equivalence or numerical rootcause claim.", "Original Native R211 owner1/private finalization failure remains unchanged; new successful reference uses already verified private JSON-only fix, not a relabeled exit. No successful Jittor/context/model rerun.", "Old Native owner1 and missing durable Core wait remain in the immutable R211 record; new Native owner/Core0 is a separate execution, frozen Jittor reanalysis is not another model run."]; Selected official Ngram workflow with complete Native/Jittor lifecycle; whole speculative task PARTIAL. |
+| `example:examples/features/speculative_decoding/spec_decode_offline.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only selected official Ngram Qwen0.6B BF16 TP1 eager V1 TRITON k2/lookup1..4 random128x4/max64. Hidden-state FX and MLP dedicated checkpoints remain separate blockers; whole Speculative Decoding staysPARTIAL.", "New Native GPU0 and frozen Jittor GPU4 are distinct physical RTX4090 cards; same CUDA/SM89 family, not falsely same UUID. This difference and actual source-batch composition are disclosed; no identical hardware placement or full batch peer equality claim.", "Strict per-request first-prefill input/position/row/stage/dtype matched; complete source batch metadata and differences retained. Only four complete first-Prefill BF16 arrays, storedFP32; laterRaw/Processed/logprobs/KV NOT_COLLECTED.", "Three full64Token outputs equal; request3 firstToken differs, both selections belong to their own exact Raw maximum sets. No new threshold, forced sampler, semantic quality equivalence or numerical rootcause claim.", "Original Native R211 owner1/private finalization failure remains unchanged; new successful reference uses already verified private JSON-only fix, not a relabeled exit. No successful Jittor/context/model rerun.", "Old Native owner1 and missing durable Core wait remain in the immutable R211 record; new Native owner/Core0 is a separate execution, frozen Jittor reanalysis is not another model run."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/features/speculative_decoding/extract_hidden_states_offline.py` / cuda | reason: Original8B model and resources available; Native complete official workflow, Jittor new eager import first-error preserved.; target_level: L2; command: python &lt;private-runner>/run_extract.py jittor jittor_official_01; reference_command: python &lt;private-runner>/run_extract.py native native_official_02 | 未验证（旧基线：阻塞）; ["Native completes both original requests at caps1/10, default/custom hidden-state save paths, original nonnull path assertion, actual safetensors load and cleanup. Saved shapes[6,4,4096] and[13,4,4096],311296 finite values. Both generation finish reasons are length; no uncapped completion claim.", "Actual Jittor L1 FAIL before target-model loading: V2 init_speculator imports extract_hidden_states.set_model_tag from vllm.compilation.backends, which unconditionally imports missing torch.fx._lazy_graph_module even under eager/CompilationMode.NONE. Owner/Core exit1; no request or hidden-state file.", "Numerical L2 NOT_COLLECTED: no Jittor tensors, so Max/Mean/P99/RMSE/relative errors, token agreement and first divergence unavailable rather than zero. Native-only tensors are not a paired audit. Owner pre-run fallback0; final owner/worker fallback and postload parameter probe NOT_COLLECTED.", "Original Qwen3-8B checkpoint, no model substitution. Selected FP16 TP1 eager/TRITON_ATTN, seed7, maxlen512, maxseq2, maxbatch512,512MiB KV,memutil0.4,asyncFalse. Defaults,other dtypes or broader lengths unverified. Exact five-shard/Tokenizer/config SHA256 manifest frozen; repository revision not recorded locally.", "Original R78 environment timeouts and true run commits remain unchanged; this round uses the original8B model and new actual46efe7a source. One current private spawn-entry failure before model load is retained as harness error, not a Native product failure.", "New affected eager import edge, not a rerun of default OPT fullgraph compilation. No fake FX namespace, Framework edit or assertion change. Safe Adapter-specific isolation remains to be assessed; not claimed impossible.", "Sibling accepted N-gram evidence not rerun. Whole speculative_decoding remains PARTIAL; mlpspeculator source is separately prerequisite-blocked, not silently waived."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/features/speculative_decoding/spec_decode_offline.py:ngram-independent-audit` / cuda | reason: Independent reproduction, complete bounded numerical and sampler checks, and exact-output speed optimization; target_level: L4; command: python launch.py jittor audit -- python run_case.py --backend jittor --model models/Qwen3-0.6B --output evidence/audit --workload frozen-correctness.json --mode ngram --audit --logprobs 5 --repetitions 2 --buffer-snapshot evidence/native-buffer-export-001/buffers; reference_command: python launch.py native reference -- python run_case.py --backend native --model models/Qwen3-0.6B --output evidence/reference --workload frozen-correctness.json --mode ngram --audit --logprobs 5 --repetitions 2 | 未验证（旧基线：部分验证）; ["N-gram Qwen3-0.6B BF16 TP1 only. EAGLE, MTP, draft models, hidden-state extraction, MLP speculator, other hardware and stochastic sampling remain outside this audit.", "Same-backend speculative/ordinary greedy output equality is 28/30 for Native and 22/30 for Jittor. The task remains partial. Every captured greedy decision agrees with its target logits; initial divergences and full outputs are retained.", "The controlled numerical pair explicitly restores independent Native buffer values and verifies all 226 parameters plus 113 buffers. Original-buffer runs remain archived. The first used 192 RoPE rows were already equal; the first difference below position512 is at position459.", "Default dependency pins remain the original 0a23 source. The supplemental logprob audit and speed result use separately supplied compat0616074; the evidence bundle includes original and patched wheels, source patches and Git bundles.", "ABAB windows each include one unmeasured warmup and five measured repeats. Total warm median decreased from 8.615926694s to 7.735150028s (10.222657%); all four workloads and all output tokens agree before/after. These measurements are eager small-model inference, not production serving throughput.", "Optimization regression compared 201163264 raw logits and returned common logprobs with zero difference. Sampled process memory peak is 2613051392 bytes before/after at50ms sampling; this sampling can miss shorter transients.", "Elementwise KV contents were not collected. Request history after rejection, EOS, token limits, batch shrinkage and changed prompts were checked. Cross-backend errors are compared only under identical histories."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
@@ -573,7 +576,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r159 jittor context original](#execution-b-r159-jittor-context-original)<br>[Jittor：r67 jittor qwen1m prerequisite](#execution-r67-jittor-qwen1m-prerequisite) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r159 jittor context original](#execution-b-r159-jittor-context-original)<br>[Jittor：r67 jittor qwen1m prerequisite](#execution-r67-jittor-qwen1m-prerequisite) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -586,7 +589,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/context_extension/context_extension_offline.py` / cuda | reason: Complete existing seven-condition original short-chat declaration; reuse real F2e frozen pair, no repeated model. Separate1M source not covered.; target_level: L2; command: &lt;JITTOR_PYTHON> -B &lt;FROZEN_R159>/run_context.py jittor jittor_official_01; reference_command: &lt;NATIVE_PYTHON> -B &lt;FROZEN_R159>/run_context.py native native_official_01 | 通过（旧基线：通过）; ["ActualoriginalQwen3-0.6B FP16TP1 eagerTRITON_ATTN seed7, original37tokenChat/temp0.8/top_p0.95/max128; no added131Krequirement or input truncation.", "Configurationmaxlen131072 and actualKVcapacity149792 verified; short37token generation is not full131K or beyondcheckpoint input evidence. Old32769/40961 probes remain historical and separate, not currentruns.", "Full151936vocabRaw atfirstgeneratedposition only, actualFP16storedfloat32. LaterRaw/ProcessedLogits/Logprobs/Attentionintermediates/elementwiseKV NOT_COLLECTED.", "Exactmatchedoriginalinput/row/position/stage/dtype; completeactualToken IDs/finish retained. No universalbitwise/tolerance/quality/performance claim.", "WholeContextExtension remainsPARTIAL: mandatoryqwen_1m source lacks required7B1Mcheckpoint; oldseparateGloo evidence not relabeled as new2e source-specific failure.", "No Framework/product/formalcontract edit, globalCoreprofile/trace, longprobe or modeldownload."]; This original short-chat source complete; whole Context Extension remains PARTIAL pending separate required7B1M source. |
+| `example:examples/features/context_extension/context_extension_offline.py` / cuda | — | 未验证（旧基线：通过）; ["ActualoriginalQwen3-0.6B FP16TP1 eagerTRITON_ATTN seed7, original37tokenChat/temp0.8/top_p0.95/max128; no added131Krequirement or input truncation.", "Configurationmaxlen131072 and actualKVcapacity149792 verified; short37token generation is not full131K or beyondcheckpoint input evidence. Old32769/40961 probes remain historical and separate, not currentruns.", "Full151936vocabRaw atfirstgeneratedposition only, actualFP16storedfloat32. LaterRaw/ProcessedLogits/Logprobs/Attentionintermediates/elementwiseKV NOT_COLLECTED.", "Exactmatchedoriginalinput/row/position/stage/dtype; completeactualToken IDs/finish retained. No universalbitwise/tolerance/quality/performance claim.", "WholeContextExtension remainsPARTIAL: mandatoryqwen_1m source lacks required7B1Mcheckpoint; oldseparateGloo evidence not relabeled as new2e source-specific failure.", "No Framework/product/formalcontract edit, globalCoreprofile/trace, longprobe or modeldownload."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/generate/qwen_1m_offline.py` / cuda | reason: Secondmandatoryofficialsourcecannotbe replacedby firstsource orsupplementalprobe.; target_level: L2; command: python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py jittor jittor_qwen1m_preconditions_01; reference_command: python /home/chk/jittor-lab/_state/support-context-extension-b-r67/run_case.py native native_qwen1m_preconditions_01 | 未验证（旧基线：阻塞）; ["The original 7B1M weights/tokenizer snapshot is absent. Public remote metadata returns HTTP 200; indexed weights total 15,231,233,024 bytes. The official 600K input was downloaded and hashed, but not executed. No smaller checkpoint or truncated prompt was substituted.", "The same public TP4 executor requires a real Gloo CPU coordination group. The separate latest RL diagnosis passes NCCL initialization, but public Framework new_group(backend=gloo) returns NCCL and the original assertion fails. The Qwen1M run stopped earlier at the missing model; it did not observe the Gloo stack itself. Framework edits are not authorized.", "No 1M model CUDA execution, final fallback count, Token or floating output was collected. Missing data is not an L1 product failure or performance result. The whole Context group is PARTIAL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
@@ -599,7 +602,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r160 jittor chatbot legacy](#execution-r160-jittor-chatbot-legacy)<br>[Jittor：r160 jittor chatbot openai](#execution-r160-jittor-chatbot-openai) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r160 jittor chatbot legacy](#execution-r160-jittor-chatbot-legacy)<br>[Jittor：r160 jittor chatbot openai](#execution-r160-jittor-chatbot-openai) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -613,9 +616,9 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py` / cuda | reason: Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved; target_level: L2; command: Original gradio_openai_chatbot_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained; reference_command: Same unchangedsource/config/UIinputs in independentNativeCUDAservice | 通过（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Only declared original chat workflow; no defaultmodel/publictunnel/browser/performance claim |
-| `example:examples/applications/chatbot/gradio_webserver.py` / cuda | reason: Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved; target_level: L2; command: Original gradio_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained; reference_command: Same unchangedsource/config/UIinputs in independentNativeCUDAservice | 通过（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Only declared original legacy workflow; no defaultmodel/publictunnel/browser/performance claim |
-| `example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py` / cuda | reason: Complete existing declared originalUI/history/session workflow with actualnewFramework2eCUDApair; prior0a23baselinepreserved; target_level: L2; command: Original streamlit_openai_chatbot_webserver.py publicUIcallback/live service in declaredQwen3-0.6B FP32TP1eagerconfig; exactprivatecommands retained; reference_command: Same unchangedsource/config/UIinputs in independentNativeCUDAservice | 通过（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Only declared original streamlit workflow; no defaultmodel/publictunnel/browser/performance claim |
+| `example:examples/applications/chatbot/gradio_openai_chatbot_webserver.py` / cuda | — | 未验证（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/applications/chatbot/gradio_webserver.py` / cuda | — | 未验证（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/applications/chatbot/streamlit_openai_chatbot_webserver.py` / cuda | — | 未验证（旧基线：通过）; ["Selected local loopback share=False original public Gradio builders/callbacks; public share tunnel and browser rendering not tested.", "Original Streamlit run health plus public AppTest live API execution; no browser session claim.", "Only seven actual request first-prefill returned compute_logits rows per backend; later Raw, processed logits, logprobs and KV bytes NOT_COLLECTED.", "Accepted Token IDs come directly from API RequestState outputs; DELTA append, CUMULATIVE/FINAL_ONLY assign. No re-encoding or worker post-EOS tokens.", "No numerical threshold, bitwise promise or quality/performance claim.", "Historical UI environment preparation and prelaunch private resource/socket failures are separate from executed model results.", "Post-shutdown EngineDeadError log markers are retained with actual exits0 and no in-flight request; not claimed fixed.", "This private completion does not update public Support counts; primary B owns independent review/registration.", "Actual complete model/UI execution retains cd26/Framework2e/Coref998. Current eb9a acceptance uses the separately recorded, matching-FP32 directed KVwrite/Attention regression for the three-file concat/registration delta; no current-target full-model rerun is claimed.", "Seven original requests per selected backend are legacy2,GradioOpenAI2,Streamlit3(including real reasoning-support probe). Supplemental valid Native legacy2 on a different physical GPU is separate and not added to that selected paired count."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -627,7 +630,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r369 jittor langchain interactive](#execution-b-r369-jittor-langchain-interactive)<br>[Jittor：b r369 jittor llamaindex interactive](#execution-b-r369-jittor-llamaindex-interactive) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r369 jittor langchain interactive](#execution-b-r369-jittor-langchain-interactive)<br>[Jittor：b r369 jittor llamaindex interactive](#execution-b-r369-jittor-llamaindex-interactive) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -640,8 +643,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | 通过（旧基线：阻塞）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
-| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | reason: BothrequiredofficialRAGoriginals, eachsingle andinteractive, complete inlegal CLI E5/Qwen scope; exactsourceguardedLangChain clientconfiguration independently approved.; target_level: L2; command: Same reviewed publicRAGlauncher --embedding-input-mode text --official-script &lt;unchangedLangChain.py> -- &lt;officialCLIargs>;LlamaIndex unchangedofficialCLI. Actual observer callsandarguments inhashedprivate receipts.; reference_command: Same independentNative configurations/officialfunctions/modes;only isolatedMilvusdatabasepaths differ. | 通过（旧基线：阻塞）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Whole RAG declaredconfiguration meets unchanged5requiredconditions; source identities remain peractualmode, notallcurrentcandidate. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_langchain.py` / cuda | — | 未验证（旧基线：通过）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py` / cuda | — | 未验证（旧基线：通过）; ["Only CLI-selected E5-small-v2 MEAN384D plusQwen3-0.6B FP32/TP1/eager scope, notoriginal7Bdefaults/othermodels/dtypes/compile/performance/training.", "LangChain uses explicit source-hash-guarded publictext configuration launcher;bare originalCLI still has incompatiblecl100k tokenizer default for E5. Officialsource/functions/input/retrieval unchanged.", "LlamaIndex actualsingle Jittor812/Native923;interactive both923. Reviewed historical sourceimpact permits reuse;no oldSHA relabeling. R316 oldsinglewrapperOS1 preserved, current singleactualexit0 closes gap.", "LlamaIndex Token8/34 differences retained;priorrequesthistories differ, temperature0.1, Raw/Processed/KV uncollected. CauseUNKNOWN,not assumedRNG orAdapter bug.", "Smallmodel answers sometimes emphasizeMetal/Ascend/TPU or vagueOpenAI guidance. Actualretrievedcontext use proven;no broad answeraccuracyclaim.", "Near-zero reference relativeerror outliers retained withoutfloor;see fullrawvectors and witness. No newtolerance.", "Earlier0aFramework conversion/Core failures and all historicalrecords remain preserved;they are not claimed repaired orrerun bythisE5 scope."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -679,7 +682,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r383 jittor vision offline](#execution-b-r383-jittor-vision-offline)<br>[Jittor：b r383 jittor vision online](#execution-b-r383-jittor-vision-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r383 jittor vision offline](#execution-b-r383-jittor-vision-offline)<br>[Jittor：b r383 jittor vision online](#execution-b-r383-jittor-vision-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -692,8 +695,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor offline; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | 通过（旧基线：阻塞）; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
-| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | reason: All text/image/image+text requests in both officialsources completed at declaredexistingrepresentative; retained numeric/processvariations, no inventedthreshold.; target_level: L2; command: python &lt;private-official-runner> jittor online; unchangedofficialqwen3_vl main anddeclaredpublicdeploymentconfig; exactsource/config/commands hashedprivately.; reference_command: Sameofficialmain/model/semanticinputs in independentNative environment; originalNativeoffline03 profileconfig preserved with actualforwardequivalenceproof. | 通过; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Complete selected two-source VisionEmbeddingworkflow, all3modalities, fullvectors audited; not universalmodel/quality/determinism. |
+| `example:examples/pooling/embed/vision_embedding_offline.py` / cuda | — | 未验证（旧基线：通过）; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/vision_embedding_online.py` / cuda | — | 未验证（旧基线：通过）; ["DeclaredQwen3-VL-2B-Instruct revision89644892 convert=embed/BF16/TP1/eager/V1 representative only; not dedicatedtrained Qwen3-VL-Embedding-2B or VLM2Vec/CLIP/SigLIP/E5qualityequivalence,otherdtype/TP/compilation/training/performance.", "Completevectors finiteandapproximatelyunitnormalized, no maintainednumericthreshold. MaxAbs offline(text/image/image+text)=2.980232e-8/.0143840313/.0091748685; online=2.980232e-8/.0137387514/.0185598135. Relative nearzero amplification andzeroreference mismatches retained, not numericalthresholdPASS.", "Jittor offline/online image andimage+text vectors vary Max.0030721948/.0093849450, causeUNKNOWN. Native all3bitwiseidentical. No deterministicprocess or generalembeddingquality claim; contractdoesnotrequirebitwise equality.", "Nativeoffline03 original max_pixels16777216 preserved; othercompletedruns usepublic262144profilebound. Actualoriginalimageprocessed13fields/860811elements and3fullpromptIDs independentlyequal; no changeoriginalimage/revision/prompts orprofilingskip.", "OnlineCore fullinputIDs notdirectlycollected; completeHTTPmessagepayloads/usage26,91,98 andmodel/tokenizer proof retained. PurepoolingRaw/ProcessedLogits/KV/gradients N/A.", "InitialNative ownbudget-15/insufficientKVexit1 andJittor maximumimageprofile ownbudget-15 plus privateJSON/reportingerrors all retained, not overwritten bysuccess. Discardedhead CPUemptyparameters incurhostallocation, no metaFrameworkimplementation."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -705,7 +708,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r321 jittor longtext originals](#execution-b-r321-jittor-longtext-originals) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r321 jittor longtext originals](#execution-b-r321-jittor-longtext-originals) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -718,8 +721,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/embed/openai_embedding_long_text/client.py` / cuda | reason: OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.; target_level: L2; command: MODEL_NAME=&lt;same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash &lt;original>/service.sh; &lt;NATIVE_CLIENT_PYTHON> &lt;private-runpy-observer> &lt;original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9; reference_command: Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged. | 通过; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput. |
-| `example:examples/pooling/embed/openai_embedding_long_text/service.sh` / cuda | reason: OfficialREADMEandserviceenv allowMODEL_NAME/MODEL_CODE; existingE5smallselectedandexplicitlydistinctfromservedalias/defaultlargemodel. Entireclientmainandoriginalserviceexecuted, notoneexampleinput.; target_level: L2; command: MODEL_NAME=&lt;same-local-E5-checkpoint> MODEL_CODE=multilingual-e5-large GPU_COUNT=1 bash &lt;original>/service.sh; &lt;NATIVE_CLIENT_PYTHON> &lt;private-runpy-observer> &lt;original>/client.py; backendJittor, declaredFP32/V1/TRITON/eager/default0.9; reference_command: Sameunmodifiedserviceandclient/checkpoint/env/CLIconfiguration with independentNativePyTorch-vLLM; privateactualhttpx2observer leavespayloadsunchanged. | 通过; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Complete2unchangedoriginals underpublicE5-small-v2 selectedcheckpoint/MEAN/FP32TP1eagerV1TRITON;9HTTP17vectors94chunks,largest14002Tokens;notdefaultlargecheckpoint/full3Minput. |
+| `example:examples/pooling/embed/openai_embedding_long_text/client.py` / cuda | — | 未验证（旧基线：通过）; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/embed/openai_embedding_long_text/service.sh` / cuda | — | 未验证（旧基线：通过）; ["Only declared public E5 checkpoint; alias does not claim default multilingual-e5-large weights or other pooling strategies/models.", "Actual largest14002Tokens and94chunks; max_embed_len3072000 configured but no full3M/100Kinput claim.", "Raw/ProcessedLogits N/A for embedding API; internalKV/activations not collected; backward and training N/A.", "OriginalR320 actualNativecompleted9requests preserved: privatecollector wronghttpx family missedvectors, wrapper1/CoreSIGTERM-15 not rewritten. One necessaryNativefullvectorreference after Hostcollector correction; no Jittor repeat.", "Unsynchronized clientelapsed/peakmemory are descriptive only, no throughput or latency equivalence claim.", "Both original crossdocument similarity warnings0.925..0.945retained. All94chunkIDsandactualTokenassociation verifiedunique/inorder; originalwarningnotanassertion. Three repeatcosines andall17norms retained; no guarantee of retrieval/semanticquality or exactlyunitnorm aftercrosschunkMEAN."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -731,7 +734,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r333 jittor classification v1 offline](#execution-b-r333-jittor-classification-v1-offline)<br>[Jittor：b r333 jittor classification v1 online](#execution-b-r333-jittor-classification-v1-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r333 jittor classification v1 offline](#execution-b-r333-jittor-classification-v1-offline)<br>[Jittor：b r333 jittor classification v1 online](#execution-b-r333-jittor-classification-v1-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -744,8 +747,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/basic/offline_inference/classify.py` / cuda | reason: Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration; target_level: L2; command: Unmodified official examples/basic/offline_inference/classify.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt; reference_command: Independent Native same original/checkpoint/input/config | 通过（旧基线：未支持）; ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim |
-| `example:examples/pooling/classify/classification_online.py` / cuda | reason: Original CLI permits actual trained classification model override; complete both task originals under declared publicV1 FP32TP1eager configuration; target_level: L2; command: Unmodified official examples/pooling/classify/classification_online.py with verified TinyBERT checkpoint/publicV1 FP32 TP1 eager pooling; exact private command in hashed receipt; reference_command: Independent Native same original/checkpoint/input/config | 通过; ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; TinyBERT V1 FP32 TP1 eager TRITON only; no defaultV2zeroKV or historicalCoreSIGSEGV repair claim |
+| `example:examples/basic/offline_inference/classify.py` / cuda | — | 未验证（旧基线：通过）; ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/classify/classification_online.py` / cuda | — | 未验证（旧基线：通过）; ["Only public V1 FP32TP1eagerTRITON trained TinyBERT classifier; official CLI model/runner overrides permit it. Original four prompts and complete text+TokenID HTTP workflow unchanged.", "Historical0a23V2zeroKVfailures and candidateCoreSIGSEGV remain preserved and unresolved. New V1 runner has one KVgroup, not zeroKVV2 repair.", "Raw/Processed/KV not collected; full returned24 probabilities, inputTokenIDs, labels, request order/indices matched. No text generation or generation-token equality claim.", "Both Native/Jittor log common EngineDeadError only after completed client and explicit teardown; actualCoreexit0; exact logs retained.", "DefaultQwen/othermodels/dtypes/runner/compile/performance not tested; no new threshold or accuracy benchmark claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -769,7 +772,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r394 jittor sequence reward offline](#execution-b-r394-jittor-sequence-reward-offline)<br>[Jittor：b r394 jittor sequence reward online](#execution-b-r394-jittor-sequence-reward-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r394 jittor sequence reward offline](#execution-b-r394-jittor-sequence-reward-offline)<br>[Jittor：b r394 jittor sequence reward online](#execution-b-r394-jittor-sequence-reward-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -782,8 +785,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor offline; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | 通过（旧基线：阻塞）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
-| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | reason: All2officialsources completeatdeclaredoriginalSkywork model, actualCUDA completeL1/L2/state/lifecycle. Missingdirectofflineprivatebuffers disclosed with independentlycheckedinvariantproof; no contractwaiver.; target_level: L2; command: python &lt;private-official-runner> jittor online; originalsequence_reward main; original4prompts or2HTTPrequestforms; exactfrozencommands/config retained.; reference_command: Same originalmain anddeclaredmodel/config/input in independentNative environment. | 通过（旧基线：阻塞）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Complete selected two-source sequenceRewardtask, not tokenreward or allrewardmodels. |
+| `example:examples/pooling/reward/sequence_reward_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/reward/sequence_reward_online.py` / cuda | — | 未验证（旧基线：通过）; ["Only selected official Skywork scalarQwen3 FP32 nonquantized/TP1/eager/V1/TRITON_ATTN configuration. No BF16/FP16,large rewardmodels,quantization,training,compilation orperformance claim.", "PrimaryJittoroffline112privateAttention scales NOT_COLLECTED. Actualonline113 buffers stable/exact, all227parameterhashes exact, Nativeoffline113 and pinnedconstructor/reset nonquantizedinvariant provide explicitstateidentity inference; no fictitioussamerun snapshot.", "All6rewards/rawscores and6144headinputvalues observedexact, complete descriptiveL2 withno newthreshold. Rawrowmapping by unique monotonic scalarsigmoid rank, notdirectrequestIDs. PoolinggenerationToken/KVdecode/gradients N/A.", "Historicalold0a Reward EngineCore2SIGSEGV/-11 UNKNOWN preserved; newF2eactualtwoJitlifetimes0 doesnotproveoldrootcausefixed/universalstability.", "Bothonline logs AsyncLLM EngineDeadError after explicitshutdown, actualclient/API/Core0; preliminaryTMPDIR/privateobserver/dependencyfailures retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -795,7 +798,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r4715 jittor token reward offline](#execution-b-r4715-jittor-token-reward-offline)<br>[Jittor：b r4715 jittor token reward online](#execution-b-r4715-jittor-token-reward-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r4715 jittor token reward offline](#execution-b-r4715-jittor-token-reward-offline)<br>[Jittor：b r4715 jittor token reward online](#execution-b-r4715-jittor-token-reward-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -808,8 +811,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/reward/token_reward_offline.py` / cuda | reason: Both original offline/online sources complete at originalmodel and all originalinputs; actualCUDAzeroFallbacknormalexits; independent completefunctionreview.; target_level: L2; command: Unmodified officialofflinemain via frozen transparent observer; exact command in runreceipt.; reference_command: Same original source/input/checkpoint/config in independent Native environment; Nativeofflineactual4c69 explicitly reused. | 通过; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Complete declared original Token Reward officialtask; no expandedmodel,dtype,training,distributedorperformanceclaim. |
-| `example:examples/pooling/reward/token_reward_online.py` / cuda | reason: Both original offline/online sources complete at originalmodel and all originalinputs; actualCUDAzeroFallbacknormalexits; independent completefunctionreview.; target_level: L2; command: Unmodified officialonlinemain via frozen transparent observer; exact command in runreceipt.; reference_command: Same original source/input/checkpoint/config in independent Native environment; Nativeofflineactual4c69 explicitly reused. | 通过; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Complete declared original Token Reward officialtask; no expandedmodel,dtype,training,distributedorperformanceclaim. |
+| `example:examples/pooling/reward/token_reward_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/reward/token_reward_online.py` / cuda | — | 未验证（旧基线：通过）; ["Only fixed original InternLM2 FP32 unquantized TP1/PP1/eager Token Reward configuration; no other dtype/model/distributed/gradient/performance claim.", "Public requested tokenizer_mode=slow is internally overridden by fixed vLLM to actual CachedTokenizersBackend; original vocabulary/model/chat template and all46actualinputIDs verified.", "Actual147CUDAFP32parameter metadata, complete2048scalarhead values, and97actualprivate/public buffers per model run captured and compared. Complete147parameter data NOT_COLLECTED; original171F16checkpoint/loader provenance separately verified. J public named_buffers omits96private scales; read-only direct attributes captured, not a Framework traversal fix.", "Original Native privateRPC TorchVersion serialization failure and original Jittor Module.to(meta) initialization FAIL retained. Successful Nativeoffline was run at4c69, not relabeled4984af1.", "Jonline background EngineDeadError after requested graceful drain/Core resource teardown preserved; original requests complete, client/API/Core exits0, no in-flight output missing. Exact cross-backend scheduling reason UNKNOWN. Autoregressive Raw/ProcessedLMlogits/KV/gradients not applicable to pure token classification."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -821,7 +824,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r378 jittor speech official4](#execution-b-r378-jittor-speech-official4) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r378 jittor speech official4](#execution-b-r378-jittor-speech-official4) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -834,8 +837,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | 通过（旧基线：阻塞）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
-| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | reason: Both official client mains and allsync/stream paths at declared existingWhisper-tiny configuration; complete original5conditions; no extraTokenequality/qualitythreshold.; target_level: L2; command: python &lt;private-original-client-runner> jittor &lt;newoutput>; unchanged originaltranscription/translationmain via explicitloopbackendpoint; exact commands and source/config hashes privatelyretained.; reference_command: Same originalmains/model/audio/config through independentNative runtime; frozenNative04 retained underactualb4a SHA. | 通过（旧基线：阻塞）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Whole two-source declaredOpenAI Speech workflow atWhisper-tinyFP32/TP1/eager, with descriptive numerical/discrete differences explicit. |
+| `example:examples/speech_to_text/openai/openai_transcription_client.py` / cuda | — | 未验证（旧基线：通过）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/speech_to_text/openai/openai_translation_client.py` / cuda | — | 未验证（旧基线：通过）; ["DeclaredWhisper-tiny FP32 TP1 eager configuration; defaultlarge-v3/otherdtype/TP/compile/hotwords/rawnonOpenAIbranch notclaimed.", "All4 officialaudio requests complete;3/4fullTokens identical. SynchronousItaliantranslation diverges atToken85 (Native337/Jittor570), bothstop; rootcauseUNKNOWN,not assertedrandomsampling.", "BothNative/Jittor streamingtranslation reach444tokens andfinishlength withsame repetitive output. Retainedcommonmodelqualitylimit,not a qualitybenchmarkPASS or additionalEOS/WERthreshold.", "DescriptiveL2 only firstmatchedactualRaw(1x51865)andencoderfrontendfeatures; extraJitsingletonfeatureaxis explicitlynormalized only. Featurebytesdiffer; laterRaw/Processed/KV NOT_COLLECTED, no equivalenceorperformanceclaim.", "Initialb4a Jit four-path audio-invariantrepetition/largeRawFAIL andallpreparation/runnererrors remain immutable. Newbe650 fixesvLLMV2 NumPymetadata snapshot transport plus reviewedWhispersingletonbatchentry;not FrameworkglobalNumPy/Conv1d repair.", "Native originalb4a SHA is preserved;no rerun orrelabeledNative result. Native shutdownmanager outputhandlerwarning afterstoppedCore is retained; actualwaitedAPI/Core/clientexits0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -847,7 +850,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：realtime26 jittor02 20261202 two official clients 7de2](#execution-realtime26-jittor02-20261202-two-official-clients-7de2) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：realtime26 jittor02 20261202 two official clients 7de2](#execution-realtime26-jittor02-20261202-two-official-clients-7de2) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -860,8 +863,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/speech_to_text/realtime/openai_realtime_client.py` / cuda | reason: Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.; target_level: L2; command: Previously executed: python &lt;r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt; reference_command: Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt | 通过; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS. |
-| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` / cuda | reason: Both unchanged original workflows and allseven requiredconditions observed in actual Native02/J02; missingthreshold/fullTokenidentity/finalStopdrain are not newlyimposed generalrequirements.; target_level: L2; command: Previously executed: python &lt;r72>/whole_function_pair_collector_r3/run_jittor_resource_recovery_guarded.py jittor; exactactualargv/env inreceipt; reference_command: Previously executed Native02 same model/publicshutdown5/twooriginals; exactactualargv/env inreceipt | 通过; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualindices0/166/167perclient with equal logicaltokenprefix/input/positions; 168..170differenthistory retained only as descriptive data. Full403actualIDs perbackend and all6differences retained. Actual505parameter+352state payload digests match,1536TimeEmbedding actualNpy exactlyequal; nofullHidden/KV/statearray ortrajectoryequivalence claim. OriginalGradioStoplive snapshots remainunequal; nofinaldrain orlatencyequalitypromise. NoquantitativeRawtolerancePASS. |
+| `example:examples/speech_to_text/realtime/openai_realtime_client.py` / cuda | — | 未验证（旧基线：通过）; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/speech_to_text/realtime/openai_realtime_microphone_client.py` / cuda | — | 未验证（旧基线：通过）; ["RawMax0.25at0/166; first167NativePAD/WORDtie12.4375->PAD32 vsJWORD12.5>PAD12.4375->WORD33. Not attributed to randomsampling; earliestmodel-layerrootcauseUNKNOWN.", "Fullfile210/UI193actualIDs perbackend,3differentpositions167..169perclient. AllIDs includingcontrolTokens retained; nostrictfullTokenidentityclaim.", "OriginalGradioStopreturns current snapshot, not finaldrain; actualJStopshorterby sureto go. Laterdelta is not substituted intoStop. Noendtoendlatencyequalityclaim.", "505parameter+352actualstateTensor payloaddigests match,1536frequencyNpybytesmatch. Fullstatearrays/Hidden/KV/uncollectedlogitpositions NOT_COLLECTED.", "Oldtimeout0Core-9,Native01Core-9,Jresourceabort and alloldwarnings preserved underoriginalrunSHA. Newpublicshutdown5runhasactualCore0; noexclusivecausalclaim.", "Only declaredmax_model_len1024/BF16TP1eager workflow; no default131072context,training,graphorperformanceclaim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -873,7 +876,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r171 jittor prompt embed offline](#execution-r171-jittor-prompt-embed-offline)<br>[Jittor：r171 jittor prompt embed online](#execution-r171-jittor-prompt-embed-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r171 jittor prompt embed offline](#execution-r171-jittor-prompt-embed-offline)<br>[Jittor：r171 jittor prompt embed online](#execution-r171-jittor-prompt-embed-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -886,8 +889,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py` / cuda | reason: All existing declared Qwen3 dense prompt embedding original online workflows and unchangedrequiredconditions complete, with independent sameGPU Native and descriptive firstactualschedulerRaw audit; originalLlama/defaultcompilation notclaimed; target_level: L2; command: Run byte-preserved prompt_embed_inference_with_openai_client.py with declaredQwen3-0.6B FP16 TP1 eager TRITON; private actualcommands retained; reference_command: Same unchanged original source/model/config/producerinputs/physicalGPU in independent Native PyTorch-vLLM | 通过（旧基线：通过）; ["TrueexternalCore firstbatchschedulerstep contains1request, notall3batchrows. Full4BF16producerinputarrays and all4completeacceptedoutputs retained. LaterRaw/Processed/Logprobs/KV notcollected; no numericthreshold/universalbitwise/quality/performanceclaim.", "Original SDK responses do not request TokenIDs; actual accepted IDs independently observed; supplemental return_token_ids requests separately labeled. Only first Raw, later Raw/Processed/Logprobs/KV NOT_COLLECTED. CPU Native producer client for both servers, not a Jittor client compatibility claim.", "Declared Qwen3 representative, not gated Llama/default compilation. Changed secondary resource plans explicit in plan, identical both backends. Prior R71/0a23 identity unchanged. Requested shutdown output-handler warnings are separate from all actual owner/Core exit0. No numerical threshold/quality/performance claim.", "Executed earlier at actual9aa/Framework2e, not newly executed requests in this pure-file preparation. Four valid service/owner runs only; online supplemental2requests12Tokens retained separately, never counted asoriginal6requests76Tokens.", "Original Raw L2 is only four actualschedulerfirstrows per backend: eachofflinegenerate callreturned1row, and onlineoriginalChat/Completion1roweach. Original3requestbatch still fully completed. Not old3batchrows andnot fullhistoryRaw.", "Currenttarget520 adds Bertdecode and pooling-wire shape helpers plus ownedbootstrapcallbacks relative toactual9aa. These target Bert token types and pooling byte-outputmetadata, notQwen prompt embeddings/generation. Current520 FP16NHD/HND KVwrite-to-Attention fixture is source-impact evidence, not a newPromptEmbeddingmodelrun."]; Only declaredQwen3-0.6B dense prompt embeddings; gatedLlama/defaultcompile/othermodelsnotclaimed |
-| `example:examples/features/prompt_embed/prompt_embed_offline.py` / cuda | reason: All existing declared Qwen3 dense prompt embedding original offline workflows and unchangedrequiredconditions complete, with independent sameGPU Native and descriptive firstactualschedulerRaw audit; originalLlama/defaultcompilation notclaimed; target_level: L2; command: Run byte-preserved prompt_embed_offline.py with declaredQwen3-0.6B FP16 TP1 eager TRITON; private actualcommands retained; reference_command: Same unchanged original source/model/config/producerinputs/physicalGPU in independent Native PyTorch-vLLM | 通过（旧基线：通过）; ["TrueexternalCore firstbatchschedulerstep contains1request, notall3batchrows. Full4BF16producerinputarrays and all4completeacceptedoutputs retained. LaterRaw/Processed/Logprobs/KV notcollected; no numericthreshold/universalbitwise/quality/performanceclaim.", "Original SDK responses do not request TokenIDs; actual accepted IDs independently observed; supplemental return_token_ids requests separately labeled. Only first Raw, later Raw/Processed/Logprobs/KV NOT_COLLECTED. CPU Native producer client for both servers, not a Jittor client compatibility claim.", "Declared Qwen3 representative, not gated Llama/default compilation. Changed secondary resource plans explicit in plan, identical both backends. Prior R71/0a23 identity unchanged. Requested shutdown output-handler warnings are separate from all actual owner/Core exit0. No numerical threshold/quality/performance claim.", "Executed earlier at actual9aa/Framework2e, not newly executed requests in this pure-file preparation. Four valid service/owner runs only; online supplemental2requests12Tokens retained separately, never counted asoriginal6requests76Tokens.", "Original Raw L2 is only four actualschedulerfirstrows per backend: eachofflinegenerate callreturned1row, and onlineoriginalChat/Completion1roweach. Original3requestbatch still fully completed. Not old3batchrows andnot fullhistoryRaw.", "Currenttarget520 adds Bertdecode and pooling-wire shape helpers plus ownedbootstrapcallbacks relative toactual9aa. These target Bert token types and pooling byte-outputmetadata, notQwen prompt embeddings/generation. Current520 FP16NHD/HND KVwrite-to-Attention fixture is source-impact evidence, not a newPromptEmbeddingmodelrun."]; Only declaredQwen3-0.6B dense prompt embeddings; gatedLlama/defaultcompile/othermodelsnotclaimed |
+| `example:examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py` / cuda | — | 未验证（旧基线：通过）; ["TrueexternalCore firstbatchschedulerstep contains1request, notall3batchrows. Full4BF16producerinputarrays and all4completeacceptedoutputs retained. LaterRaw/Processed/Logprobs/KV notcollected; no numericthreshold/universalbitwise/quality/performanceclaim.", "Original SDK responses do not request TokenIDs; actual accepted IDs independently observed; supplemental return_token_ids requests separately labeled. Only first Raw, later Raw/Processed/Logprobs/KV NOT_COLLECTED. CPU Native producer client for both servers, not a Jittor client compatibility claim.", "Declared Qwen3 representative, not gated Llama/default compilation. Changed secondary resource plans explicit in plan, identical both backends. Prior R71/0a23 identity unchanged. Requested shutdown output-handler warnings are separate from all actual owner/Core exit0. No numerical threshold/quality/performance claim.", "Executed earlier at actual9aa/Framework2e, not newly executed requests in this pure-file preparation. Four valid service/owner runs only; online supplemental2requests12Tokens retained separately, never counted asoriginal6requests76Tokens.", "Original Raw L2 is only four actualschedulerfirstrows per backend: eachofflinegenerate callreturned1row, and onlineoriginalChat/Completion1roweach. Original3requestbatch still fully completed. Not old3batchrows andnot fullhistoryRaw.", "Currenttarget520 adds Bertdecode and pooling-wire shape helpers plus ownedbootstrapcallbacks relative toactual9aa. These target Bert token types and pooling byte-outputmetadata, notQwen prompt embeddings/generation. Current520 FP16NHD/HND KVwrite-to-Attention fixture is source-impact evidence, not a newPromptEmbeddingmodelrun."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/prompt_embed/prompt_embed_offline.py` / cuda | — | 未验证（旧基线：通过）; ["TrueexternalCore firstbatchschedulerstep contains1request, notall3batchrows. Full4BF16producerinputarrays and all4completeacceptedoutputs retained. LaterRaw/Processed/Logprobs/KV notcollected; no numericthreshold/universalbitwise/quality/performanceclaim.", "Original SDK responses do not request TokenIDs; actual accepted IDs independently observed; supplemental return_token_ids requests separately labeled. Only first Raw, later Raw/Processed/Logprobs/KV NOT_COLLECTED. CPU Native producer client for both servers, not a Jittor client compatibility claim.", "Declared Qwen3 representative, not gated Llama/default compilation. Changed secondary resource plans explicit in plan, identical both backends. Prior R71/0a23 identity unchanged. Requested shutdown output-handler warnings are separate from all actual owner/Core exit0. No numerical threshold/quality/performance claim.", "Executed earlier at actual9aa/Framework2e, not newly executed requests in this pure-file preparation. Four valid service/owner runs only; online supplemental2requests12Tokens retained separately, never counted asoriginal6requests76Tokens.", "Original Raw L2 is only four actualschedulerfirstrows per backend: eachofflinegenerate callreturned1row, and onlineoriginalChat/Completion1roweach. Original3requestbatch still fully completed. Not old3batchrows andnot fullhistoryRaw.", "Currenttarget520 adds Bertdecode and pooling-wire shape helpers plus ownedbootstrapcallbacks relative toactual9aa. These target Bert token types and pooling byte-outputmetadata, notQwen prompt embeddings/generation. Current520 FP16NHD/HND KVwrite-to-Attention fixture is source-impact evidence, not a newPromptEmbeddingmodelrun."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -899,7 +902,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r190 jittor logits custom](#execution-b-r190-jittor-logits-custom)<br>[Jittor：b r190 jittor logits custom req](#execution-b-r190-jittor-logits-custom-req)<br>[Jittor：b r190 jittor logits custom req init](#execution-b-r190-jittor-logits-custom-req-init) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r190 jittor logits custom](#execution-b-r190-jittor-logits-custom)<br>[Jittor：b r190 jittor logits custom req](#execution-b-r190-jittor-logits-custom-req)<br>[Jittor：b r190 jittor logits custom req init](#execution-b-r190-jittor-logits-custom-req-init) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -913,9 +916,9 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/logits_processor/custom.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
-| `example:examples/features/logits_processor/custom_req.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom_req.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
-| `example:examples/features/logits_processor/custom_req_init.py` / cuda | reason: MaterialnewplainV1hostmetadata mirrors; allthreeunchangedoriginals nowactuallycomplete in originalOPTdeclaredFP32eagerconfig; target_level: L2; command: Byte-preserved examples/features/logits_processor/custom_req_init.py originalmain with declaredOPT125M FP32TP1eagerV1TRITON; reference_command: Same originalsource/config/input/physicalGPU independent Native | 通过; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Declared originalOPT125M FP32eagerV1 only; defaultcompilation notclaimed |
+| `example:examples/features/logits_processor/custom.py` / cuda | — | 未验证（旧基线：通过）; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/logits_processor/custom_req.py` / cuda | — | 未验证（旧基线：通过）; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/logits_processor/custom_req_init.py` / cuda | — | 未验证（旧基线：通过）; ["Declared originalOPT125M FP32TP1eagerV1TRITON configuration; originaldefaultcompilation/otherarchitectures notclaimed. Historical0a23 failures retain originalSHA/Framework and do not become2e actualfailures.", "Exactly4 originalrequests/default16/temp0/targets128and67 per source, fulloutputs retained. Noinvalidtargettype branch coverage inferred.", "Original firstschedulerRaw/Processed is only1actualrow of50272 for originalrequest0, not4batchrows orall12requests. Latersteps/Logprobs/KVbytes NOT_COLLECTED.", "Processed expected-infmask is reported separately from unexpectedNaN/+Inf; no newnumericalthreshold/bitwise/performanceclaim.", "custom_req/init include bounded actualfirstappearance observations covering4requests; laterfourrowL1 snapshots are notfirstRaw or floatedcrosshistoryL2. custom unselected4row behavior independentlychecked in clearlylabeledsupplementaloriginalclassCUDAfixture, notclaimed asoriginalcustom4rowRaw.", "Source-derived checklist initially filled from the three original workflows under the existing new-case template; no prior condition, official assertion, numerical threshold or validator changed. Exactly one actual first scheduler row per original; never four first-step rows."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -927,7 +930,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r196 jittor pause dp4 half](#execution-b-r196-jittor-pause-dp4-half)<br>[Jittor：b r310 jittor pause offline warm](#execution-b-r310-jittor-pause-offline-warm) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r196 jittor pause dp4 half](#execution-b-r196-jittor-pause-dp4-half)<br>[Jittor：b r310 jittor pause offline warm](#execution-b-r310-jittor-pause-offline-warm) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -940,8 +943,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/pause_resume/data_parallel_pause_resume.py` / cuda | reason: Complete existingDP4all10condition declaredpublic0.5 workflow; originalsuccessreused, missingoffline sibling independentlycompletedR309/R310 withoutDP4rerun.; target_level: L1; command: &lt;isolatedexistingJittorPython> &lt;officialDP4CLI+bytepreservedoriginalclient;OPT125MautoFP16eager/util.5>; reference_command: &lt;independentNativePython> &lt;sameofficialDP4configuration+originalclient> | 通过（旧基线：通过）; ["Complete selected DP4/TP1 official client workflow against matched public gpu-memory-utilization0.5 server. This budget is an existing public EngineArgs resource option, not a safety-assertion bypass.", "Default DP4 utilization0.92 is an actual failed configuration retained at jittor_dp4_01:16.48GiB free&lt;20.26GiB requested. No default-DP acceptance claim. Native default0.92 independently passes; this is an Adapter initialization/memory overhead limitation.", "Native pause gap3.07154s, Jittor16.91251s. HTTP resume200 precedes Jittor first resumed text by13.82533s versusNative0.01052s. Cause NOT_LOCALIZED; no latency/performance acceptance or unsupported attribution to a specific kernel.", "Client/server,four API owners andfour EngineCore processes exit0. Upstream shutdown intentionally SIGTERM-terminates its DP coordinator; both actual Process records are-15. Never relabeled0. Nested model-worker OS exit codes not separately collected; original executor logs all workers exited gracefully.", "Complete response text and final finish_reason captured. Nonempty text chunks are not token counts. The unchanged streaming client does not request Token IDs or Logprobs; those,first Token divergence andtensor nonfinite status remain NOT_COLLECTED.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified.", "Current2eDP4publicutil.5passed;default.92notvalidatednewbaseline.", "Newcoldresume15.100s retained;Native3.035s;streamchunks50vs42 notTokenIDcount;finishlengthvsstop allowedbyoriginalmax50/EOS.", "All4API/4Coreeachbackendexit0;upstreamCoordinatorSIGTERM-15retained.", "Historical R195 offline Jittor resourceblocked0requests remainsunchanged; R309/R310 nowcomplete separateofflinepublic0.5. DP4 actualnumbers/source/reference unchanged.", "InterruptedDP4Jit01ownerexitNOT_COLLECTED;successful02notbackfilled;privateguardestimation/sharinglocktiming limitations retained."]; Complete selected newFramework DP4/TP1 originalHTTPkeep/resume atpublic0.5; originalactualsource andrawCoordinator-15 preserved, frozenproofreused. |
-| `example:examples/features/pause_resume/pause_resume_offline.py` / cuda | reason: Complete missingoffline source with legitimatepublic0.5resourceconfiguration; preserveoriginalassertions/default0.92failure; reusedcompleteDP4source enableswholegroup.; target_level: L1; command: &lt;JITTOR_PYTHON> &lt;R309>/run_offline.py jittor fresh; &lt;R310>/run_offline.py jittor warm; reference_command: &lt;NATIVE_PYTHON> &lt;R309>/run_offline.py native fresh | 通过（旧基线：通过）; ["Complete selected original30Tokenkeep/resume at publicgpu_memory_utilization0.5, originalmodel/autoFP16/TP1/eagerV2/maxlen2048/temperature1 unchanged. No fixedKVbytes ormemoryprofile/assertionbypass. Default0.92 currentFramework resourceguard failures remainin originalR195runs and are not promoted bythisresourceconfiguration.", "Native/Jit complete30Token outputs firstdifferToken8 underoriginaltemperature1/no requestseed; fulltokens/text retained. Jitfresh/warmcomplete30Tokens equal; this is not fullRawmodelnumericalequivalence.", "FreshprivateCUDA/Tritoncache Jitgap18.921s, resume-return-to-first-output15.8880065s, elapsed79.5456577s. Necessary independent copied-warmcache Jitgap3.083s, resumed-output0.0548019s, elapsed37.0702124s. ValidatedJITTOR_HOME/Core alreadywarm inboth, no all-stackcold/performanceequivalence ornewlatencythreshold claim.", "Actualmemorysnapshotbytes andoriginalfree-memory safetyassertion retained. No backgroundHummingGPUbuilder observed by1ssampling; a process entirelybetweensamples cannotbeexcluded. Productdisableflagrecorded, no externalfakeflag or globalFrame/APIchange.", "Native originalmain/publicshutdown/actualCorewait andowner all0; interpreter-finalization AsyncLLM.__del__ TypeError diagnostic retained, also present inhistoricalR195Native. Jit optionaldeep_gemm/TVM warnings preserved; no advancedkernelavailability claim.", "TaskL2 not_applicable existing scheduling/protocolscope; Raw/Processed/Logprobs/KVarrays/nonfinite modeltensorstatus NOT_COLLECTED. No modelaccuracy or throughput PASS. SeparateDP4 uses its originalSDK/noTokenIDs,4API/4Coreexit0 andactualCoordinatorSIGTERM-15 retained."]; Complete existing10condition originaloffline declaration at public0.5, pairedfreshNative/Jit plusnecessarywarmJit. Default0.92notPASS. |
+| `example:examples/features/pause_resume/data_parallel_pause_resume.py` / cuda | — | 未验证（旧基线：通过）; ["Complete selected DP4/TP1 official client workflow against matched public gpu-memory-utilization0.5 server. This budget is an existing public EngineArgs resource option, not a safety-assertion bypass.", "Default DP4 utilization0.92 is an actual failed configuration retained at jittor_dp4_01:16.48GiB free&lt;20.26GiB requested. No default-DP acceptance claim. Native default0.92 independently passes; this is an Adapter initialization/memory overhead limitation.", "Native pause gap3.07154s, Jittor16.91251s. HTTP resume200 precedes Jittor first resumed text by13.82533s versusNative0.01052s. Cause NOT_LOCALIZED; no latency/performance acceptance or unsupported attribution to a specific kernel.", "Client/server,four API owners andfour EngineCore processes exit0. Upstream shutdown intentionally SIGTERM-terminates its DP coordinator; both actual Process records are-15. Never relabeled0. Nested model-worker OS exit codes not separately collected; original executor logs all workers exited gracefully.", "Complete response text and final finish_reason captured. Nonempty text chunks are not token counts. The unchanged streaming client does not request Token IDs or Logprobs; those,first Token divergence andtensor nonfinite status remain NOT_COLLECTED.", "Task scope is scheduling/protocol behavior. Model Logits/Logprobs,tensor NaN/Inf andKV byte identity NOT_COLLECTED; numerical L2 not_applicable with reason,not descriptive_complete or threshold PASS. Other models/dtypes/TP andL3/L4 remain unverified.", "Current2eDP4publicutil.5passed;default.92notvalidatednewbaseline.", "Newcoldresume15.100s retained;Native3.035s;streamchunks50vs42 notTokenIDcount;finishlengthvsstop allowedbyoriginalmax50/EOS.", "All4API/4Coreeachbackendexit0;upstreamCoordinatorSIGTERM-15retained.", "Historical R195 offline Jittor resourceblocked0requests remainsunchanged; R309/R310 nowcomplete separateofflinepublic0.5. DP4 actualnumbers/source/reference unchanged.", "InterruptedDP4Jit01ownerexitNOT_COLLECTED;successful02notbackfilled;privateguardestimation/sharinglocktiming limitations retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/pause_resume/pause_resume_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Complete selected original30Tokenkeep/resume at publicgpu_memory_utilization0.5, originalmodel/autoFP16/TP1/eagerV2/maxlen2048/temperature1 unchanged. No fixedKVbytes ormemoryprofile/assertionbypass. Default0.92 currentFramework resourceguard failures remainin originalR195runs and are not promoted bythisresourceconfiguration.", "Native/Jit complete30Token outputs firstdifferToken8 underoriginaltemperature1/no requestseed; fulltokens/text retained. Jitfresh/warmcomplete30Tokens equal; this is not fullRawmodelnumericalequivalence.", "FreshprivateCUDA/Tritoncache Jitgap18.921s, resume-return-to-first-output15.8880065s, elapsed79.5456577s. Necessary independent copied-warmcache Jitgap3.083s, resumed-output0.0548019s, elapsed37.0702124s. ValidatedJITTOR_HOME/Core alreadywarm inboth, no all-stackcold/performanceequivalence ornewlatencythreshold claim.", "Actualmemorysnapshotbytes andoriginalfree-memory safetyassertion retained. No backgroundHummingGPUbuilder observed by1ssampling; a process entirelybetweensamples cannotbeexcluded. Productdisableflagrecorded, no externalfakeflag or globalFrame/APIchange.", "Native originalmain/publicshutdown/actualCorewait andowner all0; interpreter-finalization AsyncLLM.__del__ TypeError diagnostic retained, also present inhistoricalR195Native. Jit optionaldeep_gemm/TVM warnings preserved; no advancedkernelavailability claim.", "TaskL2 not_applicable existing scheduling/protocolscope; Raw/Processed/Logprobs/KVarrays/nonfinite modeltensorstatus NOT_COLLECTED. No modelaccuracy or throughput PASS. SeparateDP4 uses its originalSDK/noTokenIDs,4API/4Coreexit0 andactualCoordinatorSIGTERM-15 retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -953,7 +956,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r200 jittor reset kv](#execution-b-r200-jittor-reset-kv) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r200 jittor reset kv](#execution-b-r200-jittor-reset-kv) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -965,7 +968,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | reason: Complete every unchanged original workflow condition on current2e with existing declared FP32model/config; independent sameGPU Native reference.; target_level: L2; command: Unchanged examples/features/reset_kv/reset_kv_offline.py with recordedQwen3-0.6B FP32TP1eagerTRITON seed7 maxlen1024/maxseq2/KV512MiB original CLI; reference_command: Same source/config/input/device independent Native | 通过（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON config, othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints four finished events and final n2 index1 only; all public step observations preserve five actual completion sequences, not an extra request.", "954 printed logprob/cumulative values fully audited; small nonzero errors retained. Strict firstRaw151936 values exact in this observation only, not a broad bitwise claim.", "Raw only original request0 firstPrefill/computed0/full451 inputIDs/positions/logitsindex450/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsa586/F2e; NewGELU-only targeta138 impact adoption is separate primary review with current FP32 KVwrite->Attention regression. Old0a23 evidence stays at its original identity.", "Primary B independently audited complete272stepreturns/5acceptedsequences and954printedLP;strictfirstRawonly1x151936actualprefill;laterRaw/Processed/fullKVbytesNOTCOLLECTED. OriginalNative!=0relativeformula shown without epsilonfloor;privateB2floorstatistics retained separately,notthreshold."]; Complete declared original workflow only; not generic allmodels/dtypes/compilation |
+| `example:examples/features/reset_kv/reset_kv_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON config, othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints four finished events and final n2 index1 only; all public step observations preserve five actual completion sequences, not an extra request.", "954 printed logprob/cumulative values fully audited; small nonzero errors retained. Strict firstRaw151936 values exact in this observation only, not a broad bitwise claim.", "Raw only original request0 firstPrefill/computed0/full451 inputIDs/positions/logitsindex450/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsa586/F2e; NewGELU-only targeta138 impact adoption is separate primary review with current FP32 KVwrite->Attention regression. Old0a23 evidence stays at its original identity.", "Primary B independently audited complete272stepreturns/5acceptedsequences and954printedLP;strictfirstRawonly1x151936actualprefill;laterRaw/Processed/fullKVbytesNOTCOLLECTED. OriginalNative!=0relativeformula shown without epsilonfloor;privateB2floorstatistics retained separately,notthreshold."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1015,7 +1018,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：r143 jittor official async streaming fp32 public 2e46](#execution-r143-jittor-official-async-streaming-fp32-public-2e46) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：r143 jittor official async streaming fp32 public 2e46](#execution-r143-jittor-official-async-streaming-fp32-public-2e46) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1027,7 +1030,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/deployment/async_llm_streaming.py` / cuda | reason: Complete the single official Async source and alloriginal sequentialrequests using the existing declaredrepresentativeconfiguration on public2e; target_level: L2; command: python &lt;private-controller> jittor async_streaming; reference_command: python &lt;private-controller> native async_streaming | 通过（旧基线：通过）; ["Only declaredQwenFP32TP1eagerTRITON; gatedoriginalLlama,otherdtypes,defaultcompile and FlashInfer sampler NOT_VERIFIED.", "First rawposition per independent prompt only; laterRaw/Processed/Logprobs/KV NOT_COLLECTED.", "No concurrent request or cancellation workflow in original source; neither is claimed.", "Read-only observation includesCPUcopies/profile and may alter timing; raw wallseconds not a performance benchmark.", "Native chunk counts98/64/45 andJittor100/100/100 differ but legalDELTAcoalescing fully reconstructs identical300Token/text.", "HistoricalR63success remains actual0a23 execution; currentresult uses actual5839 andpublic2e.", "Hostfailinggenerator checks original print/reraise only; no cancellation or realCUDAexception claim."]; Complete declared officialworkflow; cancellation/concurrency absent and notclaimed. |
+| `example:examples/deployment/async_llm_streaming.py` / cuda | — | 未验证（旧基线：通过）; ["Only declaredQwenFP32TP1eagerTRITON; gatedoriginalLlama,otherdtypes,defaultcompile and FlashInfer sampler NOT_VERIFIED.", "First rawposition per independent prompt only; laterRaw/Processed/Logprobs/KV NOT_COLLECTED.", "No concurrent request or cancellation workflow in original source; neither is claimed.", "Read-only observation includesCPUcopies/profile and may alter timing; raw wallseconds not a performance benchmark.", "Native chunk counts98/64/45 andJittor100/100/100 differ but legalDELTAcoalescing fully reconstructs identical300Token/text.", "HistoricalR63success remains actual0a23 execution; currentresult uses actual5839 andpublic2e.", "Hostfailinggenerator checks original print/reraise only; no cancellation or realCUDAexception claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1039,7 +1042,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r203 jittor llm engine](#execution-b-r203-jittor-llm-engine) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r203 jittor llm engine](#execution-b-r203-jittor-llm-engine) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1051,7 +1054,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/deployment/llm_engine_example.py` / cuda | reason: All nine unchanged original workflow conditions completed on current2e, using declared FP32config and independent sameGPU Native reference.; target_level: L2; command: Unchanged examples/deployment/llm_engine_example.py; Qwen3-0.6B FP32 TP1 eager V2 TRITON seed7 maxlen1024/maxseq2/batch1024/KV512MiB/noAPC/noasync/nochunked; original3prompts/default16 SamplingParams; reference_command: Same original source/config/input/device on independent Native PyTorch-vLLM0.29 | 通过（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON configuration; othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints three finished events and final n2 index1 only. Public step observation preserves both n2 indices and all four actual completion sequences without extra requests.", "All30 printed Logprob/cumulative numeric values audited, nonzero errors retained. FirstRaw151936 values exact in this observation only, no broad bitwise assertion.", "Raw only originalrequest0 firstPrefill/computed0/full9inputIDs/positions0..8/logitsindex8/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsdeeb/F2e. At actual modelrun time runtime/dependency bytes matched a138; currentca195 adds only reviewed batchedMoE, supported by actual matchingFP32regression; no modelSHA rewrite. Old0a23 evidence retained at original identity.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite.", "Actual scheduler steps Native44/Jittor41; scheduling order/count not required identical. All3request inputs/4complete sequences and strictfirstRawrow match. Earlier oral both44 summary was inaccurate; rawfiles were always44/41 and stay unchanged."]; Complete single-source declared original LLMEngine workflow, not generic allmodels/dtypes/compilation |
+| `example:examples/deployment/llm_engine_example.py` / cuda | — | 未验证（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON configuration; othermodels/dtypes/defaultcompilation unclaimed.", "Original main prints three finished events and final n2 index1 only. Public step observation preserves both n2 indices and all four actual completion sequences without extra requests.", "All30 printed Logprob/cumulative numeric values audited, nonzero errors retained. FirstRaw151936 values exact in this observation only, no broad bitwise assertion.", "Raw only originalrequest0 firstPrefill/computed0/full9inputIDs/positions0..8/logitsindex8/row0/FP32 before sampler. OtherRawsteps/Processed/KVbytes NOT_COLLECTED.", "Actual modelrun remainsdeeb/F2e. At actual modelrun time runtime/dependency bytes matched a138; currentca195 adds only reviewed batchedMoE, supported by actual matchingFP32regression; no modelSHA rewrite. Old0a23 evidence retained at original identity.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite.", "Actual scheduler steps Native44/Jittor41; scheduling order/count not required identical. All3request inputs/4complete sequences and strictfirstRawrow match. Earlier oral both44 summary was inaccurate; rawfiles were always44/41 and stay unchanged."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1063,7 +1066,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r205 jittor metrics](#execution-b-r205-jittor-metrics) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r205 jittor metrics](#execution-b-r205-jittor-metrics) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1075,7 +1078,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/observability/metrics/offline.py` / cuda | reason: Complete all13 existing single-source Metrics conditions on current2e, using existingdeclared QwenFP32config and independent sameGPU Native fourRawreference.; target_level: L2; command: Byte-preserved examples/observability/metrics/offline.py; existingdeclared Qwen3-0.6B FP32TP1eagerTRITON seed7/maxlen512/maxseq4/KV512MiB/.5 with originaldisable_log_statsFalse; original4prompt/temp.8/topp.95/default16/seedNone; reference_command: Same original source/publicconstructorconfig/input/GPU with independent NativePyTorch-vLLM0.29; one necessary fourRaw collection-completion run, initialNativeL1 preserved | 通过（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON representativeconfiguration; originalOPT checkpoint/defaultcompilation/otherdtypes unverified.", "All45 actualGauge/Counter/Histogram objects and full labels/counts/sums/buckets retained. No speculativeVector emitted, Vector branch unclaimed.", "Allfour firstPrefill Raw rows compared. V2async real sourcebatches: request0 alone; requests2/3/1 firstprefill in a four-row batch with request0 decode. Actualbatchrow/fullinputs/positions retained and verified; not falsely one initial4prefill batch.", "Raw laterpositions/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration metrics areobservations, no latency equality/speedup/L4 condition.", "Threeactualruns retained: initialNativeL1+oneRaw; one necessary Nativecapturecompletion+fourRaw; Jit original once+fourRaw. No product failure or Jit rerun.", "Actualdeeb/F2e identities preserved; runtime/pins match existinga138 certificate. Old0a23 baseline not promoted or overwritten.", "This offline Metrics original does not establish separate distributed Prometheus/Grafana/dashboard/deployment workflows.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite."]; All declaredoriginal offline Metrics conditions only; separate observabilitydeployment workflows and otherconfigurations unclaimed. |
+| `example:examples/observability/metrics/offline.py` / cuda | — | 未验证（旧基线：通过）; ["Only declared Qwen3-0.6B FP32TP1eager automaticV2/TRITON representativeconfiguration; originalOPT checkpoint/defaultcompilation/otherdtypes unverified.", "All45 actualGauge/Counter/Histogram objects and full labels/counts/sums/buckets retained. No speculativeVector emitted, Vector branch unclaimed.", "Allfour firstPrefill Raw rows compared. V2async real sourcebatches: request0 alone; requests2/3/1 firstprefill in a four-row batch with request0 decode. Actualbatchrow/fullinputs/positions retained and verified; not falsely one initial4prefill batch.", "Raw laterpositions/Processed/Logprobs/KVbytes NOT_COLLECTED. Duration metrics areobservations, no latency equality/speedup/L4 condition.", "Threeactualruns retained: initialNativeL1+oneRaw; one necessary Nativecapturecompletion+fourRaw; Jit original once+fourRaw. No product failure or Jit rerun.", "Actualdeeb/F2e identities preserved; runtime/pins match existinga138 certificate. Old0a23 baseline not promoted or overwritten.", "This offline Metrics original does not establish separate distributed Prometheus/Grafana/dashboard/deployment workflows.", "Current ca195 differs only in batchedMoE binding/kernel; denseQwen path unaffected; root independently audited frozen arrays/outputs and exact source delta, using actual ca195 FP32KVwrite→Attention regression. Old Framework claims preserved; no currentmodelrun identity rewrite."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1087,7 +1090,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r217 jittor logging four modes](#execution-b-r217-jittor-logging-four-modes) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r217 jittor logging four modes](#execution-b-r217-jittor-logging-four-modes) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1099,7 +1102,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/logging_configuration.md` / cuda | reason: All four originaldoc modes on availabledeclaredQwen3-0.6B FP32; actualsameGPU Native/Jittor originalworkflow andrealCUDA/exit evidence.; target_level: L1; command: Four separate Jittor services, exactofficialJSON/publicenv/publicaccessfilterCLI; originalHello max3 liveness each.; reference_command: Four independentNative services, sameconfig/GPU/modes/Hello max3 liveness. | 通过（旧基线：通过）; ["Only selectedQwen3-0.6B FP32TP1eagerTRITON singleGPU; othermodel/dtype/multigpu not claimed.", "Exactly fouroriginal documentedlogging modes with original twoJSON configs; actual8services and2aggregateindexes, no additionalexecution or pytestnode claim.", "TaskL2not_applicable: generated3Tokens andlogprobs are originalliveness; completeAPIacceptedIDs retained, noRaw/numericalclaim or extraRawgate.", "Disabled prevents vLLM defaultloggerconfiguration; dependency/JittorCpp stdout is outside that documentedloggingcontract.", "Actualquerypath filtering checked withHTTP200; filteredGETaccessrecords absent, completionPOSTaccessrecord retained.", "Old30264/0a23 modeevidence andpreviousbaseline remainunchanged; allcurrentactualruns212df/F2e.", "Primary independent review reconstructs the two original JSON configurations and all eight actual service receipts: exact logger states/markers, health/metrics/ping query-path filtering, complete accepted Tokens, original client responses and actual owner/Core waits. Supplemental returned logprobs are compared without upgrading the original logging-only L2 not_applicable claim; Raw Logits were not collected."]; Completefourmode declaredQwen3-0.6B FP32TP1 singleGPU officialloggingworkflow only. |
+| `example:examples/features/logging_configuration.md` / cuda | — | 未验证（旧基线：通过）; ["Only selectedQwen3-0.6B FP32TP1eagerTRITON singleGPU; othermodel/dtype/multigpu not claimed.", "Exactly fouroriginal documentedlogging modes with original twoJSON configs; actual8services and2aggregateindexes, no additionalexecution or pytestnode claim.", "TaskL2not_applicable: generated3Tokens andlogprobs are originalliveness; completeAPIacceptedIDs retained, noRaw/numericalclaim or extraRawgate.", "Disabled prevents vLLM defaultloggerconfiguration; dependency/JittorCpp stdout is outside that documentedloggingcontract.", "Actualquerypath filtering checked withHTTP200; filteredGETaccessrecords absent, completionPOSTaccessrecord retained.", "Old30264/0a23 modeevidence andpreviousbaseline remainunchanged; allcurrentactualruns212df/F2e.", "Primary independent review reconstructs the two original JSON configurations and all eight actual service receipts: exact logger states/markers, health/metrics/ping query-path filtering, complete accepted Tokens, original client responses and actual owner/Core waits. Supplemental returned logprobs are compared without upgrading the original logging-only L2 not_applicable claim; Raw Logits were not collected."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1111,7 +1114,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r221 jittor prometheus grafana](#execution-b-r221-jittor-prometheus-grafana) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r221 jittor prometheus grafana](#execution-b-r221-jittor-prometheus-grafana) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1123,7 +1126,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/observability/prometheus_grafana/README.md` / cuda | reason: Current2e declaredQwen3-0.6B representative model with existing officialmonitoringresources; completeoriginalworkflow and27expressions, sameGPU Native reference.; target_level: L2; command: Originaldocumentedserve/benchserve + officialPrometheus/Grafana standalone, declaredFP32TP1eager4ShareGPTrequests andall27queries.; reference_command: IndependentNative sameGPU/model/config/input/rate/monitoringworkflow. | 通过（旧基线：通过）; ["SelectedQwen3-0.6B FP32TP1eagerTRITON/singleGPU originalboundedShareGPT4requests only; defaultMistral7B,compilation,Docker deployment,othermodel/dtype/TP notclaimed.", "Full151936FP32Raw onlyfirst actualoriginalscoredrequest firstgeneratedposition withstrictinput/position/row/stage/dtype match; laterRaw/Processed/LP/KV NOT_COLLECTED.", "Actualall4accepted TokenIDs/text retained andequal here; firstRaw error0 does not imply universalbitwise or laterRaw correctness.", "Original27expression semantics unchanged; onlyGrafana importID/version andselected datasource/modelvariablemetadata adjusted as documented.", "Observedlatencies/rates are realmonitoringdata, not cleanperformance/availability/fulldataset claims.", "Existingofficialstandalone binaries andprivately copiedPrometheusplugin reused; automatic unrelatedpluginpreinstallation disabled. No downloads/newenvironmentbuild.", "OldR70actual7d3517/0a23 andalloldruns/baselines/conditions preserved; newruns actualb42f/F2e."]; DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selectedShareGPTrequests/max32/rate3; real5sscrape/datasource/import/all27originalexpr queries. Full151936FP32Raw firstactualrequest firstgeneratedposition only. LaterRaw/Processed/LP/KV NOT_COLLECTED. CompleteAPIaccepted4outputs retained; latencymetrics are observations not cleanperformance comparisons. |
+| `example:examples/observability/prometheus_grafana/README.md` / cuda | — | 未验证（旧基线：通过）; ["SelectedQwen3-0.6B FP32TP1eagerTRITON/singleGPU originalboundedShareGPT4requests only; defaultMistral7B,compilation,Docker deployment,othermodel/dtype/TP notclaimed.", "Full151936FP32Raw onlyfirst actualoriginalscoredrequest firstgeneratedposition withstrictinput/position/row/stage/dtype match; laterRaw/Processed/LP/KV NOT_COLLECTED.", "Actualall4accepted TokenIDs/text retained andequal here; firstRaw error0 does not imply universalbitwise or laterRaw correctness.", "Original27expression semantics unchanged; onlyGrafana importID/version andselected datasource/modelvariablemetadata adjusted as documented.", "Observedlatencies/rates are realmonitoringdata, not cleanperformance/availability/fulldataset claims.", "Existingofficialstandalone binaries andprivately copiedPrometheusplugin reused; automatic unrelatedpluginpreinstallation disabled. No downloads/newenvironmentbuild.", "OldR70actual7d3517/0a23 andalloldruns/baselines/conditions preserved; newruns actualb42f/F2e."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1136,7 +1139,7 @@
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 3 个配置; Host-only monitoring services | 未验证 | [Jittor：r91 grafana jittor metric snapshot](#execution-r91-grafana-jittor-metric-snapshot) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r375 jittor dashboards complete](#execution-b-r375-jittor-dashboards-complete) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r375 jittor dashboards complete](#execution-b-r375-jittor-dashboards-complete) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1151,11 +1154,11 @@
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
 | `example:examples/observability/dashboards/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | 未验证（旧基线：阻塞）; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/observability/dashboards/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | 通过; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
+| `example:examples/observability/dashboards/README.md` / cuda | — | 未验证（旧基线：通过）; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/observability/dashboards/grafana/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | 未验证（旧基线：阻塞）; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `example:examples/observability/dashboards/grafana/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | 通过; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
+| `example:examples/observability/dashboards/grafana/README.md` / cuda | — | 未验证（旧基线：通过）; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/observability/dashboards/perses/README.md` / cpu | reason: Complete standalone documented workflow selected;tool/file incompatibility prevents whole-task acceptance;all remaining Grafana original configurations actually completed.; target_level: Host; command: Grafana standalone: import both unchanged JSON dashboards via manual-import-equivalent API wrapper, query all original expressions; original raw-JSON API failures retained. Perses percli lint/apply original YAML, historical failures reused.; reference_command: Same two dashboards and35 queries independently for copied actual Native and Jittor TSDB; no new inference. | 阻塞; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Actual Host monitoring import/query checks; whole two-platform workflow blocked by preserved Perses original/tool mismatch. Not a Jittor tensor computation or CUDA placement claim. |
-| `example:examples/observability/dashboards/perses/README.md` / cuda | reason: All three unchanged formal conditions fulfilled by complete originalstandaloneDashboard definitions and realqueryprotocol; reviewed explicit envelope supplies legitimate deployment configuration.; target_level: L1; command: python -m jittor_vllm.perses_dashboard --official-yaml &lt;unchanged-official-YAML> --deployment-envelope native --project &lt;explicit-project>; officialPersesAPI validate/import+datasourceproxy originalqueries/variables; originalGrafanaUIimport-equivalentAPI and35originalqueries historicalHostreuse. Actual command/HTTP provenance hashed privately.; reference_command: SameDashboarddefinitions/CLI/toolversions/originalPromQL/variables anddeploymentmetadata for independentNative metrics. | 通过; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Whole declared standalone documented workflow; realnewF2eCUDA metricsproducer andactualPerses import/query paired; separate historicalGrafanaHost protocol reuse, not a relabeled oldmodel run. |
+| `example:examples/observability/dashboards/perses/README.md` / cuda | — | 未验证（旧基线：通过）; ["Selected complete standalone deployment, not Kubernetes operators or arbitrary toolversions.", "Bare percli and literal originalPersesDashboardAPI still reject. Only explicit hash-guarded deploymentenvelope kind/project conversion is accepted; originalYAML/spec/query/variables/layout unchanged.", "NativePerses API serialization applies only verified spec0.3.0 defaults: duration1h,allowAllValuefalse,hiddenfalse omission. Full original andreturned objects retained.", "Grafana70Hostqueries reused with originale2fea protocolsource and7d3517a/0a23 metricproducer identity; not rewritten into new2e modelresults. Exact source/tool/query protocol unaffected by newFramework; user-authorized reuse independently reviewed.", "Performance52Persesqueries use genuineR221newF2e TSDB. InitialQuery34 orvector0-only results retained as notaccepted; labelednew2e producer closes17queries and3variables perbackend with nonempty truebranches.", "L2=N/A to dashboardprotocol. Raw/Processed/KV notcollected; not a modelnumericaccuracy or crossbackend performanceequivalence claim. Actual128Tokens/text match eachbackend.", "All originalpercli/rawAPI/privaterunner failures preserved; valid workflow services andCUDA producer all exit0, fallback0."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1227,7 +1230,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r226 jittor scale out mm](#execution-b-r226-jittor-scale-out-mm)<br>[Jittor：b r226 jittor scale out text](#execution-b-r226-jittor-scale-out-text) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r226 jittor scale out mm](#execution-b-r226-jittor-scale-out-mm)<br>[Jittor：b r226 jittor scale out text](#execution-b-r226-jittor-scale-out-text) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1240,8 +1243,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/scale_out/example_mm_serve.py` / cuda | reason: Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.; target_level: L2; command: Unchangedofficial examples/scale_out/example_mm_serve.py againstJittorCUDA; exactcommandshashedprivately.; reference_command: Sameoriginal/config/physicalGPU onindependentNativeCUDA. | 通过（旧基线：通过）; ["Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately.", "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.", "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.", "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."]; Complete selectedoriginalworkflow; limits retained. |
-| `example:examples/scale_out/token_generation_client.py` / cuda | reason: Both exactofficialScaleOutmembers required; bothselectedfulloriginalworkflows complete onnewF2e.; target_level: L2; command: Unchangedofficial examples/scale_out/token_generation_client.py againstJittorCUDA; exactcommandshashedprivately.; reference_command: Sameoriginal/config/physicalGPU onindependentNativeCUDA. | 通过（旧基线：通过）; ["Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately."]; Complete selectedoriginalworkflow; limits retained. |
+| `example:examples/scale_out/example_mm_serve.py` / cuda | — | 未验证（旧基线：通过）; ["Selected bfloat16 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately.", "Exactoriginalimage/question,allrenderfeaturebytes,TokenIDs andlinearbatchpositions match. ActualMRoPE3x85intermediate matrix NOT_COLLECTED separately.", "Publicskip-mm-profiling resource-only selection onbothnewservices; actualvisionCUDA/inplacemerge observed; noimagepixelreduction.", "BF16errors andlarge near-zero relativeerrors fullyretained, no numericalthreshold. Bothcurrentparameterdtypes BF16; historical0a23LayerNormdifference not current evidence."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/scale_out/token_generation_client.py` / cuda | — | 未验证（旧基线：通过）; ["Selected float32 TP1eagerTRITON representative; defaultcompilation/othermodels/dtypes/distributedscaling/performance notclaimed.", "CommonNativePython unmodifiedofficialprotocolconsumer for bothservices; noJittorPythonconsumerAPIclaim.", "Firstactualgeneration firstPrefill151936Raw only; laterRaw/Processed/LP/visionfullintermediates/KV NOT_COLLECTED.", "Post-requestshutdownEngineDead logs retained; actualheldCorewait/owner0 prove normalrequested lifecycle.", "Old0a23R93/R94 baselines/conditions/results preserved separately."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1292,7 +1295,7 @@
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | CPU | 1 个配置; Linux x86_64 host | 未验证 | [Jittor：r108 jittor mori connector dependency](#execution-r108-jittor-mori-connector-dependency) | 其他节点、模型及芯片 |
-| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r229 jittor disagg proxy workflow](#execution-b-r229-jittor-disagg-proxy-workflow)<br>[Jittor：r108 jittor events 01](#execution-r108-jittor-events-01)<br>[Jittor：r109 A original jittor multiturn r1](#execution-r109-a-original-jittor-multiturn-r1)<br>[Jittor：r109 A original jittor push r1](#execution-r109-a-original-jittor-push-r1) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r229 jittor disagg proxy workflow](#execution-b-r229-jittor-disagg-proxy-workflow)<br>[Jittor：r108 jittor events 01](#execution-r108-jittor-events-01)<br>[Jittor：r109 A original jittor multiturn r1](#execution-r109-a-original-jittor-multiturn-r1)<br>[Jittor：r109 A original jittor push r1](#execution-r109-a-original-jittor-push-r1) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1308,7 +1311,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py` / cuda | reason: NewF2e selectedoriginaldiskExampleConnectorproxy1P1D workflow; onlyoneof5officialmembers, wholegroupPARTIAL.; target_level: L2; command: Unchangedofficialproxy withmatchedJittorCUDAprefill/decodeandfouroriginalcontractrequestmodes.; reference_command: Sameoriginalproxy/config/physicalGPU withindependentNativeCUDAprefill/decode. | 通过（旧基线：通过）; ["OriginalCPUproxy actualSIGINT-2 retained; bothmodelAPIowners/realCores0, notallprocesses0.", "Actual112save/loadfile returns and4successfuloriginal loadmethodreturns/28layercandidates,4cachehits/injectionmessages observed; nestedinjectfunction/KVstoragebytes notdirectlysampled.", "Firstprefillcomputed0/decodecomputed224Raw strictsamefullprompt/residualinput/positions/row/stage/dtype. LaterRaw/Processed/LP/destinationCUDAKVbytecomparisonNOT_COLLECTED;completeon-diskKVpayloads nowindependentlyaudited.", "SharedGPU observations notperformancebenchmark; no2P2D/multihost/defaultcompile/otherprecision claim.", "SelectedQwenFP32TP1eagerTRITON1P1D only; not2P2D/multihost/defaultcompilation/othermodels/dtypes.", "Otherfourofficialsourceconditions remain unmet; wholegroupPARTIAL, noformaltaskcountincrement.", "CPUproxy usescommonNativePython; modelservices independentlyNative/Jittor; noJittorPythonproxydependencyclaim.", "AllactualfirstRawerrors0 here, notuniversallaterRaw/KVbyteequality/performance claim.", "Root independentlyaudited112same-relative-path savedfiles/53215232FP32elements, Native/Jittorfilebytesidentical andallfinite. TargetCUDAcachebytes remainNOT_COLLECTED;112layerinjection count is fixed-source-path proof, notdirectnestedfunctioninstrumentation. Wholefive-sourceDisaggregatedServing remainsPARTIAL."]; Selectedoriginalproxyonly; other4officialmembersremainunaccepted. |
+| `example:examples/disaggregated/disaggregated_serving/disagg_proxy_demo.py` / cuda | — | 未验证（旧基线：通过）; ["OriginalCPUproxy actualSIGINT-2 retained; bothmodelAPIowners/realCores0, notallprocesses0.", "Actual112save/loadfile returns and4successfuloriginal loadmethodreturns/28layercandidates,4cachehits/injectionmessages observed; nestedinjectfunction/KVstoragebytes notdirectlysampled.", "Firstprefillcomputed0/decodecomputed224Raw strictsamefullprompt/residualinput/positions/row/stage/dtype. LaterRaw/Processed/LP/destinationCUDAKVbytecomparisonNOT_COLLECTED;completeon-diskKVpayloads nowindependentlyaudited.", "SharedGPU observations notperformancebenchmark; no2P2D/multihost/defaultcompile/otherprecision claim.", "SelectedQwenFP32TP1eagerTRITON1P1D only; not2P2D/multihost/defaultcompilation/othermodels/dtypes.", "Otherfourofficialsourceconditions remain unmet; wholegroupPARTIAL, noformaltaskcountincrement.", "CPUproxy usescommonNativePython; modelservices independentlyNative/Jittor; noJittorPythonproxydependencyclaim.", "AllactualfirstRawerrors0 here, notuniversallaterRaw/KVbyteequality/performance claim.", "Root independentlyaudited112same-relative-path savedfiles/53215232FP32elements, Native/Jittorfilebytesidentical andallfinite. TargetCUDAcachebytes remainNOT_COLLECTED;112layerinjection count is fixed-source-path proof, notdirectnestedfunctioninstrumentation. Wholefive-sourceDisaggregatedServing remainsPARTIAL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py` / cuda | reason: Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.; target_level: L1; command: '&lt;NATIVE_OR_JITTOR_VENV>/bin/python' -B '&lt;PRIVATE_STATE>/remote_cli_observer_r2.py' '&lt;PRIVATE_STATE>/manager_wait.json' serve '&lt;QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 57597 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{"kv_connector": "NixlConnector", "kv_role": "kv_producer", "engine_id": "prefill-agent-a-jittor-multiturn-r1", "kv_load_failure_policy": "fail", "kv_connector_extra_config": {"num_threads": 1, "bidirectional_kv_xfer": true}}' --worker-extension-cls group_worker.GroupEvidence; reference_command: '&lt;NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_multiturn.py --port 39493 --host 127.0.0.1 --prefiller-host 127.0.0.1 --prefiller-port 48779 --decoder-host 127.0.0.1 --decoder-port 50353 | 未验证（旧基线：阻塞）; ["Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.", "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.", "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.", "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.", "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.", "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.", "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.", "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.", "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py` / cuda | reason: Original NIXL startup FAIL retained separately from Native-common teardown;no safe repair candidate;B read-only evidence audit only.; target_level: L1; command: '&lt;NATIVE_OR_JITTOR_VENV>/bin/python' -B '&lt;PRIVATE_STATE>/remote_cli_observer_r2.py' '&lt;PRIVATE_STATE>/manager_wait.json' serve '&lt;QWEN_CHECKPOINT>' --served-model-name Qwen3-0.6B --host 127.0.0.1 --port 36363 --dtype float32 --tensor-parallel-size 1 --enforce-eager --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --max-model-len 2048 --max-num-seqs 2 --max-num-batched-tokens 2048 --kv-cache-memory-bytes 536870912 --gpu-memory-utilization .25 --no-enable-prefix-caching --no-async-scheduling --seed 7 --shutdown-timeout 30 --kv-transfer-config '{"kv_connector": "NixlPushConnector", "kv_role": "kv_producer", "engine_id": "prefill-agent-a-jittor-push-r1", "kv_load_failure_policy": "fail", "kv_connector_extra_config": {"num_threads": 1}}' --worker-extension-cls group_worker.GroupEvidence; reference_command: '&lt;NATIVE_OR_JITTOR_VENV>/bin/python' -B upstream/vllm/examples/disaggregated/disaggregated_serving/disagg_proxy_pushconnector_demo.py --port 52347 --model Qwen3-0.6B --prefill 127.0.0.1:49291 --decode 127.0.0.1:50467 --prefill-engine-id prefill-agent-a-native-push-r1 --prefill-kv-host 127.0.0.1 --prefill-side-channel-port 52117 --prefill-tp-size 1 --prefill-pp-size 1 | 未验证（旧基线：阻塞）; ["Actual original Jittor prefill startup fails NIXL_ERR_BACKEND before proxy or valid model generation;OS owner1 and EngineCore-11 retained. No valid paired L2 model outputs or original fallback count.", "B verified A raw receipt/log hashes,exact46efe7 source,28-layer metadata,96-byte controls and four SIGSEGV stacks;not an independent B model re-execution.", "Public Framework Storage.data_ptr returns Python object identity. Native 96-byte Storage/Tensor registration succeeds;Jittor Storage fails,actual Tensor pointer control succeeds. Small control is not a full KV fix.", "Twenty-eight KV views share one backing;per-view pointer,storage offset,allocation size,dedup,owner lifetime and transfer/Attention semantics requirejoint validation. No safe verified candidate;Adapter-local alternatives have not been ruled out.", "Separate Native/Jittor diagnostic finalization SIGSEGV in bundled libnl-route callee from system libnl-route destructor. Exact original Native Push Prefill Core matches;exact corrupt object/list mechanism unproven.", "Original spawned Jittor Core dumps unavailable;do not retroactively assign diagnostic native PCs to original Jittor exits. GDB controller0 doesnot imply target0.", "Native original Core exits are not hidden behind API owner0:Push Prefill andDecode-11;Multiturn Prefill-11,Decode stillalive/exitnull at capture.", "Native Multiturn .29 streaming response lacks kv_transfer_params;reverse D-to-P reuse wasnot observed. Separate from Jittor registration and dependency teardown.", "Original model source46efe7 retained;A investigation has no product patch,commit or PR. RepairBLOCKED;no request for further NIXL experiments."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/disaggregated/disaggregated_serving/kv_events.sh` / cuda | reason: Bothoriginalrequests andactualeventsubscriptiontested;commonoriginalcleanupFAIL retained. Noassertion,pkillreturn orsourcebyteschanged.; target_level: L2; command: /usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '&lt;STATE>/ns_reaper' '&lt;STATE>/jittor_events_01/source/kv_events.sh' '&lt;STATE>/jittor_events_01/namespace_waits.jsonl'; reference_command: /usr/bin/unshare --user --map-root-user --pid --fork --mount-proc '&lt;STATE>/ns_reaper' '&lt;STATE>/native_events_01/source/kv_events.sh' '&lt;STATE>/native_events_01/namespace_waits.jsonl' | 未验证（旧基线：阻塞）; ["Pristine fixedlayout references a missing same-directory kv_events_subscriber.py. Explicit samepinned features/kv_events subscriber is an externaldependencyfixture,notpristine layoutPASS.", "Bothbackends actualoriginalshell exits1:pkillpython0 thenpkillvllm1 triggersset-e beforefinalsuccessbanner. APIand subscriberareSIGKILL-9;Core0 followsnamespacecleanup,notfullnaturalshutdown.", "Tworequests160Tokenseachbackend and10decodedBlockStoredbatchescomplete;fulltextsandall10eventcontentsmatch. ThisdoesnotmakewholelauncherL1PASS.", "FirstprefillFP32Raw151936elements descriptiveMax0.006323814392089844 retained. LaterRaw/Processed/Logprobs/fullgeneratedTokenIDs andfirstToken divergence NOT_COLLECTED.", "NoJittor-specificproductfailure provenatthisboundary;commonoriginalscript/environmentlifecycle blocker."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -1325,7 +1328,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r242 jittor encoder no rewrite](#execution-b-r242-jittor-encoder-no-rewrite) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r242 jittor encoder no rewrite](#execution-b-r242-jittor-encoder-no-rewrite) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1337,7 +1340,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py` / cuda | reason: Legal public --no-rewrite proxy plus ec_both full-model E avoids known dedicated-producer Stage/media blockers and validates actual EC save/load without private product patches. Selected two local-image modes only; whole three-source group stays PARTIAL.; target_level: L2; command: python &lt;private-run_proxy.py> jittor jittor_01; reference_command: python &lt;private-run_proxy.py> native native_03 | 部分验证; ["Publicec_both full-language-modelE, notdedicatedencoder-only", "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk", "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun", "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput", "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED", "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim", "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL", "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused", "1e1p1d NIXLhistoricalblock preserved notrerun", "Primary independently rehashed80 frozen files, all within-backend actual PD CUDA-loaded EC values equal own saved file. Two original shell workflows remain unaccepted; CPU-only R240 failures do not establish a CUDA model FAIL."]; Original --no-rewrite proxy; public ec_both full-model E + ec_consumer PD, Qwen3VL2BFP16TP1eager, same JPEG/processorresize,32768modelcapacity/4GiBKV each, E default1 and PD16cap/nonstream+stream. Not dedicated Encoder-only or either full shell/benchmark. |
+| `example:examples/disaggregated/disaggregated_encoder/disagg_epd_proxy.py` / cuda | — | 未验证（旧基线：部分验证）; ["Publicec_both full-language-modelE, notdedicatedencoder-only", "Publicno-rewrite; rawimagepreprocessingPDallowedbutactualvisionforwardcount0; realloadCUDAarrayexactlymatchesownDisk", "OriginalhatoJPEGbytesunchanged; publicprocessorresize min1024/max65536; no6MPuncappedrun", "32768capacity/4GiBKV each; actualshortprompt, notactual32Kcontextinput", "FirstPDprefillRawonly151936; actualV2batchpositionsonly; fullmodelMRoPEmatrix/laterRaw/Processed/logprobsNOT_COLLECTED", "EC442368values/Rawlargerrelativeerrorsnearzero kept; nodiffthreshold/bitwiseclaim", "FullshellVisionArenabenchNOT_RUN; R232pinnedtake1private timeoutnotoriginalbenchFAIL", "R240dedicatedproducerStage/media failures unchanged; privatee0291neverused", "1e1p1d NIXLhistoricalblock preserved notrerun", "Primary independently rehashed80 frozen files, all within-backend actual PD CUDA-loaded EC values equal own saved file. Two original shell workflows remain unaccepted; CPU-only R240 failures do not establish a CUDA model FAIL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1421,7 +1424,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r233 jittor sagemaker](#execution-b-r233-jittor-sagemaker) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r233 jittor sagemaker](#execution-b-r233-jittor-sagemaker) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1433,7 +1436,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/deployment/sagemaker-entrypoint.sh` / cuda | reason: Full unchanged official local SageMaker shell workflow and original11 conditions, real installed supervisor, all four invocations and process lifecycle, new independently paired F2e representative. Public .25 resource selection+manual512MiBKV declared and identical on both backends.; target_level: L2; command: &lt;existing-python> &lt;private-run_sagemaker.py> jittor jittor_01; reference_command: &lt;existing-python> &lt;private-run_sagemaker.py> native native_01 | 通过（旧基线：通过）; ["Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.", "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.", "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.", "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."]; Selected local SageMaker model deployment workflow. No AWS cloud provisioning/S3/crash-recovery or default group-signaling/default compilation claim. |
+| `example:examples/deployment/sagemaker-entrypoint.sh` / cuda | — | 未验证（旧基线：通过）; ["Selected local official SageMaker shell workflow only; no AWS cloud provisioning/S3 download/crash-recovery acceptance.", "All returned sampled/commonTop2 LP at equal Token history; optional Raw only first5-input completion row full151936FP32; laterRaw/Processed/internalKV NOT_COLLECTED.", "No numerical threshold, otherdtype/multiGPU/defaultcompilation or performance claim.", "No globalprofile/trace; observation install/JSON Host tooling corrected before model launch, no failed model run or extra request."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1445,7 +1448,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r236 jittor token embed offline](#execution-b-r236-jittor-token-embed-offline)<br>[Jittor：b r283 jittor token embed online](#execution-b-r283-jittor-token-embed-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r236 jittor token embed offline](#execution-b-r236-jittor-token-embed-offline)<br>[Jittor：b r283 jittor token embed online](#execution-b-r283-jittor-token-embed-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1458,8 +1461,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor offline; reference_command: &lt;existing-python> &lt;private-runner> native offline | 部分验证; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
-| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` / cuda | reason: PublicmodelCLI E5selectedforgenericmulti-vectororiginal; exact4prompts/token_embedALL/1query2docs retained. Whole6sourcegroupPARTIAL,4specializedsourceconditions unmet.; target_level: L2; command: &lt;existing-python> &lt;private-runner> jittor online; reference_command: &lt;existing-python> &lt;private-runner> native online | 部分验证; ["Only local vLLM tensor_data binding for observed CPU FP32 scalar under native CUDA backend; global flatten and other dtype/backend unchanged.", "Only returned4tokenmatrices and2MaxSim scores; raw logits, hidden states, actualengine tokenIDs, intermediatepositions and scoreinternal query/docvectors NOT_COLLECTED.", "OfficialCLI allows model override, selected public E5 is not proof of default BGE or four dedicated ColQwen/Jina checkpoints.", "Otherfour sources NOT_RUN missing exactspecializedmodels; whole TokenEmbedding remains PARTIAL; no numeric threshold/performance/general Tensor semantics claim.", "A original Runtime failure evidence and B1 scalarint64flatten officialFAIL retained; this patch does not fix general scalarflatten."]; SelectedgenericE5original workflow only; noColQwen/Jinaspecialization claim. |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_offline.py` / cuda | — | 未验证（旧基线：部分验证）; ["Original4returned tokenmatrices and2scores per source intended; onlineJittor only4matrices returned before genuine outputserializationfailure. No missing scores fabricated.", "Original Native score-internal query/docvectors N/C. Complete cross-end originalreturned4matrices+offline2scores are audited; no extra request/replay.", "ActualonlineengineinputIDs/intermediatepositions N/C; exactoriginalrequestJSON/tokenizer9hash, actual30reportedpoolinginputTokens and4matrixrowcounts retained.", "Common independentNativeCPUconsumer bothservers; noJittorPythonlocalconsumerAPI claim.", "Initial cosine inference explicitly corrected: originaltasktoken_embed selects lateinteraction/MaxSim; no cosinequality ortrainedretrievalthreshold claim.", "Other4 dedicated ColQwen/Jinasources missing exactcheckpoints; not replaced by E5 and notrun."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/token_embed/multi_vector_retrieval_online.py` / cuda | — | 未验证（旧基线：部分验证）; ["Only local vLLM tensor_data binding for observed CPU FP32 scalar under native CUDA backend; global flatten and other dtype/backend unchanged.", "Only returned4tokenmatrices and2MaxSim scores; raw logits, hidden states, actualengine tokenIDs, intermediatepositions and scoreinternal query/docvectors NOT_COLLECTED.", "OfficialCLI allows model override, selected public E5 is not proof of default BGE or four dedicated ColQwen/Jina checkpoints.", "Otherfour sources NOT_RUN missing exactspecializedmodels; whole TokenEmbedding remains PARTIAL; no numeric threshold/performance/general Tensor semantics claim.", "A original Runtime failure evidence and B1 scalarint64flatten officialFAIL retained; this patch does not fix general scalarflatten."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1471,7 +1474,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r238 jittor ner offline](#execution-b-r238-jittor-ner-offline)<br>[Jittor：b r238 jittor ner online](#execution-b-r238-jittor-ner-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r238 jittor ner offline](#execution-b-r238-jittor-ner-offline)<br>[Jittor：b r238 jittor ner online](#execution-b-r238-jittor-ner-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1484,8 +1487,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/token_classify/ner_offline.py` / cuda | reason: Completeexacttwo-sourceNERtask, originaldefaultmodelandsentence; full14x37scores independentlypaired; target_level: L2; command: &lt;existing-Jittor-python> &lt;private-original-ner-offline-runner>; reference_command: &lt;existing-Native-python> &lt;private-original-ner-offline-runner> | 通过（旧基线：阻塞）; ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; PublicV1flag0 FP32TP1eagerTRITON only; notdefaultV2zeroKVfix orallmodel/dtype/defaultcompileclaim |
-| `example:examples/pooling/token_classify/ner_online.py` / cuda | reason: Completeexacttwo-sourceNERtask, originaldefaultmodelandsentence; full14x37scores independentlypaired; target_level: L2; command: &lt;existing-Jittor-python> &lt;private-original-ner-online-runner>; reference_command: &lt;existing-Native-python> &lt;private-original-ner-online-runner> | 通过（旧基线：阻塞）; ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; PublicV1flag0 FP32TP1eagerTRITON only; notdefaultV2zeroKVfix orallmodel/dtype/defaultcompileclaim |
+| `example:examples/pooling/token_classify/ner_offline.py` / cuda | — | 未验证（旧基线：通过）; ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/token_classify/ner_online.py` / cuda | — | 未验证（旧基线：通过）; ["ExactoriginaldefaultNeuroBERT representativeFP32TP1eagerTRITON/publicV1; no goldNERaccuracythreshold/othermodel/defaultcompile/performanceclaim.", "OnlinecommonNativePythonCPUconsumer bothservers; noJittorPythonCPUconsumerAPI claim.", "OnlineengineinputIDtensor/intermediatepositions andinternalpreactivationRaw NOT_COLLECTED. Fullunchangedrequest text/sametokenizer6hash/14usage/outputrows/offlineactualinputIDs supportmatching.", "HistoricalR89V2zeroKVfailure remainshistorical; newV1selectedpathactualrun notdefaultV2fixclaim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1497,7 +1500,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r4715 jittor forced alignment offline](#execution-b-r4715-jittor-forced-alignment-offline)<br>[Jittor：b r4715 jittor forced alignment online](#execution-b-r4715-jittor-forced-alignment-online) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 2 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r4715 jittor forced alignment offline](#execution-b-r4715-jittor-forced-alignment-offline)<br>[Jittor：b r4715 jittor forced alignment online](#execution-b-r4715-jittor-forced-alignment-online) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1510,8 +1513,8 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/pooling/token_classify/forced_alignment_offline.py` / cuda | reason: Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.; target_level: L2; command: Originalofflinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.; reference_command: Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof. | 通过; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim. |
-| `example:examples/pooling/token_classify/forced_alignment_online.py` / cuda | reason: Bothunchangedofficialofflineandonline sourcesrunatfixedoriginalmodel/inputs;actualCUDAzeroFallbackandallnormalexitsevidenced;fullfunction independentreviewpassed.; target_level: L2; command: Originalonlinemain via frozenread-onlyobserver; completeactualcommandinrunreceipt.; reference_command: Sameoriginalmain/input/checkpoint/calculationconfigurationinindependentNativeenvironment;resource-onlyutil0.92/0.35differencedisclosedwithfixedKVsourceproof. | 通过; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Complete declared originalForcedAlignmenttask; noaudioqualitybenchmark or expandedmodelclaim. |
+| `example:examples/pooling/token_classify/forced_alignment_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/pooling/token_classify/forced_alignment_online.py` / cuda | — | 未验证（旧基线：通过）; ["Only selectedofficialHello/world5secondssilence/FP32/TP1/eagerconfiguration;notreal-audioalignmentaccuracy,othermodels/dtypes,training,restore,distributedorperformance.", "708BF16checkpointtensors→528CUDAFP32runtimeobjectsprovenancechecked;actualsame-runcompleteparameter/privatebufferdumpNOT_COLLECTED. Nonquantizedscalesreset1andRoPE/audiosinusoidconfigderivedsourceinvariantsdisclosed,notactualbufferbitequality.", "OnlineCoreexpandedTokenIDsnotdirectlycaptured;originalclienttokenizer/usage73/audioexpansionmappingaudited;offlineactual73IDsidentical. Raw/ProcessedgenerationLMlogits/KV/gradientsnotcollectedorN/Apuretokenclassification.", "OriginalNativeTMPDIRprelauncherror,originalJittorint64flattenfailure,andcandidate0.92startupmemoryfailureallretained. Publicutil0.35keepsfixed512MiBKVandcomputation;Nativeoffline0.92reference differenceexplicit.", "OnlineEngineDeadErrorafterexplicitshutdownretained;actualclient/API/EngineCore0. No fictitiousnaturalCoreexitfororiginalfailedJattempt."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1523,7 +1526,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r245 jittor trace replay](#execution-b-r245-jittor-trace-replay) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r245 jittor trace replay](#execution-b-r245-jittor-trace-replay) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1535,7 +1538,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/generate/trace_replay_offline.py` / cuda | reason: Complete unchanged official normal generation and exact trace-replay workflow at the declared Qwen3 BF16 TP1 eager configuration.; target_level: L2; command: python3 &lt;R245>/run_trace.py jittor &lt;fresh-output-tag>; reference_command: python3 &lt;R245>/run_trace.py native &lt;fresh-output-tag> | 通过（旧基线：通过）; ["AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly", "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim", "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED", "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows", "NormalfirstToken444 is actualRawmaximum inbothends. NativefirstRawties3[444,8515,40135], Jittorties2[444,40135]; replayrank3vs1 andtopKmembershipdifferentretained, notoverridden. NoProcessed or replayRawcollected; no causalproofbeyondfirstnormalrow.", "Collector stage string says proxy from reused generic label; actual original firstnormal TraceReplay call determined by postinitialization installation/firstsingleflight order and matchingprompt/row, not a proxy execution.", "Public request0 to random internal0-suffix correspondence is bounded order/prompt/prefix inference; no independent explicit public-internal map was collected.", "Later Raw, Processed, replay Raw and KV bytes NOT_COLLECTED; no Raw gate or numeric tolerance added."]; Oneoriginalsource+eightunchangedrequiredconditions fullycompleted atselectedpublicBF16TP1eagerautomatic-backendconfig |
+| `example:examples/generate/trace_replay_offline.py` / cuda | — | 未验证（旧基线：通过）; ["AutoNativeFLASH_ATTN versusJitTRITON_ATTN explicitlyrecorded; selectedBF16TP1eageronly", "DifferenttopKmembership/ranks, unmatchedvalues and fulloutputdifferences retained; no numericthreshold orbitwiseclaim", "Rawonlyfirstnormalprefill optional; laterRaw/Processed/KVNOT_COLLECTED", "Noadditionalinvalidcombination/performance/EOSmatrix beyond originaltwo workflows", "NormalfirstToken444 is actualRawmaximum inbothends. NativefirstRawties3[444,8515,40135], Jittorties2[444,40135]; replayrank3vs1 andtopKmembershipdifferentretained, notoverridden. NoProcessed or replayRawcollected; no causalproofbeyondfirstnormalrow.", "Collector stage string says proxy from reused generic label; actual original firstnormal TraceReplay call determined by postinitialization installation/firstsingleflight order and matchingprompt/row, not a proxy execution.", "Public request0 to random internal0-suffix correspondence is bounded order/prompt/prefix inference; no independent explicit public-internal map was collected.", "Later Raw, Processed, replay Raw and KV bytes NOT_COLLECTED; no Raw gate or numeric tolerance added."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1547,7 +1550,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r249 jittor profiling both](#execution-b-r249-jittor-profiling-both)<br>[Jittor：r47 profile decode](#execution-r47-profile-decode)<br>[Jittor：r47 profile none](#execution-r47-profile-none)<br>[Jittor：r47 profile prefill](#execution-r47-profile-prefill)<br>[Jittor：r47 simple profile default l1 fail](#execution-r47-simple-profile-default-l1-fail) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 5 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r249 jittor profiling both](#execution-b-r249-jittor-profiling-both)<br>[Jittor：r47 profile decode](#execution-r47-profile-decode)<br>[Jittor：r47 profile none](#execution-r47-profile-none)<br>[Jittor：r47 profile prefill](#execution-r47-profile-prefill)<br>[Jittor：r47 simple profile default l1 fail](#execution-r47-simple-profile-default-l1-fail) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1563,7 +1566,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/profiling/run_one_batch_offline.py` / cuda | reason: All five unchanged conditions completed for the declared public Qwen FP32 TP1 eager profile=both configuration; no current none/prefill/decode claim.; target_level: L1; command: python3 &lt;R249>/run_profile.py jittor &lt;fresh-output-tag>; reference_command: python3 &lt;R249>/run_profile.py native &lt;fresh-output-tag> | 通过（旧基线：部分验证）; ["Onlydeclaredprofileboth representative, no currentnone/prefill/decodeclaim", "BothJSONtracesactualpositiveCUDAkernel/durationevents; timingsnotcompared", "NativeUTF8stopprofilerwarning/Jittoradd_metadata_jsonwarning nonfatal withvalidactualtraces; rawlogretained", "SimpledefaultOPTmoduleimportblock observedHostonly, no additionalmodel/Corefailure repeated", "No privateglobalprofile/trace or workerRawCPUcopy inserted; originaltorchprofiler is productworkflow"]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/features/profiling/run_one_batch_offline.py` / cuda | — | 未验证（旧基线：通过）; ["Onlydeclaredprofileboth representative, no currentnone/prefill/decodeclaim", "BothJSONtracesactualpositiveCUDAkernel/durationevents; timingsnotcompared", "NativeUTF8stopprofilerwarning/Jittoradd_metadata_jsonwarning nonfatal withvalidactualtraces; rawlogretained", "SimpledefaultOPTmoduleimportblock observedHostonly, no additionalmodel/Corefailure repeated", "No privateglobalprofile/trace or workerRawCPUcopy inserted; originaltorchprofiler is productworkflow"]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/features/profiling/simple_profiling_offline.py` / cuda | reason: Plan preserves the original OPT/default-compilation workflow. Current F2e Host import proof blocks model launch; these are reproduction plans, not new executed model runs.; target_level: L1; command: &lt;jittor-python> -c "from jittor_vllm.runtime import _activate_frontend; _activate_frontend(); import runpy; runpy.run_path('examples/features/profiling/simple_profiling_offline.py', run_name='__main__')"; reference_command: &lt;native-python> examples/features/profiling/simple_profiling_offline.py | 阻塞（旧基线：未支持）; ["CurrentF2e Hostimport vllm.compilation.backends stillrequiresabsenttorch.fx._lazy_graph_module; actualCoref998/fb0 verified inHostprobe.", "No currentOPTmodelrunorcurrentCUDACorefailureclaimed; originalR47old0a23Native/Jitmodelresultsremainhistoricalunchanged.", "OriginalsimpleusesOPT/defaultcompilation/fourprompts, notsilentlyreplacedbyQwen/eager. Noallpossiblefuturepublicalternativesexhaustedclaim."]; NOT_RUN_CURRENT_MODEL_BLOCKED_DEFAULT_COMPILER_REQUIRED_INTERFACE |
 | `profiling-one-batch-none` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile none; exact command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_jittor_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_none_native_01/receipt.json | 未验证（旧基线：部分验证）; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `profiling-one-batch-prefill` / cuda | reason: Complete required original workflow on the recorded public runtime and hardware; target_level: L1; command: Official run_one_batch_offline.py --profile prefill; exact command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_jittor_01/receipt.json; reference_command: Official Native command in /home/chk/jittor-lab/_state/support-offline-profiling-b-r47/profile_prefill_native_01/receipt.json | 未验证（旧基线：部分验证）; ["Only the declared model/device configuration; performance equality or model numerical accuracy not claimed.", "Original L1 success and numerical/trace evidence remain valid at their recorded versions. PR28 changes the no-logprobs plain-greedy sampler path; this configuration has not been rerun on frozen 2e0871b, so current-version coverage is incomplete. No additional model experiment was run for this source review."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
@@ -1579,7 +1582,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：b r253 jittor batch invariance](#execution-b-r253-jittor-batch-invariance) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r253 jittor batch invariance](#execution-b-r253-jittor-batch-invariance) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1591,7 +1594,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/batch_invariance/reproducibility_offline.py` / cuda | reason: Original declared Qwen FP16 eager main plus fixedseed batch/singletons; current-source4x2 supplemental model confirms its own CUDA FP16 KV metadata and natural same-count reorder. Original7conditions unchanged; defaultOPTcompile remains blocked.; target_level: L2; command: python3 &lt;R253>/run_batch.py jittor &lt;fresh-output-tag>; reference_command: python3 &lt;R253>/run_batch.py native &lt;fresh-output-tag> | 部分验证（旧基线：部分验证）; ["Default original OPT compilation remains blocked at required Framework interface; no current default OPT model run.", "Direct actual KV tensor dtype/device metadata NOT_COLLECTED; FP16 CUDA model parameters do not replace KV observation.", "Exactly two actual model owners with in-process EngineCore per original multiprocessing=0; no standalone CoreProcess exists to wait.", "Raw only one first actual original request/prefill row, not all four original requests or supplemental batches.", "Collector stage string inherited the word proxy; actual request identity/inputs/positions/row and unchanged original execution establish this Batch Invariance request. No proxy workflow is claimed.", "Private first audit incorrectly compared random request UUIDs; corrected frozen audit compares actual ordered request ordinals [0,2,3,1], retains raw UUIDs, and is not a product failure.", "Historical R253 actual KV dtype/device remains NOT_COLLECTED; this new matching-configuration directed run observes its own actual28 CUDA FP16 KV tensors.", "No KV-value or alias/storage-byte numerical audit; only metadata shape/dtype/device/pointer.", "Only two natural steps of this4x2 supplemental workflow; no injected permutation or broader scheduling matrix.", "Default original OPT compilation remains blocked; group remains PARTIAL.", "Native01 private pre-model bootstrap failure preserved independently, not effective Native reference or product FAIL."]; Original4x16 plus fixedseed8x16 pass, original5/7conditions satisfied and actualKV notcollected for that oldrun. Separate actualea55 supplement4x2 observes its own28CUDAFP16KVtensors and same-count4 reorder; defaultOPT remainsNOT_RUN. WholePARTIAL. |
+| `example:examples/features/batch_invariance/reproducibility_offline.py` / cuda | — | 未验证（旧基线：部分验证）; ["Default original OPT compilation remains blocked at required Framework interface; no current default OPT model run.", "Direct actual KV tensor dtype/device metadata NOT_COLLECTED; FP16 CUDA model parameters do not replace KV observation.", "Exactly two actual model owners with in-process EngineCore per original multiprocessing=0; no standalone CoreProcess exists to wait.", "Raw only one first actual original request/prefill row, not all four original requests or supplemental batches.", "Collector stage string inherited the word proxy; actual request identity/inputs/positions/row and unchanged original execution establish this Batch Invariance request. No proxy workflow is claimed.", "Private first audit incorrectly compared random request UUIDs; corrected frozen audit compares actual ordered request ordinals [0,2,3,1], retains raw UUIDs, and is not a product failure.", "Historical R253 actual KV dtype/device remains NOT_COLLECTED; this new matching-configuration directed run observes its own actual28 CUDA FP16 KV tensors.", "No KV-value or alias/storage-byte numerical audit; only metadata shape/dtype/device/pointer.", "Only two natural steps of this4x2 supplemental workflow; no injected permutation or broader scheduling matrix.", "Default original OPT compilation remains blocked; group remains PARTIAL.", "Native01 private pre-model bootstrap failure preserved independently, not effective Native reference or product FAIL."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1603,7 +1606,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r257 jittor kv events](#execution-b-r257-jittor-kv-events) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r257 jittor kv events](#execution-b-r257-jittor-kv-events) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1615,7 +1618,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/features/kv_events/kv_events_subscriber.py` / cuda | reason: Entire existing12-condition officialsubscriber/livecache workflow with same512MiB cache, publicreset and independentNativepair; frozen F2e actual model evidence reused without rerun.; target_level: L1; command: &lt;existing-Jittor-python> &lt;frozen-original-KV-events-service-runner> jittor &lt;fresh-output>; reference_command: &lt;existing-Native-python> &lt;frozen-original-KV-events-service-runner> native &lt;fresh-output> | 通过（旧基线：通过）; ["Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.", "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.", "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.", "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."]; Complete existing single-source Qwen3 FP32TP1eagerTRITON liveZMQ cache lifecycle contract. Seven real requests, originalsubscriber,3eventtypes/directreplay, no automaticlostmessage recovery or numericalmodel claim. |
+| `example:examples/features/kv_events/kv_events_subscriber.py` / cuda | — | 未验证（旧基线：通过）; ["Automatic missed-message recovery NOT_CLAIMED: unchanged official subscriber does not advance last_seq on ordinaryreceives; direct replay tested separately.", "Common independent Native Python subscriber performs msgspec/ZMQ protocol only, not Jittor-local consumer API validation.", "Declared Qwen3 FP32TP1eagerTRITON only; FP16/LoRA/offload/multiGPU notpromoted.", "All requests intentionally finish length16; no answer-quality/finalsemanticcompletion claim."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1627,7 +1630,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r261 jittor opentelemetry](#execution-b-r261-jittor-opentelemetry) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r261 jittor opentelemetry](#execution-b-r261-jittor-opentelemetry) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1639,7 +1642,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/observability/opentelemetry/dummy_client.py` / cuda | reason: All10 original declared OTLP/gRPC conditions: unchanged official OPT Beam client, real protobuf collector and server spans, complete final outputs and matching first Prefill Raw.; target_level: L2; command: unshare -Urn sh -c "ip link set lo up; exec &lt;native-controller-python> &lt;R261>/run_otel.py jittor &lt;fresh-output-tag>"; reference_command: unshare -Urn sh -c "ip link set lo up; exec &lt;native-controller-python> &lt;R261>/run_otel.py native &lt;fresh-output-tag>" | 通过（旧基线：通过）; ["Approved standard OTLP/gRPC receiver, not Jaeger UI/deployment", "Default compilation, HTTP/protobuf, automatic FastAPI instrumentation not claimed", "First original beam-prefill Raw only; no later Raw/Processed/elementwiseKV claim", "One outerBeam call per backend, not28 independent official client runs", "Beam histories can diverge, later internal LP not claimed same-input floating samples", "Common Native Python executes unchanged client and standard OTLP/gRPC receiver for both model backends; no claim Jittor-local OpenTelemetry SDK behavior.", "Post-requested-shutdown EngineDead messages occur after explicit cleanup; actual server/client/Core/collector exits0 retained.", "Collector export counts differ because of batching (Native11/Jittor23); 44 actual spans per backend including28 request spans. No equal-time/performance/export-batching claim.", "Inherited optional Raw stage text contains proxy; actual matched5inputTokens/positions/beam0 row and original request establish this first Beam Prefill, not a proxy run."]; One unchanged dummy_client and approved standardOTLP/gRPC representative; one outerBeam request,3final choices and28 internal oneToken requests per backend, not28 official client runs. |
+| `example:examples/observability/opentelemetry/dummy_client.py` / cuda | — | 未验证（旧基线：通过）; ["Approved standard OTLP/gRPC receiver, not Jaeger UI/deployment", "Default compilation, HTTP/protobuf, automatic FastAPI instrumentation not claimed", "First original beam-prefill Raw only; no later Raw/Processed/elementwiseKV claim", "One outerBeam call per backend, not28 independent official client runs", "Beam histories can diverge, later internal LP not claimed same-input floating samples", "Common Native Python executes unchanged client and standard OTLP/gRPC receiver for both model backends; no claim Jittor-local OpenTelemetry SDK behavior.", "Post-requested-shutdown EngineDead messages occur after explicit cleanup; actual server/client/Core/collector exits0 retained.", "Collector export counts differ because of batching (Native11/Jittor23); 44 actual spans per backend including28 request spans. No equal-time/performance/export-batching claim.", "Inherited optional Raw stage text contains proxy; actual matched5inputTokens/positions/beam0 row and original request establish this first Beam Prefill, not a proxy run."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1711,7 +1714,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b2 ec66 main87 20261208 jittor complete](#execution-b2-ec66-main87-20261208-jittor-complete) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 1 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b2 ec66 main87 20261208 jittor complete](#execution-b2-ec66-main87-20261208-jittor-complete) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1723,7 +1726,7 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh` / cuda | reason: Actual sameoriginal8 andowncachecold2 pair onmain87/approved2e, complete declared one-sourceworkflow; originalsampling anddescriptiveL2 contract unchanged.; target_level: L2; command: MODEL='&lt;same-local-Qwen3-VL2B>' GPU='&lt;same-physical-index>' PORT='&lt;isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='&lt;private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{"image":1,"video":0}' --mm-processor-kwargs '{"min_pixels":1024,"max_pixels":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension; reference_command: MODEL='&lt;same-local-Qwen3-VL2B>' GPU='&lt;same-physical-index>' PORT='&lt;isolated-port>' NUM_PROMPTS=8 EC_SHARED_STORAGE_PATH='&lt;private-cache>' TIMEOUT=480 /bin/bash upstream/vllm/examples/disaggregated/ec_both_encoder/ec_both_encoder.sh --host 127.0.0.1 --shutdown-timeout 30 --dtype float16 --tensor-parallel-size 1 --compilation-config '{"mode":0}' --attention-config '{"backend":"TRITON_ATTN"}' --mm-encoder-attn-backend TORCH_SDPA --limit-mm-per-prompt '{"image":1,"video":0}' --mm-processor-kwargs '{"min_pixels":1024,"max_pixels":65536}' --max-model-len 4096 --max-num-seqs 1 --max-num-batched-tokens 4096 --no-enable-prefix-caching --no-async-scheduling --disable-custom-all-reduce --gpu-memory-utilization 0.5 --kv-cache-memory-bytes 536870912 --seed 7 --worker-extension-cls mm_generation_extension.GenerationEvidenceExtension | 通过（旧基线：通过）; ["No threshold/bitwise equality or model-quality equivalence claim; real numerical andToken differences preserved.", "Full original8 generated IDs/finishreasons not collected by original benchmarkclient. Separate cold2 complete IDs/finishreasons captured.", "Original official8 APIowner independent OSexit not observed; shell0/Core0 and cold independent API/Core0 separately recorded.", "Native andJittor sameRTX4090 hardware model but different safe physicaldevices; no samephysicalGPU claim.", "Both actual logs preserve AsyncLLM EngineDeadError after orderly engine managerstop; Core actualwait0, not silentlyremoved.", "Declared Qwen3-VL2B FP16 TP1 eager8prompt representative; defaultQwen2.5VL3B and200prompt performance unverified.", "Actual2cold filename diskloads perbackend; start_load_caches29returns are not29diskloads; own8copyhashes unchanged, no observedvisionforward aftercollectgate.", "Full actual main+deepstack numerical errors and coldToken difference retained under unchanged approved descriptiveL2 policy.", "OriginalJittorofficial01 readiness timeout (0requests,outer1,Core-15) and priorNativecold01 Core-15 remain original failedpreparation evidence. Successful runs separate; noFAILrewritten.", "Approved2e cpu_async attribute unavailable; actualuse_cuda1 observed. No newflag/interface injected.", "Canonical first8 fixedrevision/shuffle data was independently restored/accepted; no newParquet/model download in modelstage."]; All11 fixed requiredconditions independently accepted; no numericequality/bitwise/qualityclaim. Local proposal awaitinguserapprovedregistration. |
+| `example:examples/disaggregated/ec_both_encoder/ec_both_encoder.sh` / cuda | — | 未验证（旧基线：通过）; ["No threshold/bitwise equality or model-quality equivalence claim; real numerical andToken differences preserved.", "Full original8 generated IDs/finishreasons not collected by original benchmarkclient. Separate cold2 complete IDs/finishreasons captured.", "Original official8 APIowner independent OSexit not observed; shell0/Core0 and cold independent API/Core0 separately recorded.", "Native andJittor sameRTX4090 hardware model but different safe physicaldevices; no samephysicalGPU claim.", "Both actual logs preserve AsyncLLM EngineDeadError after orderly engine managerstop; Core actualwait0, not silentlyremoved.", "Declared Qwen3-VL2B FP16 TP1 eager8prompt representative; defaultQwen2.5VL3B and200prompt performance unverified.", "Actual2cold filename diskloads perbackend; start_load_caches29returns are not29diskloads; own8copyhashes unchanged, no observedvisionforward aftercollectgate.", "Full actual main+deepstack numerical errors and coldToken difference retained under unchanged approved descriptiveL2 policy.", "OriginalJittorofficial01 readiness timeout (0requests,outer1,Core-15) and priorNativecold01 Core-15 remain original failedpreparation evidence. Successful runs separate; noFAILrewritten.", "Approved2e cpu_async attribute unavailable; actualuse_cuda1 observed. No newflag/interface injected.", "Canonical first8 fixedrevision/shuffle data was independently restored/accepted; no newParquet/model download in modelstage."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1735,7 +1738,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 通过 | [Jittor：b r267 jittor example connector](#execution-b-r267-jittor-example-connector) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 未验证 | [Jittor：b r267 jittor example connector](#execution-b-r267-jittor-example-connector) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -1749,9 +1752,9 @@
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `example:examples/disaggregated/example_connector/decode_example.py` / cuda | reason: All three byte-preserved sources executed by the original shell; actual disk KV save/load, four logical hits and complete eight-request outputs. No contract condition changed.; target_level: L2; command: &lt;JITTOR_PYTHON> -B &lt;FROZEN_R267>/run_connector.py jittor &lt;JITTOR_OUTPUT>; reference_command: &lt;NATIVE_PYTHON> -B &lt;FROZEN_R267>/run_connector.py native &lt;NATIVE_OUTPUT> | 通过（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Complete existing Qwen FP32 TP1 eager TRITON declared three-source contract; original model/default compilation alternatives remain unverified. |
-| `example:examples/disaggregated/example_connector/prefill_example.py` / cuda | reason: All three byte-preserved sources executed by the original shell; actual disk KV save/load, four logical hits and complete eight-request outputs. No contract condition changed.; target_level: L2; command: &lt;JITTOR_PYTHON> -B &lt;FROZEN_R267>/run_connector.py jittor &lt;JITTOR_OUTPUT>; reference_command: &lt;NATIVE_PYTHON> -B &lt;FROZEN_R267>/run_connector.py native &lt;NATIVE_OUTPUT> | 通过（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Complete existing Qwen FP32 TP1 eager TRITON declared three-source contract; original model/default compilation alternatives remain unverified. |
-| `example:examples/disaggregated/example_connector/run.sh` / cuda | reason: All three byte-preserved sources executed by the original shell; actual disk KV save/load, four logical hits and complete eight-request outputs. No contract condition changed.; target_level: L2; command: &lt;JITTOR_PYTHON> -B &lt;FROZEN_R267>/run_connector.py jittor &lt;JITTOR_OUTPUT>; reference_command: &lt;NATIVE_PYTHON> -B &lt;FROZEN_R267>/run_connector.py native &lt;NATIVE_OUTPUT> | 通过（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Complete existing Qwen FP32 TP1 eager TRITON declared three-source contract; original model/default compilation alternatives remain unverified. |
+| `example:examples/disaggregated/example_connector/decode_example.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/disaggregated/example_connector/prefill_example.py` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `example:examples/disaggregated/example_connector/run.sh` / cuda | — | 未验证（旧基线：通过）; ["Declared Qwen FP32TP1eagerTRITON original3-sourceworkflow only; Llama default/notdeclareddtype/multiGPU unverified.", "First actualposition for4requests/phase only; laterRaw/Processed/LP notcollected.", "No separateCoreprocess exists in originalMP0; actualperphaseOS0 andpublicshutdownreturned, not fabricatedCorewait.", "NewCPU decoding validates frozen serializedKVpayloads; oldR267 KVnumericNOT_COLLECTED remains originalstatement, newaudit separate.", "Duplicate pair reuse inferred from identical key, originallocal-firstscheduler/source math, equalcached/computedcounts and actual two unique loading requests. Direct duplicateAPCblock pointer snapshot NOT_COLLECTED.", "Actual originalstart_load normalreturn with dictAttention metadata, 2loadrequests x28CUDAFP32targetlayers and56successfulmatchingfileloads; originalsource calls innerinject after .to(targetdevice). No direct innercounter or post-injectionGPUarray/pointer equality claim.", "Four logical hits include two duplicate locally computed prefixes; two unique remote prefixes load 28 layers each. Original condition never required four positive new-token deltas or four physical loads."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
 测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
@@ -1820,8 +1823,8 @@
 | CUDA 工具链 | 13.0.88 |
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
-- Jittor 核心与兼容层: [`2e46cfc`](https://github.com/Jittor/jittor/commit/2e46cfc373953940817450afa7354f696419bef2)
-- vLLM 集成: [`6b0e301`](https://github.com/JittorEcosystem/jittor-vllm/commit/6b0e301aa0a2593a9a4c8f6572c6986197533d03)
+- Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
+- vLLM 集成: [`e1a4f13`](https://github.com/JittorEcosystem/jittor-vllm/commit/e1a4f135931feaa2864e44eca7ff0fb29dcea68d)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -7691,6 +7694,8 @@ Four single-token ordinary decodes in the original legacy environment compared b
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -7706,6 +7711,8 @@ Executed the pinned official script, four requests, greedy N-gram, 256 emitted t
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0 API.
@@ -7720,6 +7727,8 @@ Executed the pinned official script, four requests, greedy N-gram, 256 emitted t
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8320,6 +8329,8 @@ OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host o
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8335,6 +8346,8 @@ OriginalCPU tensors/Host lifecycle andmetadata; driver visible for pinned-host o
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8372,6 +8385,8 @@ Eight declared deterministic FP16/BF16 projection fixtures plus two updated-weig
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -8384,6 +8399,8 @@ Eight declared deterministic FP16/BF16 projection fixtures plus two updated-weig
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 24 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8401,6 +8418,8 @@ Eight declared deterministic FP16/BF16 projection fixtures plus two updated-weig
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 24 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8456,6 +8475,8 @@ Actual original six both-empty nodes and 18 declared deterministic compiled-ABI 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -8468,6 +8489,8 @@ Actual original six both-empty nodes and 18 declared deterministic compiled-ABI 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 16 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8485,6 +8508,8 @@ Actual original six both-empty nodes and 18 declared deterministic compiled-ABI 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 25 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8516,6 +8541,8 @@ Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandomi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -8529,6 +8556,8 @@ Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandomi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8541,6 +8570,8 @@ Three deterministic rank4 fixed output fixtures, FP16/BF16/FP32; officialrandomi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8567,6 +8598,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8579,6 +8612,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8604,6 +8639,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8616,6 +8653,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8642,6 +8681,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -8655,6 +8696,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8667,6 +8710,8 @@ Basic strict first2compute_logits boundaries with actual input/position/request 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8695,6 +8740,8 @@ Complete full-vocabulary FP32Raw at first position of allthree original prompts;
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -8707,6 +8754,8 @@ Complete full-vocabulary FP32Raw at first position of allthree original prompts;
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8734,6 +8783,8 @@ All64selected and195returned top Completion Logprobs at matching actual inputhis
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -8746,6 +8797,8 @@ All64selected and195returned top Completion Logprobs at matching actual inputhis
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8771,6 +8824,8 @@ Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tok
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -8784,6 +8839,8 @@ Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tok
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -8796,6 +8853,8 @@ Both full-vocabulary first-prefill FP32Raw rows at strictly matched actual 61Tok
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8822,6 +8881,8 @@ Fresh original five-request low-profile L1/actual813Token/discrete and four stru
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8836,6 +8897,8 @@ Four actual same-GPU paired model transport modes, not pytest nodes; public FP32
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8864,6 +8927,8 @@ All32 selected and64 Top2 original public Logprobs at every returned position of
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -8876,6 +8941,8 @@ All32 selected and64 Top2 original public Logprobs at every returned position of
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8890,6 +8957,8 @@ All32 selected and64 Top2 original public Logprobs at every returned position of
 |---|---|---|---|
 | 5 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8902,6 +8971,8 @@ All32 selected and64 Top2 original public Logprobs at every returned position of
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8936,6 +9007,8 @@ Five unchanged official Client constraints in both transports. Separate matched 
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8948,6 +9021,8 @@ Five unchanged official Client constraints in both transports. Separate matched 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -8977,6 +9052,8 @@ Four original prompts/SamplingParams and call order,original max_model_len100,ex
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -8989,6 +9066,8 @@ Four original prompts/SamplingParams and call order,original max_model_len100,ex
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9015,6 +9094,8 @@ All four byte-identical official clients; all9 original requests per endpoint; u
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -9028,6 +9109,8 @@ All four byte-identical official clients; all9 original requests per endpoint; u
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9040,6 +9123,8 @@ All four byte-identical official clients; all9 original requests per endpoint; u
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9065,6 +9150,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9077,6 +9164,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9103,6 +9192,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9115,6 +9206,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9129,6 +9222,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9142,6 +9237,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -9154,6 +9251,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9172,6 +9271,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9184,6 +9285,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9201,6 +9304,8 @@ Full first-prefill vocab only for each identified original request; Actual FP16 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9237,6 +9342,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -9249,6 +9356,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9263,6 +9372,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -9275,6 +9386,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 18 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9292,6 +9405,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 18 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9332,6 +9447,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9344,6 +9461,8 @@ Only six deterministic 129Token/H2/D128 two-block CUDA fixtures after the privat
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9370,6 +9489,8 @@ Full151936-vocab FP32 compute_logits return at first scheduler step of each orig
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9382,6 +9503,8 @@ Full151936-vocab FP32 compute_logits return at first scheduler step of each orig
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9409,6 +9532,8 @@ Full151936-vocab FP32 compute_logits return at first scheduler step of each orig
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9421,6 +9546,8 @@ Full151936-vocab FP32 compute_logits return at first scheduler step of each orig
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9447,6 +9574,8 @@ Two full first-generated-position BF16 Raw returns storedFP32, laterRaw/Processe
 |---|---|---|---|
 | 36 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9463,6 +9592,8 @@ Two full first-generated-position BF16 Raw returns storedFP32, laterRaw/Processe
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 36 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9499,6 +9630,8 @@ Eight complete paired deterministic active-output16bit arrays within four storag
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9511,6 +9644,8 @@ Eight complete paired deterministic active-output16bit arrays within four storag
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9547,6 +9682,8 @@ Six deterministic129Token/H2/D128/two-block fixtures; paired cache/Attention Max
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -9559,6 +9696,8 @@ Six deterministic129Token/H2/D128/two-block fixtures; paired cache/Attention Max
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9573,6 +9712,8 @@ Six deterministic129Token/H2/D128/two-block fixtures; paired cache/Attention Max
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -9586,6 +9727,8 @@ Six deterministic129Token/H2/D128/two-block fixtures; paired cache/Attention Max
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9598,6 +9741,8 @@ Six deterministic129Token/H2/D128/two-block fixtures; paired cache/Attention Max
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9624,6 +9769,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 2 req
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9636,6 +9783,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 2 req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9665,6 +9814,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 5 req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9677,6 +9828,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 5 req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9691,6 +9844,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 5 req
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -9703,6 +9858,8 @@ Complete actualacceptedToken/text/finish history and originalUIconditions. 5 req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9728,6 +9885,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -9743,6 +9902,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9760,6 +9921,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -9772,6 +9935,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9786,6 +9951,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -9798,6 +9965,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9812,6 +9981,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9824,6 +9995,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9838,6 +10011,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9850,6 +10025,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9864,6 +10041,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9876,6 +10055,8 @@ All original four prompt inputs and all1536 normalized FP32 embedding elements; 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9901,6 +10082,8 @@ Every element of actual successful returned responses only; failed/not-run confi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9913,6 +10096,8 @@ Every element of actual successful returned responses only; failed/not-run confi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9939,6 +10124,8 @@ All original returned scores and all actual384D query/document vectors of this u
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9951,6 +10138,8 @@ All original returned scores and all actual384D query/document vectors of this u
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -9977,6 +10166,8 @@ All original returned scores and all actual384D query/document vectors of this u
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -9989,6 +10180,8 @@ All original returned scores and all actual384D query/document vectors of this u
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10014,6 +10207,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -10026,6 +10221,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10040,6 +10237,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10052,6 +10251,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10066,6 +10267,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10078,6 +10281,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10092,6 +10297,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10105,6 +10312,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10117,6 +10326,8 @@ Complete4x384 final normalized original outputs; actual inputTokenIDs/config/GPU
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10147,6 +10358,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10159,6 +10372,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10187,6 +10402,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 |---|---|---|---|
 | 41 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10203,6 +10420,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 41 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10221,6 +10440,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -10233,6 +10454,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10247,6 +10470,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10259,6 +10484,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10273,6 +10500,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10285,6 +10514,8 @@ Full4offlineor2onlineBF16producerinputarrays; originalcompleteTokens/text/finish
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10311,6 +10542,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10323,6 +10556,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10349,6 +10584,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10361,6 +10598,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10387,6 +10626,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10400,6 +10641,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -10412,6 +10655,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10429,6 +10674,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -10445,6 +10692,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10460,6 +10709,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10505,6 +10756,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 32 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -10517,6 +10770,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10531,6 +10786,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10543,6 +10800,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10557,6 +10816,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10569,6 +10830,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10583,6 +10846,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -10596,6 +10861,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10608,6 +10875,8 @@ Matched actual1x50272 firstprefillRaw andpostprocessorfiniteintersection only, e
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10634,6 +10903,8 @@ All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequ
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -10649,6 +10920,8 @@ All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequ
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10666,6 +10939,8 @@ All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequ
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10681,6 +10956,8 @@ All954originalprintedLP/cumulativevalues+5full416TokenSequences;strictactualrequ
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10709,6 +10986,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10721,6 +11000,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10735,6 +11016,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10747,6 +11030,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10761,6 +11046,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10773,6 +11060,8 @@ Same-input local exact integer outputs; official random perbackend CPU preparati
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10801,6 +11090,8 @@ All30 printed numeric Logprob/cumulative values; all4 complete returned sequence
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10814,6 +11105,8 @@ All30 printed numeric Logprob/cumulative values; all4 complete returned sequence
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10826,6 +11119,8 @@ All30 printed numeric Logprob/cumulative values; all4 complete returned sequence
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10857,6 +11152,8 @@ All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetri
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10869,6 +11166,8 @@ All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetri
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10883,6 +11182,8 @@ All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetri
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10895,6 +11196,8 @@ All four original prompts/default16/temp.8/topp.95/seedNone and actualtypedmetri
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10921,6 +11224,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -10934,6 +11239,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -10946,6 +11253,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -10963,6 +11272,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -10979,6 +11290,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -10994,6 +11307,8 @@ one strict matched first auto nonstream uncached first-prefill FP16 full-vocab r
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11022,6 +11337,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11034,6 +11351,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11048,6 +11367,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11061,6 +11382,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11073,6 +11396,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11090,6 +11415,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -11105,6 +11432,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11122,6 +11451,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11138,6 +11469,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11150,6 +11483,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11164,6 +11499,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11176,6 +11513,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11190,6 +11529,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11202,6 +11543,8 @@ Six fixed NumPy-input local cases, two updates each plus public wrapper postmap.
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11227,6 +11570,8 @@ DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selecte
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11239,6 +11584,8 @@ DeclaredQwen3-0.6B FP32TP1eagerTRITON/samephysicalGPU; realofficialbench4selecte
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11264,6 +11611,8 @@ Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagef
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11276,6 +11625,8 @@ Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagef
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11301,6 +11652,8 @@ Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagef
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11313,6 +11666,8 @@ Firstactualrequest firstPrefill151936returnedRaw; originalinput/serializedimagef
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11340,6 +11695,8 @@ Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullpromp
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11352,6 +11709,8 @@ Firstactualprefillcomputed0/decodecomputed224each151936FP32Raw, matchedfullpromp
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11378,6 +11737,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11390,6 +11751,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11404,6 +11767,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11416,6 +11781,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11430,6 +11797,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11442,6 +11811,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11456,6 +11827,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11468,6 +11841,8 @@ ObservedfirstPDprefill row151936 + full442368ECvalues + two complete16Token PD o
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11500,6 +11875,8 @@ All156 actual returned sampled/commonTop2 Logprob numeric elements across four i
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11512,6 +11889,8 @@ All156 actual returned sampled/commonTop2 Logprob numeric elements across four i
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11538,6 +11917,8 @@ All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedoffli
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11550,6 +11931,8 @@ All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedoffli
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11564,6 +11947,8 @@ All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedoffli
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11576,6 +11961,8 @@ All11520returnedtokenmatrixelements and2MaxSim scores of unchanged selectedoffli
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11601,6 +11988,8 @@ Completeactualreturned14x37classification probabilities, FP32modelcompute; onlin
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11613,6 +12002,8 @@ Completeactualreturned14x37classification probabilities, FP32modelcompute; onlin
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11638,6 +12029,8 @@ Completeactualreturned14x37classification probabilities, FP32modelcompute; onlin
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11650,6 +12043,8 @@ Completeactualreturned14x37classification probabilities, FP32modelcompute; onlin
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11681,6 +12076,8 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11697,6 +12094,8 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11710,6 +12109,8 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11722,6 +12123,8 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11738,6 +12141,8 @@ Bothnormal/replay8inputhistories matched; completeallreturned8normal+40replayLP/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11770,6 +12175,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -11782,6 +12189,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11796,6 +12205,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11808,6 +12219,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11822,6 +12235,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11834,6 +12249,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11848,6 +12265,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 2.11.0.
@@ -11860,6 +12279,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：CPU FP32 serialized outputs under CUDA runtime admission; cpu.
 
@@ -11874,6 +12295,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -11887,6 +12310,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：CPU FP32 serialized outputs under CUDA runtime admission; cpu.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -11899,6 +12324,8 @@ Eight complete small actualFP16/BF16 outputs,9216elements; no model/performance 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11925,6 +12352,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11937,6 +12366,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11951,6 +12382,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -11963,6 +12396,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -11977,6 +12412,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -11989,6 +12426,8 @@ All11520 returned tokenmatrix values and2MaxSim scores in original unchanged gen
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12014,6 +12453,8 @@ one real first-prefill row, not all four original requests or supplemental batch
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -12026,6 +12467,8 @@ one real first-prefill row, not all four original requests or supplemental batch
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12052,6 +12495,8 @@ Only supplemental natural4-request prefill→decode order transition, two full R
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -12064,6 +12509,8 @@ Only supplemental natural4-request prefill→decode order transition, two full R
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12078,6 +12525,8 @@ Only supplemental natural4-request prefill→decode order transition, two full R
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -12090,6 +12539,8 @@ Only supplemental natural4-request prefill→decode order transition, two full R
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12115,6 +12566,8 @@ Original firstbeam prefill, same5input IDs/positions/actualrow/stage/FP32/sameGP
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -12127,6 +12580,8 @@ Original firstbeam prefill, same5input IDs/positions/actualrow/stage/FP32/sameGP
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12160,6 +12615,8 @@ Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 element
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12176,6 +12633,8 @@ Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 element
 |---|---|---|---|
 | 15 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12188,6 +12647,8 @@ Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 element
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12204,6 +12665,8 @@ Eight distinct first-position full-vocabulary FP32 Raw arrays (1,215,488 element
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 15 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12252,6 +12715,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12264,6 +12729,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12278,6 +12745,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12290,6 +12759,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12304,6 +12775,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -12316,6 +12789,8 @@ All24 saved outputs/3492elements from identical NumPy-seeded input and matched d
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12345,6 +12820,8 @@ Four complete matched original first-Prefill BF16 Raw rows,607744values storedFP
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12357,6 +12834,8 @@ Four complete matched original first-Prefill BF16 Raw rows,607744values storedFP
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12382,6 +12861,8 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12398,6 +12879,8 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 |---|---|---|---|
 | 28 | 0 | 1 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12410,6 +12893,8 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12426,6 +12911,8 @@ Full151936vocabulary first generated-position actualFP16 Raw only, matched origi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 29 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12451,6 +12938,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12463,6 +12952,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12477,6 +12968,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12489,6 +12982,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12503,6 +12998,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12515,6 +13012,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12529,6 +13028,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -12541,6 +13042,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12558,6 +13061,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 |---|---|---|---|
 | 24 | 0 | 1 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12570,6 +13075,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12586,6 +13093,8 @@ Complete2112FP32weights and112integerID/source arrays from28sharedinputscenarios
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 25 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12611,6 +13120,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12623,6 +13134,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12637,6 +13150,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12649,6 +13164,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12663,6 +13180,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -12676,6 +13195,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12688,6 +13209,8 @@ Complete2016FP32weights and96integerID/source arrays from24sharedinputscenarios/
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12713,6 +13236,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 0 | 0 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -12725,6 +13250,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12739,6 +13266,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -12752,6 +13281,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -12764,6 +13295,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12781,6 +13314,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12793,6 +13328,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12809,6 +13346,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12836,6 +13375,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 18 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -12848,6 +13389,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 24 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12862,6 +13405,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12874,6 +13419,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12888,6 +13435,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -12900,6 +13449,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12917,6 +13468,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 17 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -12929,6 +13482,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12945,6 +13500,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 17 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12972,6 +13529,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 21 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -12984,6 +13543,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 27 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -12998,6 +13559,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13010,6 +13573,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13024,6 +13589,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13037,6 +13604,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13049,6 +13618,8 @@ All17x384=6528finalembeddingelements with matching requests/responseindices. Act
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13074,6 +13645,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13086,6 +13659,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13112,6 +13687,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13128,6 +13705,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13141,6 +13720,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 15 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13153,6 +13734,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13169,6 +13752,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13196,6 +13781,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 15 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -13208,6 +13795,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 5 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13222,6 +13811,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 5 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13235,6 +13826,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 |---|---|---|---|
 | 5 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13247,6 +13840,8 @@ Complete public probability outputs only; Raw/Processed/KV NOT_COLLECTED; classi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13262,6 +13857,8 @@ The two Passed entries count official main invocations that returned0; final-ans
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13290,6 +13887,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13306,6 +13905,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13318,6 +13919,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13334,6 +13937,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13360,6 +13965,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13372,6 +13979,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13386,6 +13995,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13398,6 +14009,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13415,6 +14028,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13428,6 +14043,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13440,6 +14057,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13456,6 +14075,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13481,6 +14102,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -13493,6 +14116,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13507,6 +14132,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13519,6 +14146,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13533,6 +14162,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13545,6 +14176,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13562,6 +14195,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13574,6 +14209,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13590,6 +14227,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13615,6 +14254,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13627,6 +14268,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13641,6 +14284,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13654,6 +14299,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13666,6 +14313,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13683,6 +14332,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13695,6 +14346,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13711,6 +14364,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13736,6 +14391,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13748,6 +14405,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13762,6 +14421,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13775,6 +14436,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13787,6 +14450,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13805,6 +14470,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13817,6 +14484,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13834,6 +14503,8 @@ Combined two-client workflow:15 matched first-prefill rows,full promptIDs/positi
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 7 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13859,6 +14530,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -13871,6 +14544,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13885,6 +14560,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13897,6 +14574,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13911,6 +14590,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13924,6 +14605,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -13936,6 +14619,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13953,6 +14638,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -13965,6 +14652,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -13981,6 +14670,8 @@ Matched canonical selected scores from actual14writes. Unspecified long-row orde
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14017,6 +14708,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -14033,6 +14726,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -14045,6 +14740,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14062,6 +14759,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14074,6 +14773,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14088,6 +14789,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14100,6 +14803,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14117,6 +14822,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14132,6 +14839,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14149,6 +14858,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14164,6 +14875,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14181,6 +14894,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14197,6 +14912,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -14209,6 +14926,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14223,6 +14942,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14235,6 +14956,8 @@ FrozenbaseRoPEQuery/Keyoutputs,notmodelRawLogits/Attention/KV,scaledRoPEvariants
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14260,6 +14983,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -14272,6 +14997,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14286,6 +15013,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14298,6 +15027,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14323,6 +15054,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -14338,6 +15071,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14355,6 +15090,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14370,6 +15107,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14387,6 +15126,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14402,6 +15143,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14419,6 +15162,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14434,6 +15179,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14451,6 +15198,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14466,6 +15215,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14483,6 +15234,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14499,6 +15252,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -14511,6 +15266,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14525,6 +15282,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14538,6 +15297,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, torch API 未记录.
@@ -14550,6 +15311,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14567,6 +15330,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14582,6 +15347,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14599,6 +15366,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14614,6 +15383,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14631,6 +15402,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -14643,6 +15416,8 @@ Complete actual Embedding forwardoutputs and retainedToken/text/retrieval/Prompt
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14675,6 +15450,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -14690,6 +15467,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14707,6 +15486,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14722,6 +15503,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14739,6 +15522,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14754,6 +15539,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14771,6 +15558,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14786,6 +15575,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14803,6 +15594,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14818,6 +15611,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 108 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14865,6 +15660,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 108 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14910,6 +15707,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 108 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14957,6 +15756,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 0 | 1 | 0 | -8 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -14970,6 +15771,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -14982,6 +15785,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -14999,6 +15804,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 12 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15014,6 +15821,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15031,6 +15840,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15046,6 +15857,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15063,6 +15876,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15078,6 +15893,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15095,6 +15912,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -15107,6 +15926,8 @@ Firstactualcompute_logits return, matched originalaudio/decoderIDs/positions/req
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15134,6 +15955,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -15146,6 +15969,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15173,6 +15998,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15188,6 +16015,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15205,6 +16034,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15220,6 +16051,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15237,6 +16070,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15252,6 +16087,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 2 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15270,6 +16107,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 2 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15287,6 +16126,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15302,6 +16143,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15319,6 +16162,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 0 | 1 | 0 | 1 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15334,6 +16179,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15351,6 +16198,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15366,6 +16215,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15383,6 +16234,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15398,6 +16251,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15415,6 +16270,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15430,6 +16287,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15447,6 +16306,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15462,6 +16323,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15479,6 +16342,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15494,6 +16359,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15511,6 +16378,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15526,6 +16395,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 13 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15543,6 +16414,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 13 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15558,6 +16431,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 16 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15575,6 +16450,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15590,6 +16467,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15607,6 +16486,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15622,6 +16503,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15639,6 +16522,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15654,6 +16539,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：Host structural traversal, localCUDA separately recorded; host.
 
@@ -15671,6 +16558,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：Host structural traversal, localCUDA separately recorded; host.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15686,6 +16575,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15703,6 +16594,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15718,6 +16611,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15735,6 +16630,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15750,6 +16647,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15767,6 +16666,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15782,6 +16683,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15799,6 +16702,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -15814,6 +16719,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15831,6 +16738,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15846,6 +16755,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15863,6 +16774,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15878,6 +16791,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 20 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15895,6 +16810,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 20 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15910,6 +16827,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15927,6 +16846,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15942,6 +16863,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15959,6 +16882,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -15974,6 +16899,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -15991,6 +16918,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16006,6 +16935,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16023,6 +16954,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16038,6 +16971,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16055,6 +16990,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16070,6 +17007,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16087,6 +17026,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16103,6 +17044,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -16115,6 +17058,8 @@ All3full2048vectors matched peroriginalsource, descriptiveabsolute/relative/zero
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16142,6 +17087,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -16154,6 +17101,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16181,6 +17130,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16196,6 +17147,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16213,6 +17166,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16228,6 +17183,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16245,6 +17202,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16260,6 +17219,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16277,6 +17238,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16292,6 +17255,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16309,6 +17274,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16324,6 +17291,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16341,6 +17310,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16356,6 +17327,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16373,6 +17346,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16388,6 +17363,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16405,6 +17382,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16420,6 +17399,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16437,6 +17418,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16452,6 +17435,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16469,6 +17454,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16484,6 +17471,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16501,6 +17490,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 9 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16516,6 +17507,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16533,6 +17526,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16548,6 +17543,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16565,6 +17562,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16580,6 +17579,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16597,6 +17598,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16612,6 +17615,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16629,6 +17634,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16644,6 +17651,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16661,6 +17670,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16676,6 +17687,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16693,6 +17706,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16708,6 +17723,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16725,6 +17742,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16740,6 +17759,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16757,6 +17778,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16772,6 +17795,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16789,6 +17814,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16804,6 +17831,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16821,6 +17850,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16836,6 +17867,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16853,6 +17886,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16868,6 +17903,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16885,6 +17922,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16900,6 +17939,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16917,6 +17958,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -16932,6 +17975,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16949,6 +17994,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16964,6 +18011,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -16981,6 +18030,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -16996,6 +18047,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17013,6 +18066,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17028,6 +18083,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17045,6 +18102,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17060,6 +18119,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17077,6 +18138,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17092,6 +18155,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17109,6 +18174,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17124,6 +18191,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 14 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17141,6 +18210,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17156,6 +18227,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17173,6 +18246,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17188,6 +18263,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 14 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17205,6 +18282,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17220,6 +18299,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17237,6 +18318,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17252,6 +18335,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17269,6 +18354,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17284,6 +18371,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17301,6 +18390,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17316,6 +18407,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 8 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17333,6 +18426,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17348,6 +18443,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17365,6 +18462,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17380,6 +18479,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17397,6 +18498,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17412,6 +18515,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17429,6 +18534,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17444,6 +18551,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17461,6 +18570,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17476,6 +18587,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17493,6 +18606,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17508,6 +18623,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17525,6 +18642,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17540,6 +18659,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17557,6 +18678,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17572,6 +18695,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17589,6 +18714,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17604,6 +18731,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17621,6 +18750,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17636,6 +18767,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17653,6 +18786,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17668,6 +18803,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17685,6 +18822,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17700,6 +18839,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17717,6 +18858,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17732,6 +18875,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17749,6 +18894,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17764,6 +18911,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17781,6 +18930,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17796,6 +18947,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17813,6 +18966,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17828,6 +18983,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17845,6 +19002,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17860,6 +19019,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17877,6 +19038,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17892,6 +19055,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17909,6 +19074,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17924,6 +19091,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17941,6 +19110,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -17956,6 +19127,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -17973,6 +19146,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -17988,6 +19163,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18005,6 +19182,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18020,6 +19199,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 13 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18037,6 +19218,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18052,6 +19235,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18069,6 +19254,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18084,6 +19271,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 13 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18101,6 +19290,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18116,6 +19307,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18133,6 +19326,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18148,6 +19343,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18165,6 +19362,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18180,6 +19379,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18197,6 +19398,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18212,6 +19415,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18229,6 +19434,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18244,6 +19451,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18261,6 +19470,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18276,6 +19487,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18293,6 +19506,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18308,6 +19523,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18325,6 +19542,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18340,6 +19559,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 4 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18357,6 +19578,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18372,6 +19595,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18389,6 +19614,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18404,6 +19631,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18421,6 +19650,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18436,6 +19667,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18453,6 +19686,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18468,6 +19703,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18485,6 +19722,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18501,6 +19740,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -18513,6 +19754,8 @@ Complete task-relevant scalarRewards, rawscorehead and allscoreheadinputs. Sixou
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18538,6 +19781,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -18550,6 +19795,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18575,6 +19822,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18590,6 +19839,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18607,6 +19858,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18622,6 +19875,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18639,6 +19894,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18654,6 +19911,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18671,6 +19930,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -18683,6 +19944,8 @@ Complete73x5000returned activatedscores,allrowsargmax/fourtimestampmapping;notRa
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18709,6 +19972,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -18721,6 +19986,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18747,6 +20014,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18762,6 +20031,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18779,6 +20050,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18794,6 +20067,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18811,6 +20086,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18827,6 +20104,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18842,6 +20121,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18861,6 +20142,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18878,6 +20161,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18897,6 +20182,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18914,6 +20201,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18933,6 +20222,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -18951,6 +20242,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 156 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -18966,6 +20259,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 156 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -18983,6 +20278,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -18995,6 +20292,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19009,6 +20308,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19021,6 +20322,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19035,6 +20338,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19047,6 +20352,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19061,6 +20368,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19073,6 +20382,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19087,6 +20398,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19099,6 +20412,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19113,6 +20428,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19125,6 +20442,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19139,6 +20458,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19151,6 +20472,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19165,6 +20488,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19177,6 +20502,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19191,6 +20518,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19203,6 +20532,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19217,6 +20548,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -19229,6 +20562,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19243,6 +20578,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19255,6 +20592,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19269,6 +20608,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19281,6 +20622,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19295,6 +20638,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19307,6 +20652,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19321,6 +20668,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19333,6 +20682,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19347,6 +20698,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19359,6 +20712,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19373,6 +20728,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19385,6 +20742,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19399,6 +20758,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19411,6 +20772,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19425,6 +20788,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19437,6 +20802,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19451,6 +20818,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19463,6 +20832,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19477,6 +20848,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -19489,6 +20862,8 @@ All complete per-token reward and actual raw v_head vectors; actual147parameter 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19516,6 +20891,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19528,6 +20905,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19542,6 +20921,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19554,6 +20935,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19568,6 +20951,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19580,6 +20965,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19594,6 +20981,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19606,6 +20995,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19620,6 +21011,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19632,6 +21025,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19646,6 +21041,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19658,6 +21055,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19672,6 +21071,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -19684,6 +21085,8 @@ Two unchanged official sources:3requests/9finalscores,6912actual768D headinputs 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19711,6 +21114,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19723,6 +21128,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19737,6 +21144,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19749,6 +21158,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19763,6 +21174,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19775,6 +21188,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19789,6 +21204,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -19801,6 +21218,8 @@ One complete unchanged official Qwen online workflow/two independent query-docum
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19837,6 +21256,8 @@ Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualind
 |---|---|---|---|
 | 10 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -19849,6 +21270,8 @@ Declared BF16 TP1 eager two-original realtime inference: Raw/Processed actualind
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 10 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19879,6 +21302,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19891,6 +21316,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19905,6 +21332,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19917,6 +21346,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19931,6 +21362,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19943,6 +21376,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -19957,6 +21392,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 |---|---|---|---|
 | 2 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 未记录.
@@ -19970,6 +21407,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -19982,6 +21421,8 @@ Full8 realFP16EC files3563520elements,main+3deepstack stage-separated; firstcold
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20008,6 +21449,8 @@ Originalsourcecompleteandactualsame-run149parameter49bufferbefore/afterpaired, r
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20020,6 +21463,8 @@ Originalsourcecompleteandactualsame-run149parameter49bufferbefore/afterpaired, r
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20046,6 +21491,8 @@ Originalsourcecompleteandactualsame-run149parameter49bufferbefore/afterpaired, r
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20058,6 +21505,8 @@ Originalsourcecompleteandactualsame-run149parameter49bufferbefore/afterpaired, r
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20084,6 +21533,8 @@ All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20096,6 +21547,8 @@ All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20122,6 +21575,8 @@ All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20134,6 +21589,8 @@ All originalprotocolrequests/wire/decodedfinalvectors/mappedhidden/full149params
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20160,6 +21617,8 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20172,6 +21631,8 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20198,6 +21659,8 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 未记录.
@@ -20210,6 +21673,8 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -20226,6 +21691,43 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 
 离散输出：{"actual_original_Token_positions_exact": true, "all292parameter97buffer_initial_and_final_hashes_exact": true, "dimensions": 32, "original_inputs": 1}
 非有限值：{"Jittor": {"nan": 0, "neginf": 0, "posinf": 0}, "Native": {"nan": 0, "neginf": 0, "posinf": 0}, "masks_exact": true}
+
+
+<a id="execution-r244-native-official-generate-fp32-public-855f"></a>
+
+### PyTorch：r244 native official generate fp32 public 855f
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r244-jittor-official-generate-fp32-public-855f"></a>
+
+### Jittor：r244 jittor official generate fp32 public 855f
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API None.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.0003783702850341797 | 6.119476951450414e-05 | 0.0002090930938720703 | 7.818145596950006e-05 | 0.0013850019172547202 |
+
+离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"first_raw": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

@@ -6,6 +6,7 @@ by the offline generation evidence in ``support/``.
 
 import os
 import unittest
+from unittest.mock import patch
 
 import numpy as np
 import jittor as jt
@@ -146,6 +147,20 @@ class TestMirrorCache(unittest.TestCase):
         entry[2] = True          # what a non-decode update marks
         refreshed = _mirror_ready(cache)
         np.testing.assert_array_equal(refreshed.numpy(), cache.numpy())
+
+    def test_only_replacing_the_mirror_resets_decode_write_readiness(self):
+        for inplace in (True, False):
+            with self.subTest(inplace=inplace), patch.dict(
+                    os.environ, {"JITTOR_VLLM_MIRROR_INPLACE": str(int(inplace))}):
+                cache = jt.array(np.zeros((2, 2, 4, 4), np.float32))
+                mirror = _mirror_ready(cache)
+                entry = _mirror_entry(cache)
+                cache.assign(jt.ones_like(cache))
+                entry[2], entry[3] = True, True
+                refreshed = _mirror_ready(cache)
+                self.assertEqual(refreshed is mirror, inplace)
+                self.assertEqual(entry[3], inplace)
+                np.testing.assert_array_equal(refreshed.numpy(), cache.numpy())
 
     def test_decode_detection_without_a_forward_context(self):
         self.assertFalse(_is_decode_step())
@@ -406,6 +421,56 @@ class TestInPlaceCacheUpdate(unittest.TestCase):
                                      lengths, slots, 0.5))
         finally:
             del os.environ["JITTOR_VLLM_INPLACE_UPDATE"]
+
+
+class TestAttentionTailReduction(unittest.TestCase):
+    def test_head_dims_below_a_warp_keep_the_tree_reduction(self):
+        import types as _types
+        from unittest.mock import patch
+
+        import jittor_vllm.triton_attn as ta
+
+        class Var:
+            def __init__(self, shape, dtype="float32"):
+                self.shape = shape
+                self.dtype = dtype
+
+        captured = {}
+
+        def code(*args, cuda_src=None, **kwargs):
+            captured["src"] = cuda_src
+
+        fake = _types.ModuleType("jittor")
+        fake.flags = _types.SimpleNamespace(use_cuda=1)
+        fake.Var = Var
+        fake.float32 = "float32"
+        fake.float16 = "float16"
+        fake.bfloat16 = "bfloat16"
+        fake.code = code
+        fake.empty = lambda shape, dtype=None: Var(shape)
+
+        def run(head_dim):
+            query = Var((2, 4, head_dim))
+            key = Var((2, 2, head_dim))
+            value = Var((2, 2, head_dim))
+            cache = Var((6, 2, 4, 2 * head_dim))
+            table = Var((2, 6), "int32")
+            lengths = Var((2,), "int32")
+            slots = Var((2,), "int64")
+            attended = ta._attn_update_inplace(
+                query, key, value, cache, table, lengths, slots, 0.25)
+            self.assertIsNotNone(attended)
+            return captured["src"]
+
+        with patch.object(ta, "jt", fake), patch.dict(
+                os.environ, {"JITTOR_VLLM_ATTN_WARP_TAIL": "1"}):
+            warp_src = run(128)
+            tree_src = run(16)
+        # One lane per dimension needs at least a warp; a narrower head keeps
+        # the shared-memory tree so the kernel stays correct.
+        self.assertIn("__shfl_down_sync", warp_src)
+        self.assertNotIn("__shfl_down_sync", tree_src)
+        self.assertIn("st >>= 1", tree_src)
 
 
 class TestKernelShapesAreRuntime(unittest.TestCase):

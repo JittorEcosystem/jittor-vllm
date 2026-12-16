@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-11-02",
+  "recorded_date": "2026-12-17",
   "package": {
     "name": "jittor-vllm",
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2",
-      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/2e46cfc373953940817450afa7354f696419bef2#subdirectory=compat",
+      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45",
+      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -65,14 +65,14 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "2e46cfc373953940817450afa7354f696419bef2",
+    "source_commit": "855ffe5c36df7d6063613deb0787871221728b45",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
     "upstream_merged": true
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "2e46cfc373953940817450afa7354f696419bef2",
+    "commit": "855ffe5c36df7d6063613deb0787871221728b45",
     "version": "2.0.2",
     "integration_branch": "2.0-refactor"
   }

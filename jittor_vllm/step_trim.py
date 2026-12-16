@@ -66,6 +66,7 @@ def patch_block_tables(module):
         return False
     orig_append = cls.append_block_ids
     orig_gather = cls.gather_block_tables
+    defer_cached_rows = getattr(orig_gather, '_jittor_defer_cached_rows', None)
     orig_apply = cls.apply_staged_writes
     # Inspect the installed wrapper, which may expose fewer arguments than
     # the upstream method advertised by functools.wraps.
@@ -100,6 +101,8 @@ def patch_block_tables(module):
                 and not getattr(self, "_jittor_tables_dirty", True)
                 and state is not None
                 and state[0] == key):
+            if defer_cached_rows is not None:
+                defer_cached_rows(self, idx_mapping, num_reqs_padded)
             return state[1]
         # A failed gather may already have written into the persistent rows.
         object.__setattr__(self, "_jittor_gather_state", None)

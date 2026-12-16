@@ -18,6 +18,8 @@ own implementation; the patch defers to it.
 
 import copy as _copy
 import os
+import sys
+import weakref
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -94,13 +96,131 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
                    [rows, kv_cache, slot_mapping], cuda_src=source)
 
 
+_SCATTER_KV_SCALAR_BSHD_SRC = r"""
+__global__ static void scatter_kv_scalar_bshd(@ARGS_DEF) {
+    @PRECALC
+    const int D = in0_shape2;
+    const int KH = in0_shape1;
+    const int S = __S__;
+    const int64_t total = (int64_t)in0_shape0 * KH * D;
+    for (int64_t idx = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+         idx < total; idx += (int64_t)gridDim.x * blockDim.x) {
+        const int d = (int)(idx % D);
+        const int64_t tmp = idx / D;
+        const int kh = (int)(tmp % KH);
+        const int tok = (int)(tmp / KH);
+        const int slot = (int)@in2(tok);
+        if (slot < 0) continue;
+        const int blk = slot / S;
+        const int off = slot % S;
+        @out0(blk, off, kh, d) = (out0_type)@in0(tok, kh, d);
+        @out0(blk, off, kh, d + D) = (out0_type)@in1(tok, kh, d);
+    }
+}
+{
+    int64_t total = (int64_t)in0_shape0 * in0_shape1 * in0_shape2;
+    int threads = 256;
+    int blocks = (int)((total + threads - 1) / threads);
+    if (blocks > 4096) blocks = 4096;
+    if (blocks > 0) scatter_kv_scalar_bshd<<<blocks, threads>>>(@ARGS);
+}
+"""
+
+_SCATTER_KV_SCALAR_BHSD_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
+    "scatter_kv_scalar_bshd", "scatter_kv_scalar_bhsd"
+).replace(
+    "@out0(blk, off, kh, d)", "@out0(blk, kh, off, d)"
+).replace(
+    "@out0(blk, off, kh, d + D)", "@out0(blk, kh, off, d + D)"
+)
+
+_SCATTER_KV_SCALAR_BSHD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
+    "scatter_kv_scalar_bshd", "scatter_kv_scalar_bshd_view"
+).replace(
+    "@out0(blk, off, kh, d) = (out0_type)",
+    "(*const_cast<in3_type*>(&@in3(blk, off, kh, d))) = (in3_type)",
+).replace(
+    "@out0(blk, off, kh, d + D) = (out0_type)",
+    "(*const_cast<in3_type*>(&@in3(blk, off, kh, d + D))) = (in3_type)",
+)
+
+_SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
+    "scatter_kv_scalar_bshd_view", "scatter_kv_scalar_bhsd_view"
+).replace(
+    "@in3(blk, off, kh, d)", "@in3(blk, kh, off, d)"
+).replace(
+    "@in3(blk, off, kh, d + D)", "@in3(blk, kh, off, d + D)"
+)
+
+
+def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+    """Negative-slot-safe CUDA scatter supporting FP32/FP16/BF16 & BHSD/BSHD."""
+    if (not jt.flags.use_cuda or not _is_float_dtype(kv_cache.dtype)
+            or not isinstance(kv_cache, jt.Var) or kv_cache.ndim != 4):
+        return False
+    block_size = int(kv_cache.shape[2])
+    head_dim = int(key.shape[-1])
+    if int(kv_cache.shape[-1]) != 2 * head_dim:
+        return False
+    phys_info = _kv_cache_physical(kv_cache, allow_mirrored=True)
+    if phys_info is None:
+        if not _tensor_is_contiguous(kv_cache):
+            return False
+        phys_cache, is_bshd = kv_cache, False
+    else:
+        phys_cache, is_bshd = phys_info
+    if not _tensor_is_contiguous(key):
+        key = key.clone()
+    if not _tensor_is_contiguous(value):
+        value = value.clone()
+    if not _tensor_is_contiguous(slot_mapping):
+        slot_mapping = slot_mapping.clone()
+    is_view = getattr(phys_cache, "_base", None) is not None
+    if is_view:
+        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return False
+        template = (_SCATTER_KV_SCALAR_BSHD_VIEW_SRC if is_bshd
+                    else _SCATTER_KV_SCALAR_BHSD_VIEW_SRC)
+        source = template.replace("__S__", str(block_size))
+        if jt.flags.keep_graph != 2:
+            jt.sync_all(False)
+        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
+                        cuda_src=source)
+        if jt.flags.keep_graph == 2:
+            _CAPTURED_SIDE_EFFECTS.append(token)
+        else:
+            jt.sync([token], False, False)
+        return True
+    template = (_SCATTER_KV_SCALAR_BSHD_SRC if is_bshd
+                else _SCATTER_KV_SCALAR_BHSD_SRC)
+    source = template.replace("__S__", str(block_size))
+    jt.code([key, value, slot_mapping], [phys_cache], cuda_src=source)
+    if _SYNC_KV and jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+        jt.sync([phys_cache], False, False)
+    return True
+
+
 def _scatter_kv(key, value, kv_cache, slot_mapping):
     """Write this step's key/value rows into the paged cache, in place.
 
-    ``slot_mapping`` names one flat slot per token; the cache spells a slot as
-    a block and an offset inside it. Both index tensors are device values, so
-    nothing is read back to the host.
+    ``slot_mapping`` names one flat slot per token; negative slots are ignored
+    as padding so they never wrap around to the last block.
     """
+    if jt.flags.keep_graph == 2:
+        if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+            return kv_cache
+    slot_np = slot_mapping.numpy().reshape(-1)
+    if (slot_np < 0).any():
+        if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+            return kv_cache
+        import numpy as _np
+        valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
+        if valid_idx.size == 0:
+            return kv_cache
+        keep = jt.array(valid_idx)
+        slot_mapping = slot_mapping[keep]
+        key = key[keep]
+        value = value[keep]
     block_size = int(kv_cache.shape[2])
     if os.environ.get("JITTOR_VLLM_SPLIT_CACHE", "1") == "0":
         blocks = slot_mapping // block_size
@@ -124,6 +244,640 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     if _SYNC_KV:
         jt.sync([kv_cache])
     return kv_cache
+
+
+
+_PHYS_CACHES = {}
+
+
+def _compat_tensor_cls():
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is None:
+        try:
+            import torch as torch_mod
+        except ImportError:
+            return None
+    tensor_cls = getattr(torch_mod, "Tensor", None)
+    if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
+        return tensor_cls
+    return None
+
+
+def _tensor_is_contiguous(t):
+    fn = getattr(t, "is_contiguous", None)
+    if fn is not None:
+        return bool(fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return bool(tensor_cls.is_contiguous(t))
+    return False
+
+
+def _tensor_storage_offset(t):
+    fn = getattr(t, "storage_offset", None)
+    if fn is not None:
+        return int(fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return int(tensor_cls.storage_offset(t))
+    return None
+
+
+def _tensor_stride(t):
+    fn = getattr(t, "stride", None)
+    if fn is not None:
+        return tuple(int(x) for x in fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return tuple(int(x) for x in tensor_cls.stride(t))
+    return None
+
+
+def _direct_kv_enabled():
+    return os.environ.get("JITTOR_VLLM_DIRECT_KV_CACHE", "1") != "0"
+
+
+def _is_scalar_causal(attn_metadata):
+    causal = getattr(attn_metadata, "causal", True)
+    return isinstance(causal, bool) and causal
+
+
+def _plain_causal_decoder_eligible(impl, attn_metadata=None,
+                                   output_scale=None,
+                                   output_block_scale=None):
+    """Return whether ``impl`` + ``attn_metadata`` is plain causal decoder attention.
+
+    Rejects sliding windows, ALiBi slopes, logits soft caps, attention sinks,
+    chunk lookback, KV-sharing layers, quantized KV/output, non-decoder
+    attention types, cascade, multimodal prefix ranges, block bias, and
+    non-causal masks so vLLM's upstream implementation handles them.
+    """
+    if output_scale is not None or output_block_scale is not None:
+        return False
+    if getattr(impl, "alibi_slopes", None) is not None:
+        return False
+    soft_cap = getattr(impl, "logits_soft_cap", None)
+    if soft_cap is not None and float(soft_cap) != 0.0:
+        return False
+    if getattr(impl, "sinks", None) is not None:
+        return False
+    if getattr(impl, "kv_sharing_target_layer_name", None) is not None:
+        return False
+    lookback = getattr(impl, "chunk_lookback", None)
+    if lookback is not None and int(lookback) >= 0:
+        return False
+    sw = getattr(impl, "sliding_window", None)
+    if sw is not None:
+        if isinstance(sw, (tuple, list)):
+            if any(int(x) >= 0 for x in sw):
+                return False
+        elif int(sw) >= 0:
+            return False
+    kv_dtype = getattr(impl, "kv_cache_dtype", "auto")
+    if kv_dtype is not None and str(kv_dtype).lower() not in (
+            "auto", "bfloat16", "float16", "float32", "bf16", "fp16", "fp32"):
+        return False
+    if getattr(impl, "_is_per_token_head_quant", False):
+        return False
+    attn_type = getattr(impl, "attn_type", None)
+    if attn_type is not None:
+        name = str(getattr(attn_type, "value", attn_type)).lower()
+        if name not in ("decoder", "attentiontype.decoder"):
+            return False
+    if attn_metadata is not None:
+        if (getattr(attn_metadata, "use_cascade", False)
+                or int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0
+                or getattr(attn_metadata, "rswa_window", None) is not None
+                or getattr(attn_metadata, "rswa_prefix_lens", None) is not None
+                or getattr(attn_metadata, "mm_prefix_range", None) is not None
+                or getattr(attn_metadata, "mm_prefix_range_tensor", None) is not None
+                or not _is_scalar_causal(attn_metadata)
+                or getattr(attn_metadata, "block_bias", None) is not None
+                or getattr(attn_metadata, "dcp_local_seq_lens", None) is not None):
+            return False
+    return True
+
+
+def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
+    """Return ``(phys_var, is_bshd)`` for a contiguous BHSD or zero-copy BSHD
+    (LBNHC) transposed KV cache view.
+
+    Transposed BSHD views are cached via weak-reference finalizers keyed by
+    ``id(kv_cache)`` so repeated CUDA-graph capture steps never call
+    ``data_ptr()`` (which would trip Jittor's opaque-operation capture barrier)
+    while releasing the view immediately when ``kv_cache`` is garbage-collected.
+    """
+    if (not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
+            or kv_cache.ndim != 4
+            or (not allow_mirrored and id(kv_cache) in _MIRRORS)):
+        return None
+    if _tensor_is_contiguous(kv_cache):
+        if jt.flags.keep_graph != 2 and not kv_cache.is_finished:
+            kv_cache.sync()
+        return kv_cache, False
+    key = id(kv_cache)
+    entry = _PHYS_CACHES.get(key)
+    if entry is not None and entry[0]() is kv_cache:
+        return entry[1], True
+    if jt.flags.keep_graph == 2:
+        return None
+    b, kh, s, w = (int(x) for x in kv_cache.shape)
+    st = _tensor_stride(kv_cache)
+    if (st is not None and len(st) == 4 and st[3] == 1 and st[1] == w
+            and st[2] == kh * w and st[0] == s * kh * w):
+        phys = kv_cache.transpose(1, 2)
+        if _tensor_is_contiguous(phys) and phys.data_ptr() == kv_cache.data_ptr():
+            if not phys.is_finished:
+                phys.sync()
+            if phys.data_ptr() != kv_cache.data_ptr():
+                return None
+            try:
+                def _evict(ref, k=key):
+                    cur = _PHYS_CACHES.get(k)
+                    if cur is not None and cur[0] is ref:
+                        _PHYS_CACHES.pop(k, None)
+                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys)
+            except TypeError:
+                pass
+            return phys, True
+    return None
+
+
+_SCATTER_KV_VEC_BSHD_SRC = r"""
+__global__ static void scatter_kv_vec_bshd(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = __D__;
+    constexpr int KH = __KH__;
+    constexpr int S = __S__;
+    constexpr int VEC = D / 8; // 16 for D=128 (8 bf16/fp16 per uint4)
+    const int64_t total_heads = (int64_t)in0_shape0 * KH;
+    const int lane = threadIdx.x & (VEC - 1);
+    const int h_in_blk = threadIdx.x / VEC;
+    const int heads_per_blk = blockDim.x / VEC;
+    for (int64_t idx = (int64_t)blockIdx.x * heads_per_blk + h_in_blk;
+         idx < total_heads; idx += (int64_t)gridDim.x * heads_per_blk) {
+        const int tok = (int)(idx / KH);
+        const int kh = (int)(idx - (int64_t)tok * KH);
+        const int slot = (int)@in2(tok);
+        if (slot < 0) continue;
+        const int blk = slot / S;
+        const int off = slot % S;
+        const uint4* k_src = reinterpret_cast<const uint4*>(&@in0(tok, kh, 0));
+        const uint4* v_src = reinterpret_cast<const uint4*>(&@in1(tok, kh, 0));
+        uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));
+        dst[lane] = k_src[lane];
+        dst[lane + VEC] = v_src[lane];
+    }
+}
+{
+    constexpr int VEC = __D__ / 8;
+    int threads = 256;
+    int heads_per_blk = threads / VEC;
+    int64_t total_heads = (int64_t)in0_shape0 * __KH__;
+    int blocks = (int)((total_heads + heads_per_blk - 1) / heads_per_blk);
+    if (blocks > 4096) blocks = 4096;
+    if (blocks > 0) scatter_kv_vec_bshd<<<blocks, threads>>>(@ARGS);
+}
+"""
+
+
+_SCATTER_KV_VEC_BHSD_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
+    "scatter_kv_vec_bshd", "scatter_kv_vec_bhsd"
+).replace(
+    "@out0(blk, off, kh, 0)", "@out0(blk, kh, off, 0)"
+)
+
+# For sliced views of a multi-layer KV pool (e.g. pool[L].transpose(1, 2)),
+# Jittor's bound-output `jt.code(..., [view])` invokes `write_through_view`,
+# which materializes a full-pool scatter index (8+ GiB on 36-layer models).
+# Write directly into the contiguous view storage via `in3` and order writes
+# via non-blocking stream submit (`jt.sync([token], False, False)`) in eager
+# mode or explicit `_CAPTURED_SIDE_EFFECTS` during prefill graph capture.
+_SCATTER_KV_VEC_BSHD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
+    "scatter_kv_vec_bshd", "scatter_kv_vec_bshd_view"
+).replace(
+    "uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));",
+    "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kh, 0)));",
+)
+
+_SCATTER_KV_VEC_BHSD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_VIEW_SRC.replace(
+    "scatter_kv_vec_bshd_view", "scatter_kv_vec_bhsd_view"
+).replace(
+    "@in3(blk, off, kh, 0)", "@in3(blk, kh, off, 0)"
+)
+
+_CAPTURED_SIDE_EFFECTS = None
+_PURE_NEW_PREFILL_STEP = False
+
+
+def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
+                       block_size, kv_heads):
+    """Write ``(key, value)`` into a contiguous physical KV cache via one
+    128-bit ``uint4`` CUDA kernel with zero host-device sync stall.
+    """
+    if not jt.flags.use_cuda:
+        return False
+    dtype_name = str(key.dtype).split(".")[-1]
+    if dtype_name not in ("bfloat16", "float16"):
+        return False
+    if (str(value.dtype).split(".")[-1] != dtype_name
+            or str(phys_cache.dtype).split(".")[-1] != dtype_name):
+        return False
+    phys_off = _tensor_storage_offset(phys_cache)
+    if phys_off is None or (phys_off & 7) != 0 or not _tensor_is_contiguous(phys_cache):
+        return False
+    head_dim = int(key.shape[-1])
+    if head_dim not in (64, 128, 256):
+        return False
+    if int(phys_cache.shape[-1]) != 2 * head_dim:
+        return False
+    k_off = _tensor_storage_offset(key)
+    if not _tensor_is_contiguous(key) or k_off is None or (k_off & 7) != 0:
+        key = key.clone()
+    v_off = _tensor_storage_offset(value)
+    if not _tensor_is_contiguous(value) or v_off is None or (v_off & 7) != 0:
+        value = value.clone()
+    if not _tensor_is_contiguous(slot_mapping):
+        slot_mapping = slot_mapping.clone()
+    is_view = getattr(phys_cache, "_base", None) is not None
+    if is_view:
+        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return False
+        template = (_SCATTER_KV_VEC_BSHD_VIEW_SRC if is_bshd
+                    else _SCATTER_KV_VEC_BHSD_VIEW_SRC)
+        source = (template
+                  .replace("__D__", str(head_dim))
+                  .replace("__KH__", str(kv_heads))
+                  .replace("__S__", str(block_size)))
+        if jt.flags.keep_graph != 2:
+            # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
+            # onto the stream before overwriting slots in place.
+            jt.sync_all(False)
+        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
+                        cuda_src=source)
+        if jt.flags.keep_graph == 2:
+            _CAPTURED_SIDE_EFFECTS.append(token)
+        else:
+            jt.sync([token], False, False)
+        return True
+    template = _SCATTER_KV_VEC_BSHD_SRC if is_bshd else _SCATTER_KV_VEC_BHSD_SRC
+    source = (template
+              .replace("__D__", str(head_dim))
+              .replace("__KH__", str(kv_heads))
+              .replace("__S__", str(block_size)))
+    jt.code([key, value, slot_mapping], [phys_cache], cuda_src=source)
+    if jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+        jt.sync([phys_cache], False, False)
+    return True
+
+
+def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
+    """Fresh causal BF16/FP16 prefill attention via cuDNN 9 TensorCore SDPA.
+
+    Handles both uniform-length batches (zero D2H sync, CUDA-graph capturable)
+    and ragged fresh prefill batches (one cached host length read per step).
+    Returns ``None`` when prefix cache/chunked prefill/FP32/unsupported applies.
+    """
+    if os.environ.get("JITTOR_VLLM_CUDNN_PREFILL_ATTENTION", "1") == "0":
+        return None
+    if os.environ.get("VLLM_BATCH_INVARIANT") == "1":
+        return None
+    if not jt.flags.use_cuda or not jt.flags.no_grad:
+        return None
+    if key is None or value is None:
+        return None
+    dtype_name = str(query.dtype).split(".")[-1]
+    if dtype_name not in ("bfloat16", "float16"):
+        return None
+    if (str(key.dtype).split(".")[-1] != dtype_name
+            or str(value.dtype).split(".")[-1] != dtype_name):
+        return None
+    if (getattr(attn_metadata, "use_cascade", False)
+            or getattr(attn_metadata, "rswa_window", None) is not None
+            or getattr(attn_metadata, "rswa_prefix_lens", None) is not None
+            or getattr(attn_metadata, "mm_prefix_range", None) is not None
+            or getattr(attn_metadata, "mm_prefix_range_tensor", None) is not None
+            or int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0
+            or not _is_scalar_causal(attn_metadata)):
+        return None
+    max_q = int(getattr(attn_metadata, "max_query_len", 0))
+    max_s = int(getattr(attn_metadata, "max_seq_len", 0))
+    tokens = int(getattr(attn_metadata, "num_actual_tokens", 0))
+    if (max_q <= 1 or max_q != max_s or tokens <= 0
+            or tokens > int(query.shape[0])
+            or tokens > int(key.shape[0])
+            or tokens > int(value.shape[0])):
+        return None
+    num_reqs = int(attn_metadata.seq_lens.numel())
+    if num_reqs <= 0 or int(attn_metadata.query_start_loc.numel()) != num_reqs + 1:
+        return None
+    heads, head_dim = int(query.shape[1]), int(query.shape[2])
+    kv_heads = int(key.shape[1])
+    if kv_heads <= 0 or heads % kv_heads != 0 or int(key.shape[2]) != head_dim:
+        return None
+    if head_dim < 32 or head_dim > 256 or (head_dim % 8) != 0:
+        return None
+
+    q_act = query[:tokens]
+    k_act = key[:tokens]
+    v_act = value[:tokens]
+    if not _tensor_is_contiguous(q_act):
+        q_act = q_act.clone()
+    if not _tensor_is_contiguous(k_act):
+        k_act = k_act.clone()
+    if not _tensor_is_contiguous(v_act):
+        v_act = v_act.clone()
+
+    # Case A: Uniform fresh prefill. Since each q_len <= max_q and sum(q_len) ==
+    # num_reqs * max_q, every request has q_len == max_q; combined with
+    # seq_len >= q_len and max_seq_len == max_q, every request has seq_len == q_len.
+    # Passing zero-copy [B, H, S, D] transpose views lets jt.nn.scaled_dot_product_attention
+    # peel back to zero-copy BSHD cuDNN 9 FlashAttention (with autotune under capture).
+    if tokens == num_reqs * max_q:
+        q4 = q_act.reshape((num_reqs, max_q, heads, head_dim)).transpose(0, 2, 1, 3)
+        k4 = k_act.reshape((num_reqs, max_q, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+        v4 = v_act.reshape((num_reqs, max_q, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+        out = jt.nn.scaled_dot_product_attention(
+            q4, k4, v4,
+            is_causal=True,
+            scale=float(scale),
+            enable_gqa=(heads != kv_heads),
+        )
+        return out.transpose(0, 2, 1, 3).reshape((tokens, heads, head_dim))
+
+    # Case B: Ragged fresh prefill (e.g. mixed prompt lengths).
+    is_tracing = jt.flags.keep_graph == 2 or _CAPTURED_SIDE_EFFECTS is not None
+    # Inside _ReplayModel._prefill_call (no prefix cache, no chunked prefill,
+    # all requests brand new), every sequence is guaranteed fresh (seq_len == q_len)
+    # without needing any host sync. Otherwise verify freshness once per step.
+    guaranteed_fresh = _PURE_NEW_PREFILL_STEP
+    ranges = None
+    if not guaranteed_fresh:
+        if is_tracing:
+            return None
+        ranges = getattr(attn_metadata, "_jittor_prefill_ranges", None)
+        if ranges is None:
+            starts = [int(x) for x in attn_metadata.query_start_loc.numpy().reshape(-1)]
+            slens = [int(x) for x in attn_metadata.seq_lens.numpy().reshape(-1)]
+            fresh = (len(starts) == num_reqs + 1 and starts[0] == 0
+                     and starts[-1] == tokens)
+            pairs = []
+            if fresh:
+                for i in range(num_reqs):
+                    s, e = starts[i], starts[i + 1]
+                    qlen = e - s
+                    if qlen <= 0 or qlen != slens[i]:
+                        fresh = False
+                        break
+                    pairs.append((s, e, qlen))
+            ranges = tuple(pairs) if fresh else ()
+            try:
+                setattr(attn_metadata, "_jittor_prefill_ranges", ranges)
+            except Exception:
+                pass
+        if not ranges:
+            return None
+
+    # Fast path: single cuDNN 9 native ragged/varlen FlashAttention launch via
+    # public jt.nn.varlen_scaled_dot_product_attention!
+    # Zero Python loop, zero jt.concat copy, 100% CUDA Graph capturable.
+    if os.environ.get("JITTOR_VLLM_CUDNN_VARLEN_PREFILL", "1") != "0":
+        qsl = attn_metadata.query_start_loc
+        seq_l = attn_metadata.seq_lens
+        seq_i32 = seq_l if str(seq_l.dtype).split(".")[-1] == "int32" else seq_l.int32()
+        qsl_i32 = qsl if str(qsl.dtype).split(".")[-1] == "int32" else qsl.int32()
+        try:
+            return jt.nn.varlen_scaled_dot_product_attention(
+                q_act, k_act, v_act,
+                seq_lens_q=seq_i32,
+                cu_seqlens_q=qsl_i32,
+                max_seqlen_q=max_q,
+                scale=float(scale),
+                is_causal=True,
+            )
+        except (NotImplementedError, TypeError):
+            pass
+
+    if is_tracing or not ranges:
+        return None
+    parts = []
+    for s, e, qlen in ranges:
+        q4 = q_act[s:e].reshape((1, qlen, heads, head_dim)).transpose(0, 2, 1, 3)
+        k4 = k_act[s:e].reshape((1, qlen, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+        v4 = v_act[s:e].reshape((1, qlen, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+        o4 = jt.nn.scaled_dot_product_attention(
+            q4, k4, v4,
+            is_causal=True,
+            scale=float(scale),
+            enable_gqa=(heads != kv_heads),
+        )
+        parts.append(o4.transpose(0, 2, 1, 3).reshape((qlen, heads, head_dim)))
+    return parts[0] if len(parts) == 1 else jt.concat(parts, dim=0)
+
+
+_PREFILL_ATTN_SRC = """
+__global__ static void prefill_attn(@ARGS_DEF) {
+    @PRECALC
+    extern __shared__ float sh[];
+    const int D = __D__;
+    const int H = __H__;
+    const int KH = __KH__;
+    const int S = __S__;
+    const int tok = blockIdx.x;
+    const int h = blockIdx.y;
+    const int d = threadIdx.x;
+    const int R = in3_shape0;
+    int r = 0;
+    for (int i = 0; i < R; ++i) {
+        if (tok < (int)@in4(i + 1)) {
+            r = i;
+            break;
+        }
+    }
+    const int a = (int)@in4(r);
+    const int b = (int)@in4(r + 1);
+    const int qlen = b - a;
+    const int L = (int)@in3(r);
+    const int qpos = L - qlen + (tok - a);
+    const int kh = h / (H / KH);
+    const float qv = (float)@in0(tok, h, d);
+    float acc = 0.0f;
+    float m = -1e30f;
+    float l = 0.0f;
+    for (int k = 0; k <= qpos; ++k) {
+        const int pb = (int)@in2(r, k / S);
+        const int off = k % S;
+        const float kv = (float)@in1(pb, kh, off, d);
+        const float vv = (float)@in1(pb, kh, off, D + d);
+        sh[d] = qv * kv;
+        __syncthreads();
+        for (int st = D >> 1; st > 0; st >>= 1) {
+            if (d < st) {
+                sh[d] += sh[d + st];
+            }
+            __syncthreads();
+        }
+        const float sc = sh[0] * __SCALE__;
+        __syncthreads();
+        const float nm = fmaxf(m, sc);
+        const float al = __expf(m - nm);
+        const float w = __expf(sc - nm);
+        acc = acc * al + w * vv;
+        l = l * al + w;
+        m = nm;
+        __syncthreads();
+    }
+    const float denom = l > 0.0f ? l : 1.0f;
+    @out0(tok, h, d) = (out0_type)(acc / denom);
+}
+prefill_attn<<<dim3(in0_shape0, __H__), __D__, __D__ * sizeof(float)>>>(@ARGS);
+"""
+
+
+_PREFILL_BF16_TILED_SRC = r"""
+__global__ static void prefill_bf16_tiled(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int Tile = 32;
+    const int tok = blockIdx.x;
+    const int head = blockIdx.y;
+    const int d = threadIdx.x;
+    int request = 0;
+    for (; request < in3_shape0 - 1; ++request) {
+        if (tok < (int)@in4(request + 1)) break;
+    }
+    const int last = (int)@in3(request) - (int)@in4(request + 1) + tok;
+    const int kv_head = head / (__H__ / __KH__);
+    const int lane = d % 32;
+    const int warp = d / 32;
+    const float q0 = (float)@in0(tok, head, lane);
+    const float q1 = (float)@in0(tok, head, lane + 32);
+    const float q2 = (float)@in0(tok, head, lane + 64);
+    const float q3 = (float)@in0(tok, head, lane + 96);
+    __shared__ float scores[Tile];
+    __shared__ float weights[Tile];
+    __shared__ float max_score, alpha, denominator;
+    if (d == 0) {
+        max_score = -1.0e30f;
+        denominator = 0.0f;
+    }
+    __syncthreads();
+    float acc = 0.0f;
+    for (int start = 0; start <= last; start += Tile) {
+        const int count = min(Tile, last - start + 1);
+        // Four warps compute distinct QK scores for the same output row.
+        for (int i = warp; i < Tile; i += 4) {
+            float score = -1.0e30f;
+            if (i < count) {
+                const int key = start + i;
+                const int block = (int)@in2(request, key / __S__);
+                const int offset = key % __S__;
+                float dot = q0 * (float)@in1(block, kv_head, offset, lane);
+                dot = fmaf(q1, (float)@in1(block, kv_head, offset, lane + 32), dot);
+                dot = fmaf(q2, (float)@in1(block, kv_head, offset, lane + 64), dot);
+                dot = fmaf(q3, (float)@in1(block, kv_head, offset, lane + 96), dot);
+                for (int shift = 16; shift > 0; shift >>= 1)
+                    dot += __shfl_down_sync(0xffffffffu, dot, shift);
+                score = dot * (float)__SCALE__;
+            }
+            if (lane == 0) scores[i] = score;
+        }
+        __syncthreads();
+        if (warp == 0) {
+            const float score = scores[lane];
+            float tile_max = score;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                tile_max = fmaxf(tile_max, __shfl_down_sync(0xffffffffu, tile_max, shift));
+            const float updated_max = fmaxf(max_score, __shfl_sync(0xffffffffu, tile_max, 0));
+            const float weight = __expf(score - updated_max);
+            // Preserve vLLM's BF16 P*V input boundary; keep the denominator FP32.
+            weights[lane] = (float)out0_type(weight);
+            float sum = weight;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                sum += __shfl_down_sync(0xffffffffu, sum, shift);
+            if (lane == 0) {
+                alpha = __expf(max_score - updated_max);
+                denominator = denominator * alpha + sum;
+                max_score = updated_max;
+            }
+        }
+        __syncthreads();
+        float tile_acc = 0.0f;
+        for (int i = 0; i < count; ++i) {
+            const int key = start + i;
+            const int block = (int)@in2(request, key / __S__);
+            const int offset = key % __S__;
+            tile_acc = fmaf(weights[i], (float)@in1(block, kv_head, offset, D + d), tile_acc);
+        }
+        acc = acc * alpha + tile_acc;
+        __syncthreads();
+    }
+    @out0(tok, head, d) = out0_type(acc / denominator);
+}
+prefill_bf16_tiled<<<dim3(in0_shape0, __H__), 128>>>(@ARGS);
+"""
+
+
+_MAX_NATIVE_PREFILL_QUERY = 128
+_PREFILL_REPLAY_DTYPES = ("float32", "torch.float32", "bfloat16", "torch.bfloat16")
+
+
+def _prefill_shapes(attn_metadata, query, kv_cache):
+    """Whether this call is a plain causal prefill these operations answer."""
+    if kv_cache.ndim != 4 or getattr(attn_metadata, "use_cascade", False):
+        return False
+    if getattr(attn_metadata, "rswa_window", None) is not None:
+        return False
+    if int(getattr(attn_metadata, "common_prefix_len", 0) or 0) != 0:
+        return False
+    if (int(getattr(attn_metadata, "max_query_len", 0)) > _MAX_NATIVE_PREFILL_QUERY
+            or int(getattr(attn_metadata, "max_seq_len", 0)) > _MAX_NATIVE_PREFILL_QUERY):
+        # The pinned Triton kernel handles longer queries and cached contexts.
+        return False
+    tokens, heads, _ = (int(s) for s in query.shape)
+    kv_heads = int(kv_cache.shape[1])
+    return (tokens > 0 and tokens == int(attn_metadata.num_actual_tokens)
+            and int(attn_metadata.seq_lens.numel()) >= 1
+            and int(attn_metadata.query_start_loc.numel())
+            == int(attn_metadata.seq_lens.numel()) + 1
+            and kv_heads > 0 and heads % kv_heads == 0)
+
+
+def _prefill_attention(query, kv_cache, block_table, seq_lens,
+                       query_start_loc, scale):
+    """Causal paged prefill attention as one jt.code kernel.
+
+    Opt-in: ``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1``. The CUDA kernel
+    participates in step capture. The BF16 kernel for 128-wide heads uses
+    matching 32-key tiles and vLLM's BF16 probability input to the value dot
+    product, with FP32 online softmax statistics.
+    """
+    if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "0") != "1":
+        return None
+    if not jt.flags.use_cuda or not _is_float_dtype(query.dtype):
+        return None
+    tokens, heads, head_dim = (int(s) for s in query.shape)
+    _, kv_heads, block_size, width = (int(s) for s in kv_cache.shape)
+    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+        return None
+    if tokens > 4096 or width < 2 * head_dim:
+        return None
+    template = _PREFILL_ATTN_SRC
+    if head_dim == 128 and str(query.dtype) in ("bfloat16", "torch.bfloat16"):
+        template = _PREFILL_BF16_TILED_SRC
+    source = (template.replace("__D__", str(head_dim))
+              .replace("__H__", str(heads))
+              .replace("__KH__", str(kv_heads))
+              .replace("__S__", str(block_size))
+              .replace("__SCALE__", repr(float(scale))))
+    attended = jt.empty((tokens, heads, head_dim),
+                        dtype=_out_dtype(query.dtype))
+    jt.code([query, kv_cache, block_table, seq_lens, query_start_loc],
+            [attended], cuda_src=source)
+    return attended
 
 
 def _decode_invariants(seq_lens, block_table, block_size):
@@ -259,6 +1013,479 @@ attn_copy<<<in0_shape0 * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 """
 
 
+_ATTN_TAIL_WARP = r'''
+    const int lane = d & 31;
+    const int warp = d >> 5;
+    const int warps = (D + 31) / 32;
+    float qv = (float)@in0(r, h, d);
+    float acc = 0.0f;
+    float m = -1e30f;
+    float l = 0.0f;
+    long len = (long)@in5(r);
+    for (long p = 0; p < len; ++p) {
+        float kv;
+        float vv;
+        if (p == len - 1) {
+            kv = (float)@in1(r, kh, d);
+            vv = (float)@in2(r, kh, d);
+        } else {
+            int pb = (int)@in4(r, p / S);
+            int off = (int)(p % S);
+            kv = (float)@in3(pb, kh, off, d);
+            vv = (float)@in3(pb, kh, off, D + d);
+        }
+        // One dot-product step per key. The tree reduction this replaces ran
+        // log2(D) __syncthreads per key; a warp shuffle needs none, and the
+        // block-level combine reads the per-warp partials once.
+        float partial = qv * kv;
+        for (int off = 16; off > 0; off >>= 1) {
+            partial += __shfl_down_sync(0xffffffffu, partial, off);
+        }
+        if (lane == 0) {
+            red[warp] = partial;
+        }
+        __syncthreads();
+        float score = 0.0f;
+        for (int w = 0; w < warps; ++w) {
+            score += red[w];
+        }
+        score *= __SCALE__;
+        float nm = fmaxf(m, score);
+        float a = __expf(m - nm);
+        float wgt = __expf(score - nm);
+        acc = acc * a + wgt * vv;
+        l = l * a + wgt;
+        m = nm;
+        // The next iteration overwrites red[warp]; everyone has read it.
+        __syncthreads();
+    }
+    float denom = l > 0.0f ? l : 1.0f;
+    @out0(r, h, d) = (out0_type)(acc / denom);
+'''
+
+
+_ATTN_KEY_WARPS_SRC = r'''
+__global__ static void attn_key_warps(@ARGS_DEF) {
+    @PRECALC
+    const int D=128, H=__H__, KH=__KH__, S=__S__, W=__W__, NW=__NW__;
+    const int tid=threadIdx.x, lane=tid&31, warp=tid>>5;
+    const int bid=blockIdx.x;
+    const int r=bid/H, h=bid%H, kh=h/(H/KH);
+    for (int u=bid; u<in0_shape0; u+=gridDim.x) {
+        int slot=(int)@in6(u);
+        if (slot < 0) continue;
+        int b=slot/S, off=slot%S;
+        for (int hh=0; hh<KH; ++hh) {
+            for(int x=tid; x<W; x+=NW*32) {
+                @out1(b,hh,off,x)=(out1_type)(x<D ?
+                    (float)@in1(u,hh,x) : (float)@in2(u,hh,x-D));
+            }
+        }
+    }
+    float q[4], acc[4]={0.f,0.f,0.f,0.f};
+    #pragma unroll
+    for(int c=0;c<4;++c) q[c]=(float)@in0(r,h,lane+32*c);
+    float m=-1e30f, l=0.f;
+    int len=(int)@in5(r);
+    for(int p=warp; p<len; p+=NW) {
+        int pb=(int)@in4(r,p/S), off=p%S;
+        float vv[4], dot=0.f;
+        #pragma unroll
+        for(int c=0;c<4;++c) {
+            int d=lane+32*c;
+            float k=p==len-1 ? (float)@in1(r,kh,d) : (float)@in3(pb,kh,off,d);
+            vv[c]=p==len-1 ? (float)@in2(r,kh,d) : (float)@in3(pb,kh,off,D+d);
+            dot+=q[c]*k;
+        }
+        for(int o=16;o>0;o>>=1) dot+=__shfl_down_sync(0xffffffffu,dot,o);
+        float sc=__shfl_sync(0xffffffffu,dot,0)*__SCALE__;
+        float nm=fmaxf(m,sc), a=__expf(m-nm), w=__expf(sc-nm);
+        #pragma unroll
+        for(int c=0;c<4;++c) acc[c]=acc[c]*a+w*vv[c];
+        l=l*a+w; m=nm;
+    }
+    __shared__ float maxima[NW], sums[NW], partial[NW*128];
+    if(lane==0) {maxima[warp]=m; sums[warp]=l;}
+    #pragma unroll
+    for(int c=0;c<4;++c) partial[warp*128+lane+32*c]=acc[c];
+    __syncthreads();
+    if(tid<128) {
+        float mx=-1e30f;
+        #pragma unroll
+        for(int w=0;w<NW;++w) mx=fmaxf(mx,maxima[w]);
+        float den=0.f, num=0.f;
+        #pragma unroll
+        for(int w=0;w<NW;++w) {
+            float weight=__expf(maxima[w]-mx);
+            den+=sums[w]*weight;
+            num+=partial[w*128+tid]*weight;
+        }
+        @out0(r,h,tid)=(out0_type)(num/(den>0.f ? den : 1.f));
+    }
+}
+attn_key_warps<<<in0_shape0*__H__,__NW__*32>>>(@ARGS);
+'''
+
+
+_BF16_DECODE_TILED_SRC = r"""
+__global__ static void decode_bf16_tiled(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int Tile = 16;
+    constexpr int Segments = 16;
+    constexpr int Warps = 4;
+    const int request = blockIdx.x;
+    const int head = blockIdx.y;
+    const int segment = blockIdx.z;
+    const int d = threadIdx.x;
+    const int lane = d % 32;
+    const int warp = d / 32;
+    const int kv_head = head / (__H__ / __KH__);
+    const int length = (int)@in5(request);
+    const int tiles = (length + Segments * Tile - 1) / (Segments * Tile);
+    const int begin = segment * tiles * Tile;
+    const int end = min(begin + tiles * Tile, length);
+
+    const float q0 = (float)@in0(request, head, lane);
+    const float q1 = (float)@in0(request, head, lane + 32);
+    const float q2 = (float)@in0(request, head, lane + 64);
+    const float q3 = (float)@in0(request, head, lane + 96);
+    __shared__ float scores[Tile];
+    __shared__ float probabilities[Tile];
+    __shared__ float maximum, denominator, alpha;
+    if (d == 0) {
+        maximum = -1.0e30f;
+        denominator = 0.0f;
+    }
+    __syncthreads();
+    float accumulator = 0.0f;
+    for (int start = begin; start < end; start += Tile) {
+        const int count = min(Tile, end - start);
+        for (int i = warp; i < Tile; i += Warps) {
+            float score = -1.0e30f;
+            if (i < count) {
+                const int position = start + i;
+                const bool append = position == length - 1;
+                const int page = (int)@in4(request, position / __S__);
+                const int offset = position % __S__;
+                const float k0 = append ? (float)@in1(request, kv_head, lane)
+                                        : (float)@in3(page, kv_head, offset, lane);
+                const float k1 = append ? (float)@in1(request, kv_head, lane + 32)
+                                        : (float)@in3(page, kv_head, offset, lane + 32);
+                const float k2 = append ? (float)@in1(request, kv_head, lane + 64)
+                                        : (float)@in3(page, kv_head, offset, lane + 64);
+                const float k3 = append ? (float)@in1(request, kv_head, lane + 96)
+                                        : (float)@in3(page, kv_head, offset, lane + 96);
+                float dot = q0 * k0;
+                dot = fmaf(q1, k1, dot);
+                dot = fmaf(q2, k2, dot);
+                dot = fmaf(q3, k3, dot);
+                for (int shift = 16; shift > 0; shift >>= 1)
+                    dot += __shfl_down_sync(0xffffffffu, dot, shift);
+                score = dot * (float)__SCALE__;
+            }
+            if (lane == 0) scores[i] = score;
+        }
+        __syncthreads();
+        if (warp == 0) {
+            const float score = lane < Tile ? scores[lane] : -1.0e30f;
+            float tile_max = score;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                tile_max = fmaxf(tile_max, __shfl_down_sync(0xffffffffu, tile_max, shift));
+            const float updated_max = fmaxf(maximum, __shfl_sync(0xffffffffu, tile_max, 0));
+            const float weight = __expf(score - updated_max);
+            if (lane < Tile) probabilities[lane] = (float)in0_type(weight);
+            float sum = weight;
+            for (int shift = 16; shift > 0; shift >>= 1)
+                sum += __shfl_down_sync(0xffffffffu, sum, shift);
+            if (lane == 0) {
+                alpha = __expf(maximum - updated_max);
+                denominator = denominator * alpha + sum;
+                maximum = updated_max;
+            }
+        }
+        __syncthreads();
+        float tile_acc = 0.0f;
+        for (int i = 0; i < count; ++i) {
+            const int position = start + i;
+            const int page = (int)@in4(request, position / __S__);
+            const int offset = position % __S__;
+            const float value = (position == length - 1) ? (float)@in2(request, kv_head, d)
+                                                     : (float)@in3(page, kv_head, offset, D + d);
+            tile_acc = fmaf(probabilities[i], value, tile_acc);
+        }
+        accumulator = accumulator * alpha + tile_acc;
+        __syncthreads();
+    }
+    @out0(request, head, segment, d) = accumulator;
+    if (d == 0) {
+        @out0(request, head, segment, D) = maximum;
+        @out0(request, head, segment, D + 1) = denominator;
+    }
+    // Exactly one writer for each appended row, independent of the segment
+    // that reads the newest K/V from the explicit inputs.
+    if (segment == 0 && head % (__H__ / __KH__) == 0) {
+        const int slot = (int)@in6(request);
+        if (slot >= 0) {
+            @out1(slot / __S__, kv_head, slot % __S__, d) = @in1(request, kv_head, d);
+            @out1(slot / __S__, kv_head, slot % __S__, d + D) = @in2(request, kv_head, d);
+        }
+    }
+}
+decode_bf16_tiled<<<dim3(in0_shape0, __H__, 16), 128>>>(@ARGS);
+"""
+
+_MERGE_ATTN_SEGMENTS_SRC = r"""
+__global__ static void merge_segments(@ARGS_DEF) {
+    @PRECALC
+    const int r=blockIdx.x/in0_shape1, h=blockIdx.x%in0_shape1, d=threadIdx.x;
+    const int D=128;
+    __shared__ float scales[16];
+    __shared__ float denominator;
+    if(d==0) {
+        float mx=-1e30f, den=0.0f;
+        for(int s=0;s<in0_shape2;++s) mx=fmaxf(mx,@in0(r,h,s,D));
+        for(int s=0;s<in0_shape2;++s) {
+            scales[s]=__expf(@in0(r,h,s,D)-mx);
+            den+=scales[s]*@in0(r,h,s,D+1);
+        }
+        denominator=den>0.0f?den:1.0f;
+    }
+    __syncthreads();
+    float num=0.0f;
+    for(int s=0;s<in0_shape2;++s) num+=scales[s]*@in0(r,h,s,d);
+    @out0(r,h,d)=(out0_type)(num/denominator);
+}
+merge_segments<<<in0_shape0*in0_shape1,128>>>(@ARGS);
+"""
+
+
+
+_BF16_DECODE_GQA_HEADER = "#include <cuda_bf16.h>\n"
+
+_BF16_DECODE_GQA_VEC_BSHD_SRC = r"""
+__global__ static void decode_bf16_gqa_vec_bshd(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int G = __G__;
+    constexpr int S = __S__;
+    constexpr int Segments = __SEGS__;
+    // 128 threads = 8 half-warps of 16 threads. Each half-warp covers the full
+    // D=128 head via 16 coalesced uint4 (8 BF16) loads = 256 bytes (2 cache lines).
+    const int request = blockIdx.x;
+    const int kv_head = blockIdx.y;
+    const int segment = blockIdx.z;
+    const int tid = threadIdx.x;
+    const int hw = tid >> 4;
+    const int lane16 = tid & 15;
+    const int length = (int)@in5(request);
+
+    // Fuse the single-token KV cache append on segment 0, half-warp 0.
+    if (segment == 0 && hw == 0) {
+        const int slot = (int)@in6(request);
+        if (slot >= 0) {
+            const int blk = slot / S;
+            const int off = slot % S;
+            const uint4* k_src = reinterpret_cast<const uint4*>(&@in1(request, kv_head, 0));
+            const uint4* v_src = reinterpret_cast<const uint4*>(&@in2(request, kv_head, 0));
+            uint4* dst = reinterpret_cast<uint4*>(&@out1(blk, off, kv_head, 0));
+            dst[lane16] = k_src[lane16];
+            dst[lane16 + 16] = v_src[lane16];
+        }
+    }
+
+    const int active_segs = (length <= 128) ? 1 : ((length <= 512) ? min(4, Segments) : Segments);
+    if (segment >= active_segs) {
+        if (tid == 0) {
+            #pragma unroll
+            for (int g = 0; g < G; ++g) {
+                @out0(request, kv_head * G + g, segment, D) = -1.0e30f;
+                @out0(request, kv_head * G + g, segment, D + 1) = 0.0f;
+            }
+        }
+        return;
+    }
+
+    const int chunk = (length + active_segs - 1) / active_segs;
+    const int begin = segment * chunk;
+    const int end = min(begin + chunk, length);
+
+    float qv[G][8];
+    float acc[G][8];
+    float m[G];
+    float l[G];
+    #pragma unroll
+    for (int g = 0; g < G; ++g) {
+        const uint4 raw = reinterpret_cast<const uint4*>(&@in0(request, kv_head * G + g, 0))[lane16];
+        const __nv_bfloat162* p2 = reinterpret_cast<const __nv_bfloat162*>(&raw);
+        #pragma unroll
+        for (int j = 0; j < 4; ++j) {
+            const float2 f = __bfloat1622float2(p2[j]);
+            qv[g][2 * j] = f.x * (float)__SCALE__;
+            qv[g][2 * j + 1] = f.y * (float)__SCALE__;
+            acc[g][2 * j] = 0.0f;
+            acc[g][2 * j + 1] = 0.0f;
+        }
+        m[g] = -1.0e30f;
+        l[g] = 0.0f;
+    }
+
+    const uint4* k_new_ptr = reinterpret_cast<const uint4*>(&@in1(request, kv_head, 0));
+    const uint4* v_new_ptr = reinterpret_cast<const uint4*>(&@in2(request, kv_head, 0));
+
+    for (int pos = begin + hw; pos < end; pos += 8) {
+        uint4 k_raw, v_raw;
+        if (pos == length - 1) {
+            k_raw = k_new_ptr[lane16];
+            v_raw = v_new_ptr[lane16];
+        } else {
+            const int page = (int)@in4(request, pos / S);
+            const int off = pos % S;
+            const uint4* kv_ptr = reinterpret_cast<const uint4*>(&@in3(page, off, kv_head, 0));
+            k_raw = kv_ptr[lane16];
+            v_raw = kv_ptr[lane16 + 16];
+        }
+        const __nv_bfloat162* kp2 = reinterpret_cast<const __nv_bfloat162*>(&k_raw);
+        const __nv_bfloat162* vp2 = reinterpret_cast<const __nv_bfloat162*>(&v_raw);
+        float kf[8], vf[8];
+        #pragma unroll
+        for (int j = 0; j < 4; ++j) {
+            const float2 fk = __bfloat1622float2(kp2[j]);
+            kf[2 * j] = fk.x;
+            kf[2 * j + 1] = fk.y;
+            const float2 fv = __bfloat1622float2(vp2[j]);
+            vf[2 * j] = fv.x;
+            vf[2 * j + 1] = fv.y;
+        }
+        #pragma unroll
+        for (int g = 0; g < G; ++g) {
+            float dot = qv[g][0] * kf[0];
+            dot = fmaf(qv[g][1], kf[1], dot);
+            dot = fmaf(qv[g][2], kf[2], dot);
+            dot = fmaf(qv[g][3], kf[3], dot);
+            dot = fmaf(qv[g][4], kf[4], dot);
+            dot = fmaf(qv[g][5], kf[5], dot);
+            dot = fmaf(qv[g][6], kf[6], dot);
+            dot = fmaf(qv[g][7], kf[7], dot);
+            const unsigned mask16 = (hw & 1) ? 0xffff0000u : 0x0000ffffu;
+            dot += __shfl_xor_sync(mask16, dot, 8, 16);
+            dot += __shfl_xor_sync(mask16, dot, 4, 16);
+            dot += __shfl_xor_sync(mask16, dot, 2, 16);
+            dot += __shfl_xor_sync(mask16, dot, 1, 16);
+            const float nm = fmaxf(m[g], dot);
+            const float alpha = __expf(m[g] - nm);
+            const float weight = __expf(dot - nm);
+            l[g] = l[g] * alpha + weight;
+            m[g] = nm;
+            #pragma unroll
+            for (int k = 0; k < 8; ++k) {
+                acc[g][k] = fmaf(weight, vf[k], acc[g][k] * alpha);
+            }
+        }
+    }
+
+    // Merge the 8 half-warps one head at a time using 4 KB shared memory.
+    __shared__ float sh_m[8];
+    __shared__ float sh_l[8];
+    __shared__ float sh_acc[8][D];
+    #pragma unroll
+    for (int g = 0; g < G; ++g) {
+        if (lane16 == 0) {
+            sh_m[hw] = m[g];
+            sh_l[hw] = l[g];
+        }
+        #pragma unroll
+        for (int k = 0; k < 8; ++k) {
+            sh_acc[hw][lane16 * 8 + k] = acc[g][k];
+        }
+        __syncthreads();
+        float mx = -1.0e30f;
+        #pragma unroll
+        for (int w = 0; w < 8; ++w) mx = fmaxf(mx, sh_m[w]);
+        float den = 0.0f;
+        float num = 0.0f;
+        #pragma unroll
+        for (int w = 0; w < 8; ++w) {
+            const float sc = (sh_l[w] > 0.0f) ? __expf(sh_m[w] - mx) : 0.0f;
+            den += sh_l[w] * sc;
+            num = fmaf(sc, sh_acc[w][tid], num);
+        }
+        const int head = kv_head * G + g;
+        @out0(request, head, segment, tid) = num;
+        if (tid == 0) {
+            @out0(request, head, segment, D) = mx;
+            @out0(request, head, segment, D + 1) = den;
+        }
+        __syncthreads();
+    }
+}
+decode_bf16_gqa_vec_bshd<<<dim3(in0_shape0, __KH__, __SEGS__), 128>>>(@ARGS);
+"""
+
+
+_BF16_DECODE_GQA_VEC_BHSD_SRC = _BF16_DECODE_GQA_VEC_BSHD_SRC.replace(
+    "decode_bf16_gqa_vec_bshd", "decode_bf16_gqa_vec_bhsd"
+).replace(
+    "@out1(blk, off, kv_head, 0)", "@out1(blk, kv_head, off, 0)"
+).replace(
+    "@in3(page, off, kv_head, 0)", "@in3(page, kv_head, off, 0)"
+)
+
+_BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC = _BF16_DECODE_GQA_VEC_BSHD_SRC.replace(
+    "decode_bf16_gqa_vec_bshd", "decode_bf16_gqa_vec_bshd_view"
+).replace(
+    "uint4* dst = reinterpret_cast<uint4*>(&@out1(blk, off, kv_head, 0));",
+    "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kv_head, 0)));",
+)
+
+_BF16_DECODE_GQA_VEC_BHSD_VIEW_SRC = _BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC.replace(
+    "decode_bf16_gqa_vec_bshd_view", "decode_bf16_gqa_vec_bhsd_view"
+).replace(
+    "@in3(blk, off, kv_head, 0)", "@in3(blk, kv_head, off, 0)"
+).replace(
+    "@in3(page, off, kv_head, 0)", "@in3(page, kv_head, off, 0)"
+)
+
+
+_MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC = r"""
+__global__ static void merge_segments_adaptive(@ARGS_DEF) {
+    @PRECALC
+    const int r = blockIdx.x / in0_shape1;
+    const int h = blockIdx.x % in0_shape1;
+    const int d = threadIdx.x;
+    constexpr int D = 128;
+    const int length = (int)@in1(r);
+    const int max_segs = in0_shape2;
+    const int active_segs = (length <= 128) ? 1 : ((length <= 512) ? min(4, max_segs) : max_segs);
+    if (active_segs == 1) {
+        const float den = @in0(r, h, 0, D + 1);
+        @out0(r, h, d) = (out0_type)(@in0(r, h, 0, d) / (den > 0.0f ? den : 1.0f));
+        return;
+    }
+    __shared__ float scales[16];
+    __shared__ float denominator;
+    if (d == 0) {
+        float mx = -1.0e30f;
+        float den = 0.0f;
+        for (int s = 0; s < active_segs; ++s) mx = fmaxf(mx, @in0(r, h, s, D));
+        for (int s = 0; s < active_segs; ++s) {
+            const float l_s = @in0(r, h, s, D + 1);
+            scales[s] = (l_s > 0.0f) ? __expf(@in0(r, h, s, D) - mx) : 0.0f;
+            den += scales[s] * l_s;
+        }
+        denominator = den > 0.0f ? den : 1.0f;
+    }
+    __syncthreads();
+    float num = 0.0f;
+    for (int s = 0; s < active_segs; ++s) {
+        num = fmaf(scales[s], @in0(r, h, s, d), num);
+    }
+    @out0(r, h, d) = (out0_type)(num / denominator);
+}
+merge_segments_adaptive<<<in0_shape0 * in0_shape1, 128>>>(@ARGS);
+"""
+
+
 _ATTN_UPDATE_SRC = """
 __global__ static void attn_update(@ARGS_DEF) {
     @PRECALC
@@ -277,6 +1504,7 @@ __global__ static void attn_update(@ARGS_DEF) {
     // Write the step's slot rows into the cache, which is an output here.
     for (int u = bid; u < R; u += gridDim.x) {
         int slot = (int)@in6(u);
+        if (slot < 0) continue;
         int b = slot / S;
         int o = slot % S;
         for (int hh = 0; hh < KH; ++hh) {
@@ -297,7 +1525,7 @@ attn_update<<<in0_shape0 * __H__, __D__, __D__ * sizeof(float)>>>(@ARGS);
 
 
 def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
-                         slot_mapping, scale):
+                         slot_mapping, scale, is_bshd=False):
     """Attention plus the step's cache rows, writing the cache in place.
 
     ``jt.code__`` takes the cache as an explicit output, so Jittor tracks the
@@ -311,25 +1539,116 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         return None
 
     requests, heads, head_dim = (int(s) for s in query.shape)
-    blocks, kv_heads, block_size, width = (int(s) for s in cache.shape)
+    if is_bshd:
+        blocks, block_size, kv_heads, width = (int(s) for s in cache.shape)
+    else:
+        blocks, kv_heads, block_size, width = (int(s) for s in cache.shape)
     if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
         return None
     if requests * heads * head_dim > 1 << 20:
         return None
     if requests != int(key.shape[0]) or requests != int(value.shape[0]):
         return None
-    source = (_ATTN_UPDATE_SRC
+    tail = _ATTN_TAIL
+    if (head_dim % 32 == 0
+            and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"):
+        tail = _ATTN_TAIL_WARP
+    key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
+    if key_warps not in (0, 4, 8, 16):
+        raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
+    dtype = str(query.dtype).split('.')[-1]
+    group = heads // kv_heads
+    cache_off = _tensor_storage_offset(cache)
+    gqa_vec = (os.environ.get("JITTOR_VLLM_GQA_DECODE_VEC", "1") != "0"
+               and requests > 0 and head_dim == 128 and dtype == "bfloat16"
+               and str(key.dtype).split(".")[-1] == "bfloat16"
+               and str(value.dtype).split(".")[-1] == "bfloat16"
+               and str(cache.dtype).split(".")[-1] == "bfloat16"
+               and _tensor_is_contiguous(cache)
+               and cache_off is not None and (cache_off & 7) == 0
+               and width == 2 * head_dim and 1 <= group <= 8)
+    if gqa_vec:
+        q_off = _tensor_storage_offset(query)
+        if not _tensor_is_contiguous(query) or q_off is None or (q_off & 7) != 0:
+            query = query.clone()
+        k_off = _tensor_storage_offset(key)
+        if not _tensor_is_contiguous(key) or k_off is None or (k_off & 7) != 0:
+            key = key.clone()
+        v_off = _tensor_storage_offset(value)
+        if not _tensor_is_contiguous(value) or v_off is None or (v_off & 7) != 0:
+            value = value.clone()
+        segs = int(os.environ.get("JITTOR_VLLM_DECODE_SEGMENTS", "8"))
+        if segs < 1 or segs > 16:
+            segs = 8
+        is_view = getattr(cache, "_base", None) is not None
+        if is_view and jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return None
+        if is_view:
+            template = (_BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC if is_bshd
+                        else _BF16_DECODE_GQA_VEC_BHSD_VIEW_SRC)
+        else:
+            template = (_BF16_DECODE_GQA_VEC_BSHD_SRC if is_bshd
+                        else _BF16_DECODE_GQA_VEC_BHSD_SRC)
+        source = (template
+                  .replace("__G__", str(group))
+                  .replace("__KH__", str(kv_heads))
+                  .replace("__S__", str(block_size))
+                  .replace("__SEGS__", str(segs))
+                  .replace("__SCALE__", repr(float(scale))))
+        if jt.flags.keep_graph != 2:
+            if is_view:
+                # Flush any prior lazy readers of the pool/view onto the stream
+                # before the fused in-place KV write runs.
+                jt.sync_all(False)
+            elif not cache.is_finished:
+                cache.sync()
+        inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
+        if is_view:
+            partial = jt.code((requests, heads, segs, head_dim + 2), jt.float32,
+                              inputs, cuda_header=_BF16_DECODE_GQA_HEADER,
+                              cuda_src=source)
+            if jt.flags.keep_graph != 2:
+                # Non-blocking submit guarantees subsequent lazy readers of
+                # the pool/view observe the in-place KV write in stream order.
+                jt.sync([partial], False, False)
+        else:
+            partial = jt.empty((requests, heads, segs, head_dim + 2), dtype=jt.float32)
+            jt.code(inputs, [partial, cache], cuda_header=_BF16_DECODE_GQA_HEADER,
+                    cuda_src=source)
+        return jt.code((requests, heads, head_dim), query.dtype,
+                       [partial, seq_lens],
+                       cuda_src=_MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC)
+    if is_bshd or getattr(cache, "_base", None) is not None:
+        # Legacy non-vectorized kernels assume standalone BHSD buffers; bound-output
+        # writes on sliced 5D KV pool views would invoke write_through_view.
+        return None
+    parallel_keys = head_dim == 128 and dtype in ("float32", "bfloat16") and key_warps != 0
+    inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
+    if parallel_keys and dtype == "bfloat16" and width == 2 * head_dim:
+        # The pinned vLLM small-batch decode uses 16-key tiles and up to 16
+        # independently normalized segments. The live sequence length, rather
+        # than a host value baked into capture, assigns tiles to each segment.
+        source = (_BF16_DECODE_TILED_SRC
+                  .replace("__H__", str(heads))
+                  .replace("__KH__", str(kv_heads))
+                  .replace("__S__", str(block_size))
+                  .replace("__SCALE__", repr(float(scale))))
+        partial = jt.empty((requests, heads, 16, head_dim + 2), dtype=jt.float32)
+        jt.code(inputs, [partial, cache], cuda_src=source)
+        return jt.code((requests, heads, head_dim), query.dtype, [partial],
+                       cuda_src=_MERGE_ATTN_SEGMENTS_SRC)
+    source = ((_ATTN_KEY_WARPS_SRC if parallel_keys else _ATTN_UPDATE_SRC)
+              .replace("__NW__", str(key_warps))
               .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__W__", str(width))
-              .replace("__TAIL__", _ATTN_TAIL)
+              .replace("__TAIL__", tail)
               .replace("__SCALE__", repr(float(scale))))
     attended = jt.empty((requests, heads, head_dim),
                         dtype=_out_dtype(query.dtype))
-    jt.code([query, key, value, cache, block_table, seq_lens, slot_mapping],
-            [attended, cache], cuda_src=source)
+    jt.code(inputs, [attended, cache], cuda_src=source)
     return attended
 
 
@@ -548,10 +1867,25 @@ def _mirror_ready(kv_cache):
             entry[1]._copy_into(entry[0])
         else:
             entry[1] = entry[0] + 0
+            # Only a replaced mirror needs the first-write initialization
+            # again. A refresh in place preserves the buffer already recorded
+            # by explicitly captured decode steps.
+            entry[3] = False
         entry[2] = False
-        entry[3] = False
     _LAST_MIRROR[0] = (entry[1], entry)
     return entry[1]
+
+
+def _flush_mirror_to_raw(raw_kv_cache):
+    """Copy authoritative mirror writes back to ``raw_kv_cache`` before a raw write."""
+    entry = _MIRRORS.get(id(raw_kv_cache))
+    if (entry is not None and entry[0] is raw_kv_cache and not entry[2]
+            and isinstance(entry[1], jt.Var)
+            and hasattr(raw_kv_cache, "copy_")):
+        raw_kv_cache.copy_(entry[1])
+        if jt.flags.keep_graph != 2:
+            jt.sync([raw_kv_cache])
+        entry[2] = True
 
 
 def _mirror_entry_of(mirror):
@@ -612,26 +1946,96 @@ def patch_triton_attention_impl(module):
 
     def forward(self, layer, query, key, value, kv_cache, attn_metadata,
                 output, output_scale=None, output_block_scale=None):
-        if attn_metadata is not None and output_block_scale is None:
-            if _MIRROR and _is_decode_step():
+        raw_kv_cache = kv_cache
+        eligible = (
+            attn_metadata is not None
+            and _plain_causal_decoder_eligible(
+                self, attn_metadata, output_scale, output_block_scale)
+        )
+        mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+        if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+            mirror_entry = None
+        mirror_var = mirror_entry[1] if mirror_entry is not None else None
+
+        pending = _PENDING[0]
+        deferred = None
+        direct_phys = None
+        direct_bshd = False
+        copied_mirror_update = False
+        if (pending is not None and len(pending) == 6
+                and pending[0] is raw_kv_cache):
+            _PENDING[0] = None
+            deferred = pending[1:4]
+            direct_phys = pending[4]
+            direct_bshd = pending[5]
+        elif pending is not None:
+            if _MIRROR and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
-            pending = _PENDING[0]
-            deferred = None
-            if pending is not None and pending[0] is kv_cache:
+                mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+                if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+                    mirror_entry = None
+                mirror_var = mirror_entry[1] if mirror_entry is not None else None
+            if (pending[0] is kv_cache or pending[0] is raw_kv_cache
+                    or (mirror_var is not None and pending[0] is mirror_var)):
                 _PENDING[0] = None
                 if len(pending) == 5:
-                    # The update phase deferred its write: the fused
-                    # attention kernel returns the updated cache.
-                    deferred, kv_cache = pending[1:4], pending[4]
+                    deferred = pending[1:4]
+                    if eligible:
+                        kv_cache = pending[4]
                 else:
-                    kv_cache = pending[1]
-                    _entry = _mirror_entry_of(pending[0])
-                    if _entry is not None:
-                        _entry[1] = kv_cache
+                    copied_mirror_update = True
+                    if mirror_entry is not None:
+                        mirror_entry[1] = pending[1]
+                        mirror_var = pending[1]
+                    if eligible:
+                        kv_cache = pending[1]
+        elif _MIRROR and _is_decode_step() and eligible:
+            kv_cache = _mirror_ready(kv_cache)
+            mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+            if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+                mirror_entry = None
+            mirror_var = mirror_entry[1] if mirror_entry is not None else None
+
+        def _sync_mirror_to_raw():
+            if mirror_entry is not None and (not mirror_entry[2] or copied_mirror_update):
+                raw_kv_cache.copy_(mirror_entry[1])
+                jt.sync([raw_kv_cache])
+                mirror_entry[2] = True
+
+        def _flush_deferred(to_raw=False):
+            nonlocal deferred
+            if deferred is None:
+                return
+            d_key, d_val, d_slot = deferred
+            deferred = None
+            if direct_phys is not None:
+                if _scatter_kv_direct(
+                        d_key, d_val, direct_phys, d_slot, direct_bshd,
+                        int(raw_kv_cache.shape[2]), int(raw_kv_cache.shape[1])):
+                    return
+                original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
+                return
+            if to_raw or not eligible:
+                _sync_mirror_to_raw()
+                original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
+                if mirror_entry is not None:
+                    mirror_entry[2] = True
+                return
+            original_update(self, layer, d_key, d_val, kv_cache, d_slot)
+
+        if eligible:
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
                 attended = None
-                if deferred is not None:
+                if deferred is not None and direct_phys is not None:
+                    attended = _attn_update_inplace(
+                        query[:tokens], deferred[0], deferred[1],
+                        direct_phys, attn_metadata.block_table,
+                        attn_metadata.seq_lens, deferred[2], self.scale,
+                        is_bshd=direct_bshd)
+                    if attended is None:
+                        _flush_deferred()
+                elif deferred is not None:
                     _entry = _mirror_entry_of(kv_cache)
                     if _entry is not None and len(_entry) > 3 and _entry[3]:
                         attended = _attn_update_inplace(
@@ -654,6 +2058,12 @@ def patch_triton_attention_impl(module):
                     else:
                         _scatter_kv(deferred[0], deferred[1], kv_cache,
                                     deferred[2])
+                if attended is None and direct_phys is not None and direct_bshd:
+                    # Non-contiguous BSHD cache without fused vec kernel: let upstream
+                    # unified_attention handle it directly without a full BHSD copy.
+                    return original(self, layer, query, key, value,
+                                    raw_kv_cache, attn_metadata, output,
+                                    output_scale, output_block_scale)
                 if attended is None:
                     attended = _decode_attention_fused(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -684,7 +2094,52 @@ def patch_triton_attention_impl(module):
                 else:
                     output[:tokens] = reshaped
                 return output
-        return original(self, layer, query, key, value, kv_cache,
+            _flush_deferred()
+            attended = _prefill_cudnn_sdpa(
+                query, key, value, attn_metadata, self.scale)
+            if attended is not None:
+                tokens = int(attn_metadata.num_actual_tokens)
+                if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
+                        and tuple(attended.shape) == tuple(output.shape)):
+                    output.swap(attended)
+                    return output
+                if tuple(attended.shape) == tuple(output.shape):
+                    reshaped = attended
+                else:
+                    reshaped = attended.reshape(
+                        (tokens,) + tuple(output.shape[1:]))
+                if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                        and int(output.shape[0]) == tokens):
+                    output.assign(reshaped)
+                else:
+                    output[:tokens] = reshaped
+                return output
+            if _prefill_shapes(attn_metadata, query, kv_cache):
+                tokens = int(attn_metadata.num_actual_tokens)
+                attended = _prefill_attention(
+                    query[:tokens], kv_cache, attn_metadata.block_table,
+                    attn_metadata.seq_lens, attn_metadata.query_start_loc,
+                    self.scale)
+                if attended is not None:
+                    if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
+                            and tuple(attended.shape) == tuple(output.shape)):
+                        output.swap(attended)
+                        return output
+                    if tuple(attended.shape) == tuple(output.shape):
+                        reshaped = attended
+                    else:
+                        reshaped = attended.reshape(
+                            (tokens,) + tuple(output.shape[1:]))
+                    if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                            and int(output.shape[0]) == tokens):
+                        output.assign(reshaped)
+                    else:
+                        output[:tokens] = reshaped
+                    return output
+        _sync_mirror_to_raw()
+        _flush_deferred(to_raw=True)
+        return original(self, layer, query, key, value,
+                        raw_kv_cache,
                         attn_metadata, output, output_scale,
                         output_block_scale)
 
@@ -697,12 +2152,29 @@ def patch_triton_attention_impl(module):
         """
         plain = (
             getattr(self, "attn_type", None) is not None
+            and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
             and kv_cache.ndim == 4
             and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1])
-            and not getattr(self, "_is_per_token_head_quant", False)
         )
         if plain:
+            phys_info = _kv_cache_physical(kv_cache)
+            if phys_info is not None:
+                phys_cache, is_bshd = phys_info
+                if _is_decode_step():
+                    dtype_name = str(key.dtype).split(".")[-1]
+                    if (os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1") != "0"
+                            and (not is_bshd
+                                 or (dtype_name == "bfloat16"
+                                     and int(key.shape[-1]) == 128
+                                     and os.environ.get("JITTOR_VLLM_GQA_DECODE_VEC", "1") != "0"))):
+                        _PENDING[0] = [kv_cache, key, value, slot_mapping,
+                                       phys_cache, is_bshd]
+                        return
+                elif _scatter_kv_direct(
+                        key, value, phys_cache, slot_mapping, is_bshd,
+                        int(kv_cache.shape[2]), int(kv_cache.shape[1])):
+                    return
             if _MIRROR:
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
@@ -722,11 +2194,20 @@ def patch_triton_attention_impl(module):
                         _PENDING[0] = [kv_cache, copied]
                         return
                 else:
+                    _flush_mirror_to_raw(kv_cache)
                     entry = _MIRRORS.get(id(kv_cache))
                     if entry is not None and entry[0] is kv_cache:
                         entry[2] = True
-            _scatter_kv(key, value, kv_cache, slot_mapping)
+            if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+                if jt.flags.keep_graph == 2:
+                    return original_update(self, layer, key, value, kv_cache,
+                                           slot_mapping)
+                _scatter_kv(key, value, kv_cache, slot_mapping)
             return
+        _flush_mirror_to_raw(kv_cache)
+        entry = _MIRRORS.get(id(kv_cache))
+        if entry is not None and entry[0] is kv_cache:
+            entry[2] = True
         return original_update(self, layer, key, value, kv_cache,
                                slot_mapping)
 
@@ -820,7 +2301,9 @@ def _decode_metadata_now():
     if forward_context is None:
         return None
     try:
-        metadata = forward_context.get_forward_context().attn_metadata
+        ctx = forward_context.get_forward_context()
+        metadata = ctx.attn_metadata
+        no_compile_layers = getattr(ctx, "no_compile_layers", None)
     except Exception:
         return None
     if isinstance(metadata, dict):
@@ -832,8 +2315,13 @@ def _decode_metadata_now():
     if not groups:
         return None
     for group in groups:
-        for m in group.values():
+        for name, m in group.items():
             if getattr(m, "max_query_len", None) != 1:
+                return None
+            layer = (no_compile_layers.get(name)
+                     if isinstance(no_compile_layers, dict) else None)
+            impl = getattr(layer, "impl", None)
+            if not _plain_causal_decoder_eligible(impl, m):
                 return None
     return metadata
 
@@ -841,7 +2329,7 @@ def _decode_metadata_now():
 class _ReplayModel:
     """Call the decoder through one explicit replay per decode step."""
 
-    def __init__(self, model):
+    def __init__(self, model, *, prefill_scope=False):
         object.__setattr__(self, "_model", model)
         object.__setattr__(self, "_replay", None)
         object.__setattr__(self, "_template", None)
@@ -850,22 +2338,22 @@ class _ReplayModel:
         object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
         object.__setattr__(self, "_templates", {})
+        object.__setattr__(self, "_prefill_scope", prefill_scope)
+        object.__setattr__(self, "_prefill_new_requests", False)
+        object.__setattr__(self, "_prefill_steps", {})
+        object.__setattr__(self, "_prefill_templates", {})
+        object.__setattr__(self, "_prefill_cache_owners", {})
 
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
 
     def _capture(self, metadata):
         object.__setattr__(self, "_template", metadata)
-        try:
-            replay = jt.graph_replay(self._step, allow_state=True)
-        except TypeError:
-            # A core without the explicit state opt-in: the capture is taken
-            # at a step boundary the caller chose, which is what that opt-in
-            # asserts.
-            replay = jt.graph_replay(self._step)
-        if os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") == "1":
-            replay._record_cuda_graph = lambda cap: False
-        return replay
+        # KV mirrors are mutable state. The public step API records their
+        # writes and preserves readers when those buffers are refreshed.
+        return jt.capture_step(
+            self._step,
+            record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
 
     def _drop(self):
         replay = object.__getattribute__(self, "_replay")
@@ -876,11 +2364,12 @@ class _ReplayModel:
         object.__getattribute__(self, "_replays").clear()
         object.__getattribute__(self, "_templates").clear()
         if replay is not None:
-            # The capture's pending nodes run once while it is released; do
-            # that before the mirrors are refreshed.
             replay.invalidate()
 
     def __call__(self, *args, **kwargs):
+        prefill = self._prefill_call(args, kwargs)
+        if prefill is not None:
+            return prefill
         if (not args and os.environ.get("JITTOR_VLLM_DECODE_REPLAY") == "1"
                 and kwargs.get("input_ids") is not None
                 and kwargs.get("inputs_embeds") is None):
@@ -971,6 +2460,91 @@ class _ReplayModel:
                     return result
         return object.__getattribute__(self, "_model")(*args, **kwargs)
 
+    def _prefill_call(self, args, kwargs):
+        if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") != "1"
+                or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION") != "1"
+                or not object.__getattribute__(self, "_prefill_scope")
+                or not object.__getattribute__(self, "_prefill_new_requests")
+                or kwargs.get("input_ids") is None or kwargs.get("positions") is None
+                or kwargs.get("inputs_embeds") is not None
+                or kwargs.get("intermediate_tensors") is not None
+                or any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors"}
+                       and value is not None for name, value in kwargs.items())):
+            return None
+        from vllm.forward_context import get_forward_context
+        context = get_forward_context()
+        metadata = context.attn_metadata
+        if not isinstance(metadata, dict) or not metadata:
+            return None
+        ids, positions = kwargs["input_ids"], kwargs["positions"]
+        tokens = int(ids.numel())
+        use_cudnn_prefill = (
+            os.environ.get("JITTOR_VLLM_CUDNN_PREFILL_ATTENTION", "1") != "0"
+            and os.environ.get("VLLM_BATCH_INVARIANT") != "1"
+        )
+        max_replay_q = (
+            int(os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_MAX_QUERY", "2048"))
+            if use_cudnn_prefill else _MAX_NATIVE_PREFILL_QUERY
+        )
+        caches = []
+        for name, meta in metadata.items():
+            if (not 1 < int(getattr(meta, "max_query_len", 0)) <= max_replay_q
+                    or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
+                    or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
+                return None
+            layer = context.no_compile_layers.get(name)
+            impl = getattr(layer, "impl", None)
+            if not _plain_causal_decoder_eligible(impl, meta):
+                return None
+            cache = getattr(layer, "kv_cache", None)
+            if (not isinstance(cache, jt.Var) or cache.ndim != 4
+                    or str(cache.dtype) not in _PREFILL_REPLAY_DTYPES
+                    or cache.device.type != "cuda"):
+                return None
+            caches.append(cache)
+        values = _metadata_tensors(metadata)
+        if len(values) != 4:
+            return None
+        key = (tokens, int(values[0].numel()),
+               tuple((int(meta.max_query_len), int(meta.max_seq_len))
+                     for meta in metadata.values()),
+               tuple(id(cache) for cache in caches))
+        steps = object.__getattribute__(self, "_prefill_steps")
+        templates = object.__getattribute__(self, "_prefill_templates")
+        owners = object.__getattribute__(self, "_prefill_cache_owners")
+        if key not in steps:
+            if len(steps) >= 8:
+                oldest = next(iter(steps))
+                steps.pop(oldest).invalidate()
+                templates.pop(oldest)
+                owners.pop(oldest)
+            templates[key] = metadata
+            steps[key] = jt.capture_step(
+                self._step,
+                record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
+            owners[key] = tuple(caches)
+        previous = object.__getattribute__(self, "_template")
+        object.__setattr__(self, "_template", templates[key])
+        global _PURE_NEW_PREFILL_STEP
+        prev_pure = _PURE_NEW_PREFILL_STEP
+        _PURE_NEW_PREFILL_STEP = True
+        for cache in caches:
+            _flush_mirror_to_raw(cache)
+        try:
+            result = steps[key](ids, positions, *values)
+        finally:
+            _PURE_NEW_PREFILL_STEP = prev_pure
+            object.__setattr__(self, "_template", previous)
+        if isinstance(result, tuple):
+            result = result[0]
+        # Python KV-update hooks do not run on a replay. Refresh the mirrors
+        # owned by these layers before decode consumes the new prompt.
+        for cache in caches:
+            entry = _MIRRORS.get(id(cache))
+            if entry is not None and entry[0] is cache:
+                entry[2] = True
+        return result
+
     def _step(self, input_ids, positions, seq_lens, block_table,
               slot_mapping, query_start_loc):
         import sys as _sys
@@ -996,12 +2570,18 @@ class _ReplayModel:
         elif isinstance(original_slots, list):
             context.slot_mapping = [{k: slot_mapping for k in g}
                                     for g in original_slots]
+        global _CAPTURED_SIDE_EFFECTS
+        prev_effects = _CAPTURED_SIDE_EFFECTS
+        effects = []
+        _CAPTURED_SIDE_EFFECTS = effects
         with jt.flag_scope(auto_graph_replay=0):
             try:
-                return object.__getattribute__(self, "_model")(
+                out = object.__getattribute__(self, "_model")(
                     input_ids=input_ids, positions=positions,
                     intermediate_tensors=None)
+                return (out, *effects) if effects else out
             finally:
+                _CAPTURED_SIDE_EFFECTS = prev_effects
                 context.attn_metadata = original_meta
                 if original_slots is not None:
                     context.slot_mapping = original_slots
@@ -1024,7 +2604,30 @@ def _install_decode_replay():
     def execute_model(self, *a, **k):
         model = getattr(self, "model", None)
         if model is not None and not isinstance(model, _ReplayModel):
-            object.__setattr__(self, "model", _ReplayModel(model))
+            prefill_scope = False
+            if os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") == "1":
+                config = self.vllm_config
+                parallel = config.parallel_config
+                prefill_scope = (
+                    not config.cache_config.enable_prefix_caching
+                    and not config.scheduler_config.enable_chunked_prefill
+                    and parallel.tensor_parallel_size == 1
+                    and parallel.pipeline_parallel_size == 1
+                    and parallel.data_parallel_size == 1
+                    and not getattr(parallel, "enable_dbo", False)
+                    and config.speculative_config is None and config.lora_config is None
+                    and not config.model_config.is_encoder_decoder
+                    and config.model_config.quantization is None
+                    and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
+                )
+            object.__setattr__(self, "model", _ReplayModel(model, prefill_scope=prefill_scope))
+        wrapped = getattr(self, "model", None)
+        if isinstance(wrapped, _ReplayModel):
+            scheduled = a[0] if a else k.get("scheduler_output")
+            new = getattr(scheduled, "scheduled_new_reqs", ())
+            pure_new = bool(new) and {request.req_id for request in new} == set(
+                scheduled.num_scheduled_tokens)
+            object.__setattr__(wrapped, "_prefill_new_requests", pure_new)
         return original_execute(self, *a, **k)
 
     _set(runner, "execute_model", execute_model)

@@ -1,6 +1,7 @@
 """The shim's AsyncOutput: one inline copy, or none until get_output."""
 
 import os
+import sys
 import unittest
 from types import SimpleNamespace
 from unittest.mock import patch
@@ -59,6 +60,103 @@ class AsyncOutputTests(unittest.TestCase):
                                       ('copy', 'count')])
             self.assertEqual(out.sampled_token_ids, 'ids')
         hook.rollback()
+
+    def test_async_copies_start_in_constructor_and_own_callback_bytes(self):
+        import numpy as np
+
+        module, events, sampler_output = self._module()
+        pending = []
+        polls = []
+        arrays = (np.array([[31], [47]], dtype=np.int64),
+                  np.array([1, 1], dtype=np.int32))
+        def fetch(*values):
+            pending.append(values)
+        def sync_all(device_sync):
+            self.assertFalse(device_sync)
+            polls.append(False)
+            if len(polls) == 2:
+                pending[0][-1](*arrays)
+        native = SimpleNamespace(fetch=fetch, sync_all=sync_all)
+        with patch.dict(os.environ, {'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '1'}), \
+                patch.dict(sys.modules, {'jittor': native}), \
+                patch('jittor_vllm.buffers._native_cuda_active', return_value=True):
+            with tx.runtime_hook('async-out-queued-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(async_output.patch(module))
+                out = self._make(module, sampler_output)
+                self.assertEqual(len(pending), 1)
+                self.assertIs(pending[0][0], sampler_output.sampled_token_ids)
+                self.assertEqual(pending[0][1], 'count')
+                self.assertFalse(out.copy_event.query())
+                self.assertEqual(events, [])
+                out.copy_event.synchronize()
+                self.assertTrue(out.copy_event.query())
+                arrays[0][:] = -5
+                arrays[1][:] = 0
+                self.assertEqual(out.sampled_token_ids.tolist(), [[31], [47]])
+                self.assertEqual(out.num_sampled_tokens_np.tolist(), [1, 1])
+                self.assertEqual(polls, [False, False])
+            hook.rollback()
+
+    def test_async_fetch_keeps_extended_output_fields_on_existing_path(self):
+        for field in ('logprobs_tensors', 'num_nans', 'sampling_mask_tensors'):
+            module, events, sampler_output = self._module()
+            setattr(sampler_output, field, object())
+            with patch.dict(os.environ, {'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '1'}):
+                with tx.runtime_hook('async-out-fields-' + uuid.uuid4().hex) as hook:
+                    self.assertTrue(async_output.patch(module))
+                    out = self._make(module, sampler_output)
+                    self.assertIsNotNone(out._pending)
+                    self.assertEqual(events, [])
+                hook.rollback()
+
+    def test_async_fetch_error_is_propagated_without_synchronous_retry(self):
+        import numpy as np
+
+        pending = []
+        native = SimpleNamespace(fetch=lambda *args: pending.append(args),
+                                 sync_all=lambda wait: pending[0][-1](object()))
+        with patch.dict(sys.modules, {'jittor': native}):
+            copies = async_output._QueuedHostCopies(object())
+            cause = MemoryError('snapshot allocation failed')
+            with patch.object(np, 'array', side_effect=cause):
+                with self.assertRaisesRegex(RuntimeError, 'fetch failed') as caught:
+                    copies.synchronize()
+            self.assertIs(caught.exception.__cause__, cause)
+            self.assertEqual(len(pending), 1)
+
+    def test_async_fetch_timeout_is_bounded(self):
+        native = SimpleNamespace(fetch=lambda *args: None, sync_all=lambda wait: None)
+        with patch.dict(sys.modules, {'jittor': native}):
+            copies = async_output._QueuedHostCopies(object(), timeout=0.0)
+            with self.assertRaisesRegex(TimeoutError, 'did not finish'):
+                copies.synchronize()
+
+    def test_async_fetch_preserves_prompt_logprobs_experts_and_fault_checks(self):
+        for option in ('prompt_logprobs', 'routed_experts', 'check_ep_fault'):
+            module, events, sampler_output = self._module()
+            output = SimpleNamespace(prompt_logprobs_dict={})
+            kwargs = {}
+            if option == 'prompt_logprobs':
+                output.prompt_logprobs_dict['request'] = object()
+            else:
+                kwargs[option] = True if option == 'check_ep_fault' else object()
+            with patch.dict(os.environ, {'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '1'}):
+                with tx.runtime_hook('async-out-extended-' + uuid.uuid4().hex) as hook:
+                    self.assertTrue(async_output.patch(module))
+                    out = module.AsyncOutput(output, sampler_output, 'count', None, None, **kwargs)
+                    self.assertIsNotNone(out._pending)
+                    self.assertEqual(events, [])
+                hook.rollback()
+
+    def test_unknown_constructor_is_not_replaced(self):
+        class ChangedOutput:
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream,
+                         check_ep_fault=False, routed_experts=None, future_field=None):
+                pass
+        original = ChangedOutput.__init__
+        self.assertFalse(async_output.patch(SimpleNamespace(AsyncOutput=ChangedOutput)))
+        self.assertIs(ChangedOutput.__init__, original)
 
 
 if __name__ == '__main__':
