@@ -325,6 +325,25 @@ _SCATTER_KV_VEC_BHSD_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
     "@out0(blk, off, kh, 0)", "@out0(blk, kh, off, 0)"
 )
 
+# For sliced views of a multi-layer KV pool (e.g. pool[L].transpose(1, 2)),
+# Jittor's bound-output `jt.code(..., [view])` invokes `write_through_view`,
+# which materializes a full-pool scatter index (8+ GiB on 36-layer models).
+# Write directly into the contiguous view storage via `in3` and order writes
+# via non-blocking stream submit (`jt.sync([token], False, False)`) in eager
+# mode or explicit `_CAPTURED_SIDE_EFFECTS` during prefill graph capture.
+_SCATTER_KV_VEC_BSHD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
+    "scatter_kv_vec_bshd", "scatter_kv_vec_bshd_view"
+).replace(
+    "uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));",
+    "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kh, 0)));",
+)
+
+_SCATTER_KV_VEC_BHSD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_VIEW_SRC.replace(
+    "scatter_kv_vec_bshd_view", "scatter_kv_vec_bhsd_view"
+).replace(
+    "@in3(blk, off, kh, 0)", "@in3(blk, kh, off, 0)"
+)
+
 _CAPTURED_SIDE_EFFECTS = None
 _PURE_NEW_PREFILL_STEP = False
 
@@ -358,6 +377,23 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
         value = value.clone()
     if not _tensor_is_contiguous(slot_mapping):
         slot_mapping = slot_mapping.clone()
+    is_view = getattr(phys_cache, "_base", None) is not None
+    if is_view:
+        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return False
+        template = (_SCATTER_KV_VEC_BSHD_VIEW_SRC if is_bshd
+                    else _SCATTER_KV_VEC_BHSD_VIEW_SRC)
+        source = (template
+                  .replace("__D__", str(head_dim))
+                  .replace("__KH__", str(kv_heads))
+                  .replace("__S__", str(block_size)))
+        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
+                        cuda_src=source)
+        if _CAPTURED_SIDE_EFFECTS is not None:
+            _CAPTURED_SIDE_EFFECTS.append(token)
+        else:
+            jt.sync([token], False, False)
+        return True
     template = _SCATTER_KV_VEC_BSHD_SRC if is_bshd else _SCATTER_KV_VEC_BHSD_SRC
     source = (template
               .replace("__D__", str(head_dim))
@@ -1258,6 +1294,21 @@ _BF16_DECODE_GQA_VEC_BHSD_SRC = _BF16_DECODE_GQA_VEC_BSHD_SRC.replace(
     "@in3(page, off, kv_head, 0)", "@in3(page, kv_head, off, 0)"
 )
 
+_BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC = _BF16_DECODE_GQA_VEC_BSHD_SRC.replace(
+    "decode_bf16_gqa_vec_bshd", "decode_bf16_gqa_vec_bshd_view"
+).replace(
+    "uint4* dst = reinterpret_cast<uint4*>(&@out1(blk, off, kv_head, 0));",
+    "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kv_head, 0)));",
+)
+
+_BF16_DECODE_GQA_VEC_BHSD_VIEW_SRC = _BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC.replace(
+    "decode_bf16_gqa_vec_bshd_view", "decode_bf16_gqa_vec_bhsd_view"
+).replace(
+    "@in3(blk, off, kv_head, 0)", "@in3(blk, kv_head, off, 0)"
+).replace(
+    "@in3(page, off, kv_head, 0)", "@in3(page, kv_head, off, 0)"
+)
+
 
 _MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC = r"""
 __global__ static void merge_segments_adaptive(@ARGS_DEF) {
@@ -1391,8 +1442,13 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         segs = int(os.environ.get("JITTOR_VLLM_DECODE_SEGMENTS", "8"))
         if segs < 1 or segs > 16:
             segs = 8
-        template = (_BF16_DECODE_GQA_VEC_BSHD_SRC if is_bshd
-                    else _BF16_DECODE_GQA_VEC_BHSD_SRC)
+        is_view = getattr(cache, "_base", None) is not None
+        if is_view:
+            template = (_BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC if is_bshd
+                        else _BF16_DECODE_GQA_VEC_BHSD_VIEW_SRC)
+        else:
+            template = (_BF16_DECODE_GQA_VEC_BSHD_SRC if is_bshd
+                        else _BF16_DECODE_GQA_VEC_BHSD_SRC)
         source = (template
                   .replace("__G__", str(group))
                   .replace("__KH__", str(kv_heads))
@@ -1402,9 +1458,18 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         if jt.flags.keep_graph != 2 and not cache.is_finished:
             cache.sync()
         inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
-        partial = jt.empty((requests, heads, segs, head_dim + 2), dtype=jt.float32)
-        jt.code(inputs, [partial, cache], cuda_header=_BF16_DECODE_GQA_HEADER,
-                cuda_src=source)
+        if is_view:
+            partial = jt.code((requests, heads, segs, head_dim + 2), jt.float32,
+                              inputs, cuda_header=_BF16_DECODE_GQA_HEADER,
+                              cuda_src=source)
+            if jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+                # Non-blocking submit guarantees subsequent lazy readers of
+                # the pool/view observe the in-place KV write in stream order.
+                jt.sync([partial], False, False)
+        else:
+            partial = jt.empty((requests, heads, segs, head_dim + 2), dtype=jt.float32)
+            jt.code(inputs, [partial, cache], cuda_header=_BF16_DECODE_GQA_HEADER,
+                    cuda_src=source)
         return jt.code((requests, heads, head_dim), query.dtype,
                        [partial, seq_lens],
                        cuda_src=_MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC)

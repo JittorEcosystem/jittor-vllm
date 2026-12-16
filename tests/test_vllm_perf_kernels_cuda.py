@@ -491,16 +491,24 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
     def test_bshd_kv_cache_step_capture_replays_cuda_graph(self):
         with jt.flag_scope(use_cuda=1), jt.no_grad():
             heads, kv_heads, head_dim, block_size = 8, 2, 128, 16
-            base = torch.zeros((4, block_size, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
-            kv_logical = base.transpose(1, 2)
-            jt.sync([kv_logical])
+            # Use a multi-layer 5D pool slice like real vLLM (pool[L].transpose(1, 2))
+            # to guarantee no write_through_view full-pool index allocation/OOM.
+            base = torch.zeros((36, 16, block_size, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+            kv_logical = base[0].transpose(1, 2)
+            jt.sync([base, kv_logical])
 
             def prefill_step(q, k, v, slot):
                 phys, is_bshd = jv_attn._kv_cache_physical(kv_logical)
                 self.assertTrue(is_bshd)
-                ok = jv_attn._scatter_kv_direct(k, v, phys, slot, is_bshd, block_size, kv_heads)
-                self.assertTrue(ok)
-                return q + 1.0
+                prev = jv_attn._CAPTURED_SIDE_EFFECTS
+                effects = []
+                jv_attn._CAPTURED_SIDE_EFFECTS = effects
+                try:
+                    ok = jv_attn._scatter_kv_direct(k, v, phys, slot, is_bshd, block_size, kv_heads)
+                    self.assertTrue(ok)
+                finally:
+                    jv_attn._CAPTURED_SIDE_EFFECTS = prev
+                return (q + 1.0, *effects) if effects else q + 1.0
 
             cap_pre = jt.capture_step(prefill_step)
             for step in range(5):
@@ -509,7 +517,7 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 v = torch.full((4, kv_heads, head_dim), float(20 + step), dtype=torch.bfloat16, device="cuda")
                 slot = torch.arange((step % 4) * 4, ((step % 4) + 1) * 4, dtype=torch.int64, device="cuda")
                 y = cap_pre(q, k, v, slot)
-                jt.sync([y])
+                jt.sync(list(y) if isinstance(y, tuple) else [y])
                 self.assertAlmostEqual(float(kv_logical[0, 0, (step % 4) * 4, 0].float().item()), float(10 + step), places=2)
             self.assertIsNone(cap_pre.refused)
             self.assertGreaterEqual(cap_pre.stats["graph"], 1)
