@@ -442,11 +442,14 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 sm = torch.tensor([0], dtype=torch.int64, device="cuda")
                 jt.sync([q, k, v, bt, sl, sm, phys])
 
+                # Queue a lazy clone BEFORE the write: it must observe the old 0.0 value.
+                prior_snap = kv_logical.clone()
                 attn_out = jv_attn._attn_update_inplace(
                     q, k, v, phys, bt, sl, sm, scale, is_bshd=is_bshd)
                 self.assertIsNotNone(attn_out)
                 reader = kv_logical[0, 0, 0, 0] + 0
-                jt.sync([reader], True, False)
+                jt.sync([prior_snap, reader], True, False)
+                self.assertAlmostEqual(float(prior_snap[0, 0, 0, 0].float().item()), 0.0, places=3)
                 self.assertAlmostEqual(float(reader.float().item()), 1.0, places=3)
                 reader_v = kv_logical[0, 0, 0, head_dim] + 0
                 jt.sync([reader_v], True, False)
@@ -457,10 +460,12 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 v2 = torch.full((1, kv_heads, head_dim), 4.0, dtype=torch.bfloat16, device="cuda")
                 sm2 = torch.tensor([1], dtype=torch.int64, device="cuda")
                 jt.sync([k2, v2, sm2])
+                prior_snap2 = kv_logical.clone()
                 ok = jv_attn._scatter_kv_direct(k2, v2, phys, sm2, is_bshd, block_size, kv_heads)
                 self.assertTrue(ok)
                 r2 = kv_logical[0, 0, 1, 0] + 0
-                jt.sync([r2], True, False)
+                jt.sync([prior_snap2, r2], True, False)
+                self.assertAlmostEqual(float(prior_snap2[0, 0, 1, 0].float().item()), 0.0, places=3)
                 self.assertAlmostEqual(float(r2.float().item()), 3.0, places=3)
 
     def test_kv_cache_physical_does_not_retain_gpu_allocations(self):
@@ -522,10 +527,34 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
             self.assertIsNone(cap_pre.refused)
             self.assertGreaterEqual(cap_pre.stats["graph"], 1)
 
+            # Outside _ReplayModel (_CAPTURED_SIDE_EFFECTS is None), view writes
+            # decline during keep_graph==2 so an arbitrary capture cannot read stale KV.
+            with jt.flag_scope(keep_graph=2):
+                phys_chk, bshd_chk = jv_attn._kv_cache_physical(kv_logical)
+                self.assertTrue(bshd_chk)
+                q_chk = torch.ones((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                k_chk = torch.ones((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                v_chk = torch.ones((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                bt_chk = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+                sl_chk = torch.tensor([1], dtype=torch.int32, device="cuda")
+                sm_chk = torch.tensor([0], dtype=torch.int64, device="cuda")
+                self.assertFalse(jv_attn._scatter_kv_direct(
+                    k_chk, v_chk, phys_chk, sm_chk, bshd_chk, block_size, kv_heads))
+                self.assertIsNone(jv_attn._attn_update_inplace(
+                    q_chk, k_chk, v_chk, phys_chk, bt_chk, sl_chk, sm_chk,
+                    head_dim ** -0.5, is_bshd=bshd_chk))
+            del phys_chk
+
             def decode_step(q, k, v, bt, sl, slot):
                 phys, is_bshd = jv_attn._kv_cache_physical(kv_logical)
                 self.assertTrue(is_bshd)
-                return jv_attn._attn_update_inplace(q, k, v, phys, bt, sl, slot, head_dim ** -0.5, is_bshd=is_bshd)
+                prev = jv_attn._CAPTURED_SIDE_EFFECTS
+                jv_attn._CAPTURED_SIDE_EFFECTS = []
+                try:
+                    return jv_attn._attn_update_inplace(
+                        q, k, v, phys, bt, sl, slot, head_dim ** -0.5, is_bshd=is_bshd)
+                finally:
+                    jv_attn._CAPTURED_SIDE_EFFECTS = prev
 
             cap_dec = jt.capture_step(decode_step)
             for step in range(5):

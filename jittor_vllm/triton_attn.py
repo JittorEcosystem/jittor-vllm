@@ -387,9 +387,13 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
                   .replace("__D__", str(head_dim))
                   .replace("__KH__", str(kv_heads))
                   .replace("__S__", str(block_size)))
+        if jt.flags.keep_graph != 2:
+            # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
+            # onto the stream before overwriting slots in place.
+            jt.sync_all(False)
         token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
                         cuda_src=source)
-        if _CAPTURED_SIDE_EFFECTS is not None:
+        if jt.flags.keep_graph == 2:
             _CAPTURED_SIDE_EFFECTS.append(token)
         else:
             jt.sync([token], False, False)
@@ -1443,6 +1447,8 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         if segs < 1 or segs > 16:
             segs = 8
         is_view = getattr(cache, "_base", None) is not None
+        if is_view and jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return None
         if is_view:
             template = (_BF16_DECODE_GQA_VEC_BSHD_VIEW_SRC if is_bshd
                         else _BF16_DECODE_GQA_VEC_BHSD_VIEW_SRC)
@@ -1455,14 +1461,19 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
                   .replace("__S__", str(block_size))
                   .replace("__SEGS__", str(segs))
                   .replace("__SCALE__", repr(float(scale))))
-        if jt.flags.keep_graph != 2 and not cache.is_finished:
-            cache.sync()
+        if jt.flags.keep_graph != 2:
+            if is_view:
+                # Flush any prior lazy readers of the pool/view onto the stream
+                # before the fused in-place KV write runs.
+                jt.sync_all(False)
+            elif not cache.is_finished:
+                cache.sync()
         inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
         if is_view:
             partial = jt.code((requests, heads, segs, head_dim + 2), jt.float32,
                               inputs, cuda_header=_BF16_DECODE_GQA_HEADER,
                               cuda_src=source)
-            if jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+            if jt.flags.keep_graph != 2:
                 # Non-blocking submit guarantees subsequent lazy readers of
                 # the pool/view observe the in-place KV write in stream order.
                 jt.sync([partial], False, False)
