@@ -31,7 +31,7 @@ class ReplayMultiShapeTests(unittest.TestCase):
     def _run(self, shapes):
         captures = []
 
-        def fake_graph_replay(fn, **kwargs):
+        def fake_capture_step(fn, **kwargs):
             replay = _Replay(captures)
             captures.append(replay)
             return replay
@@ -61,7 +61,7 @@ class ReplayMultiShapeTests(unittest.TestCase):
                     patch.object(ta, '_metadata_tensors',
                                  return_value=values), \
                     patch.object(ta, 'jt') as fake_jt:
-                fake_jt.graph_replay = fake_graph_replay
+                fake_jt.capture_step = fake_capture_step
                 fake_jt.zeros = jt.zeros
                 for shape in shapes:
                     results.append(model(
@@ -78,12 +78,42 @@ class ReplayMultiShapeTests(unittest.TestCase):
         self._run([8, 8, 7])
 
 
+class StatefulCaptureApiTests(unittest.TestCase):
+    def test_kv_writes_use_the_public_step_capture_api(self):
+        model = ta._ReplayModel(object())
+        metadata = object()
+        with patch.object(ta.jt, 'capture_step') as capture, \
+                patch.object(ta.jt, 'graph_replay') as stateless, \
+                patch.dict(os.environ, {'JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH': '0'}):
+            result = model._capture(metadata)
+        self.assertIs(result, capture.return_value)
+        capture.assert_called_once_with(model._step, record=True)
+        stateless.assert_not_called()
+        self.assertIs(model._template, metadata)
+
+    def test_no_device_graph_uses_the_public_record_option(self):
+        model = ta._ReplayModel(object())
+        with patch.object(ta.jt, 'capture_step') as capture, \
+                patch.dict(os.environ, {'JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH': '1'}):
+            model._capture(object())
+        capture.assert_called_once_with(model._step, record=False)
+
+    def test_a_capture_error_is_not_retried_as_a_stateless_graph(self):
+        model = ta._ReplayModel(object())
+        with patch.object(ta.jt, 'capture_step', side_effect=TypeError('native capture error')) as capture, \
+                patch.object(ta.jt, 'graph_replay') as stateless:
+            with self.assertRaisesRegex(TypeError, 'native capture error'):
+                model._capture(object())
+        self.assertEqual(capture.call_count, 1)
+        stateless.assert_not_called()
+
+
 class InitialShapeGateTests(unittest.TestCase):
     def _run(self, shapes):
         captures = []
         eager = []
 
-        def fake_graph_replay(fn, **kwargs):
+        def fake_capture_step(fn, **kwargs):
             replay = _Replay(captures)
             captures.append(replay)
             return replay
@@ -110,7 +140,7 @@ class InitialShapeGateTests(unittest.TestCase):
                     patch.object(ta, '_metadata_tensors',
                                  return_value=values), \
                     patch.object(ta, 'jt') as fake_jt:
-                fake_jt.graph_replay = fake_graph_replay
+                fake_jt.capture_step = fake_capture_step
                 for shape in shapes:
                     model(input_ids=jt.array([2] * shape),
                           positions=jt.array(list(range(shape))),
@@ -127,7 +157,7 @@ class InitialShapeGateTests(unittest.TestCase):
     def test_the_opt_out_replays_smaller_batches_too(self):
         captures = []
 
-        def fake_graph_replay(fn, **kwargs):
+        def fake_capture_step(fn, **kwargs):
             replay = _Replay(captures)
             captures.append(replay)
             return replay
@@ -153,7 +183,7 @@ class InitialShapeGateTests(unittest.TestCase):
                     patch.object(ta, '_metadata_tensors',
                                  return_value=values), \
                     patch.object(ta, 'jt') as fake_jt:
-                fake_jt.graph_replay = fake_graph_replay
+                fake_jt.capture_step = fake_capture_step
                 for shape in (8, 7):
                     model(input_ids=jt.array([2] * shape),
                           positions=jt.array(list(range(shape))),

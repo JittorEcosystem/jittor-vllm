@@ -25,6 +25,21 @@ class NativeMetadataPolicyTests(unittest.TestCase):
             self.assertFalse(_native_metadata_batch_eligible(2))
             self.assertFalse(_native_metadata_batch_eligible(8))
 
+    def test_every_batch_size_is_opt_in_through_one_switch(self):
+        from os import environ
+        with patch.dict("os.environ", {}, clear=False):
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_BATCH4", None)
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY", None)
+            self.assertFalse(_native_metadata_batch_eligible(8))
+            environ["JITTOR_VLLM_NATIVE_METADATA_ANY"] = "1"
+            for num_reqs in (1, 2, 4, 8, 16):
+                self.assertTrue(_native_metadata_batch_eligible(num_reqs))
+            # An empty batch is never eligible: the kernel indexes request 0.
+            self.assertFalse(_native_metadata_batch_eligible(0))
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY")
+            self.assertTrue(_native_metadata_batch_eligible(1))
+            self.assertFalse(_native_metadata_batch_eligible(8))
+
 
 def test_native_cuda_guard_rejects_acl_alias():
     fake = types.SimpleNamespace(
@@ -59,11 +74,17 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
     jt.flags = types.SimpleNamespace(use_cuda=1)
     jt.compiler = types.SimpleNamespace(has_cuda=1, has_acl=0)
 
-    def code(*, inputs, outputs, cuda_src):
+    reused_rows = []
+    kernel_sources = []
+    explicit_outputs = []
+
+    def code(*, inputs, outputs, cuda_src, data):
         assert len(inputs) >= 5
         assert len(outputs) == 2
         assert "fused_block_metadata_native" in cuda_src
         calls.code += 1
+        reused_rows.append(data["reuse_rows"])
+        kernel_sources.append(cuda_src)
 
     def sync(outputs, blocking):
         assert len(outputs) == 2
@@ -87,13 +108,25 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
             self.input_block_tables = [Var((4, 32))]
             self.slot_mappings = Var((1, 16))
 
-        def gather_block_tables(self, idx_mapping, num_reqs_padded):
+        def append_block_ids(self, *args, **kwargs):
+            return None
+
+        def apply_staged_writes(self):
+            return None
+
+        def gather_block_tables(self, idx_mapping, num_reqs_padded, out=None, out_ptrs=None):
             calls.gather += 1
+            if out is not None:
+                explicit_outputs.append((out, out_ptrs))
+                return out
             return tuple(self.input_block_tables)
 
         def compute_slot_mappings(self, idx_mapping, query_start_loc,
-                                  positions, num_tokens_padded):
+                                  positions, num_tokens_padded, out=None):
             calls.slots += 1
+            if out is not None:
+                explicit_outputs.append(out)
+                return out
             return self.slot_mappings
 
     module = types.SimpleNamespace(BlockTables=BlockTables, PAD_SLOT_ID=-1)
@@ -143,6 +176,46 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
         assert (calls.code, calls.gather, calls.slots) == (1, 4, 4)
         Runner(table).prepare_attn(idx2, query, positions, 2)
         assert (calls.code, calls.gather, calls.slots) == (1, 5, 5)
+
+        # Reusing the published rows must still arrange for slot-mapping
+        # publication through the fused kernel on the next decode step.
+        from jittor_vllm import step_trim
+        import numpy as np
+
+        class CachedRunner(Runner):
+            def prepare_attn(self, input_batch):
+                return super().prepare_attn(input_batch.idx_mapping, query, positions, 4)
+
+        assert step_trim.patch_block_tables(module)
+        assert step_trim.patch_model_runner_gather_context(
+            types.SimpleNamespace(GPUModelRunner=CachedRunner))
+        cached_runner = CachedRunner(BlockTables())
+        batch = types.SimpleNamespace(idx_mapping=idx4, idx_mapping_np=np.arange(4))
+        start = (calls.code, calls.gather, calls.slots)
+        cached_runner.prepare_attn(batch)
+        cached_runner.prepare_attn(batch)
+        assert (calls.code - start[0], calls.gather - start[1], calls.slots - start[2]) == (2, 0, 0)
+        assert reused_rows[-2:] == [False, True]
+
+        monkeypatch.setenv("JITTOR_VLLM_NATIVE_METADATA_ANY", "1")
+        Runner(table).prepare_attn(Var((8,)), Var((9,)), Var((8,)), 8)
+        assert len(kernel_sources) == 4
+        assert len(set(kernel_sources)) == 1
+
+        external_tables = (Var((4, 32)),)
+        external_ptrs = Var((1,))
+        external_slots = Var((1, 16))
+        assert table.gather_block_tables(idx4, 4, external_tables, external_ptrs) is external_tables
+        assert table.compute_slot_mappings(idx4, query, positions, 4, external_slots) is external_slots
+        assert explicit_outputs == [(external_tables, external_ptrs), external_slots]
+        assert len(kernel_sources) == 4
+
+        jt.kernels = types.SimpleNamespace()
+        table.num_kv_cache_groups = 2
+        start = (calls.code, calls.gather, calls.slots)
+        Runner(table).prepare_attn(idx4, query, positions, 4)
+        assert (calls.code - start[0], calls.gather - start[1], calls.slots - start[2]) == (0, 1, 1)
+
     # Rollback clears Framework resolution caches and needs the real module.
     monkeypatch.setitem(sys.modules, "jittor", real_jittor)
     hook.rollback()

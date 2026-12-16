@@ -66,6 +66,13 @@ def patch_rms_norm(module):
                         BLOCK_SIZE=1024, HAS_WEIGHT=True)
                     return out.reshape(x.shape)
                 return cuda_rms_norm(x, weight, self.variance_epsilon, residual, invariant)
+            if str(x.dtype) in _BF16 and weight.dtype == x.dtype and _native_cuda_active(jt):
+                if residual is None:
+                    return jt.nn.rms_norm(x, weight, self.variance_epsilon,
+                                          round_before_weight=False)
+                return jt.nn.fused_add_rms_norm(
+                    x, residual, weight, self.variance_epsilon,
+                    round_before_weight=False)
             if residual is None:
                 return jt.nn.rms_norm(x, weight, self.variance_epsilon)
             return jt.nn.fused_add_rms_norm(

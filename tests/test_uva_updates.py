@@ -91,3 +91,38 @@ def test_top_k_filter_boundary(k):
     if k == 1:
         expected[:, :-1] = -np.inf
     np.testing.assert_array_equal(output, expected)
+
+
+@pytest.mark.parametrize('uva', [False, True])
+@pytest.mark.parametrize('dtype', ['int32', 'int64', 'float32'])
+def test_staged_cuda_writes_keep_storage_and_prior_readers(uva, dtype):
+    import jittor as jt
+    from vllm.v1.worker.gpu.buffer_utils import StagedWriteTensor
+
+    state = StagedWriteTensor((3, 9), dtype=getattr(torch, dtype),
+                             device=torch.device('cuda'), uva_instead_of_gpu=uva)
+    storage = state.gpu
+    np.testing.assert_array_equal(storage.cpu().numpy(), np.zeros((3, 9)))
+    baseline = jt.core.backend_fallback_count()
+    original_view = storage.view(-1)
+    state.stage_write(0, 2, [3, 7])
+    state.stage_write(2, 1, [2, 4, 8])
+    before = storage.clone()
+    state.apply_write()
+    saved = original_view.clone()
+    state.stage_write(0, 3, [11, 13])
+    state.stage_write(1, 7, [17, 19])
+    state.apply_write()
+
+    expected_first = np.zeros((3, 9))
+    expected_first[0, 2:4] = [3, 7]
+    expected_first[2, 1:4] = [2, 4, 8]
+    expected_final = expected_first.copy()
+    expected_final[0, 3:5] = [11, 13]
+    expected_final[1, 7:9] = [17, 19]
+    assert state.gpu is storage
+    assert storage.device.type == 'cuda'
+    np.testing.assert_array_equal(storage.cpu().numpy(), expected_final)
+    np.testing.assert_array_equal(before.cpu().numpy(), np.zeros((3, 9)))
+    np.testing.assert_array_equal(saved.cpu().numpy(), expected_first.reshape(-1))
+    assert jt.core.backend_fallback_count() == baseline == 0

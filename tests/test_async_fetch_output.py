@@ -136,6 +136,42 @@ class AsyncFetchOutputTests(unittest.TestCase):
                 self.assertEqual(output.sampled_token_ids.tolist(), [[23]])
             hook.rollback()
 
+    def test_positional_operand_keeps_the_reviewed_call_contract(self):
+        # The engine calls this with one positional operand on every decode
+        # step; the fast path must accept that and still reject, with the
+        # original signature's errors, the spellings vLLM never uses.
+        fake_jittor = ModuleType('jittor')
+        fake_jittor.fetch = lambda *args: self.fail('fetch must stay disabled')
+
+        class AsyncOutput:
+            def __init__(self, model_runner_output, sampler_output,
+                         num_sampled_tokens, main_stream, copy_stream):
+                pass
+
+        class Tensor:
+            def numpy(self):
+                return np.array([[7]], dtype=np.int64)
+
+        module = SimpleNamespace(
+            AsyncOutput=AsyncOutput,
+            async_copy_to_np=lambda value: value.numpy(),
+        )
+        with patch.dict(os.environ, {
+            'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '0',
+        }), patch.dict(sys.modules, {'jittor': fake_jittor}):
+            with tx.runtime_hook('async-copy-contract-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(patch_async_copy_to_np(module))
+                self.assertEqual(module.async_copy_to_np(Tensor()).tolist(), [[7]])
+                self.assertEqual(
+                    module.async_copy_to_np(value=Tensor()).tolist(), [[7]])
+                with self.assertRaises(TypeError):
+                    module.async_copy_to_np()
+                with self.assertRaises(TypeError):
+                    module.async_copy_to_np(Tensor(), Tensor())
+                with self.assertRaises(TypeError):
+                    module.async_copy_to_np(Tensor(), value=Tensor())
+            hook.rollback()
+
     def test_prompt_logprobs_keep_synchronous_readback(self):
         fake_jittor = ModuleType('jittor')
         fake_jittor.fetch = lambda *args: self.fail('fetch must not run')
