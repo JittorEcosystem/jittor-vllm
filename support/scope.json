@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5cfca7bd695ca209e6fe29ced66cf7566832ad7a",
+      "adapter_commit": "06860fe417abdd7e64b114f670bb4ccabbe468c9",
       "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
       "environment": {
         "python": "3.11.18",
@@ -112,7 +112,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 5cfca7b8e against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 06860fe8e against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
