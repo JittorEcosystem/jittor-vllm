@@ -174,7 +174,8 @@ def _apply_indexed_staged_write(staged):
     if (var_cls is not None and isinstance(target, var_cls)
             and isinstance(values, var_cls) and isinstance(indices, var_cls)
             and target.dtype == values.dtype
-            and int(target._storage_offset()) == 0
+            and getattr(target, 'is_contiguous', lambda: False)()
+            and getattr(target, 'storage_offset', lambda: -1)() == 0
             and os.environ.get('JITTOR_VLLM_NATIVE_STAGED_SCATTER', '1') != '0'):
         cuda_src = r'''
         __global__ static void staged_scatter_native(
@@ -704,7 +705,7 @@ def patch_decode_metadata(module):
                     and _native_cuda_active(jt)
                     and num_reqs > 0
                     and all(isinstance(v, jt.Var) and v.is_contiguous()
-                            and int(v._storage_offset()) == 0 for v in tensors)
+                            and getattr(v, 'storage_offset', lambda: -1)() == 0 for v in tensors)
                     and input_ids.ndim == 1
                     and next_prefill_tokens.ndim == 2
                     and all_token_ids.ndim == 2):

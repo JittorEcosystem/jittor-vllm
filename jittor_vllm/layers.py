@@ -16,6 +16,7 @@ they do not hold, so a configuration these primitives do not cover still runs.
 """
 
 import os
+import sys
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -488,9 +489,20 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
             and str(cache.dtype).endswith("bfloat16")
             and os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0"):
         def _align16(t):
-            if not t._storage_is_contiguous() or (int(t._storage_offset()) & 7) != 0:
-                return t.clone()
-            return t
+            contig_fn = getattr(t, "is_contiguous", None)
+            off_fn = getattr(t, "storage_offset", None)
+            if contig_fn is not None and off_fn is not None:
+                if not contig_fn() or (int(off_fn()) & 7) != 0:
+                    return t.clone()
+                return t
+            if isinstance(t, jt.Var):
+                torch_mod = sys.modules.get("torch")
+                tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
+                if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
+                    if not tensor_cls.is_contiguous(t) or (int(tensor_cls.storage_offset(t)) & 7) != 0:
+                        return t.clone()
+                    return t
+            return t.clone()
         qkv = _align16(qkv)
         q_weight = _align16(q_weight)
         k_weight = _align16(k_weight)

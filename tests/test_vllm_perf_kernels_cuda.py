@@ -1,5 +1,7 @@
 """Targeted CUDA tests for Qwen3/vLLM performance kernels and buffer paths."""
+import gc
 import os
+import weakref
 import types
 import unittest
 from unittest.mock import patch
@@ -286,6 +288,257 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
             self.assertEqual(nxt_got[1, 2], 304)
             self.assertEqual(nxt_got[0, 0], 0)
 
+
+    def test_patched_forward_preserves_sliding_window_and_attention_semantics(self):
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            jv_attn.patch_triton_attention_impl(vta)
+            self.assertTrue(getattr(vta.TritonAttentionImpl, "_jittor_decode_attention", False))
+            heads, kv_heads, head_dim = 4, 2, 64
+            impl_sw = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=2,
+                kv_cache_dtype="auto",
+            )
+            self.assertFalse(jv_attn._plain_causal_decoder_eligible(impl_sw))
+            for bad_impl in (
+                types.SimpleNamespace(alibi_slopes=torch.ones((heads,), device="cuda")),
+                types.SimpleNamespace(logits_soft_cap=30.0),
+                types.SimpleNamespace(sinks=torch.zeros((heads,), device="cuda")),
+                types.SimpleNamespace(kv_cache_dtype="fp8"),
+                types.SimpleNamespace(attn_type="encoder"),
+                types.SimpleNamespace(chunk_lookback=16),
+                types.SimpleNamespace(kv_sharing_target_layer_name="layers.0.self_attn"),
+            ):
+                self.assertFalse(jv_attn._plain_causal_decoder_eligible(bad_impl))
+            plain_impl = types.SimpleNamespace(
+                alibi_slopes=None, logits_soft_cap=0, sinks=None,
+                sliding_window=(-1, -1), kv_cache_dtype="auto", attn_type="decoder",
+            )
+            self.assertTrue(jv_attn._plain_causal_decoder_eligible(plain_impl))
+            self.assertFalse(jv_attn._plain_causal_decoder_eligible(
+                plain_impl, output_scale=torch.ones((1,), device="cuda")))
+            self.assertFalse(jv_attn._plain_causal_decoder_eligible(
+                plain_impl, types.SimpleNamespace(
+                    mm_prefix_range_tensor=torch.zeros((1, 2), dtype=torch.int32, device="cuda"))))
+
+            tokens = 64
+            q = torch.zeros((tokens, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+            k = torch.zeros((tokens, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+            vals = torch.arange(tokens, dtype=torch.float32, device="cuda").to(torch.bfloat16)
+            v = vals[:, None, None].expand(tokens, kv_heads, head_dim).clone()
+            out = torch.zeros_like(q)
+            kv_cache = torch.zeros((4, kv_heads, 16, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+            slot_mapping = torch.arange(tokens, dtype=torch.int64, device="cuda")
+            block_table = torch.tensor([[0, 1, 2, 3]], dtype=torch.int32, device="cuda")
+            seq_lens = torch.tensor([tokens], dtype=torch.int32, device="cuda")
+            q_start = torch.tensor([0, tokens], dtype=torch.int32, device="cuda")
+            meta = types.SimpleNamespace(
+                num_actual_tokens=tokens, max_query_len=tokens, max_seq_len=tokens,
+                seq_lens=seq_lens, query_start_loc=q_start, block_table=block_table,
+                slot_mapping=slot_mapping, causal=True, use_cascade=False,
+                rswa_window=None, rswa_prefix_lens=None, common_prefix_len=0,
+                seq_threshold_3D=0, num_par_softmax_segments=0,
+                softmax_segm_output=None, softmax_segm_max=None,
+                softmax_segm_expsum=None, mm_prefix_range_tensor=None,
+            )
+            ones_scale = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones_scale, _v_scale=ones_scale,
+                _q_scale=ones_scale,
+            )
+            impl_sw.do_kv_cache_update(layer, k, v, kv_cache, slot_mapping)
+            res = impl_sw.forward(layer, q, k, v, kv_cache, meta, out)
+            last_mean = float(res[-1].float().mean().item())
+            self.assertAlmostEqual(last_mean, 62.5, places=1)
+            # Plain causal decoder uses the patched path and averages all 64 keys -> 31.5.
+            impl_plain = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            out_plain = torch.zeros_like(q)
+            res_plain = impl_plain.forward(layer, q, k, v, kv_cache, meta, out_plain)
+            self.assertAlmostEqual(float(res_plain[-1].float().mean().item()), 31.5, places=1)
+
+    def test_padded_decode_fallback_flushes_deferred_kv_write(self):
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            jv_attn.patch_triton_attention_impl(vta)
+            self.assertTrue(getattr(vta.TritonAttentionImpl, "_jittor_decode_attention", False))
+            heads, kv_heads, head_dim, block_size = 8, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            q = torch.ones((2, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+            k = torch.full((2, kv_heads, head_dim), 5.0, dtype=torch.bfloat16, device="cuda")
+            v = torch.full((2, kv_heads, head_dim), 7.0, dtype=torch.bfloat16, device="cuda")
+            out = torch.zeros_like(q)
+            base_bshd = torch.zeros((2, block_size, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+            kv_cache = base_bshd.transpose(1, 2)
+            slot_mapping = torch.tensor([0, -1], dtype=torch.int64, device="cuda")
+            meta = types.SimpleNamespace(
+                num_actual_tokens=1, max_query_len=1, max_seq_len=1,
+                seq_lens=torch.tensor([1], dtype=torch.int32, device="cuda"),
+                query_start_loc=torch.tensor([0, 1], dtype=torch.int32, device="cuda"),
+                block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                slot_mapping=slot_mapping, causal=True, use_cascade=False,
+                rswa_window=None, rswa_prefix_lens=None, common_prefix_len=0,
+                seq_threshold_3D=0, num_par_softmax_segments=0,
+                softmax_segm_output=None, softmax_segm_max=None,
+                softmax_segm_expsum=None, mm_prefix_range_tensor=None,
+            )
+            ones_scale = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones_scale, _v_scale=ones_scale,
+                _q_scale=ones_scale,
+            )
+            observed = {}
+            orig_ua = vta.unified_attention
+
+            def spy_ua(*args, **kwargs):
+                observed["slot0_k"] = float(kv_cache[0, 0, 0, 0].float().item())
+                observed["slot0_v"] = float(kv_cache[0, 0, 0, head_dim].float().item())
+                observed["slot1_k"] = float(kv_cache[0, 0, 1, 0].float().item())
+                return None
+
+            vta.unified_attention = spy_ua
+            try:
+                with patch.object(jv_attn, "_is_decode_step", return_value=True):
+                    impl.do_kv_cache_update(layer, k, v, kv_cache, slot_mapping)
+                    self.assertIsNotNone(jv_attn._PENDING[0])
+                    impl.forward(layer, q, k, v, kv_cache, meta, out)
+            finally:
+                jv_attn._PENDING[0] = None
+                vta.unified_attention = orig_ua
+
+            self.assertEqual(observed.get("slot0_k"), 5.0)
+            self.assertEqual(observed.get("slot0_v"), 7.0)
+            self.assertEqual(observed.get("slot1_k"), 0.0)
+
+    def test_vectorized_decode_and_scatter_track_lazy_cache_readers(self):
+        with jt.flag_scope(use_cuda=1), jt.no_grad():
+            heads, kv_heads, head_dim, block_size = 8, 2, 128, 16
+            scale = head_dim ** -0.5
+            for is_bshd in (False, True):
+                if is_bshd:
+                    base = torch.zeros((2, block_size, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+                    kv_logical = base.transpose(1, 2)
+                    phys, got_bshd = jv_attn._kv_cache_physical(kv_logical)
+                    self.assertTrue(got_bshd)
+                else:
+                    kv_logical = torch.zeros((2, kv_heads, block_size, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+                    phys, got_bshd = jv_attn._kv_cache_physical(kv_logical)
+                    self.assertFalse(got_bshd)
+                q = torch.ones((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                k = torch.ones((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                v = torch.full((1, kv_heads, head_dim), 2.0, dtype=torch.bfloat16, device="cuda")
+                bt = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+                sl = torch.tensor([1], dtype=torch.int32, device="cuda")
+                sm = torch.tensor([0], dtype=torch.int64, device="cuda")
+                jt.sync([q, k, v, bt, sl, sm, phys])
+
+                attn_out = jv_attn._attn_update_inplace(
+                    q, k, v, phys, bt, sl, sm, scale, is_bshd=is_bshd)
+                self.assertIsNotNone(attn_out)
+                reader = kv_logical[0, 0, 0, 0] + 0
+                jt.sync([reader], True, False)
+                self.assertAlmostEqual(float(reader.float().item()), 1.0, places=3)
+                reader_v = kv_logical[0, 0, 0, head_dim] + 0
+                jt.sync([reader_v], True, False)
+                self.assertAlmostEqual(float(reader_v.float().item()), 2.0, places=3)
+                jt.sync([attn_out])
+
+                k2 = torch.full((1, kv_heads, head_dim), 3.0, dtype=torch.bfloat16, device="cuda")
+                v2 = torch.full((1, kv_heads, head_dim), 4.0, dtype=torch.bfloat16, device="cuda")
+                sm2 = torch.tensor([1], dtype=torch.int64, device="cuda")
+                jt.sync([k2, v2, sm2])
+                ok = jv_attn._scatter_kv_direct(k2, v2, phys, sm2, is_bshd, block_size, kv_heads)
+                self.assertTrue(ok)
+                r2 = kv_logical[0, 0, 1, 0] + 0
+                jt.sync([r2], True, False)
+                self.assertAlmostEqual(float(r2.float().item()), 3.0, places=3)
+
+    def test_kv_cache_physical_does_not_retain_gpu_allocations(self):
+        with jt.flag_scope(use_cuda=1), jt.no_grad():
+            for is_bshd in (False, True):
+                if is_bshd:
+                    base = torch.zeros((2, 16, 2, 256), dtype=torch.bfloat16, device="cuda")
+                    kv = base.transpose(1, 2)
+                    wr_base = weakref.ref(base)
+                    wr_kv = weakref.ref(kv)
+                    phys, flag = jv_attn._kv_cache_physical(kv)
+                    self.assertTrue(flag)
+                    del phys, kv, base
+                    gc.collect()
+                    self.assertIsNone(wr_kv())
+                    self.assertIsNone(wr_base())
+                    self.assertEqual(len(jv_attn._PHYS_CACHES), 0)
+                else:
+                    kv = torch.zeros((2, 2, 16, 256), dtype=torch.bfloat16, device="cuda")
+                    wr_kv = weakref.ref(kv)
+                    phys, flag = jv_attn._kv_cache_physical(kv)
+                    self.assertFalse(flag)
+                    del phys, kv
+                    gc.collect()
+                    self.assertIsNone(wr_kv())
+
+
+    def test_bshd_kv_cache_step_capture_replays_cuda_graph(self):
+        with jt.flag_scope(use_cuda=1), jt.no_grad():
+            heads, kv_heads, head_dim, block_size = 8, 2, 128, 16
+            base = torch.zeros((4, block_size, kv_heads, 2 * head_dim), dtype=torch.bfloat16, device="cuda")
+            kv_logical = base.transpose(1, 2)
+            jt.sync([kv_logical])
+
+            def prefill_step(q, k, v, slot):
+                phys, is_bshd = jv_attn._kv_cache_physical(kv_logical)
+                self.assertTrue(is_bshd)
+                ok = jv_attn._scatter_kv_direct(k, v, phys, slot, is_bshd, block_size, kv_heads)
+                self.assertTrue(ok)
+                return q + 1.0
+
+            cap_pre = jt.capture_step(prefill_step)
+            for step in range(5):
+                q = torch.full((4, heads, head_dim), float(step), dtype=torch.bfloat16, device="cuda")
+                k = torch.full((4, kv_heads, head_dim), float(10 + step), dtype=torch.bfloat16, device="cuda")
+                v = torch.full((4, kv_heads, head_dim), float(20 + step), dtype=torch.bfloat16, device="cuda")
+                slot = torch.arange((step % 4) * 4, ((step % 4) + 1) * 4, dtype=torch.int64, device="cuda")
+                y = cap_pre(q, k, v, slot)
+                jt.sync([y])
+                self.assertAlmostEqual(float(kv_logical[0, 0, (step % 4) * 4, 0].float().item()), float(10 + step), places=2)
+            self.assertIsNone(cap_pre.refused)
+            self.assertGreaterEqual(cap_pre.stats["graph"], 1)
+
+            def decode_step(q, k, v, bt, sl, slot):
+                phys, is_bshd = jv_attn._kv_cache_physical(kv_logical)
+                self.assertTrue(is_bshd)
+                return jv_attn._attn_update_inplace(q, k, v, phys, bt, sl, slot, head_dim ** -0.5, is_bshd=is_bshd)
+
+            cap_dec = jt.capture_step(decode_step)
+            for step in range(5):
+                q = torch.ones((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                k = torch.full((1, kv_heads, head_dim), float(step + 1), dtype=torch.bfloat16, device="cuda")
+                v = torch.full((1, kv_heads, head_dim), float(step + 2), dtype=torch.bfloat16, device="cuda")
+                bt = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+                sl = torch.tensor([step + 1], dtype=torch.int32, device="cuda")
+                slot = torch.tensor([step], dtype=torch.int64, device="cuda")
+                y = cap_dec(q, k, v, bt, sl, slot)
+                jt.sync([y])
+                self.assertAlmostEqual(float(kv_logical[0, 0, step, 0].float().item()), float(step + 1), places=2)
+            self.assertIsNone(cap_dec.refused)
+            self.assertGreaterEqual(cap_dec.stats["graph"], 1)
+
+            wr_base, wr_kv = weakref.ref(base), weakref.ref(kv_logical)
+            del cap_pre, cap_dec, prefill_step, decode_step, kv_logical, base
+            gc.collect()
+            self.assertIsNone(wr_kv())
+            self.assertIsNone(wr_base())
+            self.assertEqual(len(jv_attn._PHYS_CACHES), 0)
 
 if __name__ == "__main__":
     unittest.main()

@@ -18,6 +18,8 @@ own implementation; the patch defers to it.
 
 import copy as _copy
 import os
+import sys
+import weakref
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -130,46 +132,153 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
 _PHYS_CACHES = {}
 
 
+def _compat_tensor_cls():
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is None:
+        try:
+            import torch as torch_mod
+        except ImportError:
+            return None
+    tensor_cls = getattr(torch_mod, "Tensor", None)
+    if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
+        return tensor_cls
+    return None
+
+
+def _tensor_is_contiguous(t):
+    fn = getattr(t, "is_contiguous", None)
+    if fn is not None:
+        return bool(fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return bool(tensor_cls.is_contiguous(t))
+    return False
+
+
+def _tensor_storage_offset(t):
+    fn = getattr(t, "storage_offset", None)
+    if fn is not None:
+        return int(fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return int(tensor_cls.storage_offset(t))
+    return None
+
+
+def _tensor_stride(t):
+    fn = getattr(t, "stride", None)
+    if fn is not None:
+        return tuple(int(x) for x in fn())
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        if tensor_cls is not None:
+            return tuple(int(x) for x in tensor_cls.stride(t))
+    return None
+
+
 def _direct_kv_enabled():
     return os.environ.get("JITTOR_VLLM_DIRECT_KV_CACHE", "1") != "0"
 
 
+def _plain_causal_decoder_eligible(impl, attn_metadata=None,
+                                   output_scale=None,
+                                   output_block_scale=None):
+    """Return whether ``impl`` + ``attn_metadata`` is plain causal decoder attention.
+
+    Rejects sliding windows, ALiBi slopes, logits soft caps, attention sinks,
+    chunk lookback, KV-sharing layers, quantized KV/output, non-decoder
+    attention types, cascade, multimodal prefix ranges, block bias, and
+    non-causal masks so vLLM's upstream implementation handles them.
+    """
+    if output_scale is not None or output_block_scale is not None:
+        return False
+    if getattr(impl, "alibi_slopes", None) is not None:
+        return False
+    soft_cap = getattr(impl, "logits_soft_cap", None)
+    if soft_cap is not None and float(soft_cap) != 0.0:
+        return False
+    if getattr(impl, "sinks", None) is not None:
+        return False
+    if getattr(impl, "kv_sharing_target_layer_name", None) is not None:
+        return False
+    lookback = getattr(impl, "chunk_lookback", None)
+    if lookback is not None and int(lookback) >= 0:
+        return False
+    sw = getattr(impl, "sliding_window", None)
+    if sw is not None:
+        if isinstance(sw, (tuple, list)):
+            if any(int(x) >= 0 for x in sw):
+                return False
+        elif int(sw) >= 0:
+            return False
+    kv_dtype = getattr(impl, "kv_cache_dtype", "auto")
+    if kv_dtype is not None and str(kv_dtype).lower() not in (
+            "auto", "bfloat16", "float16", "float32", "bf16", "fp16", "fp32"):
+        return False
+    if getattr(impl, "_is_per_token_head_quant", False):
+        return False
+    attn_type = getattr(impl, "attn_type", None)
+    if attn_type is not None:
+        name = str(getattr(attn_type, "value", attn_type)).lower()
+        if name not in ("decoder", "attentiontype.decoder"):
+            return False
+    if attn_metadata is not None:
+        if (getattr(attn_metadata, "use_cascade", False)
+                or getattr(attn_metadata, "rswa_window", None) is not None
+                or getattr(attn_metadata, "rswa_prefix_lens", None) is not None
+                or getattr(attn_metadata, "mm_prefix_range", None) is not None
+                or getattr(attn_metadata, "mm_prefix_range_tensor", None) is not None
+                or getattr(attn_metadata, "causal", True) is False
+                or getattr(attn_metadata, "block_bias", None) is not None
+                or getattr(attn_metadata, "dcp_local_seq_lens", None) is not None):
+            return False
+    return True
+
+
 def _kv_cache_physical(kv_cache):
     """Return ``(phys_var, is_bshd)`` for a contiguous BHSD or zero-copy BSHD
-    (LBNHC) transposed KV cache view, or ``None`` if a mirror copy is needed.
+    (LBNHC) transposed KV cache view.
+
+    Transposed BSHD views are cached via weak-reference finalizers keyed by
+    ``id(kv_cache)`` so repeated CUDA-graph capture steps never call
+    ``data_ptr()`` (which would trip Jittor's opaque-operation capture barrier)
+    while releasing the view immediately when ``kv_cache`` is garbage-collected.
     """
     if (not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
             or kv_cache.ndim != 4 or id(kv_cache) in _MIRRORS):
         return None
-    entry = _PHYS_CACHES.get(id(kv_cache))
-    if entry is not None and entry[0] is kv_cache:
-        return entry[1], entry[2]
-    if kv_cache._storage_is_contiguous():
-        phys = kv_cache
-        if not phys.is_finished:
-            phys.sync()
-        res = (phys, False)
-    else:
-        b, kh, s, w = (int(x) for x in kv_cache.shape)
-        st = tuple(int(x) for x in kv_cache._storage_strides())
-        if (len(st) == 4 and st[3] == 1 and st[1] == w
-                and st[2] == kh * w and st[0] == s * kh * w):
-            phys = kv_cache.transpose(1, 2)
-            if (phys._storage_is_contiguous()
-                    and phys.data_ptr() == kv_cache.data_ptr()):
-                if not phys.is_finished:
-                    phys.sync()
-                if phys.data_ptr() != kv_cache.data_ptr():
-                    return None
-                res = (phys, True)
-            else:
+    if _tensor_is_contiguous(kv_cache):
+        if jt.flags.keep_graph != 2 and not kv_cache.is_finished:
+            kv_cache.sync()
+        return kv_cache, False
+    key = id(kv_cache)
+    entry = _PHYS_CACHES.get(key)
+    if entry is not None and entry[0]() is kv_cache:
+        return entry[1], True
+    if jt.flags.keep_graph == 2:
+        return None
+    b, kh, s, w = (int(x) for x in kv_cache.shape)
+    st = _tensor_stride(kv_cache)
+    if (st is not None and len(st) == 4 and st[3] == 1 and st[1] == w
+            and st[2] == kh * w and st[0] == s * kh * w):
+        phys = kv_cache.transpose(1, 2)
+        if _tensor_is_contiguous(phys) and phys.data_ptr() == kv_cache.data_ptr():
+            if not phys.is_finished:
+                phys.sync()
+            if phys.data_ptr() != kv_cache.data_ptr():
                 return None
-        else:
-            return None
-    _PHYS_CACHES[id(kv_cache)] = (kv_cache, res[0], res[1])
-    if len(_PHYS_CACHES) > 256:
-        _PHYS_CACHES.pop(next(iter(_PHYS_CACHES)), None)
-    return res
+            try:
+                def _evict(ref, k=key):
+                    cur = _PHYS_CACHES.get(k)
+                    if cur is not None and cur[0] is ref:
+                        _PHYS_CACHES.pop(k, None)
+                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys)
+            except TypeError:
+                pass
+            return phys, True
+    return None
 
 
 _SCATTER_KV_VEC_BSHD_SRC = r"""
@@ -193,8 +302,7 @@ __global__ static void scatter_kv_vec_bshd(@ARGS_DEF) {
         const int off = slot % S;
         const uint4* k_src = reinterpret_cast<const uint4*>(&@in0(tok, kh, 0));
         const uint4* v_src = reinterpret_cast<const uint4*>(&@in1(tok, kh, 0));
-        uint4* dst = reinterpret_cast<uint4*>(
-            const_cast<in3_type*>(&@in3(blk, off, kh, 0)));
+        uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));
         dst[lane] = k_src[lane];
         dst[lane + VEC] = v_src[lane];
     }
@@ -214,7 +322,7 @@ __global__ static void scatter_kv_vec_bshd(@ARGS_DEF) {
 _SCATTER_KV_VEC_BHSD_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
     "scatter_kv_vec_bshd", "scatter_kv_vec_bhsd"
 ).replace(
-    "@in3(blk, off, kh, 0)", "@in3(blk, kh, off, 0)"
+    "@out0(blk, off, kh, 0)", "@out0(blk, kh, off, 0)"
 )
 
 _CAPTURED_SIDE_EFFECTS = None
@@ -234,29 +342,30 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
     if (str(value.dtype).split(".")[-1] != dtype_name
             or str(phys_cache.dtype).split(".")[-1] != dtype_name):
         return False
-    if (int(phys_cache._storage_offset()) & 7) != 0:
+    phys_off = _tensor_storage_offset(phys_cache)
+    if phys_off is None or (phys_off & 7) != 0 or not _tensor_is_contiguous(phys_cache):
         return False
     head_dim = int(key.shape[-1])
     if head_dim not in (64, 128, 256):
         return False
     if int(phys_cache.shape[-1]) != 2 * head_dim:
         return False
-    if not key._storage_is_contiguous() or (int(key._storage_offset()) & 7) != 0:
+    k_off = _tensor_storage_offset(key)
+    if not _tensor_is_contiguous(key) or k_off is None or (k_off & 7) != 0:
         key = key.clone()
-    if not value._storage_is_contiguous() or (int(value._storage_offset()) & 7) != 0:
+    v_off = _tensor_storage_offset(value)
+    if not _tensor_is_contiguous(value) or v_off is None or (v_off & 7) != 0:
         value = value.clone()
+    if not _tensor_is_contiguous(slot_mapping):
+        slot_mapping = slot_mapping.clone()
     template = _SCATTER_KV_VEC_BSHD_SRC if is_bshd else _SCATTER_KV_VEC_BHSD_SRC
     source = (template
               .replace("__D__", str(head_dim))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size)))
-    token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
-                    cuda_src=source)
-    if jt.flags.keep_graph == 2 or _CAPTURED_SIDE_EFFECTS is not None:
-        if _CAPTURED_SIDE_EFFECTS is not None:
-            _CAPTURED_SIDE_EFFECTS.append(token)
-    else:
-        jt.sync([token], False)
+    jt.code([key, value, slot_mapping], [phys_cache], cuda_src=source)
+    if jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+        jt.sync([phys_cache], False, False)
     return True
 
 
@@ -304,12 +413,12 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
     q_act = query[:tokens]
     k_act = key[:tokens]
     v_act = value[:tokens]
-    if not q_act._storage_is_contiguous():
-        q_act = q_act.contiguous()
-    if not k_act._storage_is_contiguous():
-        k_act = k_act.contiguous()
-    if not v_act._storage_is_contiguous():
-        v_act = v_act.contiguous()
+    if not _tensor_is_contiguous(q_act):
+        q_act = q_act.clone()
+    if not _tensor_is_contiguous(k_act):
+        k_act = k_act.clone()
+    if not _tensor_is_contiguous(v_act):
+        v_act = v_act.clone()
 
     # Case A: Uniform fresh prefill. Since each q_len <= max_q and sum(q_len) ==
     # num_reqs * max_q, every request has q_len == max_q; combined with
@@ -1006,8 +1115,7 @@ __global__ static void decode_bf16_gqa_vec_bshd(@ARGS_DEF) {
             const int off = slot % S;
             const uint4* k_src = reinterpret_cast<const uint4*>(&@in1(request, kv_head, 0));
             const uint4* v_src = reinterpret_cast<const uint4*>(&@in2(request, kv_head, 0));
-            uint4* dst = reinterpret_cast<uint4*>(
-                const_cast<in3_type*>(&@in3(blk, off, kv_head, 0)));
+            uint4* dst = reinterpret_cast<uint4*>(&@out1(blk, off, kv_head, 0));
             dst[lane16] = k_src[lane16];
             dst[lane16 + 16] = v_src[lane16];
         }
@@ -1145,7 +1253,7 @@ decode_bf16_gqa_vec_bshd<<<dim3(in0_shape0, __KH__, __SEGS__), 128>>>(@ARGS);
 _BF16_DECODE_GQA_VEC_BHSD_SRC = _BF16_DECODE_GQA_VEC_BSHD_SRC.replace(
     "decode_bf16_gqa_vec_bshd", "decode_bf16_gqa_vec_bhsd"
 ).replace(
-    "@in3(blk, off, kv_head, 0)", "@in3(blk, kv_head, off, 0)"
+    "@out1(blk, off, kv_head, 0)", "@out1(blk, kv_head, off, 0)"
 ).replace(
     "@in3(page, off, kv_head, 0)", "@in3(page, kv_head, off, 0)"
 )
@@ -1261,19 +1369,24 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
     dtype = str(query.dtype).split('.')[-1]
     group = heads // kv_heads
+    cache_off = _tensor_storage_offset(cache)
     gqa_vec = (os.environ.get("JITTOR_VLLM_GQA_DECODE_VEC", "1") != "0"
                and requests > 0 and head_dim == 128 and dtype == "bfloat16"
                and str(key.dtype).split(".")[-1] == "bfloat16"
                and str(value.dtype).split(".")[-1] == "bfloat16"
                and str(cache.dtype).split(".")[-1] == "bfloat16"
-               and (int(cache._storage_offset()) & 7) == 0
+               and _tensor_is_contiguous(cache)
+               and cache_off is not None and (cache_off & 7) == 0
                and width == 2 * head_dim and 1 <= group <= 8)
     if gqa_vec:
-        if not query._storage_is_contiguous() or (int(query._storage_offset()) & 7) != 0:
+        q_off = _tensor_storage_offset(query)
+        if not _tensor_is_contiguous(query) or q_off is None or (q_off & 7) != 0:
             query = query.clone()
-        if not key._storage_is_contiguous() or (int(key._storage_offset()) & 7) != 0:
+        k_off = _tensor_storage_offset(key)
+        if not _tensor_is_contiguous(key) or k_off is None or (k_off & 7) != 0:
             key = key.clone()
-        if not value._storage_is_contiguous() or (int(value._storage_offset()) & 7) != 0:
+        v_off = _tensor_storage_offset(value)
+        if not _tensor_is_contiguous(value) or v_off is None or (v_off & 7) != 0:
             value = value.clone()
         segs = int(os.environ.get("JITTOR_VLLM_DECODE_SEGMENTS", "8"))
         if segs < 1 or segs > 16:
@@ -1286,12 +1399,12 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
                   .replace("__S__", str(block_size))
                   .replace("__SEGS__", str(segs))
                   .replace("__SCALE__", repr(float(scale))))
-        if not cache.is_finished:
+        if jt.flags.keep_graph != 2 and not cache.is_finished:
             cache.sync()
         inputs = [query, key, value, cache, block_table, seq_lens, slot_mapping]
-        partial = jt.code((requests, heads, segs, head_dim + 2), jt.float32,
-                          inputs, cuda_header=_BF16_DECODE_GQA_HEADER,
-                          cuda_src=source)
+        partial = jt.empty((requests, heads, segs, head_dim + 2), dtype=jt.float32)
+        jt.code(inputs, [partial, cache], cuda_header=_BF16_DECODE_GQA_HEADER,
+                cuda_src=source)
         return jt.code((requests, heads, head_dim), query.dtype,
                        [partial, seq_lens],
                        cuda_src=_MERGE_ATTN_SEGMENTS_ADAPTIVE_SRC)
@@ -1610,31 +1723,50 @@ def patch_triton_attention_impl(module):
 
     def forward(self, layer, query, key, value, kv_cache, attn_metadata,
                 output, output_scale=None, output_block_scale=None):
-        if attn_metadata is not None and output_block_scale is None:
-            pending = _PENDING[0]
-            deferred = None
-            direct_phys = None
-            direct_bshd = False
-            if (pending is not None and len(pending) == 6
-                    and pending[0] is kv_cache):
+        raw_kv_cache = kv_cache
+        pending = _PENDING[0]
+        deferred = None
+        direct_phys = None
+        direct_bshd = False
+        if (pending is not None and len(pending) == 6
+                and pending[0] is raw_kv_cache):
+            _PENDING[0] = None
+            deferred = pending[1:4]
+            direct_phys = pending[4]
+            direct_bshd = pending[5]
+        elif pending is not None:
+            if _MIRROR and _is_decode_step():
+                kv_cache = _mirror_ready(kv_cache)
+            if pending[0] is kv_cache or pending[0] is raw_kv_cache:
                 _PENDING[0] = None
-                deferred = pending[1:4]
-                direct_phys = pending[4]
-                direct_bshd = pending[5]
-            else:
-                if _MIRROR and _is_decode_step():
-                    kv_cache = _mirror_ready(kv_cache)
-                if pending is not None and pending[0] is kv_cache:
-                    _PENDING[0] = None
-                    if len(pending) == 5:
-                        # The update phase deferred its write: the fused
-                        # attention kernel returns the updated cache.
-                        deferred, kv_cache = pending[1:4], pending[4]
-                    else:
-                        kv_cache = pending[1]
-                        _entry = _mirror_entry_of(pending[0])
-                        if _entry is not None:
-                            _entry[1] = kv_cache
+                if len(pending) == 5:
+                    deferred, kv_cache = pending[1:4], pending[4]
+                else:
+                    kv_cache = pending[1]
+                    _entry = _mirror_entry_of(pending[0])
+                    if _entry is not None:
+                        _entry[1] = kv_cache
+        elif _MIRROR and _is_decode_step():
+            kv_cache = _mirror_ready(kv_cache)
+
+        def _flush_deferred():
+            nonlocal deferred
+            if deferred is None:
+                return
+            d_key, d_val, d_slot = deferred
+            deferred = None
+            if direct_phys is not None:
+                if _scatter_kv_direct(
+                        d_key, d_val, direct_phys, d_slot, direct_bshd,
+                        int(raw_kv_cache.shape[2]), int(raw_kv_cache.shape[1])):
+                    return
+                original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
+                return
+            original_update(self, layer, d_key, d_val, kv_cache, d_slot)
+
+        if (attn_metadata is not None
+                and _plain_causal_decoder_eligible(
+                    self, attn_metadata, output_scale, output_block_scale)):
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
                 attended = None
@@ -1645,13 +1777,7 @@ def patch_triton_attention_impl(module):
                         attn_metadata.seq_lens, deferred[2], self.scale,
                         is_bshd=direct_bshd)
                     if attended is None:
-                        if not _scatter_kv_direct(
-                                deferred[0], deferred[1], direct_phys,
-                                deferred[2], direct_bshd,
-                                int(kv_cache.shape[2]), int(kv_cache.shape[1])):
-                            _scatter_kv(deferred[0], deferred[1], kv_cache,
-                                        deferred[2])
-                        deferred = None
+                        _flush_deferred()
                 elif deferred is not None:
                     _entry = _mirror_entry_of(kv_cache)
                     if _entry is not None and len(_entry) > 3 and _entry[3]:
@@ -1705,6 +1831,7 @@ def patch_triton_attention_impl(module):
                 else:
                     output[:tokens] = reshaped
                 return output
+            _flush_deferred()
             attended = _prefill_cudnn_sdpa(
                 query, key, value, attn_metadata, self.scale)
             if attended is not None:
@@ -1746,7 +1873,9 @@ def patch_triton_attention_impl(module):
                     else:
                         output[:tokens] = reshaped
                     return output
-        return original(self, layer, query, key, value, kv_cache,
+        _flush_deferred()
+        return original(self, layer, query, key, value,
+                        raw_kv_cache if direct_phys is not None else kv_cache,
                         attn_metadata, output, output_scale,
                         output_block_scale)
 
@@ -1759,10 +1888,10 @@ def patch_triton_attention_impl(module):
         """
         plain = (
             getattr(self, "attn_type", None) is not None
+            and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
             and kv_cache.ndim == 4
             and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1])
-            and not getattr(self, "_is_per_token_head_quant", False)
         )
         if plain:
             phys_info = _kv_cache_physical(kv_cache)

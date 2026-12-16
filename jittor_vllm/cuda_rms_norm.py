@@ -1,5 +1,6 @@
 """Weighted normalization for vLLM's CUDA operator."""
 import os
+import sys
 
 import jittor as jt
 
@@ -17,9 +18,20 @@ HAS_KERNEL_FRONTEND = callable(getattr(kernel_api, "triton_call", None))
 
 
 def _align16_bf16(tensor):
-    if not tensor._storage_is_contiguous() or (int(tensor._storage_offset()) & 7) != 0:
-        return tensor.clone()
-    return tensor
+    contig_fn = getattr(tensor, "is_contiguous", None)
+    off_fn = getattr(tensor, "storage_offset", None)
+    if contig_fn is not None and off_fn is not None:
+        if not contig_fn() or (int(off_fn()) & 7) != 0:
+            return tensor.clone()
+        return tensor
+    if isinstance(tensor, jt.Var):
+        torch_mod = sys.modules.get("torch")
+        tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
+        if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
+            if not tensor_cls.is_contiguous(tensor) or (int(tensor_cls.storage_offset(tensor)) & 7) != 0:
+                return tensor.clone()
+            return tensor
+    return tensor.clone()
 
 
 def _cuda_bf16_rms_norm_vec(x, weight, epsilon, residual):
