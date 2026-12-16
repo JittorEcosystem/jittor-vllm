@@ -96,13 +96,129 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
                    [rows, kv_cache, slot_mapping], cuda_src=source)
 
 
+_SCATTER_KV_SCALAR_BSHD_SRC = r"""
+__global__ static void scatter_kv_scalar_bshd(@ARGS_DEF) {
+    @PRECALC
+    const int D = in0_shape2;
+    const int KH = in0_shape1;
+    const int S = __S__;
+    const int64_t total = (int64_t)in0_shape0 * KH * D;
+    for (int64_t idx = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+         idx < total; idx += (int64_t)gridDim.x * blockDim.x) {
+        const int d = (int)(idx % D);
+        const int64_t tmp = idx / D;
+        const int kh = (int)(tmp % KH);
+        const int tok = (int)(tmp / KH);
+        const int slot = (int)@in2(tok);
+        if (slot < 0) continue;
+        const int blk = slot / S;
+        const int off = slot % S;
+        @out0(blk, off, kh, d) = (out0_type)@in0(tok, kh, d);
+        @out0(blk, off, kh, d + D) = (out0_type)@in1(tok, kh, d);
+    }
+}
+{
+    int64_t total = (int64_t)in0_shape0 * in0_shape1 * in0_shape2;
+    int threads = 256;
+    int blocks = (int)((total + threads - 1) / threads);
+    if (blocks > 4096) blocks = 4096;
+    if (blocks > 0) scatter_kv_scalar_bshd<<<blocks, threads>>>(@ARGS);
+}
+"""
+
+_SCATTER_KV_SCALAR_BHSD_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
+    "scatter_kv_scalar_bshd", "scatter_kv_scalar_bhsd"
+).replace(
+    "@out0(blk, off, kh, d)", "@out0(blk, kh, off, d)"
+).replace(
+    "@out0(blk, off, kh, d + D)", "@out0(blk, kh, off, d + D)"
+)
+
+_SCATTER_KV_SCALAR_BSHD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
+    "scatter_kv_scalar_bshd", "scatter_kv_scalar_bshd_view"
+).replace(
+    "@out0(blk, off, kh, d) = (out0_type)",
+    "(*const_cast<in3_type*>(&@in3(blk, off, kh, d))) = (in3_type)",
+).replace(
+    "@out0(blk, off, kh, d + D) = (out0_type)",
+    "(*const_cast<in3_type*>(&@in3(blk, off, kh, d + D))) = (in3_type)",
+)
+
+_SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
+    "scatter_kv_scalar_bshd_view", "scatter_kv_scalar_bhsd_view"
+).replace(
+    "@in3(blk, off, kh, d)", "@in3(blk, kh, off, d)"
+).replace(
+    "@in3(blk, off, kh, d + D)", "@in3(blk, kh, off, d + D)"
+)
+
+
+def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+    """Negative-slot-safe CUDA scatter supporting FP32/FP16/BF16 & BHSD/BSHD."""
+    if (not jt.flags.use_cuda or not _is_float_dtype(kv_cache.dtype)
+            or not isinstance(kv_cache, jt.Var) or kv_cache.ndim != 4):
+        return False
+    block_size = int(kv_cache.shape[2])
+    head_dim = int(key.shape[-1])
+    if int(kv_cache.shape[-1]) != 2 * head_dim:
+        return False
+    phys_info = _kv_cache_physical(kv_cache)
+    if phys_info is None:
+        if not _tensor_is_contiguous(kv_cache):
+            return False
+        phys_cache, is_bshd = kv_cache, False
+    else:
+        phys_cache, is_bshd = phys_info
+    if not _tensor_is_contiguous(key):
+        key = key.clone()
+    if not _tensor_is_contiguous(value):
+        value = value.clone()
+    if not _tensor_is_contiguous(slot_mapping):
+        slot_mapping = slot_mapping.clone()
+    is_view = getattr(phys_cache, "_base", None) is not None
+    if is_view:
+        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+            return False
+        template = (_SCATTER_KV_SCALAR_BSHD_VIEW_SRC if is_bshd
+                    else _SCATTER_KV_SCALAR_BHSD_VIEW_SRC)
+        source = template.replace("__S__", str(block_size))
+        if jt.flags.keep_graph != 2:
+            jt.sync_all(False)
+        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
+                        cuda_src=source)
+        if jt.flags.keep_graph == 2:
+            _CAPTURED_SIDE_EFFECTS.append(token)
+        else:
+            jt.sync([token], False, False)
+        return True
+    template = (_SCATTER_KV_SCALAR_BSHD_SRC if is_bshd
+                else _SCATTER_KV_SCALAR_BHSD_SRC)
+    source = template.replace("__S__", str(block_size))
+    jt.code([key, value, slot_mapping], [phys_cache], cuda_src=source)
+    if _SYNC_KV and jt.flags.keep_graph != 2 and _CAPTURED_SIDE_EFFECTS is None:
+        jt.sync([phys_cache], False, False)
+    return True
+
+
 def _scatter_kv(key, value, kv_cache, slot_mapping):
     """Write this step's key/value rows into the paged cache, in place.
 
-    ``slot_mapping`` names one flat slot per token; the cache spells a slot as
-    a block and an offset inside it. Both index tensors are device values, so
-    nothing is read back to the host.
+    ``slot_mapping`` names one flat slot per token; negative slots are ignored
+    as padding so they never wrap around to the last block.
     """
+    if jt.flags.keep_graph != 2:
+        slot_np = slot_mapping.numpy().reshape(-1)
+        if (slot_np < 0).any():
+            if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+                return kv_cache
+            import numpy as _np
+            valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
+            if valid_idx.size == 0:
+                return kv_cache
+            keep = jt.array(valid_idx)
+            slot_mapping = slot_mapping[keep]
+            key = key[keep]
+            value = value[keep]
     block_size = int(kv_cache.shape[2])
     if os.environ.get("JITTOR_VLLM_SPLIT_CACHE", "1") == "0":
         blocks = slot_mapping // block_size
@@ -1821,10 +1937,16 @@ def patch_triton_attention_impl(module):
             and _plain_causal_decoder_eligible(
                 self, attn_metadata, output_scale, output_block_scale)
         )
+        mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+        if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+            mirror_entry = None
+        mirror_var = mirror_entry[1] if mirror_entry is not None else None
+
         pending = _PENDING[0]
         deferred = None
         direct_phys = None
         direct_bshd = False
+        copied_mirror_update = False
         if (pending is not None and len(pending) == 6
                 and pending[0] is raw_kv_cache):
             _PENDING[0] = None
@@ -1834,19 +1956,38 @@ def patch_triton_attention_impl(module):
         elif pending is not None:
             if _MIRROR and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
-            if pending[0] is kv_cache or pending[0] is raw_kv_cache:
+                mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+                if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+                    mirror_entry = None
+                mirror_var = mirror_entry[1] if mirror_entry is not None else None
+            if (pending[0] is kv_cache or pending[0] is raw_kv_cache
+                    or (mirror_var is not None and pending[0] is mirror_var)):
                 _PENDING[0] = None
                 if len(pending) == 5:
-                    deferred, kv_cache = pending[1:4], pending[4]
+                    deferred = pending[1:4]
+                    if eligible:
+                        kv_cache = pending[4]
                 else:
-                    kv_cache = pending[1]
-                    _entry = _mirror_entry_of(pending[0])
-                    if _entry is not None:
-                        _entry[1] = kv_cache
+                    copied_mirror_update = True
+                    if mirror_entry is not None:
+                        mirror_entry[1] = pending[1]
+                        mirror_var = pending[1]
+                    if eligible:
+                        kv_cache = pending[1]
         elif _MIRROR and _is_decode_step() and eligible:
             kv_cache = _mirror_ready(kv_cache)
+            mirror_entry = _MIRRORS.get(id(raw_kv_cache))
+            if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
+                mirror_entry = None
+            mirror_var = mirror_entry[1] if mirror_entry is not None else None
 
-        def _flush_deferred():
+        def _sync_mirror_to_raw():
+            if mirror_entry is not None and (not mirror_entry[2] or copied_mirror_update):
+                raw_kv_cache.copy_(mirror_entry[1])
+                jt.sync([raw_kv_cache])
+                mirror_entry[2] = True
+
+        def _flush_deferred(to_raw=False):
             nonlocal deferred
             if deferred is None:
                 return
@@ -1859,8 +2000,13 @@ def patch_triton_attention_impl(module):
                     return
                 original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
                 return
-            target = raw_kv_cache if not eligible else kv_cache
-            original_update(self, layer, d_key, d_val, target, d_slot)
+            if to_raw or not eligible:
+                _sync_mirror_to_raw()
+                original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
+                if mirror_entry is not None:
+                    mirror_entry[2] = True
+                return
+            original_update(self, layer, d_key, d_val, kv_cache, d_slot)
 
         if eligible:
             if _decode_shapes(attn_metadata, query, kv_cache):
@@ -1975,9 +2121,10 @@ def patch_triton_attention_impl(module):
                     else:
                         output[:tokens] = reshaped
                     return output
-        _flush_deferred()
+        _sync_mirror_to_raw()
+        _flush_deferred(to_raw=True)
         return original(self, layer, query, key, value,
-                        raw_kv_cache if (not eligible or direct_phys is not None) else kv_cache,
+                        raw_kv_cache,
                         attn_metadata, output, output_scale,
                         output_block_scale)
 
@@ -2035,7 +2182,8 @@ def patch_triton_attention_impl(module):
                     entry = _MIRRORS.get(id(kv_cache))
                     if entry is not None and entry[0] is kv_cache:
                         entry[2] = True
-            _scatter_kv(key, value, kv_cache, slot_mapping)
+            if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+                _scatter_kv(key, value, kv_cache, slot_mapping)
             return
         entry = _MIRRORS.get(id(kv_cache))
         if entry is not None and entry[0] is kv_cache:
@@ -2133,7 +2281,9 @@ def _decode_metadata_now():
     if forward_context is None:
         return None
     try:
-        metadata = forward_context.get_forward_context().attn_metadata
+        ctx = forward_context.get_forward_context()
+        metadata = ctx.attn_metadata
+        no_compile_layers = getattr(ctx, "no_compile_layers", None)
     except Exception:
         return None
     if isinstance(metadata, dict):
@@ -2145,8 +2295,13 @@ def _decode_metadata_now():
     if not groups:
         return None
     for group in groups:
-        for m in group.values():
+        for name, m in group.items():
             if getattr(m, "max_query_len", None) != 1:
+                return None
+            layer = (no_compile_layers.get(name)
+                     if isinstance(no_compile_layers, dict) else None)
+            impl = getattr(layer, "impl", None)
+            if not _plain_causal_decoder_eligible(impl, m):
                 return None
     return metadata
 
@@ -2318,6 +2473,9 @@ class _ReplayModel:
                     or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
                 return None
             layer = context.no_compile_layers.get(name)
+            impl = getattr(layer, "impl", None)
+            if not _plain_causal_decoder_eligible(impl, meta):
+                return None
             cache = getattr(layer, "kv_cache", None)
             if (not isinstance(cache, jt.Var) or cache.ndim != 4
                     or str(cache.dtype) not in _PREFILL_REPLAY_DTYPES

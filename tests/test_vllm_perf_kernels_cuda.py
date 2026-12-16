@@ -619,5 +619,117 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
             self.assertIsNone(wr_base())
             self.assertEqual(len(jv_attn._PHYS_CACHES), 0)
 
+    def test_mirror_deferred_kv_flushed_and_synced_on_tensor_causal_fallback(self):
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}), \
+                jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            jv_attn.patch_triton_attention_impl(vta)
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            # Reproduces Astra P1-1: BF16 D=64 & FP32 D=128 mirror-deferred decode
+            # with tensor causal mask + multi-step eligible -> ineligible coherence.
+            for dtype, head_dim in ((torch.bfloat16, 64), (torch.float32, 128)):
+                heads, kv_heads, block_size = 4, 2, 16
+                impl = vta.TritonAttentionImpl(
+                    num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                    num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                    kv_cache_dtype="auto",
+                )
+                kv_cache = torch.zeros(
+                    (2, block_size, kv_heads, 2 * head_dim), dtype=dtype, device="cuda"
+                ).transpose(1, 2)
+                with patch.object(jv_attn, "_is_decode_step", return_value=True):
+                    # Step 1: eligible scalar causal=True (writes to mirror)
+                    q1 = torch.zeros((1, heads, head_dim), dtype=dtype, device="cuda")
+                    k1 = torch.zeros((1, kv_heads, head_dim), dtype=dtype, device="cuda")
+                    v1 = torch.full((1, kv_heads, head_dim), 3.0, dtype=dtype, device="cuda")
+                    o1 = torch.zeros_like(q1)
+                    sm1 = torch.tensor([0], dtype=torch.int64, device="cuda")
+                    m1 = types.SimpleNamespace(
+                        num_actual_tokens=1, max_query_len=1, max_seq_len=1,
+                        seq_lens=torch.tensor([1], dtype=torch.int32, device="cuda"),
+                        query_start_loc=torch.tensor([0, 1], dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                        slot_mapping=sm1, causal=True, use_cascade=False,
+                        rswa_window=None, rswa_prefix_lens=None, common_prefix_len=0,
+                        seq_threshold_3D=0, num_par_softmax_segments=0,
+                        softmax_segm_output=None, softmax_segm_max=None,
+                        softmax_segm_expsum=None, mm_prefix_range_tensor=None,
+                    )
+                    impl.do_kv_cache_update(layer, k1, v1, kv_cache, sm1)
+                    r1 = impl.forward(layer, q1, k1, v1, kv_cache, m1, o1)
+                    self.assertAlmostEqual(float(r1[0].float().mean().item()), 3.0, places=2)
+
+                    # Step 2: tensor causal=[True] makes forward ineligible; must flush
+                    # deferred write AND preserve step 1's mirrored write -> avg(3, 7) = 5.0.
+                    q2 = torch.zeros((1, heads, head_dim), dtype=dtype, device="cuda")
+                    k2 = torch.zeros((1, kv_heads, head_dim), dtype=dtype, device="cuda")
+                    v2 = torch.full((1, kv_heads, head_dim), 7.0, dtype=dtype, device="cuda")
+                    o2 = torch.zeros_like(q2)
+                    sm2 = torch.tensor([1], dtype=torch.int64, device="cuda")
+                    m2 = types.SimpleNamespace(**vars(m1))
+                    m2.max_seq_len = 2
+                    m2.seq_lens = torch.tensor([2], dtype=torch.int32, device="cuda")
+                    m2.slot_mapping = sm2
+                    m2.causal = torch.tensor([True], dtype=torch.bool, device="cuda")
+                    impl.do_kv_cache_update(layer, k2, v2, kv_cache, sm2)
+                    r2 = impl.forward(layer, q2, k2, v2, kv_cache, m2, o2)
+                    self.assertIsNone(jv_attn._PENDING[0])
+                    self.assertAlmostEqual(float(r2[0].float().mean().item()), 5.0, places=2)
+
+    def test_prefill_and_decode_replay_decline_noncausal_tensor_metadata(self):
+        import sys
+        with patch.dict(os.environ, {
+            "JITTOR_VLLM_PREFILL_REPLAY": "1",
+            "JITTOR_VLLM_JITTOR_PREFILL_ATTENTION": "1",
+        }), jt.flag_scope(use_cuda=1), jt.no_grad():
+            cache = torch.zeros((4, 2, 16, 256), dtype=torch.bfloat16, device="cuda")
+            meta_nc = types.SimpleNamespace(
+                max_query_len=64, max_seq_len=64, num_actual_tokens=64,
+                seq_lens=torch.tensor([64], dtype=torch.int32, device="cuda"),
+                block_table=torch.tensor([[0, 1, 2, 3]], dtype=torch.int32, device="cuda"),
+                slot_mapping=torch.arange(64, dtype=torch.int64, device="cuda"),
+                query_start_loc=torch.tensor([0, 64], dtype=torch.int32, device="cuda"),
+                causal=torch.tensor([False], dtype=torch.bool, device="cuda"),
+            )
+            ctx = types.SimpleNamespace(
+                attn_metadata={"layer0": meta_nc},
+                no_compile_layers={"layer0": types.SimpleNamespace(kv_cache=cache, impl=None)},
+            )
+            fake_fc = types.ModuleType("vllm.forward_context")
+            fake_fc.get_forward_context = lambda: ctx
+            model = jv_attn._ReplayModel(object(), prefill_scope=True)
+            model._prefill_new_requests = True
+            ids = torch.zeros((64,), dtype=torch.int64, device="cuda")
+            pos = torch.arange(64, dtype=torch.int64, device="cuda")
+            with patch.dict(sys.modules, {"vllm.forward_context": fake_fc}):
+                self.assertIsNone(model._prefill_call((), {"input_ids": ids, "positions": pos}))
+                # Decode metadata check must also decline tensor causal mask.
+                meta_dec_nc = types.SimpleNamespace(**vars(meta_nc))
+                meta_dec_nc.max_query_len = 1
+                ctx.attn_metadata = {"layer0": meta_dec_nc}
+                self.assertIsNone(jv_attn._decode_metadata_now())
+
+    def test_fp32_generic_scatter_kv_ignores_negative_padding_slots(self):
+        with jt.flag_scope(use_cuda=1), jt.no_grad():
+            heads, kv_heads, head_dim, block_size = 4, 2, 64, 16
+            for is_bshd in (False, True):
+                if is_bshd:
+                    kv_cache = torch.zeros((2, block_size, kv_heads, 2 * head_dim), dtype=torch.float32, device="cuda").transpose(1, 2)
+                else:
+                    kv_cache = torch.zeros((2, kv_heads, block_size, 2 * head_dim), dtype=torch.float32, device="cuda")
+                k = torch.full((3, kv_heads, head_dim), 5.0, dtype=torch.float32, device="cuda")
+                v = torch.full((3, kv_heads, head_dim), 7.0, dtype=torch.float32, device="cuda")
+                sm = torch.tensor([0, 1, -1], dtype=torch.int64, device="cuda")
+                jv_attn._scatter_kv(k, v, kv_cache, sm)
+                self.assertAlmostEqual(float(kv_cache[0, 0, 0, 0].item()), 5.0, places=3)
+                self.assertAlmostEqual(float(kv_cache[0, 0, 1, head_dim].item()), 7.0, places=3)
+                # Last slot (block 1, offset 15 = slot 31) must remain 0.0.
+                self.assertAlmostEqual(float(kv_cache[1, 0, 15, 0].item()), 0.0, places=3)
+                self.assertAlmostEqual(float(kv_cache[1, 0, 15, head_dim].item()), 0.0, places=3)
+
 if __name__ == "__main__":
     unittest.main()
