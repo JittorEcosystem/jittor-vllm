@@ -679,6 +679,8 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                     r2 = impl.forward(layer, q2, k2, v2, kv_cache, m2, o2)
                     self.assertIsNone(jv_attn._PENDING[0])
                     self.assertAlmostEqual(float(r2[0].float().mean().item()), 5.0, places=2)
+                jv_attn._MIRRORS.pop(id(kv_cache), None)
+                jv_attn._LAST_MIRROR[0] = None
 
     def test_prefill_and_decode_replay_decline_noncausal_tensor_metadata(self):
         import sys
@@ -730,6 +732,136 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 # Last slot (block 1, offset 15 = slot 31) must remain 0.0.
                 self.assertAlmostEqual(float(kv_cache[1, 0, 15, 0].item()), 0.0, places=3)
                 self.assertAlmostEqual(float(kv_cache[1, 0, 15, head_dim].item()), 0.0, places=3)
+
+    def test_mixed_prefill_decode_preserves_mirrored_kv_writes(self):
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}), \
+                jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            jv_attn.patch_triton_attention_impl(vta)
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            # Reproduces Astra extended P1-1: prefill [1, 3] -> decode [5] (mirror)
+            # -> mixed batch (continuing decode [7] + new prompt [10, 20]) -> next decode [9].
+            for dtype, head_dim in ((torch.float32, 128), (torch.bfloat16, 64)):
+                heads, kv_heads, block_size = 4, 2, 16
+                impl = vta.TritonAttentionImpl(
+                    num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                    num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                    kv_cache_dtype="auto",
+                )
+                kv_cache = torch.zeros(
+                    (4, block_size, kv_heads, 2 * head_dim), dtype=dtype, device="cuda"
+                ).transpose(1, 2)
+
+                def _make_meta(tokens, max_q, max_s, sl, qsl, bt, sm):
+                    return types.SimpleNamespace(
+                        num_actual_tokens=tokens, max_query_len=max_q, max_seq_len=max_s,
+                        seq_lens=torch.tensor(sl, dtype=torch.int32, device="cuda"),
+                        query_start_loc=torch.tensor(qsl, dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor(bt, dtype=torch.int32, device="cuda"),
+                        slot_mapping=sm, causal=True, use_cascade=False,
+                        rswa_window=None, rswa_prefix_lens=None, common_prefix_len=0,
+                        seq_threshold_3D=0, num_par_softmax_segments=0,
+                        softmax_segm_output=None, softmax_segm_max=None,
+                        softmax_segm_expsum=None, mm_prefix_range_tensor=None,
+                    )
+
+                # Step 1: Prefill seq0 with values [1, 3] at slots [0, 1]
+                q = torch.zeros((2, heads, head_dim), dtype=dtype, device="cuda")
+                k = torch.zeros((2, kv_heads, head_dim), dtype=dtype, device="cuda")
+                v = torch.tensor([1.0, 3.0], dtype=dtype, device="cuda")[:, None, None].expand(2, kv_heads, head_dim).clone()
+                sm = torch.tensor([0, 1], dtype=torch.int64, device="cuda")
+                with patch.object(jv_attn, "_is_decode_step", return_value=False):
+                    impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                    impl.forward(layer, q, k, v, kv_cache, _make_meta(2, 2, 2, [2], [0, 2], [[0]], sm), torch.zeros_like(q))
+
+                # Step 2: Decode seq0 with value [5] at slot [2] (populates mirror)
+                q = torch.zeros((1, heads, head_dim), dtype=dtype, device="cuda")
+                k = torch.zeros((1, kv_heads, head_dim), dtype=dtype, device="cuda")
+                v = torch.full((1, kv_heads, head_dim), 5.0, dtype=dtype, device="cuda")
+                sm = torch.tensor([2], dtype=torch.int64, device="cuda")
+                with patch.object(jv_attn, "_is_decode_step", return_value=True):
+                    impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                    r_d1 = impl.forward(layer, q, k, v, kv_cache, _make_meta(1, 1, 3, [3], [0, 1], [[0]], sm), torch.zeros_like(q))
+                self.assertAlmostEqual(float(r_d1[0].float().mean().item()), 3.0, places=2)
+
+                # Step 3: Mixed batch (seq0 decode [7] at slot 3 + seq1 prefill [10, 20] at slots 16, 17)
+                q = torch.zeros((3, heads, head_dim), dtype=dtype, device="cuda")
+                k = torch.zeros((3, kv_heads, head_dim), dtype=dtype, device="cuda")
+                v = torch.tensor([7.0, 10.0, 20.0], dtype=dtype, device="cuda")[:, None, None].expand(3, kv_heads, head_dim).clone()
+                sm = torch.tensor([3, 16, 17], dtype=torch.int64, device="cuda")
+                with patch.object(jv_attn, "_is_decode_step", return_value=False):
+                    impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                    r_mix = impl.forward(layer, q, k, v, kv_cache, _make_meta(3, 2, 4, [4, 2], [0, 1, 3], [[0], [1]], sm), torch.zeros_like(q))
+                # seq0 avg([1, 3, 5, 7]) = 4.0; seq1 token 1 avg([10, 20]) = 15.0
+                self.assertAlmostEqual(float(r_mix[0].float().mean().item()), 4.0, places=2)
+                self.assertAlmostEqual(float(r_mix[2].float().mean().item()), 15.0, places=2)
+
+                # Step 4: Next decode seq0 with value [9] at slot [4] -> avg([1, 3, 5, 7, 9]) = 5.0
+                q = torch.zeros((1, heads, head_dim), dtype=dtype, device="cuda")
+                k = torch.zeros((1, kv_heads, head_dim), dtype=dtype, device="cuda")
+                v = torch.full((1, kv_heads, head_dim), 9.0, dtype=dtype, device="cuda")
+                sm = torch.tensor([4], dtype=torch.int64, device="cuda")
+                with patch.object(jv_attn, "_is_decode_step", return_value=True):
+                    impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                    r_d2 = impl.forward(layer, q, k, v, kv_cache, _make_meta(1, 1, 5, [5], [0, 1], [[0]], sm), torch.zeros_like(q))
+                self.assertAlmostEqual(float(r_d2[0].float().mean().item()), 5.0, places=2)
+                jv_attn._MIRRORS.pop(id(kv_cache), None)
+                jv_attn._LAST_MIRROR[0] = None
+
+    def test_captured_fp32_bshd_padding_scatter_with_existing_mirror(self):
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_JITTOR_DECODE_ATTENTION": "1"}), \
+                jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            jv_attn.patch_triton_attention_impl(vta)
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            base = torch.zeros((2, block_size, kv_heads, 2 * head_dim), dtype=torch.float32, device="cuda")
+            kv_cache = base.transpose(1, 2)
+            jt.sync([base, kv_cache])
+            # Create an existing decode mirror on kv_cache first.
+            jv_attn._mirror_ready(kv_cache)
+
+            def captured_update(k, v, sm):
+                prev = jv_attn._CAPTURED_SIDE_EFFECTS
+                effects = []
+                jv_attn._CAPTURED_SIDE_EFFECTS = effects
+                try:
+                    with patch.object(jv_attn, "_is_decode_step", return_value=False):
+                        impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                finally:
+                    jv_attn._CAPTURED_SIDE_EFFECTS = prev
+                return (k + 0.0, *effects) if effects else k + 0.0
+
+            cap = jt.capture_step(captured_update)
+            sm = torch.tensor([0, 1, -1], dtype=torch.int64, device="cuda")
+            for step_i in range(5):
+                val = float(8 + step_i)
+                k = torch.full((3, kv_heads, head_dim), val, dtype=torch.float32, device="cuda")
+                v = torch.full((3, kv_heads, head_dim), val + 1.0, dtype=torch.float32, device="cuda")
+                out = cap(k, v, sm)
+                jt.sync(list(out) if isinstance(out, tuple) else [out])
+                self.assertAlmostEqual(float(kv_cache[0, 0, 0, 0].item()), val, places=2)
+                self.assertAlmostEqual(float(kv_cache[0, 0, 1, head_dim].item()), val + 1.0, places=2)
+                # Final slot (slot 31 = block 1, offset 15) must remain 0.0 across eager, capture, and replays!
+                self.assertAlmostEqual(float(kv_cache[1, 0, 15, 0].item()), 0.0, places=3)
+                self.assertAlmostEqual(float(kv_cache[1, 0, 15, head_dim].item()), 0.0, places=3)
+            self.assertIsNone(cap.refused)
+            self.assertGreaterEqual(cap.stats["graph"], 1)
+            jv_attn._MIRRORS.pop(id(kv_cache), None)
+            jv_attn._LAST_MIRROR[0] = None
 
 if __name__ == "__main__":
     unittest.main()

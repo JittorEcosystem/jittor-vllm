@@ -162,7 +162,7 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     head_dim = int(key.shape[-1])
     if int(kv_cache.shape[-1]) != 2 * head_dim:
         return False
-    phys_info = _kv_cache_physical(kv_cache)
+    phys_info = _kv_cache_physical(kv_cache, allow_mirrored=True)
     if phys_info is None:
         if not _tensor_is_contiguous(kv_cache):
             return False
@@ -206,19 +206,21 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     ``slot_mapping`` names one flat slot per token; negative slots are ignored
     as padding so they never wrap around to the last block.
     """
-    if jt.flags.keep_graph != 2:
-        slot_np = slot_mapping.numpy().reshape(-1)
-        if (slot_np < 0).any():
-            if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
-                return kv_cache
-            import numpy as _np
-            valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
-            if valid_idx.size == 0:
-                return kv_cache
-            keep = jt.array(valid_idx)
-            slot_mapping = slot_mapping[keep]
-            key = key[keep]
-            value = value[keep]
+    if jt.flags.keep_graph == 2:
+        if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+            return kv_cache
+    slot_np = slot_mapping.numpy().reshape(-1)
+    if (slot_np < 0).any():
+        if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+            return kv_cache
+        import numpy as _np
+        valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
+        if valid_idx.size == 0:
+            return kv_cache
+        keep = jt.array(valid_idx)
+        slot_mapping = slot_mapping[keep]
+        key = key[keep]
+        value = value[keep]
     block_size = int(kv_cache.shape[2])
     if os.environ.get("JITTOR_VLLM_SPLIT_CACHE", "1") == "0":
         blocks = slot_mapping // block_size
@@ -359,7 +361,7 @@ def _plain_causal_decoder_eligible(impl, attn_metadata=None,
     return True
 
 
-def _kv_cache_physical(kv_cache):
+def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
     """Return ``(phys_var, is_bshd)`` for a contiguous BHSD or zero-copy BSHD
     (LBNHC) transposed KV cache view.
 
@@ -369,7 +371,8 @@ def _kv_cache_physical(kv_cache):
     while releasing the view immediately when ``kv_cache`` is garbage-collected.
     """
     if (not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
-            or kv_cache.ndim != 4 or id(kv_cache) in _MIRRORS):
+            or kv_cache.ndim != 4
+            or (not allow_mirrored and id(kv_cache) in _MIRRORS)):
         return None
     if _tensor_is_contiguous(kv_cache):
         if jt.flags.keep_graph != 2 and not kv_cache.is_finished:
@@ -1873,6 +1876,18 @@ def _mirror_ready(kv_cache):
     return entry[1]
 
 
+def _flush_mirror_to_raw(raw_kv_cache):
+    """Copy authoritative mirror writes back to ``raw_kv_cache`` before a raw write."""
+    entry = _MIRRORS.get(id(raw_kv_cache))
+    if (entry is not None and entry[0] is raw_kv_cache and not entry[2]
+            and isinstance(entry[1], jt.Var)
+            and hasattr(raw_kv_cache, "copy_")):
+        raw_kv_cache.copy_(entry[1])
+        if jt.flags.keep_graph != 2:
+            jt.sync([raw_kv_cache])
+        entry[2] = True
+
+
 def _mirror_entry_of(mirror):
     """The registry entry whose mirror is this tensor."""
     hit = _LAST_MIRROR[0]
@@ -2179,12 +2194,17 @@ def patch_triton_attention_impl(module):
                         _PENDING[0] = [kv_cache, copied]
                         return
                 else:
+                    _flush_mirror_to_raw(kv_cache)
                     entry = _MIRRORS.get(id(kv_cache))
                     if entry is not None and entry[0] is kv_cache:
                         entry[2] = True
             if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+                if jt.flags.keep_graph == 2:
+                    return original_update(self, layer, key, value, kv_cache,
+                                           slot_mapping)
                 _scatter_kv(key, value, kv_cache, slot_mapping)
             return
+        _flush_mirror_to_raw(kv_cache)
         entry = _MIRRORS.get(id(kv_cache))
         if entry is not None and entry[0] is kv_cache:
             entry[2] = True
@@ -2508,6 +2528,8 @@ class _ReplayModel:
         global _PURE_NEW_PREFILL_STEP
         prev_pure = _PURE_NEW_PREFILL_STEP
         _PURE_NEW_PREFILL_STEP = True
+        for cache in caches:
+            _flush_mirror_to_raw(cache)
         try:
             result = steps[key](ids, positions, *values)
         finally:
