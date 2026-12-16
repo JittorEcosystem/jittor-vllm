@@ -74,7 +74,7 @@ def test_paged_attention_and_all_cache_bytes(warps, requests, length, dtype):
             keys=expected_cache[blocks,head//(heads//kv_heads),positions%block_size,:dim].astype('float64')
             values=expected_cache[blocks,head//(heads//kv_heads),positions%block_size,dim:].astype('float64')
             scores=keys@query[request,head].astype('float64')/np.sqrt(dim)
-            if dtype == 'bfloat16':
+            if dtype == 'bfloat16' and os.environ.get('JITTOR_VLLM_GQA_DECODE_VEC', '1') == '0':
                 expected[request,head] = _tiled_bf16_reference(scores, values)
             else:
                 probabilities = np.exp(scores - np.max(scores))
@@ -86,9 +86,12 @@ def test_paged_attention_and_all_cache_bytes(warps, requests, length, dtype):
             patch.object(jt,'code',wraps=jt.code) as submitted:
         result=_attn_update_inplace(*operands,1/np.sqrt(dim))
     kernels = [call.kwargs['cuda_src'] for call in submitted.call_args_list]
-    expected_kernel = 'decode_bf16_tiled<<<' if dtype == 'bfloat16' else 'attn_key_warps<<<'
-    assert any(expected_kernel in source for source in kernels)
-    assert any('merge_segments<<<' in source for source in kernels) == (dtype == 'bfloat16')
+    if dtype == 'bfloat16':
+        assert any(('decode_bf16_gqa_vec_' in source or 'decode_bf16_tiled<<<' in source)
+                   for source in kernels)
+    else:
+        assert any('attn_key_warps<<<' in source for source in kernels)
+    assert any('merge_segments' in source for source in kernels) == (dtype == 'bfloat16')
     assert result is not None
     result.sync(True)
     assert result.location()=='device'

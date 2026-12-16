@@ -108,7 +108,7 @@ def test_unvalidated_prefill_shapes_use_the_existing_model_path(setup_prefill, c
     if condition == 'fp16': cache.dtype = 'float16'
     if condition == 'cpu': cache.device.type = 'cpu'
     if condition == 'prefix': meta.max_seq_len = 7
-    if condition == 'long_query': meta.max_query_len = meta.max_seq_len = 2048
+    if condition == 'long_query': meta.max_query_len = meta.max_seq_len = 4096
     assert call(model) is None and not captures
 
 

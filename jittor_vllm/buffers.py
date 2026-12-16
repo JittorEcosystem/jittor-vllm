@@ -143,23 +143,58 @@ def _apply_indexed_staged_write(staged):
     if target.ndim not in (1, 2) or not target.is_contiguous() or target.device.type != 'cuda':
         return False
 
+    import jittor as jt
     row_width = int(target.shape[1]) if target.ndim == 2 else 1
     positions = []
     previous = 0
+    seen_rows = set()
+    rows_distinct = True
     for row, start, end in zip(rows, staged._staged_write_starts, staged._staged_write_cu_lens):
         count = end - previous
         if row < 0 or row >= target.shape[0] or start < 0 or start + count > row_width:
             return False
+        if rows_distinct:
+            if row in seen_rows:
+                rows_distinct = False
+            else:
+                seen_rows.add(row)
         first = row * row_width + start
         positions.append(np.arange(first, first + count, dtype=np.int64))
         previous = end
-    offsets = np.concatenate(positions)
-    if np.unique(offsets).size != offsets.size:
+    offsets = positions[0] if len(positions) == 1 else np.concatenate(positions)
+    if not rows_distinct and np.unique(offsets).size != offsets.size:
         # Retain the upstream scheduling semantics for overlapping updates.
         return False
+    if offsets.size == 0:
+        staged.clear_staged_writes()
+        return True
     values = torch.tensor(staged._staged_write_contents, dtype=staged.dtype, device=staged.device)
     indices = torch.tensor(offsets, dtype=torch.long, device=staged.device)
-    target.view(-1).index_copy_(0, indices, values)
+    var_cls = getattr(jt, 'Var', None)
+    if (var_cls is not None and isinstance(target, var_cls)
+            and isinstance(values, var_cls) and isinstance(indices, var_cls)
+            and target.dtype == values.dtype
+            and int(target._storage_offset()) == 0
+            and os.environ.get('JITTOR_VLLM_NATIVE_STAGED_SCATTER', '1') != '0'):
+        cuda_src = r'''
+        __global__ static void staged_scatter_native(
+                const in0_type* __restrict__ idx,
+                const in1_type* __restrict__ val,
+                out0_type* __restrict__ dst,
+                int64_t n) {
+            int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+            if (i < n) dst[idx[i]] = val[i];
+        }
+        int64_t n = in0->num;
+        if (n > 0) {
+            int blocks = (int)((n + 255) / 256);
+            staged_scatter_native<<<blocks, 256>>>(in0_p, in1_p, out0_p, n);
+            CHECK(0 == cudaGetLastError());
+        }
+        '''
+        jt.code(inputs=[indices, values], outputs=[target], cuda_src=cuda_src)
+    else:
+        target.view(-1).index_copy_(0, indices, values)
     staged.clear_staged_writes()
     return True
 
@@ -236,18 +271,29 @@ def patch_buffer_pool(module):
             if result is x:
                 result = result.clone()
         else:
+            import jittor as jt
+            import numpy as np
             pending = getattr(_H2D_SYNC_BATCH, 'sources', None)
             if pending is not None:
-                import numpy as np
                 # The original NumPy array may be mutated by the next
                 # scheduler step before Jittor submits the deferred H2D.
                 source = np.array(x, copy=True)
                 result = torch.tensor(source, device='cuda', dtype=self.dtype)
                 pending.append(source)
             else:
-                result = torch.tensor(x, device='cuda', dtype=self.dtype)
-            if pending is None and os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0':
-                torch.cuda.synchronize()
+                var_cls = getattr(jt, 'Var', None)
+                async_uva = (var_cls is not None
+                             and os.environ.get('JITTOR_VLLM_ASYNC_UVA_COPY', '1') != '0')
+                source = np.array(x, copy=True) if async_uva else x
+                result = torch.tensor(source, device='cuda', dtype=self.dtype)
+                if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0':
+                    if async_uva and isinstance(result, var_cls):
+                        # Async H2D submission on the CUDA stream: `source` is
+                        # an owned private pageable copy so CUDA stages its
+                        # bytes before returning without stalling on prior GPU work.
+                        jt.sync([result], False)
+                    else:
+                        torch.cuda.synchronize()
         return result
 
     set_attr(cls, 'copy_to_uva', copy_to_uva)
@@ -650,6 +696,57 @@ def patch_decode_metadata(module):
                                num_computed_tokens):
         import jittor as jt
         if not _acl_active(jt):
+            tensors = (input_ids, next_prefill_tokens, idx_mapping,
+                       query_start_loc, all_token_ids, prefill_len,
+                       num_computed_tokens)
+            num_reqs = int(idx_mapping.shape[0])
+            if (os.environ.get('JITTOR_VLLM_NATIVE_PREFILL_INPUTS', '1') != '0'
+                    and _native_cuda_active(jt)
+                    and num_reqs > 0
+                    and all(isinstance(v, jt.Var) and v.is_contiguous()
+                            and int(v._storage_offset()) == 0 for v in tensors)
+                    and input_ids.ndim == 1
+                    and next_prefill_tokens.ndim == 2
+                    and all_token_ids.ndim == 2):
+                cuda_src = r'''
+                __global__ static void prepare_prefill_inputs_native(
+                        const in0_type* __restrict__ idx_mapping,
+                        const in1_type* __restrict__ query_start_loc,
+                        const in2_type* __restrict__ all_token_ids,
+                        const in3_type* __restrict__ prefill_lens,
+                        const in4_type* __restrict__ num_computed_tokens,
+                        out0_type* __restrict__ input_ids,
+                        out1_type* __restrict__ next_prefill_tokens,
+                        int64_t all_stride, int num_lookahead, int64_t next_stride) {
+                    int batch_idx = blockIdx.x;
+                    int req_state_idx = int(idx_mapping[batch_idx]);
+                    int pl = int(prefill_lens[req_state_idx]);
+                    int num_computed = int(num_computed_tokens[req_state_idx]);
+                    if (num_computed >= pl) return;
+                    int q_start = int(query_start_loc[batch_idx]);
+                    int q_end = int(query_start_loc[batch_idx + 1]);
+                    int q_len = q_end - q_start;
+                    const in2_type* req_ptr = all_token_ids + (int64_t)req_state_idx * all_stride;
+                    for (int i = threadIdx.x; i < q_len; i += blockDim.x) {
+                        input_ids[q_start + i] = out0_type(req_ptr[num_computed + i]);
+                    }
+                    for (int la = threadIdx.x; la < num_lookahead; la += blockDim.x) {
+                        int pos = num_computed + q_len + la;
+                        out1_type tok = (pos < pl) ? out1_type(req_ptr[pos]) : out1_type(0);
+                        next_prefill_tokens[(int64_t)la * next_stride + req_state_idx] = tok;
+                    }
+                }
+                prepare_prefill_inputs_native<<<(int)in0_shape0, 256>>>(
+                    in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p,
+                    (int64_t)in2_shape1, (int)out1_shape0, (int64_t)out1_shape1);
+                CHECK(0 == cudaGetLastError());
+                '''
+                jt.code(
+                    inputs=[idx_mapping, query_start_loc, all_token_ids,
+                            prefill_len, num_computed_tokens],
+                    outputs=[input_ids, next_prefill_tokens],
+                    cuda_src=cuda_src)
+                return None
             return original_prefill(
                 input_ids, next_prefill_tokens, idx_mapping, query_start_loc,
                 all_token_ids, prefill_len, num_computed_tokens)

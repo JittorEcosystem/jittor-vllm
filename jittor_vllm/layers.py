@@ -368,6 +368,102 @@ qkv_fused<<<in0_shape0 * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)
 """
 
 
+
+_QKV_BF16_VEC_HEADER = "#include <cuda_bf16.h>\n"
+
+_QKV_BF16_VEC_SRC = r"""
+__global__ static void qkv_fused_bf16_vec(@ARGS_DEF) {
+    @PRECALC
+    constexpr int D = 128;
+    constexpr int HQ = __HQ__;
+    constexpr int HK = __HK__;
+    constexpr int SLOTS = HQ + 2 * HK;
+    // 128 threads = 8 half-warps of 16 threads. Each half-warp handles 1 full
+    // 128-dim head via 16 coalesced uint4 (8 BF16) loads = 256 bytes.
+    const int hw = threadIdx.x >> 4;
+    const int lane16 = threadIdx.x & 15;
+    const unsigned mask16 = (hw & 1) ? 0xffff0000u : 0x0000ffffu;
+    const int64_t total_heads = (int64_t)in0_shape0 * SLOTS;
+    const int64_t ghead = (int64_t)blockIdx.x * 8 + hw;
+    if (ghead >= total_heads) return;
+
+    const int tok = (int)(ghead / SLOTS);
+    const int h = (int)(ghead - (int64_t)tok * SLOTS);
+    const uint4* qkv_v = reinterpret_cast<const uint4*>(&@in0(tok, h * D));
+    const uint4 raw = qkv_v[lane16];
+
+    if (h >= HQ + HK) {
+        const int vh = h - HQ - HK;
+        reinterpret_cast<uint4*>(&@out2(tok, vh * D))[lane16] = raw;
+        return;
+    }
+
+    const bool is_q = h < HQ;
+    const __nv_bfloat162* p2 = reinterpret_cast<const __nv_bfloat162*>(&raw);
+    float vals[8];
+    float part = 0.0f;
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        const float2 f = __bfloat1622float2(p2[j]);
+        vals[2 * j] = f.x;
+        vals[2 * j + 1] = f.y;
+        part = fmaf(f.x, f.x, part);
+        part = fmaf(f.y, f.y, part);
+    }
+    part += __shfl_xor_sync(mask16, part, 8, 16);
+    part += __shfl_xor_sync(mask16, part, 4, 16);
+    part += __shfl_xor_sync(mask16, part, 2, 16);
+    part += __shfl_xor_sync(mask16, part, 1, 16);
+    const float inv = rsqrtf(part / 128.0f + __EPS__);
+
+    const uint4 w_raw = reinterpret_cast<const uint4*>(
+        is_q ? &@in1(0) : &@in2(0))[lane16];
+    const __nv_bfloat162* wp2 = reinterpret_cast<const __nv_bfloat162*>(&w_raw);
+    float nv[8];
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        const float2 wf = __bfloat1622float2(wp2[j]);
+        const __nv_bfloat162 r2 = __floats2bfloat162_rn(
+            vals[2 * j] * inv * wf.x, vals[2 * j + 1] * inv * wf.y);
+        const float2 rf = __bfloat1622float2(r2);
+        nv[2 * j] = rf.x;
+        nv[2 * j + 1] = rf.y;
+    }
+
+    // NeoX rotation: lane 0..7 holds [0..63], lane 8..15 holds [64..127].
+    // Partner values exchange in 1 register shuffle with zero shared memory!
+    const long pos = (long)@in3(tok);
+    const int half_lane = lane16 & 7;
+    const uint4 c_raw = reinterpret_cast<const uint4*>(&@in4(pos, 0))[half_lane];
+    const uint4 s_raw = reinterpret_cast<const uint4*>(&@in4(pos, 64))[half_lane];
+    const __nv_bfloat162* cp2 = reinterpret_cast<const __nv_bfloat162*>(&c_raw);
+    const __nv_bfloat162* sp2 = reinterpret_cast<const __nv_bfloat162*>(&s_raw);
+
+    uint4 out_raw;
+    __nv_bfloat162* op2 = reinterpret_cast<__nv_bfloat162*>(&out_raw);
+    const bool is_left = lane16 < 8;
+    #pragma unroll
+    for (int j = 0; j < 4; ++j) {
+        const float2 cf = __bfloat1622float2(cp2[j]);
+        const float2 sf = __bfloat1622float2(sp2[j]);
+        const float x0 = nv[2 * j], x1 = nv[2 * j + 1];
+        const float p0 = __shfl_xor_sync(mask16, x0, 8, 16);
+        const float p1 = __shfl_xor_sync(mask16, x1, 8, 16);
+        const float y0 = is_left ? (x0 * cf.x - p0 * sf.x) : (x0 * cf.x + p0 * sf.x);
+        const float y1 = is_left ? (x1 * cf.y - p1 * sf.y) : (x1 * cf.y + p1 * sf.y);
+        op2[j] = __floats2bfloat162_rn(y0, y1);
+    }
+    if (is_q) {
+        reinterpret_cast<uint4*>(&@out0(tok, h * D))[lane16] = out_raw;
+    } else {
+        const int kh = h - HQ;
+        reinterpret_cast<uint4*>(&@out1(tok, kh * D))[lane16] = out_raw;
+    }
+}
+if (in0_shape0 > 0) qkv_fused_bf16_vec<<<(in0_shape0 * (__HQ__ + 2 * __HK__) + 7) / 8, 128>>>(@ARGS);
+"""
+
+
 def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
                    head_dim, q_heads, kv_heads, rotary_dim, is_neox, eps):
     """Split packed qkv and normalise/rotate q and k in one kernel."""
@@ -385,6 +481,30 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     expected = (q_heads + 2 * kv_heads) * head_dim
     if int(qkv.shape[-1]) != expected:
         return None
+    if (is_neox and tokens > 0 and head_dim == 128 and rotary_dim == 128
+            and str(qkv.dtype).endswith("bfloat16")
+            and str(q_weight.dtype).endswith("bfloat16")
+            and str(k_weight.dtype).endswith("bfloat16")
+            and str(cache.dtype).endswith("bfloat16")
+            and os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0"):
+        def _align16(t):
+            if not t._storage_is_contiguous() or (int(t._storage_offset()) & 7) != 0:
+                return t.clone()
+            return t
+        qkv = _align16(qkv)
+        q_weight = _align16(q_weight)
+        k_weight = _align16(k_weight)
+        cache = _align16(cache)
+        source = (_QKV_BF16_VEC_SRC
+                  .replace("__HQ__", str(q_heads))
+                  .replace("__HK__", str(kv_heads))
+                  .replace("__EPS__", repr(float(eps)) + "f"))
+        return jt.code([(tokens, q_heads * head_dim),
+                        (tokens, kv_heads * head_dim),
+                        (tokens, kv_heads * head_dim)],
+                       [_out_dtype(qkv.dtype)] * 3,
+                       [qkv, q_weight, k_weight, positions, cache],
+                       cuda_header=_QKV_BF16_VEC_HEADER, cuda_src=source)
     header = ""
     epsilon = repr(float(eps))
     if (HAS_KERNEL_FRONTEND and str(qkv.dtype) in _VLLM_NORM_DTYPES
