@@ -2402,6 +2402,83 @@
       "sha256": "0b5c120d6b1bcfbfbb6fab4341b22a564c53cb91d9cec9e98bb41e1c541df9e2",
       "size": 241345,
       "validation_scope": "UNCOMMITTED_MANUAL_CHANGE_NOT_ACCEPTED"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/host_config_check.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/host_config_check.py",
+      "sha256": "2eef8b303f5767cbcfdec73e13c16dfd96ef4e751cbdc1980d303f02dd614600",
+      "size": 1131,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/host_preflight.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/host_preflight.py",
+      "sha256": "50e85f641062ee8c0420b89b09e1ae13955c20c43dd114d9558f9af35b155daf",
+      "size": 2882,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/native_common.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/native_common.py",
+      "sha256": "08ba41dd74713586cfd169ded675ff8921599d8f1821f329f86f02c54c00ec14",
+      "size": 8887,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/native_controller.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/native_controller.py",
+      "sha256": "838aa3d13aeaf8243b6cf3e87b5e231d61a92a6a52a75de2184feaf9ceeb85de",
+      "size": 10916,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/native_safety.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/native_safety.py",
+      "sha256": "be43989f749451210b700b17711d39016b0270517e001d187a16385ca026eb3c",
+      "size": 1842,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/native_worker.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/native_worker.py",
+      "sha256": "8e6102139a9d178300d7198894a3d42345e3e88b3e483819ffe490f2414aec47",
+      "size": 10803,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/prepare_packet.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/prepare_packet.py",
+      "sha256": "2b6ef5ac58e7ecbaede81b2b4bbd629db769529fc8203ed133cb8edc1a0a6d08",
+      "size": 6291,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/prepare_runtime.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/prepare_runtime.py",
+      "sha256": "2d1fe9af8d820cc39bd4a3d49f54dbad7932424842f4d969f9f05844012cbda6",
+      "size": 4287,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/pytest_failure_contract.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/pytest_failure_contract.py",
+      "sha256": "1db956722784ddc816d3e19e9195b30978df9d09dcfd667f7061f0b699cd97fd",
+      "size": 776,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/readonly_host_process.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/readonly_host_process.py",
+      "sha256": "2642bff5ba6bc3d1a0d2d8bc442b30b931c6a17fab63a838e228608d36387ab6",
+      "size": 5767,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
+    },
+    {
+      "archive_path": "snapshots/b1_native_v7_pending/test_native_safety_host.py",
+      "original_path": "/beegfs/home/tuser028/qwen35-jittor/third_party/jittor-lab/_state/b1-native-paired-20261213/native-runner-v7-grammar-20261215/test_native_safety_host.py",
+      "sha256": "44bd6963b029189e8b360ace3fb2070a190d6fe6ba25fb830ad2b2667f0a824c",
+      "size": 3525,
+      "validation_scope": "HOST_ONLY_PENDING_NATIVE_GRAMMAR_AUTHORIZATION"
     }
   ],
   "execution_policy": "Reference source only. No authority, grants, runtime configuration, binaries, model assets or logs included. Original server packages remain authoritative; do not relocate them or rewrite stamps."

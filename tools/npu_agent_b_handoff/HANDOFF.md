@@ -61,7 +61,7 @@ ST=LAB/_state
 
 `physical0/run/state.json`为QUEUE_EXHAUSTED，节点/5次导入预算已用完。现有同控制器自动续批是真实实现；动态补队列父阶段`b1-parent-producer-refill-v4-20261215`仍是Host草案，未获执行授权，仅4个已审定selector，不能宣称已具备1000个可运行节点。其Request为`524eb4dcf43d05766c0a3b5812370926686dd41e11a420a6226c82aa2f44e93d`，未批准。
 
-Native环境在`$ST/manual-native-npu-20261209/venv`，历史torch2.10.0+cpu/torch-npu2.10.0/CANN9.0.1烟测通过。Native v6在收集时因llguidance依赖失败，官方CALL=0，许可已耗；v7 grammar修订仅Host方案，未批。不能将compat内部参考或CPU比较写成独立Native-NPU严格PASS。
+Native环境在`$ST/manual-native-npu-20261209/venv`，历史torch2.10.0+cpu/torch-npu2.10.0/CANN9.0.1烟测通过。Native v6在收集时因llguidance依赖失败，官方CALL=0，许可已耗；v7 grammar修订仅Host方案，未批；原目录`$ST/b1-native-paired-20261213/native-runner-v7-grammar-20261215`，11份源码也保全在`snapshots/b1_native_v7_pending/`。不能将compat内部参考或CPU比较写成独立Native-NPU严格PASS。
 
 ## B2最近实际执行和下一步
 

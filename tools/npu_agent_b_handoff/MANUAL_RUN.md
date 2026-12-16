@@ -17,7 +17,7 @@ git log -1 --format='%H %s'
 python3 tools/npu_agent_b_handoff/verify_archive.py --check-server-sources
 ```
 
-预期机器`cscg-hw00`、UID10028、分支`tools/npu-agent-b-handoff-20261216`，核验输出`SOURCE_ARCHIVE_IDENTITY_AND_SYNTAX_PASS`、343个源码文件。命令已实际执行；不调用NPU。源码原文件有后续合法更新时，原文件对比会拒绝，应先核对变更，不能改哈希掩盖。
+预期机器`cscg-hw00`、UID10028、分支`tools/npu-agent-b-handoff-20261216`，核验输出`SOURCE_ARCHIVE_IDENTITY_AND_SYNTAX_PASS`、354个源码文件。命令已实际执行；不调用NPU。源码原文件有后续合法更新时，原文件对比会拒绝，应先核对变更，不能改哈希掩盖。
 
 从另一台机器取交接源码（不包含服务器环境，未在新机器实际运行验证）：
 

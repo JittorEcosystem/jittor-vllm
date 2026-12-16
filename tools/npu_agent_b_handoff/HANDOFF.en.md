@@ -62,7 +62,7 @@ Measured throughput:
 
 State is QUEUE_EXHAUSTED, all121 slots and5 imports consumed. Automatic batches in the same controller are proven. Dynamic refill parent `$ST/b1-parent-producer-refill-v4-20261215` remains an unapproved Host draft with only four reviewed selectors, not a ready1000-selector queue. Its Request is `524eb4dcf43d05766c0a3b5812370926686dd41e11a420a6226c82aa2f44e93d`.
 
-Native venv: `$ST/manual-native-npu-20261209/venv`, historical torch2.10.0+cpu,torch-npu2.10.0,CANN9.0.1 smoke evidence. Native v6 failed collection on llguidance dependencies with official CALL0 and consumed its permission. V7 grammar changes are Host-only/unapproved. Compat internal or CPU references are not independent Native-NPU paired PASS.
+Native venv: `$ST/manual-native-npu-20261209/venv`, historical torch2.10.0+cpu,torch-npu2.10.0,CANN9.0.1 smoke evidence. Native v6 failed collection on llguidance dependencies with official CALL0 and consumed its permission. V7 grammar changes are Host-only/unapproved;11 source files from `$ST/b1-native-paired-20261213/native-runner-v7-grammar-20261215` are preserved in `snapshots/b1_native_v7_pending/`. Compat internal or CPU references are not independent Native-NPU paired PASS.
 
 ## B2 execution and immediate recovery
 

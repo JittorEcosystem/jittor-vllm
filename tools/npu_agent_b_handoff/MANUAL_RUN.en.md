@@ -17,7 +17,7 @@ git log -1 --format='%H %s'
 python3 tools/npu_agent_b_handoff/verify_archive.py --check-server-sources
 ```
 
-Expected host/UID:cscg-hw00/10028; branch`tools/npu-agent-b-handoff-20261216`;343 byte-identical source files and `SOURCE_ARCHIVE_IDENTITY_AND_SYNTAX_PASS`. These Host commands were executed without device operations. Later legitimate original-source changes require review, not hash rewriting.
+Expected host/UID:cscg-hw00/10028; branch`tools/npu-agent-b-handoff-20261216`;354 byte-identical source files and `SOURCE_ARCHIVE_IDENTITY_AND_SYNTAX_PASS`. These Host commands were executed without device operations. Later legitimate original-source changes require review, not hash rewriting.
 
 Fresh clone on another machine, not independently tested there and containing no server environment:
 
