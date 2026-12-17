@@ -34,6 +34,7 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
+from . import acl_platform
 from . import async_output
 from . import step_trim
 
@@ -92,6 +93,18 @@ def install():
     if report is not None:
         report(True)
 
+    if "torch.fx._graph_pickler" not in sys.modules:
+        gp_mod = types.ModuleType("torch.fx._graph_pickler")
+        class GraphPickler:
+            @classmethod
+            def dumps(cls, *a, **k): return b""
+            @classmethod
+            def loads(cls, *a, **k): return None
+        class Options:
+            def __init__(self, *a, **k): pass
+        gp_mod.GraphPickler = GraphPickler
+        gp_mod.Options = Options
+        active_transaction().replace_module(sys.modules, "torch.fx._graph_pickler", gp_mod)
     for name in _EXTENSION_MODULES:
         if name not in sys.modules:
             active_transaction().replace_module(sys.modules, name, types.ModuleType(name))
@@ -207,7 +220,8 @@ def arm(transaction=None, *, register_callback=None):
                     lora_replace.PATCHES, moe_relu2.PATCHES,
                     step_trim.PATCHES, prefix_platform.PATCHES, int8_kv_readers.PATCHES,
                     dsv4_topk_launch.PATCHES, qkv_rmsnorm_launch.PATCHES, kda_metadata_launch.PATCHES,
-                    async_output.PATCHES):
+                    async_output.PATCHES, acl_platform.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)
     return True
+

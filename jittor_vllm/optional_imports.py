@@ -28,6 +28,7 @@ import ast
 import copy
 import hashlib
 import importlib.abc
+import importlib.util
 import importlib.machinery
 import os
 import sys
@@ -102,7 +103,15 @@ def _compile_logits_source(source, filename, version):
             or imports[0].names[0].asname is not None):
         raise UnsupportedOptionalImport("Logits libdevice import shape changed")
     # The original functions and their source locations remain unchanged.
-    imports[0].module = "triton.language.extra"
+    # On backends without a working triton package (e.g. Ascend ACL), keep the
+    # torch._inductor.runtime.triton_helpers import only when jittor.compat has
+    # already installed it into sys.modules.
+    try:
+        has_triton_extra = importlib.util.find_spec("triton.language.extra") is not None
+    except (ImportError, ModuleNotFoundError, ValueError):
+        has_triton_extra = False
+    if has_triton_extra or "torch._inductor.runtime.triton_helpers" not in sys.modules:
+        imports[0].module = "triton.language.extra"
     return compile(tree, filename, "exec")
 
 

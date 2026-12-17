@@ -1131,14 +1131,17 @@ def _acl_compute_slot_mappings(mirrors, counts, request_ids, starts,
         if block_size <= 0:
             raise ValueError('KV block size must be positive')
         for batch, state in enumerate(request_ids):
+            s0 = int(starts[batch])
+            s1 = int(starts[batch + 1])
+            if s1 <= s0:
+                continue
             count = int(counts[group, state])
-            for token in range(int(starts[batch]), int(starts[batch + 1])):
-                position = int(positions[token])
-                block = position // block_size
-                if position < 0 or block >= count:
-                    raise IndexError('token position is outside allocated KV blocks')
-                physical = int(source[state, block])
-                slots[group, token] = physical * block_size + position % block_size
+            pos = positions[s0:s1]
+            blocks = pos // block_size
+            if int(pos.min()) < 0 or int(blocks.max()) >= count:
+                raise IndexError('token position is outside allocated KV blocks')
+            physical = np.asarray(source[state, blocks], dtype=np.int64)
+            slots[group, s0:s1] = physical * block_size + (pos - blocks * block_size)
     return slots
 
 
@@ -1177,15 +1180,41 @@ def patch_v1_block_table_metadata(module):
         if self.pcp_world_size != 1 or self.dcp_world_size != 1:
             raise NotImplementedError(
                 'Jittor ACL V1 slot mapping does not support context parallelism')
-        import torch
+        import numpy as np
+        runner = getattr(self, '_jittor_acl_runner', None)
+        use_host_fast = (
+            runner is not None
+            and not (getattr(runner, 'use_async_spec_decode', False)
+                     and getattr(runner, 'valid_sampled_token_count_gpu', None) is not None
+                     and getattr(runner.input_batch, 'prev_req_id_to_index', None))
+        )
+        qsl_np = None
+        pos_np = None
+        if use_host_fast:
+            cand_qsl = runner.query_start_loc.np[:num_reqs + 1]
+            cand_tok = int(cand_qsl[num_reqs]) if num_reqs > 0 else 0
+            if positions.ndim == 1 and int(positions.shape[0]) == cand_tok:
+                qsl_np = cand_qsl
+                if cand_tok > 0:
+                    req_idx = runner.req_indices.np[:cand_tok]
+                    nct = runner.input_batch.num_computed_tokens_cpu
+                    pos_np = nct[req_idx].astype(np.int64) + runner.query_pos.np[:cand_tok]
+                else:
+                    pos_np = np.empty(0, dtype=np.int64)
+        if qsl_np is None or pos_np is None:
+            qsl_np = query_start_loc.numpy() if not getattr(query_start_loc, "is_cuda", False) else query_start_loc.cpu().numpy()
+            pos_np = positions.numpy() if not getattr(positions, "is_cuda", False) else positions.cpu().numpy()
         host = _acl_compute_v1_slot_mapping(
             self.block_table.np[:num_reqs],
             self.num_blocks_per_row[:num_reqs],
-            query_start_loc.cpu().numpy()[:num_reqs + 1],
-            positions.cpu().numpy(),
+            qsl_np[:num_reqs + 1],
+            pos_np,
             int(self.block_size), int(self.max_num_batched_tokens),
             int(module.PAD_SLOT_ID))
-        self.slot_mapping.gpu.copy_(torch.from_numpy(host).to(self.device))
+        n_tok = int(qsl_np[num_reqs]) if num_reqs > 0 else 0
+        if n_tok > 0:
+            self.slot_mapping.np[:n_tok] = host[:n_tok]
+            self.slot_mapping.copy_to_gpu(n_tok)
 
     set_attr(cls, 'compute_slot_mapping', compute_slot_mapping)
     set_attr(cls, marker, True)
@@ -1681,6 +1710,25 @@ def patch_model_runner_host_lengths(module):
                     buffer._jittor_numpy_mirror = np.array(
                         buffer.cpu.numpy(), copy=True)
 
+    original_prepare = getattr(cls, '_prepare_inputs', None)
+    if original_prepare is not None:
+        @wraps(original_prepare)
+        def _prepare_inputs_acl(self, *args, **kwargs):
+            import jittor as jt
+            if _acl_active(jt):
+                bt = getattr(getattr(self, 'input_batch', None), 'block_table', None)
+                if bt is not None:
+                    bts = getattr(bt, 'block_tables', None) or (bt,)
+                    for t in bts:
+                        t._jittor_acl_runner = self
+                    try:
+                        return original_prepare(self, *args, **kwargs)
+                    finally:
+                        for t in bts:
+                            t._jittor_acl_runner = None
+            return original_prepare(self, *args, **kwargs)
+        set_attr(cls, '_prepare_inputs', _prepare_inputs_acl)
+
     set_attr(cls, '__init__', initialize)
     set_attr(cls, '_jittor_host_lengths', True)
     return True
@@ -1893,8 +1941,20 @@ def patch_cpu_gpu_buffer(module):
             import numpy as np
             import torch
             count = len(mirror) if n is None else n
+            arr = np.ascontiguousarray(mirror[:count])
+            if _acl_active(jt):
+                # Direct async host->device prefix copy on compute stream (zero host sync).
+                from jittor.kernels import copy_prefix_async
+                if self.gpu._storage_is_contiguous():
+                    src = jt.array(arr, dtype=self.gpu.dtype)
+                    if copy_prefix_async(self.gpu, src):
+                        return self.gpu[:count]
+                src = jt.array(arr, dtype=self.gpu.dtype)
+                dst = self.gpu[:count]
+                dst.copy_(src, non_blocking=True)
+                return dst
             # Own the bytes before handing them to Jittor's lazy copy graph.
-            source = torch.from_numpy(np.array(mirror[:count], copy=True))
+            source = torch.from_numpy(np.array(arr, copy=True))
             self.cpu[:count].copy_(source)
         return original_copy_to_gpu(self, n)
 
@@ -1976,16 +2036,44 @@ _INPUT_BATCH_HOST_ARRAYS = {
 }
 
 
-def _host_array_property(tensor_name):
-    import jittor as jt
+def _host_array_property(array_name, tensor_name):
+    import numpy as np
 
-    def read(self):
-        return getattr(self, tensor_name).data
+    slot_np = '_jt_np_' + array_name
+    slot_t = '_jt_tensor_' + tensor_name
 
-    def write(self, value):
-        read(self)[...] = value
+    def read_np(self):
+        arr = self.__dict__.get(slot_np)
+        if arr is None:
+            t = self.__dict__.get(slot_t)
+            if t is None:
+                raise AttributeError(array_name)
+            arr = np.array(t.numpy(), copy=True)
+            self.__dict__[slot_np] = arr
+        return arr
 
-    return property(read, write)
+    def write_np(self, value):
+        if isinstance(value, np.ndarray):
+            self.__dict__[slot_np] = value
+        else:
+            arr = read_np(self)
+            arr[...] = value
+
+    def read_tensor(self):
+        arr = self.__dict__.get(slot_np)
+        if arr is not None:
+            import torch
+            return torch.from_numpy(arr)
+        t = self.__dict__.get(slot_t)
+        if t is None:
+            raise AttributeError(tensor_name)
+        return t
+
+    def write_tensor(self, value):
+        self.__dict__[slot_t] = value
+        self.__dict__.pop(slot_np, None)
+
+    return property(read_np, write_np), property(read_tensor, write_tensor)
 
 
 def patch_input_batch_host_arrays(module):
@@ -1994,7 +2082,9 @@ def patch_input_batch_host_arrays(module):
     if getattr(cls, '_jittor_host_arrays', False):
         return False
     for array_name, tensor_name in _INPUT_BATCH_HOST_ARRAYS.items():
-        set_attr(cls, array_name, _host_array_property(tensor_name))
+        np_prop, tensor_prop = _host_array_property(array_name, tensor_name)
+        set_attr(cls, array_name, np_prop)
+        set_attr(cls, tensor_name, tensor_prop)
 
     def make_prompt_token_ids_cpu_tensor(self):
         import jittor as jt
