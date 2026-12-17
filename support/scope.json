@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e1a4f135931feaa2864e44eca7ff0fb29dcea68d",
+      "adapter_commit": "61ca315b410f426ff3ef3320ce3dc4227a567f79",
       "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
       "environment": {
         "python": "3.11.18",
@@ -48,7 +48,7 @@
         "input": "four unchanged official prompts",
         "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "decode_replay": false,
+        "jittor_default_fast_paths": true,
         "public_sampler_configuration": {
           "VLLM_USE_FLASHINFER_SAMPLER": "0",
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r244_native_official_generate_fp32_public_855f"
+        "run_id": "r252_native_official_generate_fp32_default_on_61ca315b4"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -69,7 +69,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "35c34b5747d0a8517046d7ffbbf97816f5dca173bb30267dc5f853c5afbd8e56"
+        "core_sha256": "5850b0557cc49e7a6b866b4ded93f814dcf2279f3b2eb43a21dbc5daaa734aad"
       },
       "performance": {},
       "evidence": [
@@ -84,7 +84,9 @@
         "r141_native_official_generate_fp32_public_2e46",
         "r141_jittor_official_generate_fp32_public_2e46",
         "r244_native_official_generate_fp32_public_855f",
-        "r244_jittor_official_generate_fp32_public_855f"
+        "r244_jittor_official_generate_fp32_public_855f",
+        "r252_native_official_generate_fp32_default_on_61ca315b4",
+        "r252_jittor_official_generate_fp32_default_on_61ca315b4"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
@@ -94,7 +96,7 @@
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-12-17",
+      "reviewed_at": "2026-12-18",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -104,7 +106,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r244_jittor_official_generate_fp32_public_855f",
+          "run_id": "r252_jittor_official_generate_fp32_default_on_61ca315b4",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -112,7 +114,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter e1a4f1359 against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 61ca315b4 (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
