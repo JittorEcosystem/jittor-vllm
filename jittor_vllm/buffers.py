@@ -336,7 +336,7 @@ def patch_model_runner_h2d_batch(module):
                     and not scheduler_output.scheduled_new_reqs
                     and not getattr(scheduler_output, 'finished_req_ids', ())
                     and len(tokens) == 1 and next(iter(tokens.values())) == 1
-                    and _native_cuda_active(jt)
+                    and (_native_cuda_active(jt) or _rocm_active(jt))
                     and getattr(_H2D_SYNC_BATCH, 'sources', None) is None)
         if not eligible:
             return original_execute(self, scheduler_output, *args, **kwargs)
@@ -434,6 +434,15 @@ def _native_cuda_active(jt):
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
         enabled = bool(compiler is not None and getattr(compiler, 'has_cuda', 0))
+    return bool(jt.flags.use_cuda and enabled and not _acl_active(jt))
+
+
+def _rocm_active(jt):
+    """Return True when the ROCm/HIP accelerator is active."""
+    enabled = _accelerator_enabled(jt, 'rocm')
+    if enabled is None:
+        compiler = getattr(jt, 'compiler', None)
+        enabled = bool(compiler is not None and getattr(compiler, 'has_rocm', 0))
     return bool(jt.flags.use_cuda and enabled and not _acl_active(jt))
 
 
@@ -1339,7 +1348,12 @@ def patch_sampler(module):
 
         processed_logits = self.apply_sampling_params(
             logits, *metadata, skip_top_k_top_p=True)
-        sampled = torch.argmax(processed_logits, dim=-1).int64()
+        argmax_in = (
+            processed_logits.float()
+            if getattr(processed_logits, 'dtype', None) in (torch.bfloat16, torch.float16)
+            else processed_logits
+        )
+        sampled = torch.argmax(argmax_in, dim=-1).int64()
         return sampled, processed_logits
 
     if is_modern:
@@ -1581,7 +1595,8 @@ def patch_model_runner_async_output_fetch(module):
                    routed_experts=None):
         import jittor as jt
 
-        if (not _native_cuda_active(jt) or logprobs_tensors is not None
+        if (not (_native_cuda_active(jt) or _rocm_active(jt))
+                or logprobs_tensors is not None
                 or routed_experts is not None
                 or int(sampled_token_ids.shape[-1]) != 1):
             return original_init(
@@ -1638,7 +1653,7 @@ def patch_v2_runner_async_output_fetch(module):
         import jittor as jt
 
         sampled = sampler_output.sampled_token_ids
-        if (not _native_cuda_active(jt)
+        if (not (_native_cuda_active(jt) or _rocm_active(jt))
                 or sampler_output.logprobs_tensors is not None
                 or sampler_output.num_nans is not None
                 or model_runner_output.prompt_logprobs_dict
@@ -1724,12 +1739,13 @@ def patch_compile_only_triton_warmup(module):
 
     @wraps(current)
     def run(self, *args, grid=None, warmup=False, **kwargs):
-        values = (*args, *kwargs.values())
-        if warmup and any(isinstance(value, descriptor) for value in values):
-            import jittor as jt
-            if any(isinstance(value, jt.Var) for value in values):
-                raise TypeError('compile-only warmup cannot mix real Jittor tensors')
-            return original(self, *args, grid=grid, warmup=True, **kwargs)
+        if warmup:
+            values = (*args, *kwargs.values())
+            if any(isinstance(value, descriptor) for value in values):
+                import jittor as jt
+                if any(isinstance(value, jt.Var) for value in values):
+                    raise TypeError('compile-only warmup cannot mix real Jittor tensors')
+                return original(self, *args, grid=grid, warmup=True, **kwargs)
         return current(self, *args, grid=grid, warmup=warmup, **kwargs)
 
     # The marker belongs to the installed function: a later patch call reads

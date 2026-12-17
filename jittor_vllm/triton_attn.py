@@ -565,6 +565,240 @@ def _mirror_entry_of(mirror):
     return None
 
 
+_HIP_KV_CACHE_UPDATE_SRC = r"""
+__global__ __launch_bounds__(256) static void hip_reshape_and_cache_flash(
+        const in0_type* __restrict__ key,
+        const in1_type* __restrict__ value,
+        const in2_type* __restrict__ slot_mapping,
+        in0_type* __restrict__ kv_cache,
+        long long num_tokens, long long max_slots,
+        int num_heads, int block_size, int head_size,
+        long long block_stride, long long head_stride, long long page_stride) {
+    const long long th = (long long)blockIdx.x;
+    const long long tok = th / num_heads;
+    if (tok >= num_tokens) return;
+    const long long slot = (long long)slot_mapping[tok];
+    if (slot < 0 || slot >= max_slots) return;
+    const int head = (int)(th - tok * num_heads);
+    const long long block_idx = slot / block_size;
+    const long long block_off = slot - block_idx * block_size;
+    const long long src_base = th * head_size;
+    const long long dst_base = block_idx * block_stride + head * head_stride + block_off * page_stride;
+    for (int d = threadIdx.x; d < head_size; d += blockDim.x) {
+        kv_cache[dst_base + d] = key[src_base + d];
+        kv_cache[dst_base + head_size + d] = value[src_base + d];
+    }
+}
+const long long num_tokens = in0->shape[0];
+const int num_heads = (int)in0->shape[1];
+const int head_size = (int)in0->shape[2];
+const long long num_blocks = in3->shape[0];
+const int block_size = (int)in3->shape[2];
+const long long max_slots = num_blocks * (long long)block_size;
+const long long page_stride = (long long)in3->shape[3];
+const long long head_stride = (long long)block_size * page_stride;
+const long long block_stride = (long long)in3->shape[1] * head_stride;
+const long long grid = num_tokens * num_heads;
+if (grid > 0 && block_size > 0 && max_slots > 0) {
+    const int block = head_size <= 128 ? 128 : 256;
+    hip_reshape_and_cache_flash<<<grid, block>>>(
+        in0_p, in1_p, in2_p, const_cast<in3_type*>(in3_p),
+        num_tokens, max_slots, num_heads, block_size, head_size,
+        block_stride, head_stride, page_stride);
+    CHECK(hipGetLastError() == hipSuccess);
+}
+"""
+
+
+def patch_triton_attention_cache_views(module):
+    """Cache zero-copy KV cache views & descale broadcasts on TritonAttentionImpl.
+
+    vLLM's TritonAttentionImpl.forward runs ``kv_cache.transpose(1, 2).split(hs, dim=-1)``
+    and ``layer._k_scale.expand(descale_shape)`` on every layer of every decode step,
+    plus ``query[:n]`` / ``output[:n]`` even when ``n == query.shape[0]``. Under Jittor's
+    lazy graph, each of those creates fresh lazy ops that must be flushed before
+    ``kernel_unified_attention`` launches (~87 us/layer = ~3.1 ms/tok on 36 layers).
+    Caching the materialized zero-copy views per static ``kv_cache`` eliminates that
+    redundant graph construction while keeping identical pointers and strides.
+    On ROCm, also fuse plain FP16/BF16 ``do_kv_cache_update`` into a single lazy HIP
+    kernel so KV cache writes stay in the layer's lazy graph until ``forward`` flushes.
+    """
+    impl = getattr(module, "TritonAttentionImpl", None)
+    if impl is None or getattr(impl, "_jittor_cached_views", False):
+        return False
+    original = impl.forward
+    original_kv_update = getattr(impl, "do_kv_cache_update", None)
+    unified_attention = getattr(module, "unified_attention", None)
+    is_quantized_kv_cache = getattr(module, "is_quantized_kv_cache", None)
+    AttentionType = getattr(module, "AttentionType", None)
+    if unified_attention is None or is_quantized_kv_cache is None or AttentionType is None:
+        return False
+    enc_types = (AttentionType.ENCODER_ONLY, AttentionType.ENCODER)
+    is_rocm = bool(getattr(getattr(jt, "compiler", None), "has_rocm", False))
+    _KV_PLAIN_DTYPES = ("bfloat16", "float16", "torch.bfloat16", "torch.float16")
+
+    def do_kv_cache_update(self, layer, key, value, kv_cache, slot_mapping):
+        if (is_rocm and jt.flags.use_cuda and getattr(jt.flags, "no_grad", 0)
+                and self.attn_type not in enc_types
+                and not self._is_per_token_head_quant
+                and not is_quantized_kv_cache(self.kv_cache_dtype)
+                and isinstance(key, jt.Var) and isinstance(value, jt.Var)
+                and isinstance(kv_cache, jt.Var) and isinstance(slot_mapping, jt.Var)
+                and kv_cache.is_cuda and key.is_cuda and value.is_cuda and slot_mapping.is_cuda
+                and key.device == value.device == kv_cache.device == slot_mapping.device
+                and key.ndim == 3 and value.ndim == 3 and kv_cache.ndim == 4
+                and slot_mapping.ndim == 1
+                and int(slot_mapping.shape[0]) >= int(key.shape[0])
+                and int(kv_cache.shape[2]) > 0
+                and key.shape == value.shape
+                and kv_cache.shape[1] == key.shape[1]
+                and kv_cache.shape[3] == 2 * key.shape[2]
+                and key.dtype == value.dtype == kv_cache.dtype
+                and str(key.dtype) in _KV_PLAIN_DTYPES
+                and str(slot_mapping.dtype) in ("int32", "int64", "torch.int32", "torch.int64")
+                and key.is_contiguous() and value.is_contiguous()
+                and slot_mapping.is_contiguous() and kv_cache.is_contiguous()):
+            prev_dep = self.__dict__.pop("_jt_pending_kv_dep", None)
+            if prev_dep is not None and not prev_dep.is_finished:
+                jt.sync([prev_dep], False, False)
+            if key.shape[0] > 0:
+                dep = jt.code(
+                    (1,), "int8", [key, value, slot_mapping, kv_cache],
+                    cuda_header="#include <cstdint>",
+                    cuda_src=_HIP_KV_CACHE_UPDATE_SRC,
+                    backend="rocm",
+                )
+                self.__dict__["_jt_pending_kv_dep"] = dep
+            return
+        prev_dep = self.__dict__.pop("_jt_pending_kv_dep", None)
+        if prev_dep is not None and not prev_dep.is_finished:
+            jt.sync([prev_dep], False, False)
+        return original_kv_update(self, layer, key, value, kv_cache, slot_mapping)
+
+    def forward(self, layer, query, key, value, kv_cache, attn_metadata,
+                output, output_scale=None, output_block_scale=None):
+        dep = self.__dict__.pop("_jt_pending_kv_dep", None)
+        if (attn_metadata is None
+                or output_block_scale is not None
+                or attn_metadata.use_cascade
+                or self._is_per_token_head_quant
+                or self.attn_type in enc_types
+                or is_quantized_kv_cache(self.kv_cache_dtype)):
+            if dep is not None and not dep.is_finished:
+                jt.sync([dep], False, False)
+            return original(self, layer, query, key, value, kv_cache,
+                            attn_metadata, output, output_scale,
+                            output_block_scale)
+
+        hs = self.head_size
+        kv_id = id(kv_cache)
+        kv_entry = self.__dict__.get("_jt_kv_view_cache")
+        if kv_entry is None or kv_entry[0] != kv_id or kv_entry[1] is not kv_cache:
+            kvt = kv_cache.transpose(1, 2)
+            key_cache, value_cache = kvt.split(hs, dim=-1)
+            jt.sync([key_cache, value_cache], False, False)
+            kv_entry = (kv_id, kv_cache, key_cache, value_cache)
+            self.__dict__["_jt_kv_view_cache"] = kv_entry
+        else:
+            key_cache, value_cache = kv_entry[2], kv_entry[3]
+
+        descale_shape = (
+            attn_metadata.query_start_loc.shape[0] - 1,
+            key_cache.shape[2],
+        )
+        k_s = layer._k_scale
+        v_s = layer._v_scale
+        ds_cache = self.__dict__.get("_jt_descale_cache")
+        ds_key = (id(k_s), id(v_s), descale_shape)
+        if ds_cache is None or ds_cache[0] != ds_key or ds_cache[1] is not k_s or ds_cache[2] is not v_s:
+            k_descale = k_s.expand(descale_shape)
+            v_descale = v_s.expand(descale_shape)
+            jt.sync([k_descale, v_descale], False, False)
+            ds_cache = (ds_key, k_s, v_s, k_descale, v_descale)
+            self.__dict__["_jt_descale_cache"] = ds_cache
+        else:
+            k_descale, v_descale = ds_cache[3], ds_cache[4]
+
+        num_actual_tokens = attn_metadata.num_actual_tokens
+        q_in = query if query.shape[0] == num_actual_tokens else query[:num_actual_tokens]
+        o_in = output if output.shape[0] == num_actual_tokens else output[:num_actual_tokens]
+        if dep is not None:
+            to_sync = [dep]
+            if not q_in.is_finished:
+                to_sync.append(q_in)
+            if not o_in.is_finished:
+                to_sync.append(o_in)
+            jt.sync(to_sync, False, False)
+
+        unified_attention(
+            q=q_in,
+            k=key_cache,
+            v=value_cache,
+            out=o_in,
+            cu_seqlens_q=attn_metadata.query_start_loc,
+            max_seqlen_q=attn_metadata.max_query_len,
+            seqused_k=attn_metadata.seq_lens,
+            max_seqlen_k=attn_metadata.max_seq_len,
+            softmax_scale=self.scale,
+            causal=attn_metadata.causal,
+            alibi_slopes=self.alibi_slopes,
+            use_alibi_sqrt=self.use_alibi_sqrt,
+            window_size=self.sliding_window,
+            block_table=attn_metadata.block_table,
+            softcap=self.logits_soft_cap,
+            q_descale=None,
+            k_descale=k_descale,
+            v_descale=v_descale,
+            seq_threshold_3D=attn_metadata.seq_threshold_3D,
+            num_par_softmax_segments=attn_metadata.num_par_softmax_segments,
+            softmax_segm_output=attn_metadata.softmax_segm_output,
+            softmax_segm_max=attn_metadata.softmax_segm_max,
+            softmax_segm_expsum=attn_metadata.softmax_segm_expsum,
+            sinks=self.sinks,
+            output_scale=output_scale,
+            mm_prefix_range=attn_metadata.mm_prefix_range_tensor,
+            rswa_prefix_lens=attn_metadata.rswa_prefix_lens,
+            rswa_window=attn_metadata.rswa_window,
+            kv_quant_mode=self._kv_quant_mode,
+            k_scale_cache=None,
+            v_scale_cache=None,
+            chunk_lookback=self.chunk_lookback,
+            use_td=self.use_td,
+            mm_prefix_clamp_sliding_window=getattr(
+                layer, "mm_prefix_clamp_sliding_window", False
+            ),
+        )
+        return output
+
+    set_attr(impl, "forward", forward)
+    if original_kv_update is not None:
+        set_attr(impl, "do_kv_cache_update", do_kv_cache_update)
+    set_attr(impl, "_jittor_cached_views", True)
+    return True
+
+
+def patch_attention_direct_call(module):
+    """Bypass torch.ops.vllm custom-op indirection on Attention.forward under Jittor.
+
+    vLLM routes Attention through ``torch.ops.vllm.unified_kv_cache_update`` and
+    ``torch.ops.vllm.unified_attention_with_output`` solely for torch.compile graph
+    splitting. Under Jittor (no Inductor), setting ``use_direct_call = True`` invokes
+    the identical Python functions directly without compat.torch.library dispatch.
+    """
+    cls = getattr(module, "Attention", None)
+    if cls is None or getattr(cls, "_jittor_direct_call", False):
+        return False
+    original_init = cls.__init__
+
+    def _init(self, *args, **kwargs):
+        original_init(self, *args, **kwargs)
+        self.use_direct_call = True
+
+    set_attr(cls, "__init__", _init)
+    set_attr(cls, "_jittor_direct_call", True)
+    return True
+
+
 def patch_triton_attention_impl(module):
     """Route the Triton backend's decode step through Jittor operations.
 
@@ -577,7 +811,7 @@ def patch_triton_attention_impl(module):
     """
 
     if os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "0") != "1":
-        return False
+        return patch_triton_attention_cache_views(module)
     # This path is only correct without automatic replay; see the docstring.
     # The adapter may not write a framework flag, so a launch that leaves
     # replay on is refused instead of silently replaying stale metadata.
@@ -790,6 +1024,7 @@ def patch_segment_reduction(module):
 PATCHES = {
     "vllm.v1.attention.ops.triton_unified_attention": patch_segment_reduction,
     "vllm.v1.attention.backends.triton_attn": patch_triton_attention_impl,
+    "vllm.model_executor.layers.attention.attention": patch_attention_direct_call,
 }
 
 

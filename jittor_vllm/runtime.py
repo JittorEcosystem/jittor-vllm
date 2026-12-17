@@ -107,11 +107,12 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
     if not origin:
         issues.append("vllm Python package cannot be located")
     cxx = _compiler(("JT_BUILD_CC_PATH", "cc_path", "CXX"), ("g++", "clang++"))
-    nvcc = _compiler(("JT_BUILD_NVCC_PATH", "nvcc_path"), ("nvcc",))
+    rocm_mode = os.environ.get("JT_BACKEND") == "rocm"
+    nvcc = _compiler(("JT_BUILD_NVCC_PATH", "nvcc_path"), ("hipcc", "nvcc") if rocm_mode else ("nvcc",))
     if not cxx:
         issues.append("C++ compiler not found; configure JT_BUILD_CC_PATH")
     if device == "cuda" and not nvcc:
-        issues.append("CUDA nvcc not found; configure JT_BUILD_NVCC_PATH or PATH")
+        issues.append("GPU compiler (nvcc/hipcc) not found; configure JT_BUILD_NVCC_PATH or PATH")
     model_info = None
     if model is not None:
         try:
@@ -147,7 +148,7 @@ def _environment(device):
     if device == "cpu":
         values["JT_BACKEND"] = "cpu"
     else:
-        values["JT_BACKEND"] = "cuda"
+        values["JT_BACKEND"] = os.environ.get("JT_BACKEND", "cuda")
     previous = {name: os.environ.get(name) for name in values}
     os.environ.update(values)
     try:
@@ -202,9 +203,10 @@ def _install_adapter_patches():
 
 def _probe_device(jt, torch, device, device_index):
     if device == "cuda":
-        capability = jt.capability.accelerator("cuda")
-        if not capability.enabled or capability.evidence.get("build_backend") != "cuda":
-            raise PrerequisiteError("Requested CUDA is not the active native CUDA backend")
+        accel_name = "rocm" if os.environ.get("JT_BACKEND") == "rocm" else "cuda"
+        capability = jt.capability.accelerator(accel_name)
+        if not capability.enabled or capability.evidence.get("build_backend") not in ("cuda", "rocm"):
+            raise PrerequisiteError("Requested CUDA/ROCm is not the active native backend")
         if not torch.cuda.is_available() or torch.cuda.device_count() <= device_index:
             raise PrerequisiteError("Requested CUDA device is unavailable")
         torch.cuda.set_device(device_index)

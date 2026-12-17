@@ -15,13 +15,14 @@ Each patch keeps vLLM's guard conditions and defers to the original method when
 they do not hold, so a configuration these primitives do not cover still runs.
 """
 
+from functools import lru_cache
 import os
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
-from .buffers import _acl_active, _native_cuda_active
+from .buffers import _acl_active, _native_cuda_active, _rocm_active
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
 _PATCHED = "_jittor_fused_forward"
@@ -74,7 +75,54 @@ def patch_rms_norm(module):
 
     set_attr(layer, "forward_native", forward)
     set_attr(layer, "forward_cuda", forward)
+    set_attr(layer, "forward_hip", forward)
     set_attr(layer, _PATCHED, True)
+
+    gemma = getattr(module, "GemmaRMSNorm", None)
+    if gemma is not None and not getattr(gemma, _PATCHED, False):
+        gemma_orig = gemma.forward_native
+
+        def gemma_forward(self, x, residual=None):
+            if (_rocm_active(jt) and getattr(jt.flags, "no_grad", 0)
+                    and isinstance(x, jt.Var) and isinstance(self.weight, jt.Var)
+                    and (residual is None or isinstance(residual, jt.Var))):
+                if residual is None:
+                    return jt.nn.serving_ops.rms_norm(
+                        x, self.weight, self.variance_epsilon,
+                        round_before_weight=False, weight_offset=1.0)
+                return jt.nn.serving_ops.fused_add_rms_norm(
+                    x, residual, self.weight, self.variance_epsilon,
+                    round_before_weight=False, weight_offset=1.0)
+            return gemma_orig(self, x, residual)
+
+        set_attr(gemma, "forward_native", gemma_forward)
+        set_attr(gemma, "forward_cuda", gemma_forward)
+        set_attr(gemma, "forward_hip", gemma_forward)
+        set_attr(gemma, _PATCHED, True)
+
+    gated_norm = getattr(module, "RMSNormGated", None)
+    if gated_norm is not None and not getattr(gated_norm, _PATCHED, False):
+        gated_orig_cuda = gated_norm.forward_cuda
+        gated_orig_native = gated_norm.forward_native
+
+        def gated_forward(self, x, z=None):
+            if (_rocm_active(jt) and z is not None
+                    and getattr(jt.flags, "no_grad", 0)
+                    and self.group_size is None
+                    and self.norm_before_gate
+                    and self.activation in ("silu", "swish")
+                    and getattr(self, "bias", None) is None
+                    and isinstance(x, jt.Var) and isinstance(z, jt.Var)
+                    and isinstance(self.weight, jt.Var)):
+                return jt.nn.serving_ops.rms_norm_gated(
+                    x, self.weight, z, self.eps, round_before_weight=False)
+            return gated_orig_cuda(self, x, z) if jt.flags.use_cuda else gated_orig_native(self, x, z)
+
+        set_attr(gated_norm, "forward_native", gated_forward)
+        set_attr(gated_norm, "forward_cuda", gated_forward)
+        set_attr(gated_norm, "forward_hip", gated_forward)
+        set_attr(gated_norm, _PATCHED, True)
+
     return True
 
 
@@ -147,6 +195,7 @@ def patch_rotary_embedding(module):
 
     set_attr(layer, "forward_native", forward)
     set_attr(layer, "forward_cuda", forward)
+    set_attr(layer, "forward_hip", forward)
     set_attr(layer, _PATCHED, True)
     return True
 
@@ -170,6 +219,7 @@ def patch_activations(module):
     gated = getattr(module, "SiluAndMul", None)
     if gated is not None and not getattr(gated, _PATCHED, False):
         set_attr(gated, "forward_cuda", staticmethod(_silu_and_mul_forward_cuda))
+        set_attr(gated, "forward_hip", staticmethod(_silu_and_mul_forward_cuda))
         set_attr(gated, _PATCHED, True)
         changed = True
     new_gelu = getattr(module, 'NewGELU', None)
@@ -361,6 +411,15 @@ qkv_fused<<<in0_shape0 * (__HQ__ + 2 * __HK__), __D__, 2 * __D__ * sizeof(float)
 """
 
 
+@lru_cache(maxsize=64)
+def _qkv_norm_rope_source(head_dim, q_heads, kv_heads, rotary_dim, epsilon):
+    return (_QKV_SRC.replace("__D__", str(head_dim))
+                    .replace("__HQ__", str(q_heads))
+                    .replace("__HK__", str(kv_heads))
+                    .replace("__ROT__", str(rotary_dim))
+                    .replace("__EPS__", epsilon))
+
+
 def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
                    head_dim, q_heads, kv_heads, rotary_dim, is_neox, eps):
     """Split packed qkv and normalise/rotate q and k in one kernel."""
@@ -386,11 +445,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
         if width == 4:
             epsilon += "f"
         header = f"#include <cub/block/block_reduce.cuh>\n#define VLLM_VECTOR_WIDTH {width}\n"
-    source = (_QKV_SRC.replace("__D__", str(head_dim))
-                     .replace("__HQ__", str(q_heads))
-                     .replace("__HK__", str(kv_heads))
-                     .replace("__ROT__", str(rotary_dim))
-                     .replace("__EPS__", epsilon))
+    source = _qkv_norm_rope_source(head_dim, q_heads, kv_heads, rotary_dim, epsilon)
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
@@ -423,7 +478,7 @@ def patch_qwen3_attention(module):
             q_weight = getattr(getattr(self, "q_norm", None), "weight", None)
             k_weight = getattr(getattr(self, "k_norm", None), "weight", None)
             values = hidden_states, q_weight, k_weight
-            accelerator = _acl_active(jt) or _native_cuda_active(jt)
+            accelerator = _acl_active(jt) or _native_cuda_active(jt) or _rocm_active(jt)
             if not (
                 accelerator and jt.flags.use_cuda
                 and getattr(jt.flags, "no_grad", 0)
@@ -614,7 +669,30 @@ def patch_invariant_logprobs(module):
     return True
 
 
+def patch_vllm_parameter(module):
+    """Avoid redundant __torch_function__ double-dispatch on BasevLLMParameter.
+
+    BasevLLMParameter.__torch_function__ merely calls super().__torch_function__,
+    which on nn.Parameter is torch._C._disabled_torch_function_impl. Setting the
+    disabled sentinel directly lets Jittor's fast path recognize vLLM weights as
+    plain Parameters without double-dispatching every linear/embedding op.
+    """
+    cls = getattr(module, "BasevLLMParameter", None)
+    if cls is None or getattr(cls, _PATCHED, False):
+        return False
+    import torch
+    base_tf = vars(torch.nn.Parameter).get("__torch_function__")
+    if base_tf is None:
+        return False
+    if not isinstance(base_tf, staticmethod):
+        base_tf = staticmethod(base_tf)
+    set_attr(cls, "__torch_function__", base_tf)
+    set_attr(cls, _PATCHED, True)
+    return True
+
+
 PATCHES = {
+    "vllm.model_executor.parameter": patch_vllm_parameter,
     "vllm.v1.sample.sampler": patch_invariant_logprobs,
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,
