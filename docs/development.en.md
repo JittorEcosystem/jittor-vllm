@@ -24,6 +24,30 @@ Each downstream library has an independently released adapter. General operators
 
 `jittor.module_patches` supplies before-import / after-import registration through public ownership/rollback transactions. `vllm.general_plugins` supplies worker runtime checks. Do not mutate framework namespaces to simulate support.
 
+## Explicit Qwen3.5-4B inference
+
+The default is `JITTOR_VLLM_QWEN35_MODE=off`. Select `eager` or `graph` before importing vLLM. Set `JT_AUTO_GRAPH_REPLAY=0` to avoid nested capture. See the [single-GPU recipe](benchmarks.en.md). Companion Jittor revision `ef3f6e59ce561c605345289d2e4e298b7c3baa6a` supplies `prepare_triton_call`, `InitializedOutput`, `storage_window`, `cublas_linear`, `prepare_bf16_linear` and `prepared_bf16_linear_bytes`. The declared pin `855ffe5c36df7d6063613deb0787871221728b45` lacks required interfaces. Build the matching core and compatibility packages separately. This experiment is outside the default support claim.
+
+On import of the pinned Qwen GDN module, the experimental engine checks the distribution version, full file hash, class, method and decorator syntax. It removes the PyTorch full-graph compilation decorator only from `prepare_gdn_attention_core_inputs`. The upstream function body still implements the layout transformation.
+
+At decoder construction, `JITTOR_VLLM_QWEN35_PACKED=auto` checks the public kernel APIs, SM 8.9 and free memory. It reserves 2 GiB plus 1 MiB per token in the configured batch limit for prefill and workspaces. It then queries `prepared_bf16_linear_bytes` in the core for the extra storage. Subsequent allocations may change the available capacity. Set the option to `0` to disable the extra layout.
+
+| `projection_layout` | Extra memory with the companion build | Selection |
+|---|---:|---|
+| `packed` | 6,323,609,600 bytes | Multiple concurrent requests are possible and all layouts fit |
+| `partial` | 4,683,571,200 bytes | Cache only input projections and the vocabulary projection with an inner dimension of 2,560. Prefer this for one-request engines or when only these layouts fit |
+| `dense` | 0 | Packing disabled, unsupported platform or API, insufficient capacity, or a one-request engine without a suitable vector kernel |
+
+Each 8 × 128 tile stores 12 bits of information per BF16 weight. A 32-bit header identifies up to three exponent-bit corrections among the 1,024 values. Out-of-range values or more corrections select a direct read of the original tile. The kernel restores the original BF16 bits before multiplication. Prefill can still use the complete matrix. Weight reload invalidates the projection caches and graphs.
+
+Exact weight storage leaves the floating-point reduction order significant. Target projections of two to eight rows use ordered FP32 Tensor Core accumulation along K. Single-row acceleration is restricted to the tested SM 8.9 configuration with 128 SMs. Input projections use 32 interleaved sums and the vocabulary projection uses 16. Both use a tree with halving strides. Other single-row matrices, unmatched shapes and larger batches use cuBLAS. Recheck the independent PyTorch reference after changes to hardware, libraries or matrix dimensions.
+
+This path checks pinned source hashes and the exact dense BF16 text layout. It requires V2, TP/PP/DP of one, Triton attention, no prefix caching and no vLLM graph capture. Quantization, LoRA, speculation and multimodal workflows are excluded. Ordinary autoregressive throughput is independent of speculative decoding support.
+
+The model has 24 Gated DeltaNet layers and eight full attention layers. Decode combines each GDN QKVZ and BA projection into one BF16 matrix multiplication with disjoint storage views for the original registered parameters. Prefill retains separate projections. Every replay receives live tokens, three-axis positions, sequence lengths, block tables, slot mappings and recurrent state indices. Convolution and recurrent updates target the scheduler's pages. Fresh prefill accepts up to 4096 total tokens and eight requests. Decode uses one token per request. Other schedules delegate to the upstream model with backend errors still checked.
+
+For a fresh uniform batch aligned to eight-token tiles, the tile map depends only on the input shape. A ragged batch must supply the actual convolution tiles built by vLLM. Its shorter requests may have prior context even when the longest request has none. Check initial state before selecting a fresh prefill, then bind the live map, offsets and per-request lengths to every replay. The final tile may be partial. A row of the scheduler's slot mapping can begin at an eight-byte offset when capacity is odd. The scalar slot load has no 16-byte alignment assumption. The tensor and KV data paths retain their alignment checks. The GDN output gate reads the corresponding projection directly in prefill and decode. These bounds describe dispatch. Only the measured configurations establish evidence.
+
 ## Attention backend and graph replay
 
 vLLM 0.29's FlashAttention backend stores the KV cache as
@@ -31,8 +55,8 @@ vLLM 0.29's FlashAttention backend stores the KV cache as
 attention reads `[blocks, 2, block_size, kv_heads, head_dim]`. The two are not
 the same memory order, so the default backend is `TRITON_ATTN`. Triton kernels
 are opaque to Jittor's automatic graph replay (a trace containing a Triton
-launch is refused), so every decode step rebuilds the model graph. That is the
-current limit on offline generation performance.
+launch is refused), so the default path rebuilds the model graph on each
+decode step. The explicit capture above has its own model-specific owner.
 
 Do not enable automatic graph replay for vLLM serving. The attention metadata
 (block table, slot mapping, sequence lengths) lives in the forward context
