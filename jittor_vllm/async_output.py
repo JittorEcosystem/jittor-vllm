@@ -68,7 +68,8 @@ class _HostArray:
 def _queue_simple_output(self, model_runner_output, sampler_output,
                          num_sampled_tokens, check_ep_fault, routed_experts):
     """Publish early enough to overlap with the next model step."""
-    if os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') != '1':
+    from .qwen35 import active
+    if os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') != '1' and not active():
         return False
     if (check_ep_fault or routed_experts is not None
             or sampler_output.logprobs_tensors is not None

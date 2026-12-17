@@ -531,9 +531,10 @@ def _native_metadata_batch_eligible(num_reqs):
         return False
     if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY') == '1':
         return True
+    from .qwen35 import active
     return (num_reqs == 1 or
             (num_reqs == 4 and
-             os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1'))
+             (os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1' or active())))
 
 
 def _pop_pending_combine(idx_mapping):
@@ -2080,10 +2081,12 @@ def patch_v2_model_runner_block_metadata_scope(module):
 
 
 def patch_v2_model_runner(module):
+    from .qwen35 import install_runner
+    hybrid = install_runner(module)
     teardown = patch_v2_model_runner_graph_teardown(module)
     h2d_batch = patch_model_runner_h2d_batch(module)
     metadata_scope = patch_v2_model_runner_block_metadata_scope(module)
-    return teardown or h2d_batch or metadata_scope
+    return hybrid or teardown or h2d_batch or metadata_scope
 
 
 PATCHES = {

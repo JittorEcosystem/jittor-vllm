@@ -146,7 +146,13 @@ def patch_rotary_embedding(module):
             # vLLM initializes its default CUDA RoPE table with FP32 power.
             # A double power rounded to float differs before sine and cosine.
             with jt.no_grad():
-                exponent = jt.arange(0, self.rotary_dim, 2, dtype="float32") / self.rotary_dim
+                # A text-only multimodal model constructs the discarded vision
+                # tower under torch.device("meta"). Respect that context just
+                # like the adjacent arange in vLLM's cache constructor.
+                indices = module.torch.arange(0, self.rotary_dim, 2, dtype=module.torch.float)
+                if not indices.is_cuda:
+                    return original_inv_freq(self, base)
+                exponent = indices / self.rotary_dim
                 base_tensor = jt.array([base], dtype="float32")
                 return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
                                cuda_src=_ROPE_INV_FREQ_SRC)

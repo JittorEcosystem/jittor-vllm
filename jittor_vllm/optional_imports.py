@@ -17,6 +17,11 @@ not looked up during that import. This one __annotations__ value becomes a
 string; evaluating it still requires the real optional allocator types. No
 allocation function body or other annotation is changed.
 
+The Qwen GDN input layout helper is decorated with a PyTorch-only fullgraph
+assertion at import time. The experimental Jittor engine runs the original
+tensor operations directly with Jittor's JIT, including the non-interleaved
+Qwen3.5 split and reshape. Only that pinned method loses its decorator.
+
 These loaders are selected by the existing owned bootstrap finder. Successful
 imports have normal Python module lifetime; removing that finder affects future
 imports and does not reload an already running vLLM engine. Import machinery
@@ -40,11 +45,13 @@ except ImportError:  # Python 3.7 package import support; vLLM itself needs newe
 
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
+GDN_MODULE = "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
 UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
 LOGITS_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
+GDN_SOURCE_SHA256 = "cb819264c1e791177d866f484ca0579a7d57141926705a1f75dd4a79de4d0125"
 CUMEM_SOURCE_SHA256 = "97bfcc8d344d2b99b421ab61ddb2bc34c4a05a6a196e86e9765106eaa13094d4"
 OPT_IN = "JITTOR_VLLM_EXPERIMENTAL_ENGINE"
 _IMPORT_MODULE = "vllm.compilation.caching"
@@ -126,6 +133,24 @@ def _compile_cumem_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+def _compile_gdn_source(source, filename, version):
+    if version != UPSTREAM_VERSION:
+        raise UnsupportedOptionalImport("Qwen GDN adaptation requires vLLM 0.29.0")
+    if hashlib.sha256(source).hexdigest() != GDN_SOURCE_SHA256:
+        raise UnsupportedOptionalImport("Qwen GDN source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    methods = [method for owner in tree.body if isinstance(owner, ast.ClassDef)
+               and owner.name == "QwenGatedDeltaNetAttention"
+               for method in owner.body if isinstance(method, ast.FunctionDef)
+               and method.name == "prepare_gdn_attention_core_inputs"]
+    expected = ast.parse("torch.compile(fullgraph=True)", mode="eval").body
+    if (len(methods) != 1 or len(methods[0].decorator_list) != 1
+            or ast.dump(methods[0].decorator_list[0]) != ast.dump(expected)):
+        raise UnsupportedOptionalImport("Qwen GDN input helper decorator changed")
+    methods[0].decorator_list.clear()
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyCompilationImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -145,7 +170,8 @@ class _LazyCompilationImport(importlib.abc.Loader):
         if distribution_version != UPSTREAM_VERSION or version != distribution_version:
             raise UnsupportedOptionalImport("vLLM module/distribution must both report 0.29.0")
         source = self.delegate.get_data(self.filename)
-        compiler = {LOGITS_MODULE: _compile_logits_source,
+        compiler = {GDN_MODULE: _compile_gdn_source,
+                    LOGITS_MODULE: _compile_logits_source,
                     CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
         code = compiler(source, self.filename, version)
         exec(code, vars(module))
@@ -161,7 +187,7 @@ class _LazyCompilationImport(importlib.abc.Loader):
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
     if fullname != CUMEM_MODULE and (
-            fullname not in (TARGET_MODULE, LOGITS_MODULE) or os.environ.get(OPT_IN) != "1"):
+            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE) or os.environ.get(OPT_IN) != "1"):
         return None
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)
