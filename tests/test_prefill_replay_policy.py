@@ -134,3 +134,26 @@ def test_scheduler_gate_rejects_mixed_new_and_existing_requests():
         assert not runner.execute_model(SimpleNamespace(scheduled_new_reqs=new, num_scheduled_tokens={'new': 5, 'old': 1}))
         assert not runner.execute_model(SimpleNamespace(scheduled_new_reqs=[], num_scheduled_tokens={'old': 1}))
     hook.rollback()
+
+
+def test_prefill_replay_is_on_by_default_and_respects_opt_out(setup_prefill):
+    model, context, meta, cache, captures = setup_prefill
+    with patch.dict(os.environ, {}, clear=False):
+        os.environ.pop('JITTOR_VLLM_PREFILL_REPLAY', None)
+        os.environ.pop('JITTOR_VLLM_JITTOR_PREFILL_ATTENTION', None)
+        assert call(model) is captures[0]
+    with patch.dict(os.environ, {'JITTOR_VLLM_PREFILL_REPLAY': '0'}):
+        assert call(model) is None
+    with patch.dict(os.environ, {'JITTOR_VLLM_JITTOR_PREFILL_ATTENTION': '0'}):
+        assert call(model) is None
+
+
+def test_prefill_call_restores_state_if_mirror_flush_raises(setup_prefill):
+    model, context, meta, cache, captures = setup_prefill
+    previous = object()
+    model._template = previous
+    with patch.object(ta, '_flush_mirror_to_raw', side_effect=RuntimeError('flush failed')):
+        with pytest.raises(RuntimeError, match='flush failed'):
+            call(model)
+    assert model._template is previous
+    assert not ta._PURE_NEW_PREFILL_STEP

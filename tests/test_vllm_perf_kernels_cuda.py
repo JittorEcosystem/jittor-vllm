@@ -863,5 +863,71 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
             jv_attn._MIRRORS.pop(id(kv_cache), None)
             jv_attn._LAST_MIRROR[0] = None
 
+    def test_captured_bshd_view_prefill_scatter_orders_before_attention_replay(self):
+        """Regression for FP32/BF16 BSHD view scatter + _prefill_attention inside
+        a captured CUDA Graph: repeated replays with different K/V values must
+        always observe the current step's scattered K/V rather than stale cache.
+        """
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {}, clear=False),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            for key in ("JITTOR_VLLM_JITTOR_DECODE_ATTENTION",
+                        "JITTOR_VLLM_JITTOR_PREFILL_ATTENTION"):
+                os.environ.pop(key, None)
+            jv_attn.patch_triton_attention_impl(vta)
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            for dt_name, dt in (("float32", torch.float32), ("bfloat16", torch.bfloat16)):
+                with self.subTest(dtype=dt_name):
+                    # 5D multi-layer KV pool -> sliced BSHD view (phys_cache._base is not None)
+                    pool = torch.zeros((2, 4, block_size, kv_heads, 2 * head_dim),
+                                       dtype=dt, device="cuda")
+                    kv_cache = pool[1].transpose(1, 2)
+                    jt.sync([pool, kv_cache])
+                    jv_attn._kv_cache_physical(kv_cache, allow_mirrored=True)
+
+                    def step(q, k, v, sm, bt, sl, qsl):
+                        prev_eff = jv_attn._CAPTURED_SIDE_EFFECTS
+                        prev_tok = jv_attn._CAPTURED_SCATTER_TOKENS
+                        eff, toks = [], {}
+                        jv_attn._CAPTURED_SIDE_EFFECTS = eff
+                        jv_attn._CAPTURED_SCATTER_TOKENS = toks
+                        try:
+                            with patch.object(jv_attn, "_is_decode_step", return_value=False):
+                                impl.do_kv_cache_update(layer, k, v, kv_cache, sm)
+                                out = jv_attn._prefill_attention(
+                                    q, kv_cache, bt, sl, qsl, head_dim ** -0.5)
+                        finally:
+                            jv_attn._CAPTURED_SIDE_EFFECTS = prev_eff
+                            jv_attn._CAPTURED_SCATTER_TOKENS = prev_tok
+                        return (out, *eff) if eff else out
+
+                    cap = jt.capture_step(step)
+                    sm = torch.tensor([0, 1, 2, 3], dtype=torch.int64, device="cuda")
+                    bt = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+                    sl = torch.tensor([4], dtype=torch.int32, device="cuda")
+                    qsl = torch.tensor([0, 4], dtype=torch.int32, device="cuda")
+                    q = torch.ones((4, heads, head_dim), dtype=dt, device="cuda")
+                    for step_i in range(6):
+                        val = float(2 + step_i)
+                        k = torch.ones((4, kv_heads, head_dim), dtype=dt, device="cuda")
+                        v = torch.full((4, kv_heads, head_dim), val, dtype=dt, device="cuda")
+                        res = cap(q, k, v, sm, bt, sl, qsl)
+                        out = res[0] if isinstance(res, tuple) else res
+                        jt.sync([out])
+                        # With uniform K=1 and V=val, causal softmax output must equal val at every token!
+                        observed = float(out.float().mean().item())
+                        self.assertAlmostEqual(observed, val, places=2)
+                    self.assertIsNone(cap.refused)
+                    self.assertGreaterEqual(cap.stats["graph"], 2)
+
 if __name__ == "__main__":
     unittest.main()

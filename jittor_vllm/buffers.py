@@ -128,7 +128,8 @@ def _acl_active(jt):
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
         enabled = bool(compiler is not None and getattr(compiler, 'has_acl', 0))
-    return bool(enabled and getattr(jt.flags, 'use_acl', 0))
+    flags = getattr(jt, 'flags', None)
+    return bool(enabled and flags is not None and getattr(flags, 'use_acl', 0))
 
 
 def _apply_indexed_staged_write(staged):
@@ -397,7 +398,7 @@ def patch_model_runner_h2d_batch(module):
     preparation boundary. No cross-thread call into Jittor is permitted.
     """
     if (os.environ.get('JITTOR_VLLM_EXPERIMENTAL_BATCH_H2D_SYNC') != '1'
-            or os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') != '1'):
+            or os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH', '1') == '0'):
         return False
     cls = module.GPUModelRunner
     if getattr(cls, '_jittor_batch_h2d_sync', False):
@@ -516,20 +517,21 @@ def _native_cuda_active(jt):
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
         enabled = bool(compiler is not None and getattr(compiler, 'has_cuda', 0))
-    return bool(jt.flags.use_cuda and enabled and not _acl_active(jt))
+    flags = getattr(jt, 'flags', None)
+    return bool(flags is not None and getattr(flags, 'use_cuda', 0) and enabled and not _acl_active(jt))
 
 
 def _native_metadata_batch_eligible(num_reqs):
     """Which decode batch sizes may use the native metadata kernels.
 
-    ``num_reqs`` is baked into the kernel source, so a new batch size costs one
-    JIT compilation (~3 s, then cached on disk). n=1 is the request-free of that
-    and stays unconditional; n=4 is opt-in; ``JITTOR_VLLM_NATIVE_METADATA_ANY=1``
-    admits every size, which is what a batch-8 decode wants (+3.4% end to end).
+    Enabled for every positive decode batch size by default
+    (``JITTOR_VLLM_NATIVE_METADATA_ANY=0`` restores the narrow ``n=1`` /
+    opt-in ``n=4`` policy). Each unseen batch size compiles once and is cached
+    on disk.
     """
     if num_reqs <= 0:
         return False
-    if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY') == '1':
+    if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY', '1') != '0':
         return True
     from .qwen35 import active
     return (num_reqs == 1 or
@@ -588,17 +590,26 @@ def patch_async_copy_to_np(module):
                 and parameter.default is inspect.Parameter.empty
                 for parameter in constructor_parameters))
     direct_readback = os.environ.get('JITTOR_VLLM_DIRECT_D2H', '1') != '0'
-    async_fetch = (direct_readback and
-        os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') == '1')
-    if async_fetch:
-        if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') == '0':
-            raise RuntimeError(
-                'experimental asynchronous token fetch requires synchronized '
-                'temporary H2D source copies')
+    raw_async_fetch = os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH')
+    if raw_async_fetch == '1':
+        async_fetch = direct_readback
+        if async_fetch:
+            if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') == '0':
+                raise RuntimeError(
+                    'experimental asynchronous token fetch requires synchronized '
+                    'temporary H2D source copies')
+            import jittor as jt
+            if _acl_active(jt):
+                raise NotImplementedError(
+                    'experimental asynchronous vLLM token fetch is CUDA-only')
+    elif raw_async_fetch == '0' or not direct_readback:
+        async_fetch = False
+    else:
         import jittor as jt
-        if _acl_active(jt):
-            raise NotImplementedError(
-                'experimental asynchronous vLLM token fetch is CUDA-only')
+        async_fetch = (
+            _native_cuda_active(jt)
+            and os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0'
+        )
 
     class AsyncFetchedNumpy(_PendingHostCopy):
         """Receive Jittor's side-stream fetch on a Python callback."""
@@ -2080,13 +2091,44 @@ def patch_v2_model_runner_block_metadata_scope(module):
     return True
 
 
+def patch_v2_model_runner_no_auto_replay(module):
+    """Keep Jittor implicit auto_graph_replay off during vLLM model steps.
+
+    vLLM keeps per-step attention metadata in its forward context rather than
+    in module call arguments, so implicit auto_graph_replay would freeze stale
+    block tables and slot mappings. Using ``jt.flag_scope`` restores the flag
+    on exit without mutating framework state globally.
+    """
+    cls = getattr(module, 'GPUModelRunner', None)
+    marker = '_jittor_no_auto_replay'
+    if cls is None or getattr(cls, marker, False):
+        return False
+    original = getattr(cls, 'execute_model', None)
+    if original is None:
+        return False
+
+    @wraps(original)
+    def execute_model(self, *args, **kwargs):
+        import jittor as jt
+        flag_scope = getattr(jt, 'flag_scope', None)
+        if flag_scope is not None:
+            with flag_scope(auto_graph_replay=0):
+                return original(self, *args, **kwargs)
+        return original(self, *args, **kwargs)
+
+    set_attr(cls, 'execute_model', execute_model)
+    set_attr(cls, marker, True)
+    return True
+
+
 def patch_v2_model_runner(module):
     from .qwen35 import install_runner
     hybrid = install_runner(module)
     teardown = patch_v2_model_runner_graph_teardown(module)
     h2d_batch = patch_model_runner_h2d_batch(module)
     metadata_scope = patch_v2_model_runner_block_metadata_scope(module)
-    return hybrid or teardown or h2d_batch or metadata_scope
+    no_auto_replay = patch_v2_model_runner_no_auto_replay(module)
+    return hybrid or teardown or h2d_batch or metadata_scope or no_auto_replay
 
 
 PATCHES = {

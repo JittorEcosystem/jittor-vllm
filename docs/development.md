@@ -105,6 +105,8 @@ wheel 仅携带运行实现；sdist 携带测试、文档和支持配置。新�
 
 **解码重放的正确性：** 使用按尺寸缓存的重放后，重放只用于引擎启动时的 batch 尺寸；更小的 batch（有请求结束）保持 eager 路径。该配置下与 torch cudagraph 的同作业对照文本一致：torch 1464.5 tok/s md5 `ff26cbb431`，eager 460.3 md5 `ff26cbb431`，重放 732.4 md5 `ff26cbb431`（比 eager 快 59%，fp32）。bf16 下 eager 仍与 torch 一致而重放不一致（torch 2315.1 md5 `ff26cbb431`、eager 483.9 md5 `ff26cbb431`、replay 1144.0 md5 `2c821d8a2f`），因此 bf16 重放尚未验证（issue #59）。在 batch 缩小后再重放会从该步起偏离 eager（`JITTOR_VLLM_REPLAY_SMALLER_SHAPES=1` 恢复旧行为），因此默认使用该门控。仍未解决：同一引擎换成另一组 prompt 时会用捕获时的上下文解码（issue #59）。
 
+**默认开启的 CUDA 加速与显式图重放策略：** 在完成 `jt.capture_step` 显式捕获、5D KV 池视图直写（带 DAG 依赖令牌与 BSHD 直读）以及多 prompt/缩 batch 全词表校验后，以下已验证路径在原生 CUDA 上改为默认开启，并保留显式 `=0` 回退：`JITTOR_VLLM_JITTOR_DECODE_ATTENTION`、`JITTOR_VLLM_JITTOR_PREFILL_ATTENTION`、`JITTOR_VLLM_DECODE_REPLAY`、`JITTOR_VLLM_PREFILL_REPLAY`、`JITTOR_VLLM_REPLAY_MULTI`、`JITTOR_VLLM_REPLAY_SMALLER_SHAPES`、`JITTOR_VLLM_NATIVE_METADATA_ANY` 与 `JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH`（非 CUDA/Ascend 设备自动回退）。`GPUModelRunner.execute_model` 在每次执行期间通过公开的 `jt.flag_scope(auto_graph_replay=0)` 临时关闭隐式自动图重放并在退出时恢复原值，无需手动导出 `JT_AUTO_GRAPH_REPLAY=0` 即可避免元数据冻结；`JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH` 仍默认 `0` 以确保镜像模式在切换 prompt 时安全重建（BF16 直写 BSHD 路径不建镜像，不受其影响）。
+
 ## Attention状态合并接口
 
 CUDA未量化`_C.merge_attn_states`通过公开算子注册接入固定vLLM版本已有的Triton实现，保留输出与可选LSE的原始存储，并转发前缀截止位置。支持匹配的FP32/FP16/BF16输出、打包的Token/Head行及FP32 LSE；FP8缩放、其他设备和不支持的布局明确拒绝。本接口不新增Attention数学实现，也不修改Framework通用算子。

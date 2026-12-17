@@ -97,6 +97,34 @@ class AsyncOutputTests(unittest.TestCase):
                 self.assertEqual(polls, [False, False])
             hook.rollback()
 
+    def test_async_fetch_is_on_by_default_on_cuda_and_respects_opt_out(self):
+        import numpy as np
+
+        module, events, sampler_output = self._module()
+        pending = []
+        arrays = (np.array([[19]], dtype=np.int64), np.array([1], dtype=np.int32))
+        native = SimpleNamespace(
+            fetch=lambda *values: pending.append(values),
+            sync_all=lambda device_sync: pending[-1][-1](*arrays) if pending else None,
+        )
+        with patch.dict(os.environ, {}, clear=False),                 patch.dict(sys.modules, {'jittor': native}),                 patch('jittor_vllm.buffers._native_cuda_active', return_value=True):
+            os.environ.pop('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH', None)
+            with tx.runtime_hook('async-out-default-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(async_output.patch(module))
+                out = self._make(module, sampler_output)
+                self.assertEqual(len(pending), 1)
+                out.copy_event.synchronize()
+                self.assertEqual(out.sampled_token_ids.tolist(), [[19]])
+            hook.rollback()
+
+            os.environ['JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH'] = '0'
+            with tx.runtime_hook('async-out-optout-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(async_output.patch(module))
+                out = self._make(module, sampler_output)
+                self.assertEqual(len(pending), 1)
+                self.assertIsNotNone(out._pending)
+            hook.rollback()
+
     def test_async_fetch_keeps_extended_output_fields_on_existing_path(self):
         for field in ('logprobs_tensors', 'num_nans', 'sampling_mask_tensors'):
             module, events, sampler_output = self._module()

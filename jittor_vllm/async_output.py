@@ -69,7 +69,9 @@ def _queue_simple_output(self, model_runner_output, sampler_output,
                          num_sampled_tokens, check_ep_fault, routed_experts):
     """Publish early enough to overlap with the next model step."""
     from .qwen35 import active
-    if os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') != '1' and not active():
+    raw_flag = os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH')
+    qwen35_active = active()
+    if raw_flag == '0' and not qwen35_active:
         return False
     if (check_ep_fault or routed_experts is not None
             or sampler_output.logprobs_tensors is not None
@@ -83,7 +85,9 @@ def _queue_simple_output(self, model_runner_output, sampler_output,
     if not _native_cuda_active(jt):
         return False
     if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') == '0':
-        raise RuntimeError('asynchronous output fetch requires owned, synchronized H2D sources')
+        if raw_flag == '1' or qwen35_active:
+            raise RuntimeError('asynchronous output fetch requires owned, synchronized H2D sources')
+        return False
     self.model_runner_output = model_runner_output
     self.sampler_output = sampler_output
     self.num_sampled_tokens = num_sampled_tokens

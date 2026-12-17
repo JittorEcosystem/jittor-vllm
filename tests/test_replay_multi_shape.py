@@ -130,9 +130,8 @@ class InitialShapeGateTests(unittest.TestCase):
                 return jt.zeros((int(kwargs["input_ids"].numel()), 4))
 
         model = ta._ReplayModel(Model())
-        env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
-               'JITTOR_VLLM_REPLAY_SKIP': '1',
-               'JITTOR_VLLM_REPLAY_MULTI': '1'}
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1',
+               'JITTOR_VLLM_REPLAY_SMALLER_SHAPES': '0'}
         with tx.runtime_hook('replay-gate-' + uuid.uuid4().hex) as hook:
             with patch.dict(os.environ, env), \
                     patch.object(ta, '_decode_metadata_now',
@@ -150,11 +149,11 @@ class InitialShapeGateTests(unittest.TestCase):
         hook.rollback()
         return eager
 
-    def test_a_smaller_batch_keeps_the_eager_path(self):
+    def test_smaller_batch_opt_out_keeps_the_eager_path(self):
         eager = self._run([8, 8, 7])
         self.assertEqual(eager, [7])
 
-    def test_the_opt_out_replays_smaller_batches_too(self):
+    def test_default_replays_smaller_batches_without_env_vars(self):
         captures = []
 
         def fake_capture_step(fn, **kwargs):
@@ -172,17 +171,17 @@ class InitialShapeGateTests(unittest.TestCase):
                 return jt.zeros((int(kwargs["input_ids"].numel()), 4))
 
         model = ta._ReplayModel(Model())
-        env = {'JITTOR_VLLM_DECODE_REPLAY': '1',
-               'JITTOR_VLLM_REPLAY_SKIP': '1',
-               'JITTOR_VLLM_REPLAY_MULTI': '1',
-               'JITTOR_VLLM_REPLAY_SMALLER_SHAPES': '1'}
-        with tx.runtime_hook('replay-gate-off-' + uuid.uuid4().hex) as hook:
-            with patch.dict(os.environ, env), \
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1'}
+        with tx.runtime_hook('replay-gate-default-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env, clear=False), \
                     patch.object(ta, '_decode_metadata_now',
                                  return_value=metadata), \
                     patch.object(ta, '_metadata_tensors',
                                  return_value=values), \
                     patch.object(ta, 'jt') as fake_jt:
+                for key in ('JITTOR_VLLM_DECODE_REPLAY', 'JITTOR_VLLM_REPLAY_MULTI',
+                            'JITTOR_VLLM_REPLAY_SMALLER_SHAPES'):
+                    os.environ.pop(key, None)
                 fake_jt.capture_step = fake_capture_step
                 for shape in (8, 7):
                     model(input_ids=jt.array([2] * shape),

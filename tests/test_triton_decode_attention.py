@@ -523,16 +523,60 @@ class TestBf16Kernels(unittest.TestCase):
 
 
 class TestDecodeReplay(unittest.TestCase):
-    """The opt-in device-graph replay of one decode step."""
+    """Default-on device-graph replay of one decode step with opt-out."""
 
-    def test_install_is_off_by_default(self):
-        os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
-        self.assertFalse(_install_decode_replay())
-        os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
-        try:
-            self.assertFalse(_install_decode_replay())
-        finally:
-            del os.environ["JITTOR_VLLM_DECODE_REPLAY"]
+    def test_install_is_on_by_default_and_can_opt_out(self):
+        import uuid
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from jittor.compat import transaction as tx
+
+        class Runner:
+            def execute_model(self, *args, **kwargs):
+                return "ok"
+
+        module = SimpleNamespace(GPUModelRunner=Runner)
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
+            with tx.runtime_hook("decode-replay-default-" + uuid.uuid4().hex) as hook:
+                with patch("importlib.import_module", return_value=module):
+                    self.assertTrue(_install_decode_replay())
+            hook.rollback()
+            os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
+            with patch("importlib.import_module", return_value=module):
+                self.assertFalse(_install_decode_replay())
+
+    def test_runner_no_auto_replay_scopes_flag_and_restores_on_error(self):
+        import uuid
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from jittor.compat import transaction as tx
+        from jittor_vllm.buffers import patch_v2_model_runner_no_auto_replay
+
+        for raises in (False, True):
+            with self.subTest(raises=raises):
+                seen = []
+
+                class Runner:
+                    def execute_model(self):
+                        seen.append(int(jt.flags.auto_graph_replay))
+                        if raises:
+                            raise RuntimeError("boom")
+                        return "ran"
+
+                module = SimpleNamespace(GPUModelRunner=Runner)
+                with tx.runtime_hook("no-auto-replay-" + uuid.uuid4().hex) as hook:
+                    self.assertTrue(patch_v2_model_runner_no_auto_replay(module))
+                    self.assertFalse(patch_v2_model_runner_no_auto_replay(module))
+                    with jt.flag_scope(auto_graph_replay=1):
+                        if raises:
+                            with self.assertRaisesRegex(RuntimeError, "boom"):
+                                Runner().execute_model()
+                        else:
+                            self.assertEqual(Runner().execute_model(), "ran")
+                        self.assertEqual(jt.flags.auto_graph_replay, 1)
+                hook.rollback()
+                self.assertEqual(seen, [0])
 
     def test_metadata_helper_needs_a_forward_context(self):
         # No vLLM engine in this process: the helper must answer None rather
