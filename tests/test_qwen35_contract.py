@@ -432,17 +432,44 @@ def test_audit_accepts_only_remaining_active_requests(tmp_path):
 
 def test_weight_layout_respects_budget_device_and_opt_out(monkeypatch):
     monkeypatch.delenv("JITTOR_VLLM_QWEN35_PACKED", raising=False)
-    kernels = NS(prepare_bf16_linear=object())
-    cuda = NS(get_device_capability=lambda: (8, 9), mem_get_info=lambda: (14 << 30, 24 << 30))
-    assert qwen35.choose_projection_layout(kernels, cuda, 512)
-    assert not qwen35.choose_projection_layout(NS(), cuda, 512)
+    kernels = NS(prepare_bf16_linear=lambda weight, *, vector_lanes=None: None)
+    cuda = NS(get_device_capability=lambda: (8, 9), mem_get_info=lambda: (14 << 30, 24 << 30),
+              get_device_properties=lambda _: NS(multi_processor_count=128))
+    choose = qwen35.choose_projection_layout
+    assert choose(kernels, cuda, 512, 4) == ("packed", True)
+    assert choose(kernels, cuda, 512, 1) == ("partial", True)
+    assert choose(NS(), cuda, 512, 4) == ("dense", False)
     cuda.mem_get_info = lambda: (10 << 30, 24 << 30)
-    assert qwen35.choose_projection_layout(kernels, cuda, 512)
-    assert not qwen35.choose_projection_layout(kernels, cuda, 4096)
+    assert choose(kernels, cuda, 512, 4) == ("packed", True)
+    assert choose(kernels, cuda, 4096, 4) == ("dense", False)
     cuda.get_device_capability = lambda: (7, 5)
-    assert not qwen35.choose_projection_layout(kernels, cuda, 512)
+    assert choose(kernels, cuda, 512, 4) == ("dense", False)
     monkeypatch.setenv("JITTOR_VLLM_QWEN35_PACKED", "0")
-    assert not qwen35.choose_projection_layout(kernels, None, 512)
+    assert choose(kernels, None, 512, 4) == ("dense", False)
     monkeypatch.setenv("JITTOR_VLLM_QWEN35_PACKED", "unexpected")
     with pytest.raises(ValueError, match="PACKED"):
-        qwen35.choose_projection_layout(kernels, cuda, 512)
+        choose(kernels, cuda, 512, 4)
+
+
+def test_weight_layout_budget_thresholds_and_legacy_api(monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_QWEN35_PACKED", raising=False)
+    choose = qwen35.choose_projection_layout
+    reserve = (2 << 30) + (512 << 20)
+    cuda = NS(get_device_capability=lambda: (8, 9),
+              get_device_properties=lambda _: NS(multi_processor_count=128))
+    kernels = NS(prepare_bf16_linear=lambda weight, *, vector_lanes=None: None)
+    for size, expected in [(5061298175, "dense"), (5061298176, "partial"),
+                           (6833473535, "partial"), (6833473536, "packed")]:
+        cuda.mem_get_info = lambda: (reserve + size, 24 << 30)
+        assert choose(kernels, cuda, 512, 4) == (expected, expected != "dense")
+    cuda.get_device_properties = lambda _: NS(multi_processor_count=60)
+    assert choose(kernels, cuda, 512, 4) == ("packed", False)
+    assert choose(kernels, cuda, 512, 1) == ("dense", False)
+    cuda.get_device_properties = lambda _: NS(multi_processor_count=128)
+    legacy = NS(prepare_bf16_linear=lambda weight: None)
+    assert choose(legacy, cuda, 512, 4) == ("packed", False)
+    assert choose(legacy, cuda, 512, 1) == ("dense", False)
+    assert qwen35._VECTOR_LANES[(248320, 2560)] == 16
+    assert qwen35._VECTOR_LANES[(18432, 2560)] == 32
+    assert (2560, 9216) not in qwen35._VECTOR_LANES
+    assert (2560, 4096) not in qwen35._VECTOR_LANES

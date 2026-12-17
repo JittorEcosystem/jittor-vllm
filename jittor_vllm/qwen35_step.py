@@ -9,17 +9,17 @@ from jittor.kernels import cublas_linear
 from .qwen35_attention import GatedAttention
 from .qwen35_gdn import DeltaNet
 from .qwen35_norm import fused_norm
-from .qwen35 import choose_projection_layout
+from .qwen35 import _VECTOR_LANES, choose_projection_layout
 
 
 class Decoder:
     """One owner per loaded text decoder, including its actual paged caches."""
 
-    def __init__(self, model, capture, max_tokens):
+    def __init__(self, model, capture, max_tokens, max_seqs):
         self.model = model
         self.capture = capture
         # Choose once for this model and keep the result stable through capture.
-        self.packed = choose_projection_layout(jt.kernels, torch.cuda, max_tokens)
+        self.layout, self.vector = choose_projection_layout(jt.kernels, torch.cuda, max_tokens, max_seqs)
         self.extra_bytes = 0
         self.head_projection = None
         self.blocks = []
@@ -44,9 +44,13 @@ class Decoder:
         self.final_weight = model.norm.weight
 
     def projection(self, weight):
-        if not self.packed:
+        lanes = _VECTOR_LANES.get(tuple(weight.shape))
+        if self.layout == "dense" or (self.layout == "partial" and lanes is None):
             return partial(cublas_linear, weight=weight)
-        op = jt.kernels.prepare_bf16_linear(weight)
+        if self.vector and lanes is not None:
+            op = jt.kernels.prepare_bf16_linear(weight, vector_lanes=lanes)
+        else:
+            op = jt.kernels.prepare_bf16_linear(weight)
         self.extra_bytes += op.extra_bytes
         return op
 
@@ -62,7 +66,7 @@ class Decoder:
         self.tiles.clear()
 
     def statistics(self):
-        return dict(self.counts, projection_layout="packed" if self.packed else "dense",
+        return dict(self.counts, projection_layout=self.layout, vector_reduction=self.vector,
                     projection_bytes=self.extra_bytes,
                     captures=[dict(plan.stats) for plan in self.plans.values()])
 

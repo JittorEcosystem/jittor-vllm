@@ -2,6 +2,7 @@
 from contextvars import ContextVar
 from functools import lru_cache, wraps
 import hashlib
+from inspect import signature
 import os
 from pathlib import Path
 
@@ -124,23 +125,42 @@ def _eligible(config):
     return all(getattr(text, key, None) == value for key, value in expected.items())
 
 
-def choose_projection_layout(kernels, cuda, max_tokens):
-    """Bound the optional extra allocation to the measured single-GPU layout."""
+# Number of interleaved FP32 accumulators for a single input row.
+# Limit this to projections where both the reduction order and benefit
+# were checked. Down and attention output projections keep cuBLAS GEMV.
+_VECTOR_LANES = {
+    (18432, 2560): 32,
+    (12352, 2560): 32,
+    (10240, 2560): 32,
+    (248320, 2560): 16,
+}
+
+
+def choose_projection_layout(kernels, cuda, max_tokens, max_seqs):
+    """Pick a stable layout and whether to use explicit vector reductions."""
     policy = os.environ.get("JITTOR_VLLM_QWEN35_PACKED", "auto")
     if policy not in ("auto", "0"):
         raise ValueError("JITTOR_VLLM_QWEN35_PACKED must be auto or 0")
-    if policy == "0" or not hasattr(kernels, "prepare_bf16_linear"):
-        return False
-    if cuda.get_device_capability() != (8, 9):
-        return False
-    # The accepted layout has 24 GDN and 8 attention layers. Each layer
-    # also has an output and two MLP projections. Count the LM head once.
-    columns = 24 * 12352 + 8 * 10240 + 32 * (4096 + 18432 + 9216) + 248320
-    packed_bytes = columns * 2560 * 13 // 8 + columns * 4 // 8
-    # Leave room for the prefill graph, workspaces and transient state.
+    prepare = getattr(kernels, "prepare_bf16_linear", None)
+    if policy == "0" or prepare is None or cuda.get_device_capability() != (8, 9):
+        return "dense", False
+    vector = (cuda.get_device_properties(0).multi_processor_count == 128
+              and "vector_lanes" in signature(prepare).parameters)
+    if max_seqs == 1 and not vector:
+        return "dense", False
+
+    # Each group of eight output rows has one four-byte header. The
+    # vector path only reads the short-K projections and the tied head.
+    rows = 24 * 12352 + 8 * 10240 + 32 * 18432 + 248320
+    short_bytes = rows * 2560 * 13 // 8 + (rows // 8) * 4
+    extra_bytes = 32 * (2560 * (4096 + 9216) * 13 // 8 + 2 * (2560 // 8) * 4)
     free, _ = cuda.mem_get_info()
-    reserve = (2 << 30) + (int(max_tokens) << 20)
-    return free >= packed_bytes + reserve
+    available = free - (2 << 30) - (int(max_tokens) << 20)
+    if max_seqs > 1 and available >= short_bytes + extra_bytes:
+        return "packed", vector
+    if available >= short_bytes:
+        return "partial", vector
+    return "dense", False
 
 
 def install(module):
@@ -176,7 +196,9 @@ def install(module):
             raise RuntimeError("Set JT_AUTO_GRAPH_REPLAY=0 for explicit Qwen3.5 state management")
         _check_sources(Path(vllm.__file__).resolve().parent, vllm.__version__)
         self.__dict__["_jittor_qwen35_mode"] = selected
-        self.__dict__["_jittor_qwen35_max_tokens"] = vllm_config.scheduler_config.max_num_batched_tokens
+        scheduler = vllm_config.scheduler_config
+        self.__dict__["_jittor_qwen35_max_tokens"] = scheduler.max_num_batched_tokens
+        self.__dict__["_jittor_qwen35_max_seqs"] = scheduler.max_num_seqs
 
     @wraps(forward)
     def run(self, input_ids, positions, intermediate_tensors=None, inputs_embeds=None, **kwargs):
@@ -192,7 +214,8 @@ def install(module):
                     decoder = state.get("_jittor_qwen35_decoder")
                     if decoder is None:
                         decoder = Decoder(self.language_model.model, selected == "graph",
-                                          state["_jittor_qwen35_max_tokens"])
+                                          state["_jittor_qwen35_max_tokens"],
+                                          state["_jittor_qwen35_max_seqs"])
                         state["_jittor_qwen35_decoder"] = decoder
                     return decoder(input_ids, positions, metadata)
         return forward(self, input_ids, positions, intermediate_tensors, inputs_embeds, **kwargs)
