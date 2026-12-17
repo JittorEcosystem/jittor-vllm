@@ -209,6 +209,19 @@ def render(tasks, results, english):
         lines += ['<a id="' + anchor(task['id']) + '"></a>', '', '## ' + task['title']['en' if english else 'zh'], '']
         if task['url']:
             lines += ['[' + ('Official examples' if english else '官方示例') + '](' + task['url'] + ')', '']
+        if task['id'] == 'examples/basic/offline_inference':
+            experiment = results.get('maintenance_regressions', {}).get('qwen35_text_generation', {})
+            pr = experiment.get('pending_framework_pr')
+            if pr is not None:
+                revision = experiment['benchmark']['source']['core_commit']
+                if type(pr) is not int or pr <= 0 or not re.fullmatch(r'[0-9a-f]{40}', revision):
+                    raise ValueError('Expected a Jittor pull request number and tested commit')
+                link = f'[Jittor #{pr}](https://github.com/Jittor/jittor/pull/{pr})'
+                lines += [(f'The [Qwen3.5-4B BF16 experiment](benchmarks.en.md) used `{revision[:9]}` '
+                           f'from {link}, unmerged at validation time. It is disabled by default and '
+                           'outside the declared pin’s coverage.' if english else
+                           f'[Qwen3.5-4B BF16 实验](benchmarks.md)使用 {link} 的实测提交 `{revision[:9]}`。'
+                           '验证时该 PR 尚未合入。实验路径默认关闭，不计入当前依赖的验收范围。'), '']
         lines += ['| ' + ('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围') + ' |', '|---|---|---|---|---|']
         for device, label in zip(DEVICES, DEVICE_LABELS):
             chosen = registered(task['cases'], device)

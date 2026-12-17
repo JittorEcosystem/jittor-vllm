@@ -24,9 +24,33 @@
 
 `jittor.module_patches` 提供 before-import / after-import 注册，使用公开事务处理所有权与回滚。`vllm.general_plugins` 提供 worker 运行检查。不得修改框架命名空间来伪装支持。
 
+## Qwen3.5-4B 显式推理路径
+
+默认使用 `JITTOR_VLLM_QWEN35_MODE=off`。在导入 vLLM 前选择 `eager` 或 `graph`，配合 `JT_AUTO_GRAPH_REPLAY=0`，避免重复捕获。参见[单卡复现](benchmarks.md)。配套 Jittor 提交 `ef3f6e59ce561c605345289d2e4e298b7c3baa6a` 提供 `prepare_triton_call`、`InitializedOutput`、`storage_window`、`cublas_linear`、`prepare_bf16_linear` 和 `prepared_bf16_linear_bytes`。正式依赖仍固定在 `855ffe5c36df7d6063613deb0787871221728b45`，缺少所需接口。该实验需要另外构建核心与兼容层，不属于默认依赖的验收范围。
+
+实验引擎导入固定版本的 Qwen GDN 模块时，先核对分发版本、整文件摘要、类名、方法名和装饰器语法。仅对 `prepare_gdn_attention_core_inputs` 移除要求 PyTorch 完整图编译的装饰器。布局变换保留原函数体。
+
+`JITTOR_VLLM_QWEN35_PACKED=auto` 在建立解码器时检查公开内核接口、SM 8.9 和可用显存。先为预填充和工作区预留 2 GiB 加每个批内 token 上限 1 MiB，再按核心层的 `prepared_bf16_linear_bytes` 估算额外开销。设备上后续的其他分配可能改变可用容量。设为 `0` 可以关闭额外布局。
+
+| `projection_layout` | 配套版本的额外显存 | 选择条件 |
+|---|---:|---|
+| `packed` | 6,323,609,600 字节 | 允许多个并发请求，全部布局可放入显存 |
+| `partial` | 4,683,571,200 字节 | 只缓存内维为 2,560 的输入投影与词表权重。单请求引擎优先选择，显存不足以缓存全部投影时也可选择 |
+| `dense` | 0 | 关闭布局、平台或接口不适用、容量不足，或单请求引擎缺少适用的向量内核 |
+
+每个 8 × 128 分块为 1,024 个 BF16 权重各存 12 位信息。另用一个 32 位字记录最多三个需要修正指数位的位置。超出容量或数值范围时，直接读原矩阵对应块。乘法前恢复原始 BF16 位，保留大批量预填充需要的完整矩阵。重新加载权重时销毁旧的图和投影缓存。
+
+权重存储无损，浮点归约顺序依然影响输出。2 至 8 行的目标投影在 Tensor Core 上按 K 维顺序使用 FP32 累加。单行加速只在实测的 128 个 SM 的 SM 8.9 配置下启用。输入投影使用 32 路交错累加，词表投影使用 16 路，均按步长减半合并。保留 cuBLAS 处理其他单行矩阵、未命中的形状和较大批次。改变 GPU、数学库或矩阵形状后需重新对照独立的原生 PyTorch。
+
+仅对匹配固定版本源码摘要和网络布局的纯文本 BF16 模型启用，要求 V2、TP/PP/DP 均为 1、Triton 注意力、关闭前缀缓存和 vLLM 自身的图捕获。量化、LoRA、推测解码和多模态不进入这条路径。普通自回归吞吐与推测解码的支持状态相互独立。
+
+32 层中有 24 层 Gated DeltaNet 和 8 层全注意力。解码时把 GDN 的 QKVZ 和 BA 投影合并为一次 BF16 矩阵乘，原参数仍指向各自的权重区间。预填充保留独立投影。图重放每步重新绑定 token、三轴位置、序列长度、块表、槽位和循环状态索引。卷积及循环状态读写调度器分配的实际页。首段预填充总计最多 4096 个 token，批量不超过 8。单步解码每条一个 token。其他调度形状委托上游模型，设备错误仍由运行时拒绝。
+
+等长且对齐到 8 个 token 的首段预填充只依赖形状确定卷积分块。长度不同时，直接使用 vLLM 生成的各请求分块。最长请求没有历史时，较短请求仍可能已有上下文，因此分派前还要核对初始状态。重放每次接收实际分块、偏移和序列长度，最后一块可以不满。调度器的槽位表容量为奇数时，行首可能偏移 8 字节，因此单个索引的读取不假定 16 字节对齐。张量和 KV 数据的对齐检查保留。预填充和解码都直接从投影结果读取 GDN 输出门。以上是代码分派条件，具体测试范围以实测证据为准。
+
 ## 注意力后端与图重放限制
 
-vLLM 0.29 的 FlashAttention 后端按 `[blocks, kv_heads, block_size, 2*head_dim]` 组织 KV 缓存，而本仓的 paged attention 读取 `[blocks, 2, block_size, kv_heads, head_dim]`；两者不是同一个内存排列，因此默认后端为 `TRITON_ATTN`。Triton 内核对 Jittor 自动图重放是 opaque 操作（trace 中出现 Triton launch 时重放拒绝捕获），解码步的模型图因此每步重建，这是当前离线生成的性能上限。
+vLLM 0.29 的 FlashAttention 后端按 `[blocks, kv_heads, block_size, 2*head_dim]` 组织 KV 缓存，而本仓的 paged attention 读取 `[blocks, 2, block_size, kv_heads, head_dim]`；两者不是同一个内存排列，因此默认后端为 `TRITON_ATTN`。Triton 内核对 Jittor 自动图重放是 opaque 操作（trace 中出现 Triton launch 时重放拒绝捕获），解码步的默认路径因此每步重建模型图。上面的显式捕获由单独的模型实现管理。
 
 不要为 vLLM 服务开启自动图重放。注意力元数据（block table、slot mapping、序列长度）保存在 forward context 中，不在模型调用的参数里；重放会冻结首次捕获的元数据，随后从过期的缓存位置解码（实测输出会退化为重复短语）。实验性 Jittor 解码路径（`JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1`）要求启动时 `JT_AUTO_GRAPH_REPLAY=0`；重放开启时该路径拒绝安装。该解码路径在 prompt 处理结束后为每层维护一份连续镜像缓存：vLLM 传入的分层缓存是跨步视图，Jittor 对它的高级索引写入和 gather 会转置整张页表，镜像让两者退化为普通拷贝（离线生成 batch1 19.3→26.1 tok/s，batch8 136.1→175.3 tok/s，token ids 与不启用时一致）。`JITTOR_VLLM_DECODE_MIRROR=0` 可关闭镜像。解码注意力本身也已融合为每层一个 CUDA kernel（页表 gather、布局变换、带掩码 softmax 与两次 matmul 合为一次发射），`JITTOR_VLLM_FUSED_ATTN=0` 可关闭；离线生成 batch1 30.0→33.5、batch8 195.9→220.6 tok/s，token ids 与未融合时一致。Qwen3 的 q/k RMSNorm 与 RoPE 也各融合成一个 CUDA kernel（`JITTOR_VLLM_QK_FUSED=0` 可关闭；KV 写入按 step 复用同一 slot mapping 的块/偏移拆分（`JITTOR_VLLM_SPLIT_CACHE=0` 可关闭），同作业 A/B 约 +3%。），batch1 33.5→42.9、batch8 220.6→275.6 tok/s，token ids 同样一致。qkv 投影后的 split 与 q/k Norm+RoPE 也已合并为一个三输出 kernel（`JITTOR_VLLM_QKV_FUSED=0` 可关闭），batch1 46.7→49.0、batch8 301.5→323.8 tok/s，ids 一致。注意力结果的形状已与输出缓冲一致时直接赋值、跳过恒等 reshape（交替 A/B 下 batch1 序列时间 -7%、batch8 -2.5%）。形状一致时改为直接交换缓冲区（`output.swap`，`JITTOR_VLLM_OUT_SWAP=0` 可关闭）：交替 A/B 下 batch1 序列时间再 -3.4%、batch8 -3%。由于该方式每步复制整层镜像，仅在单层缓存 ≤16 MiB 且 float32 时启用（`JITTOR_VLLM_COPY_SCATTER_MAX_BYTES` 可调），大缓存自动回退到就地写 + sync。注意力的结果写回改用缓冲区重绑定（`JITTOR_VLLM_OUT_ASSIGN=0` 可关闭），同一进程交替 A/B 下 batch1 时间 -3.3%、batch8 时间 -2.7%。decode 的 KV 写入改为函数式 copy-scatter（返回更新后的镜像，依赖由图跟踪，去掉逐层 setitem+assign+sync；`JITTOR_VLLM_COPY_SCATTER=0` 可关闭）：同进程交替 A/B 下 batch1 1.288→1.064 s（+17%）、batch8 1.562→1.280 s（+18%），ids 一致。该 copy-scatter 与解码注意力现已合并为一个双输出 kernel：同一发射既返回更新后的镜像，也返回本步注意力结果（当前位置的 K/V 直接取 kernel 入参）；每层少一次 kernel 发射，交替 A/B 下 batch1 1.096→1.059 s、batch8 1.295→1.270 s（+2.0%），ids 一致。`JITTOR_VLLM_FUSED_ATTN_COPY=0` 可关闭，关闭后回到先 copy-scatter 再注意力的两次发射。其后的解码步骤把这层缓存作为 `jt.code` 的显式输出原地写入（首步仍用拷贝路径生成一个原生镜像，之后只写 R 行；`JITTOR_VLLM_INPLACE_UPDATE=0` 可关闭）：交替 A/B 下 batch8 1.2895→1.2726 s（+1.3%），ids 一致。解码 kernel 的并发数与令牌数不再写进源码，而由输入 shape 在运行时提供：JIT 缓存以源码+形状为键，内联这些值会让每个新并发数各触发一次编译（实测单次约 3.3 s），改用 `in0_shape0` 后同一 kernel 跨并发数复用（首次 3.3 s，之后 <1 ms），生成 ids 不变。解码 kernel 现在也接受 float16/bfloat16：读写按模型 dtype 转换、内部按 float32 累加。Qwen3-0.6B bf16 下 batch1 61.7 / batch8 444.2 tok/s，对 torch bf16 为 +8.9%/+1.8%，相对自身 fp32 的 batch8 提升 +10.7%；batch-8 首个请求的 16 个 token 与 torch 逐位一致，batch1 仅在一个 0.125 nats 的近平局处不同（不改融合 kernel 也会发生，属 bf16 不同 batch 形状的舍入差）。贪心 decode 在没有任何 penalty/top-k/top-p/min-p/logprobs 处理时直接取 argmax（`JITTOR_VLLM_GREEDY_SAMPLER=0` 可关闭），跳过每步的 gumbel 采样 kernel；交替 A/B 下 batch1 0.500→0.492 s，batch8 持平，ids 与原来一致。服务时默认关闭 Jittor Triton 兼容层的弹跳守卫（vLLM 的 Triton 内核按构造保证边界；`JITTOR_VLLM_TRITON_GUARD=1` 可恢复），Qwen3-0.6B fp32 解码从 6.25/15.07 ms 降到 **5.86/12.89 ms/步**，ids 不变。解码步还提供一个可选的设备图回放（`JITTOR_VLLM_DECODE_REPLAY=1`）：在引擎预热之后、第 `JITTOR_VLLM_REPLAY_SKIP`（默认 6）个真实解码步处捕获一次 `jt.graph_replay(..., allow_state=True)`，之后每步重放整张图；prompt 刷新镜像时丢弃重捕。Qwen3-0.6B fp32 下 48-token 的 greedy ids 与 eager 完全一致，单请求 64 token 生成 1.075→0.499 s（2.15×）、batch8 约 1.29→1.02 s（1.25×）。默认关闭：捕获点、镜像刷新和形状变化都由适配器判断，属于实验性路径。开启回放后，`JITTOR_VLLM_REPLAY_MULTI=1` 按解码 batch 尺寸各保留一张捕获图，请求陆续结束（batch 8→7→…）时不再丢弃整图：Qwen3-0.6B fp32、batch8、64 token 生成在同一作业 A/B 下从 0.93–0.95 s 降到 0.83–0.86 s，ids 不变。没有新请求调度的解码步会跳过 sampler 的 staged-write 拷贝（`JITTOR_VLLM_SKIP_IDLE_STAGED_WRITES=0` 恢复每步拷贝）：同作业 A/B 下 batch8 吞吐 610→632 tok/s，生成文本逐字一致。跨 prompt 保留捕获改为 opt-in（`JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH=1` 且 `JITTOR_VLLM_MIRROR_INPLACE=1`）：它只在服务 prompt 不变时成立，因为捕获读取的是录制时的镜像缓冲，后续 prompt 的 KV 行到不了那里（issue #59）。默认改为丢弃并重捕获。Qwen3-0.6B fp32、batch8、64 token 生成：0.795→0.658 s（+20%），文本一致。单引擎时，空闲转换不再执行只为 DP 集合通信服务的 dummy 前向（`JITTOR_VLLM_SKIP_IDLE_DUMMY=0` 恢复）：batch8 762→776 tok/s，文本一致。块表在没有任何块 id 变化时跳过重收集（`JITTOR_VLLM_SKIP_IDLE_GATHER=0` 恢复）：775→787 tok/s，文本一致。块表的暂存写入只在确有 append 时才应用（`JITTOR_VLLM_SKIP_IDLE_APPLY=0` 恢复）：783→795 tok/s，文本一致。采样 id 的回读从构造挪到 `get_output`（`JITTOR_VLLM_DEFER_OUTPUT=0` 恢复为构造时回读），让引擎先把下一步交给 GPU；配合 `async_scheduling=True`：795→819 tok/s，文本一致。内容未变的 host 数组不再重复上传（`JITTOR_VLLM_SKIP_IDLE_UPLOAD=0` 恢复）：805→814 tok/s，文本一致。
 

@@ -165,7 +165,7 @@ def arm(transaction=None, *, register_callback=None):
                    buffers, runner_policy, structured_output, prompt_embeds,
                    multimodal, time_embedding, head_dtype, bert_tokens, dspark_markov, pooling_wire, pooling_fp8_wire,
                    pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, lora_replace, moe_relu2, prefix_platform,
-                   int8_kv_readers, dsv4_topk_launch, qkv_rmsnorm_launch, kda_metadata_launch)
+                   int8_kv_readers, dsv4_topk_launch, qkv_rmsnorm_launch, kda_metadata_launch, qwen35)
     registrar = register_module_patch if register_callback is None else register_callback
 
     # vLLM's Triton kernels are bounds-correct by construction, but Jittor's
@@ -207,7 +207,7 @@ def arm(transaction=None, *, register_callback=None):
                     lora_replace.PATCHES, moe_relu2.PATCHES,
                     step_trim.PATCHES, prefix_platform.PATCHES, int8_kv_readers.PATCHES,
                     dsv4_topk_launch.PATCHES, qkv_rmsnorm_launch.PATCHES, kda_metadata_launch.PATCHES,
-                    async_output.PATCHES):
+                    qwen35.PATCHES, async_output.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)
     return True

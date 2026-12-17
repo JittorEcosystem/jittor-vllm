@@ -339,6 +339,28 @@ def validation_inputs():
 
 
 @pytest.mark.parametrize('english', [False, True])
+def test_experimental_projection_has_a_dependency_note_without_a_new_claim(english):
+    _, report, _, _, _, tasks = validation_inputs()
+    task = next(t for t in tasks if t['id'] == 'examples/basic/offline_inference')
+    results = json.loads((ROOT / 'support/results.json').read_text())
+    record = results['maintenance_regressions']['qwen35_text_generation']
+    record['pending_framework_pr'] = 1234
+    link = 'https://github.com/Jittor/jittor/pull/1234'
+    text = report.render([task], results, english)
+    assert link in text.split('<a id="execution-results">')[0]
+    assert record['benchmark']['source']['core_commit'][:9] in text
+    assert ('outside the declared pin' if english else '不计入当前依赖的验收范围') in text
+    del record['pending_framework_pr']
+    baseline = report.render([task], results, english)
+    assert link not in baseline
+    assert [row for row in text.splitlines() if row.startswith('|')] == [
+        row for row in baseline.splitlines() if row.startswith('|')]
+    record['pending_framework_pr'] = '1234#invalid'
+    with pytest.raises(ValueError, match='Jittor pull request number'):
+        report.render([task], results, english)
+
+
+@pytest.mark.parametrize('english', [False, True])
 def test_every_chip_status_links_to_a_real_stable_validation_heading(english):
     import re
     module, report, scope, catalog, _, tasks = validation_inputs()

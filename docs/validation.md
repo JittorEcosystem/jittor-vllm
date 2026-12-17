@@ -208,6 +208,8 @@
 
 [官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
 
+[Qwen3.5-4B BF16 实验](benchmarks.md)使用 [Jittor #18559](https://github.com/Jittor/jittor/pull/18559) 的实测提交 `ef3f6e59c`。验证时该 PR 尚未合入。实验路径默认关闭，不计入当前依赖的验收范围。
+
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor：r244 jittor official generate fp32 public 855f](#execution-r244-jittor-official-generate-fp32-public-855f) | 其他节点、模型及芯片 |
@@ -1824,7 +1826,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`e1a4f13`](https://github.com/JittorEcosystem/jittor-vllm/commit/e1a4f135931feaa2864e44eca7ff0fb29dcea68d)
+- vLLM 集成: [`73158f8`](https://github.com/JittorEcosystem/jittor-vllm/commit/73158f898ea6183f28665da581bdb062e67c7dbd)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -21728,6 +21730,48 @@ Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 comput
 
 离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 非有限值：{"first_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-generate-qwen35-off-native-fp32-73158f898"></a>
+
+### PyTorch：generate qwen35 off native fp32 73158f898
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native reference
+
+
+<a id="execution-generate-qwen35-off-jittor-fp32-73158f898"></a>
+
+### Jittor：generate qwen35 off jittor fp32 73158f898
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 关闭 Qwen3.5 / Qwen3.5 off
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 1.1444091796875e-05 | 1.1695102937729431e-06 | 4.5299530029296875e-06 | 1.5332990757315016e-06 | 2.3880655374724083e-05 |
+| all_steps (float32) | 0.015963077545166016 | 0.0008045097960169231 | 0.0036280155181884766 | 0.0011345994251948882 | 0.01701507486942219 |
+
+离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"all_steps": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

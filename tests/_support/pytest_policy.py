@@ -32,6 +32,7 @@ HOST_FILES = frozenset((
     'tests/test_prefill_replay_policy.py',
     'tests/test_graph_comparison.py',
     'tests/test_optional_imports.py',
+    'tests/test_qwen35_contract.py',
     'tests/test_cli.py',
     'tests/test_rag_client.py',
     'tests/test_whisper_inputs_contract.py',
