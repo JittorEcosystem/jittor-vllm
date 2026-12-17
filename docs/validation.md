@@ -208,6 +208,8 @@
 
 [官方示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
 
+[Qwen3.5-4B BF16 实验](benchmarks.md)使用 [Jittor #18559](https://github.com/Jittor/jittor/pull/18559) 的实测提交 `ef3f6e59c`。验证时该 PR 尚未合入。实验路径默认关闭，不计入当前依赖的验收范围。
+
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor：r244 jittor official generate fp32 public 855f](#execution-r244-jittor-official-generate-fp32-public-855f) | 其他节点、模型及芯片 |

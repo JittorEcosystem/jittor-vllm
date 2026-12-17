@@ -208,6 +208,8 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 [Official examples](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference)
 
+The [Qwen3.5-4B BF16 experiment](benchmarks.en.md) used `ef3f6e59c` from [Jittor #18559](https://github.com/Jittor/jittor/pull/18559), unmerged at validation time. It is disabled by default and outside the declared pin’s coverage.
+
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
 | NVIDIA / CUDA | 3 configurations; NVIDIA GeForce RTX 4090 | Partially verified | [Jittor — r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor — r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor — r244 jittor official generate fp32 public 855f](#execution-r244-jittor-official-generate-fp32-public-855f) | Other nodes, models and devices |

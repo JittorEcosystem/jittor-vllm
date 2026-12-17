@@ -302688,6 +302688,7 @@
       "scope": "Local certificate proposal pending Root approval; not new real-time model path acceptance"
     },
     "qwen35_text_generation": {
+      "pending_framework_pr": 18559,
       "scope": "Experimental alternative Jittor and compatibility wheels only. The declared dependencies, support scope and original run identities are unchanged.",
       "default_pin_regression": "generate_qwen35_off_jittor_fp32_73158f898",
       "adapter_source_sha256": "1b122cb5430154b2bd4ceb0884ad00c1098daa7d83d9c5860717116909c16ece",

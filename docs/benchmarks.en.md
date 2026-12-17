@@ -29,6 +29,8 @@ For Jittor/PyTorch comparisons, fix model/revision, precision, hardware, concurr
 
 ## Single-GPU offline generation with Qwen3.5-4B
 
+This experiment depends on [Jittor #18559](https://github.com/Jittor/jittor/pull/18559), which was unmerged at validation time. Build the core and compatibility packages from the [tested revision](https://github.com/Mo-ZheHan/jittor/commit/ef3f6e59ce561c605345289d2e4e298b7c3baa6a) to reproduce these measurements. The default installation leaves this path disabled.
+
 Run the two environments serially on one NVIDIA GPU. Set `MODEL_DIR` to a complete local snapshot of [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a). The runner verifies both weight shards, the index, model configuration, tokenizer files and chat template. This experiment covers text-only, unquantized BF16, TP1 and vLLM 0.29.0 V2 offline generation in one process. Formal support coverage stays unchanged.
 
 This path needs a Jittor source tree with the kernel APIs in the [development guide](development.en.md). The default dependency still pins an earlier revision. Set `JITTOR_SRC` to the matching source root and build both the core and compat from it. Follow the [setup guide](quickstart.en.md) for Linux, Python 3.11, a CUDA 13 SDK and an empty external `STATE` directory. Run from this checkout, starting in a shell free of Jittor shim settings and source overlays.

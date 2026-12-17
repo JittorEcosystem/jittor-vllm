@@ -29,6 +29,8 @@ python tools/benchmark_http.py --base-url http://127.0.0.1:8000 \
 
 ## Qwen3.5-4B 单卡离线生成
 
+实验依赖 [Jittor #18559](https://github.com/Jittor/jittor/pull/18559)，验证时尚未合入上游。复现时请使用[实测核心提交](https://github.com/Mo-ZheHan/jittor/commit/ef3f6e59ce561c605345289d2e4e298b7c3baa6a)构建核心和兼容层。默认安装不启用该路径。
+
 在同一张 NVIDIA GPU 上串行运行两个独立环境。使用 [Qwen/Qwen3.5-4B](https://huggingface.co/Qwen/Qwen3.5-4B/tree/851bf6e806efd8d0a36b00ddf55e13ccb7b8cd0a) 的完整本地快照，设置 `MODEL_DIR`。脚本校验两个权重分片、索引、模型配置、分词器文件和对话模板。只测纯文本、未量化 BF16、TP1、vLLM 0.29.0 V2 单进程离线生成。该实验不扩大正式支持范围。
 
 需要含 [开发说明](development.md) 所列内核接口的 Jittor 源码。当前默认依赖固定在旧版。将 `JITTOR_SRC` 指向包含配套改动的源码根目录，用同一份源码构建核心和 compat。按[安装说明](quickstart.md)准备 Linux、Python 3.11、CUDA 13 工具链和空的外部目录 `STATE`。从本仓根目录运行，原生环境中不得预设 Jittor 的 shim 或导入路径。
