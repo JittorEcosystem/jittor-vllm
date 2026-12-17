@@ -62,6 +62,9 @@ def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
     return torch.cat((rotated, tail), dim=-1) if tail.shape[-1] else rotated
 
 
+_HOST_LENGTHS_CACHE = {}
+
+
 def host_lengths(tensor):
     """Bring a small metadata tensor to the host as plain ints.
 
@@ -69,6 +72,22 @@ def host_lengths(tensor):
     a whole forward pass: the paged-attention entry points take these lists so
     that walking many layers costs one device-to-host sync, not one per layer.
     """
+    if isinstance(tensor, jt.Var):
+        ver = tensor._autograd_version() if hasattr(tensor, "_autograd_version") else -1
+        if ver >= 0:
+            tid = id(tensor)
+            entry = _HOST_LENGTHS_CACHE.get(tid)
+            if entry is not None and entry[0] is tensor and entry[1] == ver and entry[2] == tuple(tensor.shape):
+                return entry[3]
+            try:
+                vals = [int(value) for value in tensor.cpu().numpy().tolist()]
+            except EXPECTED as exc:
+                swallowed("vllm/flash_attn.py host_lengths: return [int(value) for value in tensor.cpu().numpy().to...", exc)
+                vals = [int(value) for value in tensor]
+            if len(_HOST_LENGTHS_CACHE) >= 32:
+                _HOST_LENGTHS_CACHE.clear()
+            _HOST_LENGTHS_CACHE[tid] = (tensor, ver, tuple(tensor.shape), vals)
+            return vals
     try:
         return [int(value) for value in tensor.cpu().numpy().tolist()]
     except EXPECTED as exc:
@@ -109,8 +128,76 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
 
     import torch
     import torch.nn.functional as functional
+    from .buffers import _acl_active
 
     out_dtype = query.dtype
+    query_heads, dim = query.shape[1], query.shape[2]
+    if softmax_scale is None:
+        softmax_scale = dim ** -0.5
+
+    # Native BF16/FP16 ACL fast path: avoid casting to FP32 and repeating KV
+    # heads on Ascend 910B3 where SDPA dispatches directly to fused CANN
+    # FlashAttention / FusedInferAttention with native GQA & BSND support.
+    if (_acl_active(jt)
+            and str(out_dtype).replace("torch.", "") in ("bfloat16", "float16")
+            and key.dtype == out_dtype and value.dtype == out_dtype
+            and (window_size is None or tuple(window_size) == (-1, -1))
+            and alibi_slopes is None and softcap == 0.0):
+        starts_q = host_lengths(cu_seqlens_q)
+        starts_k = host_lengths(cu_seqlens_k)
+        # Single-call zero-copy TND / BSND FusedInferAttentionScoreV2 fast path on Ascend 910B:
+        # collapses multi-segment varlen loop + torch.cat + 4x transpose contiguous copies.
+        if (not causal and getattr(jt.flags, "no_grad", 0)
+                and query.ndim == 3 and key.ndim == 3 and value.ndim == 3
+                and int(dim) in (64, 128, 192)
+                and len(starts_q) >= 2 and len(starts_q) == len(starts_k)
+                and starts_q[0] == 0 and starts_k[0] == 0
+                and starts_q[-1] == int(query.shape[0])
+                and starts_k[-1] == int(key.shape[0])
+                and all(starts_q[i] < starts_q[i + 1] and starts_k[i] < starts_k[i + 1]
+                        for i in range(len(starts_q) - 1))):
+            from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+            if has_acl_fused_infer_attention():
+                q_c = query if query._storage_is_contiguous() else query.contiguous()
+                k_c = key if key._storage_is_contiguous() else key.contiguous()
+                v_c = value if value._storage_is_contiguous() else value.contiguous()
+                kv_heads = int(k_c.shape[1])
+                if len(starts_q) == 2:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="BSND", sparse_mode=0, inner_precise=0,
+                    )(q_c.unsqueeze(0), k_c.unsqueeze(0), v_c.unsqueeze(0)).squeeze(0)
+                else:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="TND", sparse_mode=0, inner_precise=0,
+                        actual_seq_lengths=starts_q[1:],
+                        actual_seq_lengths_kv=starts_k[1:],
+                    )(q_c, k_c, v_c)
+                if out is not None:
+                    out.copy_(combined)
+                    return out
+                return combined
+        results = []
+        for index in range(len(starts_q) - 1):
+            sq0, sq1 = starts_q[index], starts_q[index + 1]
+            sk0, sk1 = starts_k[index], starts_k[index + 1]
+            q_i = query if (sq0 == 0 and sq1 == int(query.shape[0])) else query[sq0:sq1]
+            k_i = key if (sk0 == 0 and sk1 == int(key.shape[0])) else key[sk0:sk1]
+            v_i = value if (sk0 == 0 and sk1 == int(value.shape[0])) else value[sk0:sk1]
+            attended = functional.scaled_dot_product_attention(
+                q_i.unsqueeze(0).transpose(1, 2),
+                k_i.unsqueeze(0).transpose(1, 2),
+                v_i.unsqueeze(0).transpose(1, 2),
+                is_causal=bool(causal), scale=float(softmax_scale),
+                enable_gqa=(query_heads != int(k_i.shape[1])))
+            results.append(attended.transpose(1, 2).squeeze(0))
+        combined = torch.cat(results, dim=0) if len(results) > 1 else results[0]
+        if out is not None:
+            out.copy_(combined)
+            return out
+        return combined
+
     # In fp32 throughout: query arrives fresh while key/value come back from a
     # cache, so the two can differ in dtype, and the attention itself loses
     # accuracy in fp16.
