@@ -473,3 +473,15 @@ def test_weight_layout_budget_thresholds_and_legacy_api(monkeypatch):
     assert qwen35._VECTOR_LANES[(18432, 2560)] == 32
     assert (2560, 9216) not in qwen35._VECTOR_LANES
     assert (2560, 4096) not in qwen35._VECTOR_LANES
+
+
+def test_projection_layout_uses_core_storage_estimate(monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_QWEN35_PACKED", raising=False)
+    kernels = NS(prepare_bf16_linear=lambda weight, *, vector_lanes=None: None,
+                 prepared_bf16_linear_bytes=lambda n, k: (n * k // 1024) * 385 * 4)
+    cuda = NS(get_device_capability=lambda: (8, 9),
+              get_device_properties=lambda _: NS(multi_processor_count=128))
+    for size, expected in [(4683571199, "dense"), (4683571200, "partial"),
+                           (6323609599, "partial"), (6323609600, "packed")]:
+        cuda.mem_get_info = lambda: (size + (2 << 30) + (512 << 20), 24 << 30)
+        assert qwen35.choose_projection_layout(kernels, cuda, 512, 4) == (expected, expected != "dense")

@@ -149,11 +149,17 @@ def choose_projection_layout(kernels, cuda, max_tokens, max_seqs):
     if max_seqs == 1 and not vector:
         return "dense", False
 
-    # Each group of eight output rows has one four-byte header. The
-    # vector path only reads the short-K projections and the tied head.
-    rows = 24 * 12352 + 8 * 10240 + 32 * 18432 + 248320
-    short_bytes = rows * 2560 * 13 // 8 + (rows // 8) * 4
-    extra_bytes = 32 * (2560 * (4096 + 9216) * 13 // 8 + 2 * (2560 // 8) * 4)
+    # Count only layouts this decoder will own. A single-request
+    # engine never needs a second layout for the long reductions.
+    estimate = getattr(kernels, "prepared_bf16_linear_bytes", None)
+    if estimate is None:
+        # Earlier prepared projections use a sign plane and row headers.
+        def estimate(n, k):
+            return n * k * 13 // 8 + (n // 8) * 4
+
+    short_bytes = (24 * estimate(12352, 2560) + 8 * estimate(10240, 2560)
+                   + 32 * estimate(18432, 2560) + estimate(248320, 2560))
+    extra_bytes = 32 * (estimate(2560, 4096) + estimate(2560, 9216))
     free, _ = cuda.mem_get_info()
     available = free - (2 << 30) - (int(max_tokens) << 20)
     if max_seqs > 1 and available >= short_bytes + extra_bytes:
