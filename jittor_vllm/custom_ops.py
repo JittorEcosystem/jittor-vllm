@@ -167,6 +167,9 @@ def _rms_norm_value(x, weight, epsilon):
         weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
     # The compiled vLLM operator multiplies the affine weight in FP32 before
     # its final low-precision cast. Preserve the existing one-weight path.
+    from .buffers import _acl_active
+    if _acl_active(jt):
+        return jt.nn.rms_norm(x, weight, epsilon)
     if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
         normalized = jt.nn.rms_norm(x.cast("float32"), weight.cast("float32"), epsilon)
         return normalized.cast(x.dtype)

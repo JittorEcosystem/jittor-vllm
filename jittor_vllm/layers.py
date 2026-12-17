@@ -25,6 +25,7 @@ from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
 from .buffers import _acl_active, _native_cuda_active
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
+_BF16 = ("bfloat16", "torch.bfloat16")
 _PATCHED = "_jittor_fused_forward"
 
 
@@ -273,7 +274,7 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
     """
     if os.environ.get("JITTOR_VLLM_QK_FUSED", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_active(jt):
         return None
     if not (is_neox and rotary_dim == head_dim and head_dim <= 256):
         return None
@@ -470,7 +471,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     """Split packed qkv and normalise/rotate q and k in one kernel."""
     if os.environ.get("JITTOR_VLLM_QKV_FUSED", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_active(jt):
         return None
     if not (is_neox and rotary_dim == head_dim and head_dim <= 256):
         return None
@@ -625,11 +626,10 @@ def patch_qwen3_attention(module):
         # keep that case on the split path.  ACL also retains its established
         # single-token contract until independently validated at larger sizes.
         single_token = True
-        if acl_active or tp_size > 2:
+        if tp_size > 2:
             single_token = int(positions.numel()) == 1
         if (
             grouped_available
-            and (not acl_active or single_token)
             and (tp_size <= 2 or single_token)
         ):
             cache = (self.__dict__.get("_jittor_qk_rope_cache")
