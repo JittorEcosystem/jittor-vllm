@@ -312,6 +312,9 @@ def _weak_ref_tensor(tensor):
     keeps storage alive longer, so this is safe for contents but may increase
     graph-pool memory. Do not enable outside a measured fixed-shape test.
     """
+    borrow = getattr(jt, "graph_output_alias", None)
+    if callable(borrow):
+        return borrow(tensor)
     if os.environ.get("JITTOR_VLLM_EXPERIMENTAL_STRONG_GRAPH_ALIAS") == "1":
         return tensor
     raise NotImplementedError(
