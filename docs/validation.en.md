@@ -1826,7 +1826,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM integration: [`73158f8`](https://github.com/JittorEcosystem/jittor-vllm/commit/73158f898ea6183f28665da581bdb062e67c7dbd)
+- vLLM integration: [`9a97b8a`](https://github.com/JittorEcosystem/jittor-vllm/commit/9a97b8a5f6f29853ad567997524c96af2d371d6f)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -21769,6 +21769,48 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 |---|---:|---:|---:|---:|---:|
 | first_raw (float32) | 1.1444091796875e-05 | 1.1695102937729431e-06 | 4.5299530029296875e-06 | 1.5332990757315016e-06 | 2.3880655374724083e-05 |
 | all_steps (float32) | 0.015963077545166016 | 0.0008045097960169231 | 0.0036280155181884766 | 0.0011345994251948882 | 0.01701507486942219 |
+
+Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+Nonfinite: {"all_steps": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-generate-acl-off-native-fp32-9a97b8a5f"></a>
+
+### PyTorch — generate acl off native fp32 9a97b8a5f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native reference
+
+
+<a id="execution-generate-acl-off-jittor-fp32-9a97b8a5f"></a>
+
+### Jittor — generate acl off jittor fp32 9a97b8a5f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · Ascend ACL 适配合入后 CUDA 回归 / post-ACL CUDA regression
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 1.0967254638671875e-05 | 1.1679330322771429e-06 | 4.291534423828125e-06 | 1.5291942691153678e-06 | 2.3476558475743058e-05 |
+| all_steps (float32) | 2.6226043701171875e-05 | 2.3208608474356515e-06 | 8.58306884765625e-06 | 3.0159286972248165e-06 | 5.0255172370655664e-05 |
 
 Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 Nonfinite: {"all_steps": {"jittor": 0, "native": 0}}
