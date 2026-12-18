@@ -1704,9 +1704,25 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | No configuration recorded | Unverified | — | Unverified |
+| NVIDIA / CUDA | 3 configurations;  | Blocked | — | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
+
+Selected configurations:
+
+| Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
+|---|---|---|---|---|
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py` | Not recorded | Not recorded; Not recorded | 98dff2a / Not rec / Not rec | Not recorded |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py` | Not recorded | Not recorded; Not recorded | 98dff2a / Not rec / Not rec | Not recorded |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/run.sh` | Not recorded | Not recorded; Not recorded | 98dff2a / Not rec / Not rec | Not recorded |
+
+| Configuration / device | Selection and commands | State / limitation |
+|---|---|---|
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py` / cuda | — | Blocked; On A800 with stock vLLM 0.29.0 and the official Llama-3.2-1B-Instruct model, normal decode completed, synchronous KV recovery hit a scheduler assertion, and asynchronous recovery differed from normal decode on all four inputs. See [upstream issue #65131](https://github.com/vllm-project/vllm/issues/65131). |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py` / cuda | — | Blocked; The upstream prefill completed in the stock vLLM 0.29.0 A800 comparison with Llama-3.2-1B-Instruct. The CUDA workflow is blocked by the upstream decode comparison. |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/run.sh` / cuda | — | Blocked; The original byte-for-byte comparisons are required. Upstream main merged [#65159](https://github.com/vllm-project/vllm/pull/65159) and [#65923](https://github.com/vllm-project/vllm/pull/65923) for synchronous load recovery after the pinned release. The official workflow with the unmodified pin and a paired Jittor result remains unverified. Recheck on an official pin containing the relevant fixes. |
+
+Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
 <a id="examples-disaggregated-ec-both-encoder"></a>
 

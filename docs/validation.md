@@ -1704,9 +1704,25 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 尚未登记配置 | 未验证 | — | 未验证 |
+| NVIDIA / CUDA | 3 个配置;  | 阻塞 | — | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
+
+已选配置：
+
+| 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
+|---|---|---|---|---|
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py` | 未记录 | 未记录; 未记录 | 98dff2a / 未记录 / 未记录 | 未记录 |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py` | 未记录 | 未记录; 未记录 | 98dff2a / 未记录 / 未记录 | 未记录 |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/run.sh` | 未记录 | 未记录; 未记录 | 98dff2a / 未记录 / 未记录 | 未记录 |
+
+| 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
+|---|---|---|
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/decode_example.py` / cuda | — | 阻塞; On A800 with stock vLLM 0.29.0 and the official Llama-3.2-1B-Instruct model, normal decode completed, synchronous KV recovery hit a scheduler assertion, and asynchronous recovery differed from normal decode on all four inputs. See [upstream issue #65131](https://github.com/vllm-project/vllm/issues/65131). |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/prefill_example.py` / cuda | — | 阻塞; The upstream prefill completed in the stock vLLM 0.29.0 A800 comparison with Llama-3.2-1B-Instruct. The CUDA workflow is blocked by the upstream decode comparison. |
+| `example:examples/disaggregated/kv_load_failure_recovery_offline/run.sh` / cuda | — | 阻塞; The original byte-for-byte comparisons are required. Upstream main merged [#65159](https://github.com/vllm-project/vllm/pull/65159) and [#65923](https://github.com/vllm-project/vllm/pull/65923) for synchronous load recovery after the pinned release. The official workflow with the unmodified pin and a paired Jittor result remains unverified. Recheck on an official pin containing the relevant fixes. |
+
+测试选择、原始源码基线与结果见[执行摘要](#execution-results)，复现方式见[测试说明](testing.md)。
 
 <a id="examples-disaggregated-ec-both-encoder"></a>
 

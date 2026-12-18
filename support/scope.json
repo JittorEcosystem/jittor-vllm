@@ -5280,7 +5280,8 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": "On A800 with stock vLLM 0.29.0 and the official Llama-3.2-1B-Instruct model, normal decode completed, synchronous KV recovery hit a scheduler assertion, and asynchronous recovery differed from normal decode on all four inputs. See [upstream issue #65131](https://github.com/vllm-project/vllm/issues/65131)."
         },
         "rocm": {
           "status": "unverified"
@@ -5323,7 +5324,8 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": "The upstream prefill completed in the stock vLLM 0.29.0 A800 comparison with Llama-3.2-1B-Instruct. The CUDA workflow is blocked by the upstream decode comparison."
         },
         "rocm": {
           "status": "unverified"
@@ -86942,7 +86944,8 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified"
+          "status": "blocked",
+          "scope": "The original byte-for-byte comparisons are required. Upstream main merged [#65159](https://github.com/vllm-project/vllm/pull/65159) and [#65923](https://github.com/vllm-project/vllm/pull/65923) for synchronous load recovery after the pinned release. The official workflow with the unmodified pin and a paired Jittor result remains unverified. Recheck on an official pin containing the relevant fixes."
         },
         "rocm": {
           "status": "unverified"
