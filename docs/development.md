@@ -394,3 +394,10 @@ CUDA服务的固定`vllm.utils.serial_utils.tensor2binary`仅为已经由原vLLM
 安装核验固定vLLM模块/函数源码、签名与活动Jittor namespace，使用公开事务注册并支持回滚。FP8编码前从该vLLM分发根只读定位唯一真实Native Torch参考分发，分别核验METADATA版本`2.13.0`、实际`version.py`的`2.13.0+cu130`及RECORD和两份原始FP8头文件哈希；不导入Native Torch。缺失、重复、foreign或变化的参考明确拒绝，不修改sysconfig或共享包。该CUDA选择不启用PR #230的CPU/ACL服务profile；后者仍独立交付。
 
 Host同输入字节对照只证明CPU响应表示；完整原始客户端、模型向量、生命周期及真实CUDA服务验收单独记录，不据此声明Support11或Framework FP8计算支持。
+
+
+## GPTQ Marlin权重与专家计算
+
+私有`_C.gptq_marlin_repack`在CUDA上直接按Native的16×64 tile和warp/lane顺序重排int32中的4/8位权重。只接受连续同设备权重及空int32排列、非8位激活模式；不生成浮点反量化权重。输出独立分配，输入和已有读取者保持不变。
+
+私有`_moe_C.moe_wna16_marlin_gemm`复用固定vLLM原始CUDA TensorCore模板计算FP16×U4B8，保留FP32归约、真实split-K锁和调用方输出。当前限定SM80+、全K、每通道或group32、M块16/32、K为64倍数、N为128倍数、非原子归约、无额外bias/零点/act-order和本地完整路由。紧凑路由/锁元数据在写前校验，已有输出读取者先完成；workspace不被人为重置。源代码、许可证及Kernel身份随wheel分发，不依赖Native Torch二进制。未声明训练、图捕获、其他量化格式或模型吞吐；局部算子通过不代表整项Support或完整模型通过。

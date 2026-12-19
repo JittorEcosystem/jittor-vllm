@@ -17,6 +17,13 @@ ENTRY_POINTS = {'jittor_vllm'}
 SOURCE_ROOTS = ('jittor_vllm', 'tests', 'tools', 'docs', 'examples',
                 'requirements', 'support')
 SOURCE_SUFFIXES = {'.py', '.md', '.json', '.toml', '.txt', '.in', '.sh'}
+MARLIN_FILES = ('launch.cuh', 'marlin_template.h', 'marlin.cuh', 'marlin_dtypes.cuh',
+                'dequant.h', 'marlin_mma.h', 'scalar_type.hpp', 'LICENSE')
+
+
+def runtime_data_paths():
+    return {'jittor_vllm/csrc/marlin/' + name for name in MARLIN_FILES}
+
 
 
 def runtime_paths():
@@ -36,6 +43,7 @@ def source_paths():
                         and '__pycache__' not in p.parts)
     selected.update(p.relative_to(ROOT).as_posix() for p in (ROOT / 'upstream').rglob('*')
                     if p.is_file() and '__pycache__' not in p.parts and '.pytest_cache' not in p.parts)
+    selected.update(runtime_data_paths())
     return selected
 
 
@@ -66,6 +74,12 @@ def audit_wheel(path):
         if code != runtime_paths():
             raise ValueError('wheel Python inventory differs: missing=%s unexpected=%s' %
                              (sorted(runtime_paths() - code), sorted(code - runtime_paths())))
+        missing_data = runtime_data_paths() - names
+        if missing_data:
+            raise ValueError('wheel omits Marlin runtime sources: %r' % sorted(missing_data))
+        for name in runtime_data_paths():
+            if archive.read(name) != (ROOT / name).read_bytes():
+                raise ValueError('wheel Marlin source differs from maintained file: ' + name)
         forbidden = [n for n in names if '/tests/' in n or n.endswith('/conftest.py')
                      or '__pycache__' in n or n.startswith(('tests/', 'examples/', 'tools/'))]
         if forbidden:

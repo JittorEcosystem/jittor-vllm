@@ -53,3 +53,6 @@ markers = [
   "mpi: requires distributed runtime",
   "slow: long running integration",
 ]
+
+[tool.setuptools.package-data]
+jittor_vllm = ["csrc/marlin/*.h", "csrc/marlin/*.cuh", "csrc/marlin/*.hpp", "csrc/marlin/LICENSE"]

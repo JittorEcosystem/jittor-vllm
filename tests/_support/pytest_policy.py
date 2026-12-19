@@ -15,6 +15,8 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_marlin_repack_contract.py',
+    'tests/test_marlin_moe_contract.py',
     'tests/test_fp32_grouped_topk_contract.py',
     'tests/test_dsv4_topk_launch_contract.py',
     'tests/test_moe_permute_contract.py',
@@ -100,6 +102,8 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_marlin_repack_cuda.py',
+    'tests/test_marlin_moe_cuda.py',
     'tests/test_pooling_fp8_wire_runtime.py',
     'tests/test_qwen_reranker_pooling_cuda.py',
     'tests/test_fp32_grouped_topk_cuda.py',

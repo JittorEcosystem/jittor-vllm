@@ -25,6 +25,7 @@ import math
 import jittor as jt
 
 from .hadacore import SCHEMA as _HADACORE_SCHEMA, transform as _hadacore_transform
+from .marlin_repack import SCHEMA as _MARLIN_REPACK_SCHEMA, repack as _marlin_repack
 
 from .vocab_embedding import SCHEMA as _VOCAB_SCHEMA, embedding as _vocab_embedding
 
@@ -46,6 +47,7 @@ from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swig
 # same thing the compiled extension would have said.
 _OPERATORS = (
     (_DS_FUSED_NAME, _DS_FUSED_SCHEMA),
+    ("gptq_marlin_repack", _MARLIN_REPACK_SCHEMA),
     ("hadacore_transform", _HADACORE_SCHEMA),
     ("vocab_parallel_embedding", _VOCAB_SCHEMA),
     ("top_k_per_row_prefill", _DSA_PREFILL_TOPK_SCHEMA),
@@ -322,6 +324,7 @@ def _weak_ref_tensor(tensor):
 
 _IMPLEMENTATIONS = {
     _DS_FUSED_NAME: _ds_fused_insert,
+    "gptq_marlin_repack": _marlin_repack,
     "hadacore_transform": _hadacore_transform,
     "vocab_parallel_embedding": _vocab_embedding,
     "top_k_per_row_prefill": _dsa_prefill_topk,
