@@ -1009,8 +1009,9 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                                 self.assertNotIsInstance(res, tuple)
                                 self.assertAlmostEqual(float(res.float().mean().item()), expected, places=1)
                         replays = object.__getattribute__(wrapped, "_replays")
-                        self.assertIn(1, replays)
-                        self.assertGreaterEqual(replays[1].stats["graph"], 2)
+                        key1 = ((1,), (1,), ((1,), (1, 1), (1,), (2,)))
+                        self.assertIn(key1, replays)
+                        self.assertGreaterEqual(replays[key1].stats["graph"], 2)
 
                         if not return_tuple:
                             ids = jt.array([5], dtype=jt.int64)
@@ -1091,6 +1092,158 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                 self.assertAlmostEqual(float(out.float().mean().item()), float(10 + step_i), places=2)
             self.assertIsNone(cap.refused)
             self.assertGreaterEqual(cap.stats["graph"], 2)
+
+    def test_decode_replay_guards_padded_inputs_and_batch_changes(self):
+        """Real CUDA _ReplayModel must never leak stale num_actual_tokens on
+        padded decode inputs, multi=0 batch changes, or block_table width changes."""
+        import sys
+        import types
+        from unittest.mock import patch
+        from vllm.v1.attention.backends import triton_attn as vta
+        import jittor_vllm.triton_attn as jv_attn
+
+        with jt.flag_scope(auto_graph_replay=0):
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                impl=impl,
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            kv_cache = torch.zeros((4, kv_heads, block_size, 2 * head_dim),
+                                   dtype=torch.bfloat16, device="cuda")
+            # Fill each slot i in block 0 with K=1, V=(i+1) so attended output for
+            # seq_len=1 at slot i equals (i+1) exactly.
+            for slot in range(6):
+                kv_cache[0, :, slot, :head_dim] = 1.0
+                kv_cache[0, :, slot, head_dim:] = float(slot + 1)
+            jt.sync([kv_cache])
+
+            fc_mod = types.ModuleType("vllm.forward_context")
+            ctx = types.SimpleNamespace(attn_metadata=None, no_compile_layers={"layer0": layer})
+            fc_mod.get_forward_context = lambda: ctx
+
+            seen = []
+
+            def make_meta(actual, n_seqs, max_blocks=4):
+                bt = torch.zeros((n_seqs, max_blocks), dtype=torch.int32, device="cuda")
+                sl = torch.ones((n_seqs,), dtype=torch.int32, device="cuda")
+                sm = torch.arange(n_seqs, dtype=torch.int64, device="cuda")
+                qsl = torch.arange(n_seqs + 1, dtype=torch.int32, device="cuda")
+                return types.SimpleNamespace(
+                    max_query_len=1,
+                    max_seq_len=1,
+                    num_actual_tokens=actual,
+                    seq_lens=sl,
+                    block_table=bt,
+                    slot_mapping=sm,
+                    query_start_loc=qsl,
+                    use_cascade=False,
+                    common_prefix_len=0,
+                    causal=True,
+                )
+
+            class Decoder:
+                def __call__(self, input_ids=None, positions=None, intermediate_tensors=None):
+                    meta = ctx.attn_metadata["layer0"]
+                    seen.append((int(input_ids.numel()), int(meta.seq_lens.numel()), int(meta.num_actual_tokens)))
+                    n = int(input_ids.numel())
+                    q = torch.ones((n, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    k = torch.ones((n, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    v = torch.ones((n, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    out = torch.zeros((n, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                    # Use Jittor decode path when unpadded; verify exact metadata when padded.
+                    if jv_attn._decode_shapes(meta, q, kv_cache):
+                        return impl.forward(layer, q, k, v, kv_cache, meta, out)
+                    # Simulate upstream slicing by meta.num_actual_tokens on padded batches.
+                    actual = int(meta.num_actual_tokens)
+                    out[:actual] = float(actual)
+                    return out
+
+            with patch.dict(sys.modules, {"vllm.forward_context": fc_mod}), \
+                 patch.dict(os.environ, {"JITTOR_VLLM_REPLAY_SKIP": "1"}, clear=False):
+                for k_env in ("JITTOR_VLLM_DECODE_REPLAY", "JITTOR_VLLM_REPLAY_MULTI",
+                              "JITTOR_VLLM_REPLAY_SMALLER_SHAPES",
+                              "JITTOR_VLLM_JITTOR_DECODE_ATTENTION"):
+                    os.environ.pop(k_env, None)
+
+                # 1. Default multi=1: unpadded b=4 captured & replayed, then padded inputs
+                #    (both seq_lens=2 and seq_lens=4) bypass replay with exact actual=2.
+                rm = jv_attn._ReplayModel(Decoder())
+                ids4 = torch.tensor([10, 11, 12, 13], dtype=torch.int32, device="cuda")
+                pos4 = torch.tensor([0, 1, 2, 3], dtype=torch.int32, device="cuda")
+                for _ in range(4):
+                    ctx.attn_metadata = {"layer0": make_meta(4, 4)}
+                    out = rm(input_ids=ids4, positions=pos4)
+                    jt.sync([out])
+                    self.assertAlmostEqual(float(out.float().mean().item()), 1.0, places=2)
+                key4 = ((4,), (4,), ((4,), (4, 4), (4,), (5,)))
+                self.assertIn(key4, rm._replays)
+                self.assertGreaterEqual(rm._replays[key4].stats["replayed"], 2)
+
+                seen.clear()
+                ctx.attn_metadata = {"layer0": make_meta(2, 2)}
+                out_pad_a = rm(input_ids=ids4, positions=pos4)
+                jt.sync([out_pad_a])
+                ctx.attn_metadata = {"layer0": make_meta(2, 4)}
+                out_pad_b = rm(input_ids=ids4, positions=pos4)
+                jt.sync([out_pad_b])
+                self.assertEqual(seen, [(4, 2, 2), (4, 4, 2)])
+                self.assertAlmostEqual(float(out_pad_a[:2].float().mean().item()), 2.0, places=2)
+                self.assertAlmostEqual(float(out_pad_a[2:].float().mean().item()), 0.0, places=2)
+                self.assertAlmostEqual(float(out_pad_b[:2].float().mean().item()), 2.0, places=2)
+                self.assertAlmostEqual(float(out_pad_b[2:].float().mean().item()), 0.0, places=2)
+
+                # 2. Default multi=1: starting with all-padded (actual=2, seq_lens=4) must NOT
+                #    capture and later replay when actual grows to 4.
+                seen.clear()
+                rm_pad = jv_attn._ReplayModel(Decoder())
+                for actual in (2, 2, 2):
+                    ctx.attn_metadata = {"layer0": make_meta(actual, 4)}
+                    o = rm_pad(input_ids=ids4, positions=pos4)
+                    jt.sync([o])
+                self.assertEqual(rm_pad._replays, {})
+                self.assertEqual(seen, [(4, 4, 2), (4, 4, 2), (4, 4, 2)])
+                ctx.attn_metadata = {"layer0": make_meta(4, 4)}
+                o4 = rm_pad(input_ids=ids4, positions=pos4)
+                jt.sync([o4])
+                self.assertIn(key4, rm_pad._replays)
+                self.assertAlmostEqual(float(o4.float().mean().item()), 1.0, places=2)
+
+                # 3. Default multi=1: block_table width change (4,4) -> (4,8) gets its own capture.
+                ctx.attn_metadata = {"layer0": make_meta(4, 4, max_blocks=8)}
+                o_w8 = rm(input_ids=ids4, positions=pos4)
+                jt.sync([o_w8])
+                key4_w8 = ((4,), (4,), ((4,), (4, 8), (4,), (5,)))
+                self.assertIn(key4_w8, rm._replays)
+
+                # 4. multi=0 with default REPLAY_SMALLER_SHAPES=1: batch 4 -> 2 -> 6 never leaks actual=4.
+                with patch.dict(os.environ, {"JITTOR_VLLM_REPLAY_MULTI": "0"}):
+                    seen.clear()
+                    rm0 = jv_attn._ReplayModel(Decoder())
+                    for _ in range(3):
+                        ctx.attn_metadata = {"layer0": make_meta(4, 4)}
+                        o = rm0(input_ids=ids4, positions=pos4)
+                        jt.sync([o])
+                    seen.clear()
+                    ids2 = torch.tensor([10, 11], dtype=torch.int32, device="cuda")
+                    pos2 = torch.tensor([0, 1], dtype=torch.int32, device="cuda")
+                    ctx.attn_metadata = {"layer0": make_meta(2, 2)}
+                    o2 = rm0(input_ids=ids2, positions=pos2)
+                    jt.sync([o2])
+                    ids6 = torch.tensor([10, 11, 12, 13, 14, 15], dtype=torch.int32, device="cuda")
+                    pos6 = torch.tensor([0, 1, 2, 3, 4, 5], dtype=torch.int32, device="cuda")
+                    ctx.attn_metadata = {"layer0": make_meta(6, 6)}
+                    o6 = rm0(input_ids=ids6, positions=pos6)
+                    jt.sync([o6])
+                    self.assertEqual(seen, [(2, 2, 2), (6, 6, 6)])
+                    self.assertAlmostEqual(float(o2.float().mean().item()), 1.0, places=2)
+                    self.assertAlmostEqual(float(o6.float().mean().item()), 1.0, places=2)
 
 if __name__ == "__main__":
     unittest.main()

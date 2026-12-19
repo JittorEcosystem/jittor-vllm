@@ -2404,23 +2404,61 @@ def _decode_metadata_now():
     return metadata
 
 
+def _decode_metadata_matches_shape(metadata, shape):
+    """Return whether real decode metadata is unpadded and matches ``shape``."""
+    if shape <= 0:
+        return False
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        # Synthetic opaque metadata objects injected by host unit tests.
+        return True
+    if not groups:
+        return False
+    seen = set()
+    found = False
+    for group in groups:
+        for meta in group.values():
+            found = True
+            mid = id(meta)
+            if mid in seen:
+                continue
+            seen.add(mid)
+            actual = getattr(meta, "num_actual_tokens", None)
+            if actual is None or int(actual) != shape:
+                return False
+            seq_lens = getattr(meta, "seq_lens", None)
+            slot_mapping = getattr(meta, "slot_mapping", None)
+            block_table = getattr(meta, "block_table", None)
+            qsl = getattr(meta, "query_start_loc", None)
+            if (seq_lens is None or int(seq_lens.numel()) != shape
+                    or slot_mapping is None or int(slot_mapping.numel()) != shape
+                    or block_table is None
+                    or getattr(block_table, "ndim", 0) != 2
+                    or int(block_table.shape[0]) != shape
+                    or qsl is None or int(qsl.numel()) != shape + 1):
+                return False
+    return found
+
+
 class _ReplayModel:
     """Call the decoder through one explicit replay per decode step."""
 
     def __init__(self, model, *, prefill_scope=False, decode_scope=True):
         object.__setattr__(self, "_model", model)
         object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_replay_key", None)
         object.__setattr__(self, "_template", None)
         object.__setattr__(self, "_calls", 0)
         object.__setattr__(self, "_real", False)
         object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
-        object.__setattr__(self, "_templates", {})
         object.__setattr__(self, "_decode_scope", decode_scope)
         object.__setattr__(self, "_prefill_scope", prefill_scope)
         object.__setattr__(self, "_prefill_new_requests", False)
         object.__setattr__(self, "_prefill_steps", {})
-        object.__setattr__(self, "_prefill_templates", {})
         object.__setattr__(self, "_prefill_cache_owners", {})
         object.__setattr__(self, "_captured_arities", {})
         object.__setattr__(self, "_active_step_id", None)
@@ -2466,12 +2504,12 @@ class _ReplayModel:
         replay = object.__getattribute__(self, "_replay")
         arities = object.__getattribute__(self, "_captured_arities")
         object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_replay_key", None)
         object.__setattr__(self, "_template", None)
         for cached in object.__getattribute__(self, "_replays").values():
             arities.pop(id(cached), None)
             cached.invalidate()
         object.__getattribute__(self, "_replays").clear()
-        object.__getattribute__(self, "_templates").clear()
         if replay is not None:
             arities.pop(id(replay), None)
             replay.invalidate()
@@ -2482,6 +2520,7 @@ class _ReplayModel:
             return prefill
         if (not args and object.__getattribute__(self, "_decode_scope")
                 and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
+                and os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") != "0"
                 and kwargs.get("input_ids") is not None
                 and kwargs.get("positions") is not None
                 and kwargs.get("inputs_embeds") is None
@@ -2490,15 +2529,17 @@ class _ReplayModel:
                             and value is not None for name, value in kwargs.items())):
             metadata = _decode_metadata_now()
             if metadata is not None:
+                ids = kwargs["input_ids"]
+                positions = kwargs["positions"]
+                shape = int(ids.numel())
                 values = _metadata_tensors(metadata)
-                if len(values) == 4:
+                if len(values) == 4 and _decode_metadata_matches_shape(metadata, shape):
                     calls = object.__getattribute__(self, "_calls") + 1
                     object.__setattr__(self, "_calls", calls)
                     skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "6"))
-                    ids = kwargs.get("input_ids")
                     dummy = False
                     if not object.__getattribute__(self, "_real"):
-                        if ids is not None and int(ids.numel()) > 0:
+                        if shape > 0:
                             ids_np = ids.numpy().reshape(-1)
                             dummy = bool((ids_np <= 1).all())
                             if not dummy:
@@ -2525,10 +2566,8 @@ class _ReplayModel:
                             entry[1]._copy_into(entry[0])
                             entry[2] = False
                         jt.sync([entry[1] for entry in dirty])
-                        object.__setattr__(self, "_template", metadata)
                     multi = os.environ.get(
                         "JITTOR_VLLM_REPLAY_MULTI", "1") != "0"
-                    shape = int(ids.numel())
                     initial = object.__getattribute__(self, "_initial_shape")
                     if initial is None:
                         object.__setattr__(self, "_initial_shape", shape)
@@ -2540,28 +2579,42 @@ class _ReplayModel:
                         # Explicit opt-out: keep shrunk decode batches on eager.
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
+                    key = (
+                        tuple(int(d) for d in ids.shape),
+                        tuple(int(d) for d in positions.shape),
+                        tuple(tuple(int(d) for d in v.shape) for v in values),
+                    )
                     if multi:
-                        # One capture per batch size: the decode batch shrinks
-                        # as requests finish, and a replay cannot change
-                        # shape.  A fresh shape costs one eager step and is
-                        # then reused for as long as the engine lives.
+                        # One capture per unpadded decode input shape tuple: the
+                        # decode batch shrinks as requests finish, and a replay
+                        # cannot change shape. A fresh shape costs one eager
+                        # step and is then reused for as long as the engine lives.
                         replays = object.__getattribute__(self, "_replays")
-                        templates = object.__getattribute__(
-                            self, "_templates")
-                        replay = replays.get(shape)
+                        replay = replays.get(key)
                         if replay is None:
-                            templates[shape] = metadata
+                            if len(replays) >= 64:
+                                oldest = next(iter(replays))
+                                evicted = replays.pop(oldest)
+                                object.__getattribute__(
+                                    self, "_captured_arities").pop(id(evicted), None)
+                                evicted.invalidate()
                             replay = self._capture(metadata)
-                            replays[shape] = replay
-                        object.__setattr__(self, "_template",
-                                           templates[shape])
+                            replays[key] = replay
                     else:
                         replay = object.__getattribute__(self, "_replay")
                         if replay is None:
                             replay = self._capture(metadata)
                             object.__setattr__(self, "_replay", replay)
-                    result = self._invoke_step(
-                        replay, kwargs["input_ids"], kwargs["positions"], *values)
+                            object.__setattr__(self, "_replay_key", key)
+                        elif key != object.__getattribute__(self, "_replay_key"):
+                            return object.__getattribute__(self, "_model")(
+                                *args, **kwargs)
+                    prev_template = object.__getattribute__(self, "_template")
+                    object.__setattr__(self, "_template", metadata)
+                    try:
+                        result = self._invoke_step(replay, ids, positions, *values)
+                    finally:
+                        object.__setattr__(self, "_template", prev_template)
                     if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"
                             and calls % 8 == 0):
                         print("REPLAY_STATS", calls, replay.stats,
@@ -2596,10 +2649,22 @@ class _ReplayModel:
             if use_cudnn_prefill else _MAX_NATIVE_PREFILL_QUERY
         )
         caches = []
+        if tokens <= 0:
+            return None
         for name, meta in metadata.items():
+            actual = getattr(meta, "num_actual_tokens", None)
+            seq_lens = getattr(meta, "seq_lens", None)
+            slot_mapping = getattr(meta, "slot_mapping", None)
+            block_table = getattr(meta, "block_table", None)
+            qsl = getattr(meta, "query_start_loc", None)
             if (not 1 < int(getattr(meta, "max_query_len", 0)) <= max_replay_q
                     or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
-                    or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
+                    or actual is None or int(actual) != tokens
+                    or seq_lens is None or int(seq_lens.numel()) <= 0
+                    or slot_mapping is None or int(slot_mapping.numel()) != tokens
+                    or block_table is None or getattr(block_table, "ndim", 0) != 2
+                    or int(block_table.shape[0]) != int(seq_lens.numel())
+                    or qsl is None or int(qsl.numel()) != int(seq_lens.numel()) + 1):
                 return None
             layer = context.no_compile_layers.get(name)
             impl = getattr(layer, "impl", None)
@@ -2614,12 +2679,15 @@ class _ReplayModel:
         values = _metadata_tensors(metadata)
         if len(values) != 4:
             return None
-        key = (tokens, int(values[0].numel()),
-               tuple((int(meta.max_query_len), int(meta.max_seq_len))
-                     for meta in metadata.values()),
-               tuple(id(cache) for cache in caches))
+        key = (
+            tuple(int(d) for d in ids.shape),
+            tuple(int(d) for d in positions.shape),
+            tuple(tuple(int(d) for d in v.shape) for v in values),
+            tuple((int(meta.max_query_len), int(meta.max_seq_len))
+                  for meta in metadata.values()),
+            tuple(id(cache) for cache in caches),
+        )
         steps = object.__getattribute__(self, "_prefill_steps")
-        templates = object.__getattribute__(self, "_prefill_templates")
         owners = object.__getattribute__(self, "_prefill_cache_owners")
         if key not in steps:
             if len(steps) >= 8:
@@ -2627,15 +2695,13 @@ class _ReplayModel:
                 evicted = steps.pop(oldest)
                 object.__getattribute__(self, "_captured_arities").pop(id(evicted), None)
                 evicted.invalidate()
-                templates.pop(oldest)
                 owners.pop(oldest)
-            templates[key] = metadata
             steps[key] = jt.capture_step(
                 self._step,
                 record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
             owners[key] = tuple(caches)
         previous = object.__getattribute__(self, "_template")
-        object.__setattr__(self, "_template", templates[key])
+        object.__setattr__(self, "_template", metadata)
         global _PURE_NEW_PREFILL_STEP
         prev_pure = _PURE_NEW_PREFILL_STEP
         _PURE_NEW_PREFILL_STEP = True

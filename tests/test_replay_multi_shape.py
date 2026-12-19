@@ -223,5 +223,130 @@ class MirrorRefreshTests(unittest.TestCase):
             ta._MIRRORS.pop(id(cache), None)
 
 
+
+class DecodeMetadataShapeGuardTests(unittest.TestCase):
+    @staticmethod
+    def _make_meta(num_actual_tokens, num_seqs, max_blocks=4):
+        import types
+        return types.SimpleNamespace(
+            max_query_len=1,
+            max_seq_len=8,
+            num_actual_tokens=num_actual_tokens,
+            seq_lens=jt.zeros((num_seqs,), dtype='int32'),
+            block_table=jt.zeros((num_seqs, max_blocks), dtype='int32'),
+            slot_mapping=jt.zeros((num_seqs,), dtype='int32'),
+            query_start_loc=jt.zeros((num_seqs + 1,), dtype='int32'),
+            use_cascade=False,
+            common_prefix_len=0,
+            causal=True,
+        )
+
+    def test_padded_decode_metadata_bypasses_replay(self):
+        captures = []
+        eager_seen = []
+
+        def fake_capture_step(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        meta_holder = [None]
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                m = meta_holder[0]['layer0']
+                eager_seen.append((int(kwargs['input_ids'].numel()), int(m.num_actual_tokens)))
+                return jt.zeros((int(kwargs['input_ids'].numel()), 4))
+
+        model = ta._ReplayModel(Model())
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1'}
+        with tx.runtime_hook('replay-padded-guard-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env, clear=False),                     patch.object(ta, '_decode_metadata_now',
+                                 side_effect=lambda: meta_holder[0]),                     patch.object(ta, 'jt') as fake_jt:
+                for key in ('JITTOR_VLLM_DECODE_REPLAY', 'JITTOR_VLLM_REPLAY_MULTI',
+                            'JITTOR_VLLM_REPLAY_SMALLER_SHAPES',
+                            'JITTOR_VLLM_JITTOR_DECODE_ATTENTION'):
+                    os.environ.pop(key, None)
+                fake_jt.capture_step = fake_capture_step
+                fake_jt.Var = jt.Var
+                # Unpadded batch=4 enters replay.
+                meta_holder[0] = {'layer0': self._make_meta(4, 4)}
+                model(input_ids=jt.array([2, 3, 4, 5]),
+                      positions=jt.array([0, 1, 2, 3]), inputs_embeds=None)
+                self.assertEqual(len(captures), 1)
+                self.assertEqual(eager_seen, [])
+                # Padded ids=4 with num_actual_tokens=2 (both seq_lens=2 and seq_lens=4) bypasses replay.
+                meta_holder[0] = {'layer0': self._make_meta(2, 2)}
+                model(input_ids=jt.array([2, 3, 0, 0]),
+                      positions=jt.array([0, 1, 0, 0]), inputs_embeds=None)
+                meta_holder[0] = {'layer0': self._make_meta(2, 4)}
+                model(input_ids=jt.array([2, 3, 0, 0]),
+                      positions=jt.array([0, 1, 0, 0]), inputs_embeds=None)
+                self.assertEqual(len(captures), 1)
+                self.assertEqual(eager_seen, [(4, 2), (4, 2)])
+        hook.rollback()
+
+    def test_single_shape_mode_batch_change_uses_eager_live_metadata(self):
+        captures = []
+        eager_seen = []
+
+        def fake_capture_step(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        meta_holder = [None]
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                m = meta_holder[0]['layer0']
+                eager_seen.append((int(kwargs['input_ids'].numel()), int(m.num_actual_tokens)))
+                return jt.zeros((int(kwargs['input_ids'].numel()), 4))
+
+        model = ta._ReplayModel(Model())
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1', 'JITTOR_VLLM_REPLAY_MULTI': '0'}
+        with tx.runtime_hook('replay-single-change-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env, clear=False),                     patch.object(ta, '_decode_metadata_now',
+                                 side_effect=lambda: meta_holder[0]),                     patch.object(ta, 'jt') as fake_jt:
+                os.environ.pop('JITTOR_VLLM_REPLAY_SMALLER_SHAPES', None)
+                fake_jt.capture_step = fake_capture_step
+                fake_jt.Var = jt.Var
+                for batch in (4, 4, 2, 6):
+                    meta_holder[0] = {'layer0': self._make_meta(batch, batch)}
+                    model(input_ids=jt.array([2 + i for i in range(batch)]),
+                          positions=jt.array(list(range(batch))), inputs_embeds=None)
+                self.assertEqual(len(captures), 1)
+                self.assertEqual(captures[0].shapes, [4, 4])
+                self.assertEqual(eager_seen, [(2, 2), (6, 6)])
+        hook.rollback()
+
+    def test_decode_attention_opt_out_declines_decode_replay(self):
+        captures = []
+        eager_seen = []
+
+        def fake_capture_step(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        meta = {'layer0': self._make_meta(4, 4)}
+
+        class Model:
+            def __call__(self, *args, **kwargs):
+                eager_seen.append(int(kwargs['input_ids'].numel()))
+                return jt.zeros((int(kwargs['input_ids'].numel()), 4))
+
+        model = ta._ReplayModel(Model())
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1', 'JITTOR_VLLM_JITTOR_DECODE_ATTENTION': '0'}
+        with tx.runtime_hook('replay-attn-optout-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env, clear=False),                     patch.object(ta, '_decode_metadata_now', return_value=meta),                     patch.object(ta, 'jt') as fake_jt:
+                fake_jt.capture_step = fake_capture_step
+                fake_jt.Var = jt.Var
+                model(input_ids=jt.array([2, 3, 4, 5]),
+                      positions=jt.array([0, 1, 2, 3]), inputs_embeds=None)
+                self.assertEqual(captures, [])
+                self.assertEqual(eager_seen, [4])
+        hook.rollback()
+
 if __name__ == '__main__':
     unittest.main()

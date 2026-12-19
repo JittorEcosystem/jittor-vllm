@@ -40,7 +40,7 @@ class AsyncOutputTests(unittest.TestCase):
     def test_the_copy_waits_for_get_output(self):
         module, events, sampler_output = self._module()
         with tx.runtime_hook('async-out-' + uuid.uuid4().hex) as hook:
-            with patch.dict(os.environ, {'JITTOR_VLLM_DEFER_OUTPUT': '1'}):
+            with patch.dict(os.environ, {'JITTOR_VLLM_DEFER_OUTPUT': '1', 'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '0'}):
                 async_output.patch(module)
                 out = self._make(module, sampler_output)
             self.assertEqual(events, [])
@@ -53,7 +53,7 @@ class AsyncOutputTests(unittest.TestCase):
     def test_the_opt_out_copies_in_the_constructor(self):
         module, events, sampler_output = self._module()
         with tx.runtime_hook('async-out-inline-' + uuid.uuid4().hex) as hook:
-            with patch.dict(os.environ, {'JITTOR_VLLM_DEFER_OUTPUT': '0'}):
+            with patch.dict(os.environ, {'JITTOR_VLLM_DEFER_OUTPUT': '0', 'JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH': '0'}):
                 async_output.patch(module)
                 out = self._make(module, sampler_output)
             self.assertEqual(events, [('copy', sampler_output.sampled_token_ids),
