@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca",
+      "adapter_commit": "35d33f75245c286d5e7ae35ce524fa8df1375f7f",
       "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
       "environment": {
         "python": "3.11.18",
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r252_native_official_generate_fp32_default_on_3f8224d7c"
+        "run_id": "r252_native_official_generate_fp32_default_on_35d33f752"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -85,8 +85,8 @@
         "r141_jittor_official_generate_fp32_public_2e46",
         "r244_native_official_generate_fp32_public_855f",
         "r244_jittor_official_generate_fp32_public_855f",
-        "r252_native_official_generate_fp32_default_on_3f8224d7c",
-        "r252_jittor_official_generate_fp32_default_on_3f8224d7c"
+        "r252_native_official_generate_fp32_default_on_35d33f752",
+        "r252_jittor_official_generate_fp32_default_on_35d33f752"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
@@ -106,7 +106,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r252_jittor_official_generate_fp32_default_on_3f8224d7c",
+          "run_id": "r252_jittor_official_generate_fp32_default_on_35d33f752",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -114,7 +114,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 3f8224d7c (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 35d33f752 (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
