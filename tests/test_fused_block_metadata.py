@@ -13,31 +13,29 @@ from jittor_vllm.buffers import (
 
 
 class NativeMetadataPolicyTests(unittest.TestCase):
-    def test_batch_four_is_opt_in(self):
-        with patch.dict("os.environ", {}, clear=False):
-            from os import environ
-            environ.pop("JITTOR_VLLM_NATIVE_METADATA_BATCH4", None)
-            self.assertTrue(_native_metadata_batch_eligible(1))
-            self.assertFalse(_native_metadata_batch_eligible(4))
-            environ["JITTOR_VLLM_NATIVE_METADATA_BATCH4"] = "1"
-            self.assertTrue(_native_metadata_batch_eligible(1))
-            self.assertTrue(_native_metadata_batch_eligible(4))
-            self.assertFalse(_native_metadata_batch_eligible(2))
-            self.assertFalse(_native_metadata_batch_eligible(8))
-
-    def test_every_batch_size_is_opt_in_through_one_switch(self):
+    def test_every_positive_batch_size_is_enabled_by_default(self):
         from os import environ
         with patch.dict("os.environ", {}, clear=False):
             environ.pop("JITTOR_VLLM_NATIVE_METADATA_BATCH4", None)
             environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY", None)
-            self.assertFalse(_native_metadata_batch_eligible(8))
-            environ["JITTOR_VLLM_NATIVE_METADATA_ANY"] = "1"
             for num_reqs in (1, 2, 4, 8, 16):
                 self.assertTrue(_native_metadata_batch_eligible(num_reqs))
             # An empty batch is never eligible: the kernel indexes request 0.
             self.assertFalse(_native_metadata_batch_eligible(0))
-            environ.pop("JITTOR_VLLM_NATIVE_METADATA_ANY")
+
+    def test_opt_out_restores_narrow_batch_policy(self):
+        from os import environ
+        with patch.dict("os.environ", {}, clear=False):
+            environ["JITTOR_VLLM_NATIVE_METADATA_ANY"] = "0"
+            environ.pop("JITTOR_VLLM_NATIVE_METADATA_BATCH4", None)
             self.assertTrue(_native_metadata_batch_eligible(1))
+            self.assertFalse(_native_metadata_batch_eligible(2))
+            self.assertFalse(_native_metadata_batch_eligible(4))
+            self.assertFalse(_native_metadata_batch_eligible(8))
+            environ["JITTOR_VLLM_NATIVE_METADATA_BATCH4"] = "1"
+            self.assertTrue(_native_metadata_batch_eligible(1))
+            self.assertTrue(_native_metadata_batch_eligible(4))
+            self.assertFalse(_native_metadata_batch_eligible(2))
             self.assertFalse(_native_metadata_batch_eligible(8))
 
 
@@ -170,12 +168,17 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
         table.compute_slot_mappings(idx2, query, positions, 2)
         assert (calls.code, calls.gather, calls.slots) == (1, 3, 3)
 
-        # Eligibility must also reject these layouts inside the runner scope;
-        # direct calls above alone cannot exercise the scoped fusion guard.
+        # Eligibility must also reject padded mismatch layouts inside the runner
+        # scope; with NATIVE_METADATA_ANY=0 the narrow policy also rejects n=2,
+        # while default-on admits n=2 cleanly.
         Runner(table).prepare_attn(idx4, query, positions, 8)
         assert (calls.code, calls.gather, calls.slots) == (1, 4, 4)
+        monkeypatch.setenv("JITTOR_VLLM_NATIVE_METADATA_ANY", "0")
         Runner(table).prepare_attn(idx2, query, positions, 2)
         assert (calls.code, calls.gather, calls.slots) == (1, 5, 5)
+        monkeypatch.delenv("JITTOR_VLLM_NATIVE_METADATA_ANY", raising=False)
+        Runner(table).prepare_attn(idx2, query, positions, 2)
+        assert (calls.code, calls.gather, calls.slots) == (2, 5, 5)
 
         # Reusing the published rows must still arrange for slot-mapping
         # publication through the fused kernel on the next decode step.
@@ -199,7 +202,7 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
 
         monkeypatch.setenv("JITTOR_VLLM_NATIVE_METADATA_ANY", "1")
         Runner(table).prepare_attn(Var((8,)), Var((9,)), Var((8,)), 8)
-        assert len(kernel_sources) == 4
+        assert len(kernel_sources) == 5
         assert len(set(kernel_sources)) == 1
 
         external_tables = (Var((4, 32)),)
@@ -208,7 +211,7 @@ def test_direct_gather_is_eager_but_runner_pair_fuses(monkeypatch):
         assert table.gather_block_tables(idx4, 4, external_tables, external_ptrs) is external_tables
         assert table.compute_slot_mappings(idx4, query, positions, 4, external_slots) is external_slots
         assert explicit_outputs == [(external_tables, external_ptrs), external_slots]
-        assert len(kernel_sources) == 4
+        assert len(kernel_sources) == 5
 
         jt.kernels = types.SimpleNamespace()
         table.num_kv_cache_groups = 2

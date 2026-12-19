@@ -81,5 +81,73 @@ class GraphTeardownTests(unittest.TestCase):
         hook.rollback()
 
 
+    def test_shutdown_releases_replay_captures_and_mirrors(self):
+        import jittor_vllm.triton_attn as ta
+
+        events = []
+
+        class FakeCapture:
+            def __init__(self, tag):
+                self.tag = tag
+
+            def invalidate(self):
+                events.append(('invalidate', self.tag))
+
+        class FakeCache(ta.jt.Var):
+            def __init__(self):
+                pass
+
+        cache = FakeCache()
+        mirror = object()
+        entry = [cache, mirror, False, False]
+        ta._MIRRORS[id(cache)] = entry
+        ta._LAST_MIRROR[0] = (mirror, entry)
+        # Mirror deferred updates store the mirror in _PENDING[0][0], not the raw cache.
+        ta._PENDING[0] = [mirror, object(), object(), object(), mirror]
+
+        replay_model = ta._ReplayModel(object(), prefill_scope=True)
+        dec_cap = FakeCapture('decode')
+        pre_cap = FakeCapture('prefill')
+        object.__setattr__(replay_model, '_replays', {'k': dec_cap})
+        object.__setattr__(replay_model, '_prefill_steps', {'p': pre_cap})
+        object.__setattr__(replay_model, '_prefill_cache_owners', {'p': (cache,)})
+        object.__setattr__(replay_model, '_captured_arities', {id(dec_cap): -1, id(pre_cap): -1})
+
+        class Runner:
+            def __init__(self):
+                self.model = replay_model
+                self.kv_caches = [cache]
+
+            def shutdown(self):
+                events.append('original')
+
+        try:
+            with tx.runtime_hook('graph-teardown-replay-' + uuid.uuid4().hex) as hook:
+                self.assertTrue(patch_v2_model_runner_graph_teardown(
+                    SimpleNamespace(GPUModelRunner=Runner)))
+                runner = Runner()
+                with patch.object(ta.jt, 'sync_all',
+                                  side_effect=lambda wait: events.append(('sync', wait)),
+                                  create=True):
+                    runner.shutdown()
+            hook.rollback()
+            self.assertEqual(
+                events,
+                [('sync', True), ('invalidate', 'decode'), ('invalidate', 'prefill'), 'original'],
+            )
+            self.assertEqual(replay_model._replays, {})
+            self.assertEqual(replay_model._prefill_steps, {})
+            self.assertEqual(replay_model._prefill_cache_owners, {})
+            self.assertEqual(replay_model._captured_arities, {})
+            self.assertNotIn(id(cache), ta._MIRRORS)
+            self.assertIsNone(ta._LAST_MIRROR[0])
+            self.assertIsNone(ta._PENDING[0])
+        finally:
+            ta._MIRRORS.pop(id(cache), None)
+            if ta._LAST_MIRROR[0] is not None and ta._LAST_MIRROR[0][1] is entry:
+                ta._LAST_MIRROR[0] = None
+            if ta._PENDING[0] is not None and ta._PENDING[0][0] is cache:
+                ta._PENDING[0] = None
+
 if __name__ == '__main__':
     unittest.main()

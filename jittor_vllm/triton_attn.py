@@ -36,6 +36,21 @@ _SYNC_KV = os.environ.get("JITTOR_VLLM_KV_SYNC", "1") != "0"
 _MASKED = -1.0e30
 
 
+def _native_cuda_ready():
+    """Return True only on native CUDA (never CPU, ACL, or incomplete stubs)."""
+    from .buffers import _native_cuda_active
+    return _native_cuda_active(jt)
+
+
+def _auto_graph_replay_active():
+    flags = getattr(jt, "flags", None)
+    return bool(flags is not None and getattr(flags, "auto_graph_replay", 0))
+
+
+def _cuda_attn_runtime_active():
+    return _native_cuda_ready() and not _auto_graph_replay_active()
+
+
 _COPY_SCATTER_SRC = """
 __global__ static void copy_scatter(@ARGS_DEF) {
     @PRECALC
@@ -75,7 +90,7 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
     """
     if os.environ.get("JITTOR_VLLM_COPY_SCATTER", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(kv_cache.dtype):
         return None
@@ -137,11 +152,17 @@ _SCATTER_KV_SCALAR_BHSD_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
 _SCATTER_KV_SCALAR_BSHD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
     "scatter_kv_scalar_bshd", "scatter_kv_scalar_bshd_view"
 ).replace(
+    "@PRECALC",
+    "@PRECALC\n    __PREV_DEP__\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
+).replace(
     "@out0(blk, off, kh, d) = (out0_type)",
     "(*const_cast<in3_type*>(&@in3(blk, off, kh, d))) = (in3_type)",
 ).replace(
     "@out0(blk, off, kh, d + D) = (out0_type)",
     "(*const_cast<in3_type*>(&@in3(blk, off, kh, d + D))) = (in3_type)",
+).replace(
+    "if (blocks > 0) scatter_kv_scalar_bshd_view<<<blocks, threads>>>(@ARGS);",
+    "if (blocks == 0) blocks = 1;\n    scatter_kv_scalar_bshd_view<<<blocks, threads>>>(@ARGS);",
 )
 
 _SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
@@ -155,7 +176,7 @@ _SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
 
 def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     """Negative-slot-safe CUDA scatter supporting FP32/FP16/BF16 & BHSD/BSHD."""
-    if (not jt.flags.use_cuda or not _is_float_dtype(kv_cache.dtype)
+    if (not _native_cuda_ready() or not _is_float_dtype(kv_cache.dtype)
             or not isinstance(kv_cache, jt.Var) or kv_cache.ndim != 4):
         return False
     block_size = int(kv_cache.shape[2])
@@ -179,15 +200,27 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     if is_view:
         if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
             return False
+        prev_dep = None
+        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
+            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
+            if prev_entry is not None and prev_entry[0] is phys_cache:
+                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_SCALAR_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_SCALAR_BHSD_VIEW_SRC)
-        source = template.replace("__S__", str(block_size))
+        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
+        source = (template
+                  .replace("__PREV_DEP__", prev_guard)
+                  .replace("__S__", str(block_size)))
         if jt.flags.keep_graph != 2:
             jt.sync_all(False)
-        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
-                        cuda_src=source)
+        inputs = [key, value, slot_mapping, phys_cache]
+        if prev_dep is not None:
+            inputs.append(prev_dep)
+        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
         if jt.flags.keep_graph == 2:
             _CAPTURED_SIDE_EFFECTS.append(token)
+            if _CAPTURED_SCATTER_TOKENS is not None:
+                _CAPTURED_SCATTER_TOKENS[id(phys_cache)] = (phys_cache, token)
         else:
             jt.sync([token], False, False)
         return True
@@ -269,8 +302,9 @@ def _tensor_is_contiguous(t):
         return bool(fn())
     if isinstance(t, jt.Var):
         tensor_cls = _compat_tensor_cls()
-        if tensor_cls is not None:
-            return bool(tensor_cls.is_contiguous(t))
+        cls_fn = getattr(tensor_cls, "is_contiguous", None) if tensor_cls is not None else None
+        if cls_fn is not None:
+            return bool(cls_fn(t))
     return False
 
 
@@ -280,8 +314,9 @@ def _tensor_storage_offset(t):
         return int(fn())
     if isinstance(t, jt.Var):
         tensor_cls = _compat_tensor_cls()
-        if tensor_cls is not None:
-            return int(tensor_cls.storage_offset(t))
+        cls_fn = getattr(tensor_cls, "storage_offset", None) if tensor_cls is not None else None
+        if cls_fn is not None:
+            return int(cls_fn(t))
     return None
 
 
@@ -291,8 +326,30 @@ def _tensor_stride(t):
         return tuple(int(x) for x in fn())
     if isinstance(t, jt.Var):
         tensor_cls = _compat_tensor_cls()
-        if tensor_cls is not None:
-            return tuple(int(x) for x in tensor_cls.stride(t))
+        cls_fn = getattr(tensor_cls, "stride", None) if tensor_cls is not None else None
+        if cls_fn is not None:
+            return tuple(int(x) for x in cls_fn(t))
+    return None
+
+
+def _tensor_data_ptr(t):
+    flags = getattr(jt, "flags", None)
+    if flags is not None and getattr(flags, "keep_graph", 0) == 2:
+        return None
+    fn = getattr(t, "data_ptr", None)
+    if callable(fn):
+        try:
+            return int(fn())
+        except Exception:
+            return None
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        cls_fn = getattr(tensor_cls, "data_ptr", None) if tensor_cls is not None else None
+        if callable(cls_fn):
+            try:
+                return int(cls_fn(t))
+            except Exception:
+                return None
     return None
 
 
@@ -372,17 +429,27 @@ def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
     """
     if (not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
             or kv_cache.ndim != 4
-            or (not allow_mirrored and id(kv_cache) in _MIRRORS)):
+            or (not allow_mirrored and _mirror_lookup(kv_cache) is not None)):
         return None
+    flags = getattr(jt, "flags", None)
+    keep_graph = getattr(flags, "keep_graph", 0) if flags is not None else 0
     if _tensor_is_contiguous(kv_cache):
-        if jt.flags.keep_graph != 2 and not kv_cache.is_finished:
+        if keep_graph != 2 and not getattr(kv_cache, "is_finished", True):
             kv_cache.sync()
         return kv_cache, False
     key = id(kv_cache)
     entry = _PHYS_CACHES.get(key)
     if entry is not None and entry[0]() is kv_cache:
-        return entry[1], True
-    if jt.flags.keep_graph == 2:
+        if keep_graph == 2:
+            return entry[1], True
+        cached_ptr = entry[2] if len(entry) >= 3 else None
+        live_ptr = _tensor_data_ptr(kv_cache)
+        phys_ptr = _tensor_data_ptr(entry[1])
+        if (cached_ptr is None or live_ptr is None
+                or (live_ptr == cached_ptr and phys_ptr == cached_ptr)):
+            return entry[1], True
+        _PHYS_CACHES.pop(key, None)
+    if keep_graph == 2:
         return None
     b, kh, s, w = (int(x) for x in kv_cache.shape)
     st = _tensor_stride(kv_cache)
@@ -392,14 +459,15 @@ def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
         if _tensor_is_contiguous(phys) and phys.data_ptr() == kv_cache.data_ptr():
             if not phys.is_finished:
                 phys.sync()
-            if phys.data_ptr() != kv_cache.data_ptr():
+            live_ptr = int(kv_cache.data_ptr())
+            if int(phys.data_ptr()) != live_ptr:
                 return None
             try:
                 def _evict(ref, k=key):
                     cur = _PHYS_CACHES.get(k)
                     if cur is not None and cur[0] is ref:
                         _PHYS_CACHES.pop(k, None)
-                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys)
+                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys, live_ptr)
             except TypeError:
                 pass
             return phys, True
@@ -459,8 +527,14 @@ _SCATTER_KV_VEC_BHSD_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
 _SCATTER_KV_VEC_BSHD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
     "scatter_kv_vec_bshd", "scatter_kv_vec_bshd_view"
 ).replace(
+    "@PRECALC",
+    "@PRECALC\n    __PREV_DEP__\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
+).replace(
     "uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));",
     "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kh, 0)));",
+).replace(
+    "if (blocks > 0) scatter_kv_vec_bshd_view<<<blocks, threads>>>(@ARGS);",
+    "if (blocks == 0) blocks = 1;\n    scatter_kv_vec_bshd_view<<<blocks, threads>>>(@ARGS);",
 )
 
 _SCATTER_KV_VEC_BHSD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_VIEW_SRC.replace(
@@ -470,6 +544,7 @@ _SCATTER_KV_VEC_BHSD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_VIEW_SRC.replace(
 )
 
 _CAPTURED_SIDE_EFFECTS = None
+_CAPTURED_SCATTER_TOKENS = None
 _PURE_NEW_PREFILL_STEP = False
 
 
@@ -478,7 +553,7 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
     """Write ``(key, value)`` into a contiguous physical KV cache via one
     128-bit ``uint4`` CUDA kernel with zero host-device sync stall.
     """
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return False
     dtype_name = str(key.dtype).split(".")[-1]
     if dtype_name not in ("bfloat16", "float16"):
@@ -506,9 +581,16 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
     if is_view:
         if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
             return False
+        prev_dep = None
+        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
+            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
+            if prev_entry is not None and prev_entry[0] is phys_cache:
+                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_VEC_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_VEC_BHSD_VIEW_SRC)
+        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
         source = (template
+                  .replace("__PREV_DEP__", prev_guard)
                   .replace("__D__", str(head_dim))
                   .replace("__KH__", str(kv_heads))
                   .replace("__S__", str(block_size)))
@@ -516,10 +598,14 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
             # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
             # onto the stream before overwriting slots in place.
             jt.sync_all(False)
-        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
-                        cuda_src=source)
+        inputs = [key, value, slot_mapping, phys_cache]
+        if prev_dep is not None:
+            inputs.append(prev_dep)
+        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
         if jt.flags.keep_graph == 2:
             _CAPTURED_SIDE_EFFECTS.append(token)
+            if _CAPTURED_SCATTER_TOKENS is not None:
+                _CAPTURED_SCATTER_TOKENS[id(phys_cache)] = (phys_cache, token)
         else:
             jt.sync([token], False, False)
         return True
@@ -545,7 +631,7 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
         return None
     if os.environ.get("VLLM_BATCH_INVARIANT") == "1":
         return None
-    if not jt.flags.use_cuda or not jt.flags.no_grad:
+    if not _native_cuda_ready() or not jt.flags.no_grad:
         return None
     if key is None or value is None:
         return None
@@ -681,6 +767,7 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
 _PREFILL_ATTN_SRC = """
 __global__ static void prefill_attn(@ARGS_DEF) {
     @PRECALC
+    __DEP_GUARD__
     extern __shared__ float sh[];
     const int D = __D__;
     const int H = __H__;
@@ -740,6 +827,7 @@ prefill_attn<<<dim3(in0_shape0, __H__), __D__, __D__ * sizeof(float)>>>(@ARGS);
 _PREFILL_BF16_TILED_SRC = r"""
 __global__ static void prefill_bf16_tiled(@ARGS_DEF) {
     @PRECALC
+    __DEP_GUARD__
     constexpr int D = 128;
     constexpr int Tile = 32;
     const int tok = blockIdx.x;
@@ -850,33 +938,60 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
                        query_start_loc, scale):
     """Causal paged prefill attention as one jt.code kernel.
 
-    Opt-in: ``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=1``. The CUDA kernel
-    participates in step capture. The BF16 kernel for 128-wide heads uses
-    matching 32-key tiles and vLLM's BF16 probability input to the value dot
-    product, with FP32 online softmax statistics.
+    Enabled by default on CUDA (``JITTOR_VLLM_JITTOR_PREFILL_ATTENTION=0``
+    disables it). The CUDA kernel participates in step capture, reads
+    contiguous physical BHSD/BSHD KV views directly, and threads view-scatter
+    tokens through the graph DAG so captured replays always observe fresh K/V.
+    The BF16 kernel for 128-wide heads uses matching 32-key tiles and vLLM's
+    BF16 probability input to the value dot product, with FP32 online softmax
+    statistics.
     """
-    if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "0") != "1":
+    if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "1") == "0":
         return None
-    if not jt.flags.use_cuda or not _is_float_dtype(query.dtype):
+    if not _native_cuda_ready() or not _is_float_dtype(query.dtype):
         return None
+    phys_info = _kv_cache_physical(kv_cache, allow_mirrored=True)
+    if phys_info is not None:
+        cache_var, is_bshd = phys_info
+    else:
+        cache_var, is_bshd = kv_cache, False
     tokens, heads, head_dim = (int(s) for s in query.shape)
-    _, kv_heads, block_size, width = (int(s) for s in kv_cache.shape)
+    if is_bshd:
+        _, block_size, kv_heads, width = (int(s) for s in cache_var.shape)
+    else:
+        _, kv_heads, block_size, width = (int(s) for s in cache_var.shape)
     if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
         return None
     if tokens > 4096 or width < 2 * head_dim:
         return None
+    dep_token = None
+    if _CAPTURED_SCATTER_TOKENS is not None:
+        tok_entry = _CAPTURED_SCATTER_TOKENS.pop(id(cache_var), None)
+        if tok_entry is not None and tok_entry[0] is cache_var:
+            dep_token = tok_entry[1]
     template = _PREFILL_ATTN_SRC
     if head_dim == 128 and str(query.dtype) in ("bfloat16", "torch.bfloat16"):
         template = _PREFILL_BF16_TILED_SRC
-    source = (template.replace("__D__", str(head_dim))
+    if is_bshd:
+        template = (template
+                    .replace("@in1(pb, kh, off,", "@in1(pb, off, kh,")
+                    .replace("@in1(block, kv_head, offset,", "@in1(block, offset, kv_head,")
+                    .replace("prefill_attn", "prefill_attn_bshd")
+                    .replace("prefill_bf16_tiled", "prefill_bf16_tiled_bshd"))
+    dep_guard = "if (@in5(0) == 0x7fffffff) return;" if dep_token is not None else ""
+    source = (template
+              .replace("__DEP_GUARD__", dep_guard)
+              .replace("__D__", str(head_dim))
               .replace("__H__", str(heads))
               .replace("__KH__", str(kv_heads))
               .replace("__S__", str(block_size))
               .replace("__SCALE__", repr(float(scale))))
     attended = jt.empty((tokens, heads, head_dim),
                         dtype=_out_dtype(query.dtype))
-    jt.code([query, kv_cache, block_table, seq_lens, query_start_loc],
-            [attended], cuda_src=source)
+    inputs = [query, cache_var, block_table, seq_lens, query_start_loc]
+    if dep_token is not None:
+        inputs.append(dep_token)
+    jt.code(inputs, [attended], cuda_src=source)
     return attended
 
 
@@ -1533,7 +1648,7 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     """
     if os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(query.dtype):
         return None
@@ -1656,7 +1771,7 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
                      slot_mapping, scale):
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(query.dtype):
         return None
@@ -1742,7 +1857,7 @@ def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
     """
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     requests, heads, head_dim = (int(size) for size in query.shape)
     kv_heads = int(kv_cache.shape[1])
@@ -1802,9 +1917,33 @@ _SPLITS = {}
 #: mirror is refreshed from the paged cache after prompt processing.
 _MIRROR = os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0"
 
-#: paged cache -> [cache, mirror, stale]. The cache object is held so an id
-#: key cannot be reused by a different tensor.
+#: paged cache id -> [weakref(cache) | cache, mirror, stale, ready].
+#: Weak-referencing the raw cache lets GC reclaim released KV pools and their
+#: contiguous mirrors automatically while preventing stale id() reuse.
 _MIRRORS = {}
+_EXTERNAL_KV_EPOCH = 0
+
+
+def _mirror_raw(entry):
+    raw = entry[0]
+    return raw() if isinstance(raw, weakref.ref) else raw
+
+
+def _mirror_lookup(kv_cache):
+    key = id(kv_cache)
+    entry = _MIRRORS.get(key)
+    if entry is None or _mirror_raw(entry) is not kv_cache:
+        return None
+    if len(entry) >= 5 and entry[4] is not None:
+        live_ptr = _tensor_data_ptr(kv_cache)
+        if live_ptr is not None and live_ptr != entry[4]:
+            if _MIRRORS.get(key) is entry:
+                _MIRRORS.pop(key, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is entry:
+                    _LAST_MIRROR[0] = None
+            return None
+    return entry
 
 
 def _is_decode_step():
@@ -1836,15 +1975,43 @@ def _is_decode_step():
     return True
 
 
+def _materialize_mirror(mirror):
+    flags = getattr(jt, "flags", None)
+    if (isinstance(mirror, jt.Var) and hasattr(jt, "sync")
+            and (flags is None or getattr(flags, "keep_graph", 0) != 2)):
+        jt.sync([mirror])
+
+
 def _mirror_entry(kv_cache):
-    entry = _MIRRORS.get(id(kv_cache))
-    if entry is None or entry[0] is not kv_cache:
+    key = id(kv_cache)
+    entry = _mirror_lookup(kv_cache)
+    if entry is None:
         # ``+ 0`` is an elementwise op, so its result is a fresh contiguous
         # tensor rather than another strided view.
-        entry = [kv_cache, kv_cache + 0, False, False]
-        _MIRRORS[id(kv_cache)] = entry
+        mirror = kv_cache + 0
+        _materialize_mirror(mirror)
+
+        def _evict(dead_ref, k=key):
+            cur = _MIRRORS.get(k)
+            if cur is not None and cur[0] is dead_ref:
+                _MIRRORS.pop(k, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is cur:
+                    _LAST_MIRROR[0] = None
+
+        try:
+            raw_holder = weakref.ref(kv_cache, _evict)
+        except TypeError:
+            raw_holder = kv_cache
+        raw_ptr = _tensor_data_ptr(kv_cache)
+        entry = [raw_holder, mirror, False, False, raw_ptr]
+        _MIRRORS[key] = entry
         if len(_MIRRORS) > 256:
-            _MIRRORS.pop(next(iter(_MIRRORS)), None)
+            old_k = next(iter(_MIRRORS))
+            evicted = _MIRRORS.pop(old_k, None)
+            last = _LAST_MIRROR[0]
+            if evicted is not None and last is not None and last[1] is evicted:
+                _LAST_MIRROR[0] = None
     return entry
 
 
@@ -1855,18 +2022,22 @@ def _mirror_ready(kv_cache):
     """The contiguous mirror, refreshed when prompt processing wrote the
     paged cache."""
     entry = _mirror_entry(kv_cache)
+    raw = _mirror_raw(entry)
+    if raw is None:
+        raw = kv_cache
     if entry[2]:
         mirror = entry[1]
         if (os.environ.get("JITTOR_VLLM_MIRROR_INPLACE", "1") != "0"
                 and mirror is not None
-                and tuple(mirror.shape) == tuple(entry[0].shape)
-                and str(mirror.dtype) == str(entry[0].dtype)):
+                and tuple(mirror.shape) == tuple(raw.shape)
+                and str(mirror.dtype) == str(raw.dtype)):
             # Refresh in place: a fresh Var would invalidate every recorded
             # decode graph that reads this mirror, so a new prompt made the
             # engine recapture one graph per batch size it had seen.
-            entry[1]._copy_into(entry[0])
+            entry[1]._copy_into(raw)
         else:
-            entry[1] = entry[0] + 0
+            entry[1] = raw + 0
+            _materialize_mirror(entry[1])
             # Only a replaced mirror needs the first-write initialization
             # again. A refresh in place preserves the buffer already recorded
             # by explicitly captured decode steps.
@@ -1878,14 +2049,127 @@ def _mirror_ready(kv_cache):
 
 def _flush_mirror_to_raw(raw_kv_cache):
     """Copy authoritative mirror writes back to ``raw_kv_cache`` before a raw write."""
-    entry = _MIRRORS.get(id(raw_kv_cache))
-    if (entry is not None and entry[0] is raw_kv_cache and not entry[2]
+    entry = _mirror_lookup(raw_kv_cache)
+    if (entry is not None and not entry[2]
             and isinstance(entry[1], jt.Var)
             and hasattr(raw_kv_cache, "copy_")):
         raw_kv_cache.copy_(entry[1])
-        if jt.flags.keep_graph != 2:
+        flags = getattr(jt, "flags", None)
+        if flags is None or getattr(flags, "keep_graph", 0) != 2:
             jt.sync([raw_kv_cache])
         entry[2] = True
+
+
+def _prepare_external_kv_mutation():
+    """Flush authoritative decode mirrors to raw KV storage before external
+    vLLM mutations (e.g. prefix-cache block copies or block zeroing)."""
+    if not _MIRRORS:
+        return False
+    had_mirrors = False
+    for key, entry in list(_MIRRORS.items()):
+        raw = _mirror_raw(entry)
+        if raw is None:
+            if _MIRRORS.get(key) is entry:
+                _MIRRORS.pop(key, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is entry:
+                    _LAST_MIRROR[0] = None
+            continue
+        had_mirrors = True
+        if not entry[2]:
+            _flush_mirror_to_raw(raw)
+    return had_mirrors
+
+
+def _finish_external_kv_mutation():
+    """Mark mirrors stale and invalidate decode captures after an external KV
+    cache mutation."""
+    global _EXTERNAL_KV_EPOCH
+    if not _MIRRORS:
+        return
+    for key, entry in list(_MIRRORS.items()):
+        if _mirror_raw(entry) is None:
+            if _MIRRORS.get(key) is entry:
+                _MIRRORS.pop(key, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is entry:
+                    _LAST_MIRROR[0] = None
+            continue
+        entry[2] = True
+    _EXTERNAL_KV_EPOCH += 1
+
+
+def _collect_cache_ids(obj, out):
+    if obj is None:
+        return
+    if isinstance(obj, jt.Var):
+        out.add(id(obj))
+        return
+    if isinstance(obj, dict):
+        for val in obj.values():
+            _collect_cache_ids(val, out)
+        return
+    if isinstance(obj, (list, tuple, set)):
+        for item in obj:
+            _collect_cache_ids(item, out)
+        return
+    kv = getattr(obj, "kv_cache", None)
+    if kv is not None:
+        _collect_cache_ids(kv, out)
+
+
+def release_runtime_caches(model=None, kv_caches=None, *,
+                           clear_all_mirrors=False, synced=False):
+    """Release adapter-owned mirrors, pending writes, physical views, and
+    explicit replay captures associated with a runner or cleared layers."""
+    if isinstance(model, _ReplayModel):
+        has_captures = bool(
+            object.__getattribute__(model, "_replay") is not None
+            or object.__getattribute__(model, "_replays")
+            or object.__getattribute__(model, "_prefill_steps")
+        )
+        if has_captures and not synced and hasattr(jt, "sync_all"):
+            jt.sync_all(True)
+        model._drop_all()
+
+    target_ids = set()
+    _collect_cache_ids(kv_caches, target_ids)
+
+    removed_mirror_ids = set()
+    for key, entry in list(_MIRRORS.items()):
+        raw = _mirror_raw(entry)
+        if clear_all_mirrors or raw is None or key in target_ids:
+            if _MIRRORS.get(key) is entry:
+                if entry[1] is not None:
+                    removed_mirror_ids.add(id(entry[1]))
+                _MIRRORS.pop(key, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is entry:
+                    _LAST_MIRROR[0] = None
+
+    removed_phys_ids = set()
+    for key, pair in list(_PHYS_CACHES.items()):
+        ref = pair[0]
+        if clear_all_mirrors or ref() is None or key in target_ids:
+            if _PHYS_CACHES.get(key) is pair:
+                if pair[1] is not None:
+                    removed_phys_ids.add(id(pair[1]))
+                _PHYS_CACHES.pop(key, None)
+
+    pending = _PENDING[0]
+    if pending is not None:
+        released_ids = target_ids | removed_mirror_ids | removed_phys_ids
+        pending_matches = (
+            clear_all_mirrors
+            or id(pending[0]) in released_ids
+            or (len(pending) >= 5 and id(pending[4]) in released_ids)
+            or (len(pending) == 2 and id(pending[1]) in released_ids)
+        )
+        if pending_matches:
+            _PENDING[0] = None
+
+    if clear_all_mirrors:
+        _LAST_MIRROR[0] = None
 
 
 def _mirror_entry_of(mirror):
@@ -1900,27 +2184,18 @@ def _mirror_entry_of(mirror):
 
 
 def patch_triton_attention_impl(module):
-    """Route the Triton backend's decode step through Jittor operations.
+    """Route the Triton backend's attention steps through Jittor operations.
 
-    Opt-in (``JITTOR_VLLM_JITTOR_DECODE_ATTENTION=1``): the translation has
-    only been measured on one checkpoint, and automatic graph replay must stay
-    off while it is active. vLLM keeps attention metadata in a context object
-    rather than in the module call's arguments, so a replayed graph freezes the
-    first step's block table and slot mapping and then decodes from stale
-    cache positions. The eager path is the only correct one here.
+    Enabled by default (``JITTOR_VLLM_JITTOR_DECODE_ATTENTION=0`` disables it).
+    vLLM keeps attention metadata in a context object rather than in module call
+    arguments, so implicit automatic graph replay must be off during execution:
+    ``GPUModelRunner.execute_model`` scopes ``auto_graph_replay=0`` around each
+    step, and ``forward``/``do_kv_cache_update`` also decline at runtime if
+    called directly with ``jt.flags.auto_graph_replay`` enabled.
     """
 
-    if os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "0") != "1":
+    if os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") == "0":
         return False
-    # This path is only correct without automatic replay; see the docstring.
-    # The adapter may not write a framework flag, so a launch that leaves
-    # replay on is refused instead of silently replaying stale metadata.
-    if jt.flags.auto_graph_replay:
-        raise RuntimeError(
-            "JITTOR_VLLM_JITTOR_DECODE_ATTENTION requires automatic graph "
-            "replay to be off: launch with JT_AUTO_GRAPH_REPLAY=0 (or set "
-            "jittor.flags.auto_graph_replay=0) because a replay freezes the "
-            "attention metadata vLLM keeps in its forward context")
     impl = getattr(module, "TritonAttentionImpl", None)
     if impl is None or getattr(impl, _PATCHED, False):
         return False
@@ -1948,13 +2223,12 @@ def patch_triton_attention_impl(module):
                 output, output_scale=None, output_block_scale=None):
         raw_kv_cache = kv_cache
         eligible = (
-            attn_metadata is not None
+            _cuda_attn_runtime_active()
+            and attn_metadata is not None
             and _plain_causal_decoder_eligible(
                 self, attn_metadata, output_scale, output_block_scale)
         )
-        mirror_entry = _MIRRORS.get(id(raw_kv_cache))
-        if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
-            mirror_entry = None
+        mirror_entry = _mirror_lookup(raw_kv_cache)
         mirror_var = mirror_entry[1] if mirror_entry is not None else None
 
         pending = _PENDING[0]
@@ -1971,9 +2245,7 @@ def patch_triton_attention_impl(module):
         elif pending is not None:
             if _MIRROR and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
-                mirror_entry = _MIRRORS.get(id(raw_kv_cache))
-                if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
-                    mirror_entry = None
+                mirror_entry = _mirror_lookup(raw_kv_cache)
                 mirror_var = mirror_entry[1] if mirror_entry is not None else None
             if (pending[0] is kv_cache or pending[0] is raw_kv_cache
                     or (mirror_var is not None and pending[0] is mirror_var)):
@@ -1991,9 +2263,7 @@ def patch_triton_attention_impl(module):
                         kv_cache = pending[1]
         elif _MIRROR and _is_decode_step() and eligible:
             kv_cache = _mirror_ready(kv_cache)
-            mirror_entry = _MIRRORS.get(id(raw_kv_cache))
-            if mirror_entry is not None and mirror_entry[0] is not raw_kv_cache:
-                mirror_entry = None
+            mirror_entry = _mirror_lookup(raw_kv_cache)
             mirror_var = mirror_entry[1] if mirror_entry is not None else None
 
         def _sync_mirror_to_raw():
@@ -2151,7 +2421,8 @@ def patch_triton_attention_impl(module):
         layout, and neither is on the decode path this module replaces.
         """
         plain = (
-            getattr(self, "attn_type", None) is not None
+            _cuda_attn_runtime_active()
+            and getattr(self, "attn_type", None) is not None
             and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
             and kv_cache.ndim == 4
@@ -2195,8 +2466,8 @@ def patch_triton_attention_impl(module):
                         return
                 else:
                     _flush_mirror_to_raw(kv_cache)
-                    entry = _MIRRORS.get(id(kv_cache))
-                    if entry is not None and entry[0] is kv_cache:
+                    entry = _mirror_lookup(kv_cache)
+                    if entry is not None:
                         entry[2] = True
             if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
                 if jt.flags.keep_graph == 2:
@@ -2205,14 +2476,15 @@ def patch_triton_attention_impl(module):
                 _scatter_kv(key, value, kv_cache, slot_mapping)
             return
         _flush_mirror_to_raw(kv_cache)
-        entry = _MIRRORS.get(id(kv_cache))
-        if entry is not None and entry[0] is kv_cache:
+        entry = _mirror_lookup(kv_cache)
+        if entry is not None:
             entry[2] = True
         return original_update(self, layer, key, value, kv_cache,
                                slot_mapping)
 
     set_attr(impl, "forward", forward)
     set_attr(impl, "do_kv_cache_update", do_kv_cache_update)
+    _install_worker_kv_utils_patch()
     _install_decode_replay()
     set_attr(impl, _PATCHED, True)
     return True
@@ -2268,9 +2540,110 @@ def patch_segment_reduction(module):
     return True
 
 
+_WORKER_KV_UTILS_PATCHED = "_jittor_kv_mirror_coherence"
+
+
+def _wrap_copy_kv_cache_blocks(original):
+    if getattr(original, _WORKER_KV_UTILS_PATCHED, False):
+        return original
+
+    def copy_kv_cache_blocks_inplace(kv_caches, num_blocks,
+                                     kv_cache_block_copies, *args, **kwargs):
+        if not kv_cache_block_copies:
+            return original(kv_caches, num_blocks, kv_cache_block_copies,
+                            *args, **kwargs)
+        _prepare_external_kv_mutation()
+        try:
+            return original(kv_caches, num_blocks, kv_cache_block_copies,
+                            *args, **kwargs)
+        finally:
+            _finish_external_kv_mutation()
+
+    setattr(copy_kv_cache_blocks_inplace, _WORKER_KV_UTILS_PATCHED, True)
+    return copy_kv_cache_blocks_inplace
+
+
+def _wrap_clear_layer_kv_caches(original):
+    if getattr(original, _WORKER_KV_UTILS_PATCHED, False):
+        return original
+
+    def clear_layer_kv_caches(layers, *args, **kwargs):
+        layer_list = list(layers)
+        caches = []
+        for layer in layer_list:
+            kv = getattr(layer, "kv_cache", None)
+            if kv is not None:
+                caches.append(kv)
+        try:
+            return original(layer_list, *args, **kwargs)
+        finally:
+            if caches:
+                release_runtime_caches(kv_caches=caches)
+
+    setattr(clear_layer_kv_caches, _WORKER_KV_UTILS_PATCHED, True)
+    return clear_layer_kv_caches
+
+
+def patch_worker_kv_utils(module):
+    """Keep FP32 KV mirrors coherent with upstream block-copy/zeroing helpers
+    and release mirror entries when layers detach their KV caches."""
+    changed = False
+    copy_fn = getattr(module, "copy_kv_cache_blocks_inplace", None)
+    if callable(copy_fn) and not getattr(copy_fn, _WORKER_KV_UTILS_PATCHED, False):
+        set_attr(module, "copy_kv_cache_blocks_inplace",
+                 _wrap_copy_kv_cache_blocks(copy_fn))
+        changed = True
+    clear_fn = getattr(module, "clear_layer_kv_caches", None)
+    if callable(clear_fn) and not getattr(clear_fn, _WORKER_KV_UTILS_PATCHED, False):
+        set_attr(module, "clear_layer_kv_caches",
+                 _wrap_clear_layer_kv_caches(clear_fn))
+        changed = True
+    zeroer_cls = getattr(module, "KVBlockZeroer", None)
+    zero_fn = getattr(zeroer_cls, "zero_block_ids", None) if zeroer_cls is not None else None
+    if callable(zero_fn) and not getattr(zero_fn, _WORKER_KV_UTILS_PATCHED, False):
+        def zero_block_ids(self, block_ids, *args, **kwargs):
+            if not block_ids:
+                return zero_fn(self, block_ids, *args, **kwargs)
+            _prepare_external_kv_mutation()
+            try:
+                return zero_fn(self, block_ids, *args, **kwargs)
+            finally:
+                _finish_external_kv_mutation()
+
+        setattr(zero_block_ids, _WORKER_KV_UTILS_PATCHED, True)
+        set_attr(zeroer_cls, "zero_block_ids", zero_block_ids)
+        changed = True
+    return changed
+
+
+def _patch_model_runner_kv_helpers(module):
+    changed = False
+    copy_fn = getattr(module, "copy_kv_cache_blocks_inplace", None)
+    if callable(copy_fn) and not getattr(copy_fn, _WORKER_KV_UTILS_PATCHED, False):
+        set_attr(module, "copy_kv_cache_blocks_inplace",
+                 _wrap_copy_kv_cache_blocks(copy_fn))
+        changed = True
+    clear_fn = getattr(module, "clear_layer_kv_caches", None)
+    if callable(clear_fn) and not getattr(clear_fn, _WORKER_KV_UTILS_PATCHED, False):
+        set_attr(module, "clear_layer_kv_caches",
+                 _wrap_clear_layer_kv_caches(clear_fn))
+        changed = True
+    return changed
+
+
+def _install_worker_kv_utils_patch():
+    import importlib
+    try:
+        utils_mod = importlib.import_module("vllm.v1.worker.utils")
+    except Exception:
+        return False
+    return patch_worker_kv_utils(utils_mod)
+
+
 PATCHES = {
     "vllm.v1.attention.ops.triton_unified_attention": patch_segment_reduction,
     "vllm.v1.attention.backends.triton_attn": patch_triton_attention_impl,
+    "vllm.v1.worker.utils": patch_worker_kv_utils,
 }
 
 
@@ -2326,64 +2699,228 @@ def _decode_metadata_now():
     return metadata
 
 
+def _decode_metadata_matches_shape(metadata, shape):
+    """Return whether real decode metadata is unpadded and matches ``shape``."""
+    if shape <= 0:
+        return False
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        # Synthetic opaque metadata objects injected by host unit tests.
+        return True
+    if not groups:
+        return False
+    seen = set()
+    found = False
+    for group in groups:
+        for meta in group.values():
+            found = True
+            mid = id(meta)
+            if mid in seen:
+                continue
+            seen.add(mid)
+            actual = getattr(meta, "num_actual_tokens", None)
+            if actual is None or int(actual) != shape:
+                return False
+            seq_lens = getattr(meta, "seq_lens", None)
+            slot_mapping = getattr(meta, "slot_mapping", None)
+            block_table = getattr(meta, "block_table", None)
+            qsl = getattr(meta, "query_start_loc", None)
+            if (seq_lens is None or int(seq_lens.numel()) != shape
+                    or slot_mapping is None or int(slot_mapping.numel()) != shape
+                    or block_table is None
+                    or getattr(block_table, "ndim", 0) != 2
+                    or int(block_table.shape[0]) != shape
+                    or qsl is None or int(qsl.numel()) != shape + 1):
+                return False
+    return found
+
+
+def _decode_layer_caches(metadata):
+    """Return ordered KV cache tensors bound to the active decode layers."""
+    import sys as _sys
+    forward_context = _sys.modules.get("vllm.forward_context")
+    if forward_context is None:
+        return ()
+    try:
+        ctx = forward_context.get_forward_context()
+        no_compile_layers = getattr(ctx, "no_compile_layers", None)
+    except Exception:
+        return ()
+    if not isinstance(no_compile_layers, dict):
+        return ()
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        return ()
+    caches = []
+    for group in groups:
+        for name in group:
+            layer = no_compile_layers.get(name)
+            cache = getattr(layer, "kv_cache", None)
+            if isinstance(cache, jt.Var):
+                caches.append(cache)
+            elif isinstance(cache, (list, tuple)):
+                for item in cache:
+                    if isinstance(item, jt.Var):
+                        caches.append(item)
+    return tuple(caches)
+
+
+def _decode_cache_signature(caches):
+    sig = []
+    for cache in caches:
+        mirror_entry = _mirror_lookup(cache)
+        mirror_id = id(mirror_entry[1]) if mirror_entry is not None else 0
+        sig.append((
+            tuple(int(d) for d in cache.shape),
+            str(cache.dtype),
+            _tensor_stride(cache),
+            _tensor_storage_offset(cache),
+            _tensor_data_ptr(cache),
+            mirror_id,
+        ))
+    return tuple(sig)
+
+
 class _ReplayModel:
     """Call the decoder through one explicit replay per decode step."""
 
-    def __init__(self, model, *, prefill_scope=False):
+    def __init__(self, model, *, prefill_scope=False, decode_scope=True):
         object.__setattr__(self, "_model", model)
         object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_replay_key", None)
         object.__setattr__(self, "_template", None)
         object.__setattr__(self, "_calls", 0)
         object.__setattr__(self, "_real", False)
         object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
-        object.__setattr__(self, "_templates", {})
+        object.__setattr__(self, "_decode_cache_ids", None)
+        object.__setattr__(self, "_decode_cache_refs", ())
+        object.__setattr__(self, "_decode_cache_sig", None)
+        object.__setattr__(self, "_seen_external_epoch", _EXTERNAL_KV_EPOCH)
+        object.__setattr__(self, "_decode_scope", decode_scope)
         object.__setattr__(self, "_prefill_scope", prefill_scope)
         object.__setattr__(self, "_prefill_new_requests", False)
         object.__setattr__(self, "_prefill_steps", {})
-        object.__setattr__(self, "_prefill_templates", {})
         object.__setattr__(self, "_prefill_cache_owners", {})
+        object.__setattr__(self, "_captured_arities", {})
+        object.__setattr__(self, "_active_step_id", None)
+        object.__setattr__(self, "_step_ran", False)
+        object.__setattr__(self, "_step_arity", None)
 
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
 
-    def _capture(self, metadata):
-        object.__setattr__(self, "_template", metadata)
+    def _capture(self, metadata=None):
         # KV mirrors are mutable state. The public step API records their
         # writes and preserves readers when those buffers are refreshed.
         return jt.capture_step(
             self._step,
             record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
 
+    def _invoke_step(self, step_obj, *step_args):
+        arities = object.__getattribute__(self, "_captured_arities")
+        prev_step = object.__getattribute__(self, "_active_step_id")
+        prev_ran = object.__getattribute__(self, "_step_ran")
+        prev_arity = object.__getattribute__(self, "_step_arity")
+        step_id = id(step_obj)
+        object.__setattr__(self, "_active_step_id", step_id)
+        object.__setattr__(self, "_step_ran", False)
+        object.__setattr__(self, "_step_arity", None)
+        try:
+            result = step_obj(*step_args)
+            ran = object.__getattribute__(self, "_step_ran")
+            arity = (object.__getattribute__(self, "_step_arity")
+                     if ran else arities.get(step_id))
+        finally:
+            object.__setattr__(self, "_active_step_id", prev_step)
+            object.__setattr__(self, "_step_ran", prev_ran)
+            object.__setattr__(self, "_step_arity", prev_arity)
+        if arity is None:
+            return result
+        if arity == -1:
+            return result[0]
+        return result[:arity]
+
     def _drop(self):
         replay = object.__getattribute__(self, "_replay")
+        arities = object.__getattribute__(self, "_captured_arities")
         object.__setattr__(self, "_replay", None)
+        object.__setattr__(self, "_replay_key", None)
+        object.__setattr__(self, "_decode_cache_ids", None)
+        object.__setattr__(self, "_decode_cache_refs", ())
+        object.__setattr__(self, "_decode_cache_sig", None)
         object.__setattr__(self, "_template", None)
         for cached in object.__getattribute__(self, "_replays").values():
+            arities.pop(id(cached), None)
             cached.invalidate()
         object.__getattribute__(self, "_replays").clear()
-        object.__getattribute__(self, "_templates").clear()
         if replay is not None:
+            arities.pop(id(replay), None)
             replay.invalidate()
+
+    def _drop_all(self):
+        self._drop()
+        arities = object.__getattribute__(self, "_captured_arities")
+        prefill_steps = object.__getattribute__(self, "_prefill_steps")
+        for cached in prefill_steps.values():
+            arities.pop(id(cached), None)
+            cached.invalidate()
+        prefill_steps.clear()
+        object.__getattribute__(self, "_prefill_cache_owners").clear()
+        arities.clear()
+
+    def _bind_decode_caches(self, caches):
+        cache_ids = tuple(id(c) for c in caches)
+        cache_sig = _decode_cache_signature(caches) if caches else ()
+        self_ref = weakref.ref(self)
+
+        def _on_cache_dead(_dead, expected_ids=cache_ids):
+            rm = self_ref()
+            if rm is not None and object.__getattribute__(rm, "_decode_cache_ids") == expected_ids:
+                rm._drop()
+
+        refs = []
+        for cache in caches:
+            try:
+                refs.append((True, weakref.ref(cache, _on_cache_dead)))
+            except TypeError:
+                refs.append((False, cache))
+        object.__setattr__(self, "_decode_cache_ids", cache_ids)
+        object.__setattr__(self, "_decode_cache_refs", tuple(refs))
+        object.__setattr__(self, "_decode_cache_sig", cache_sig)
 
     def __call__(self, *args, **kwargs):
         prefill = self._prefill_call(args, kwargs)
         if prefill is not None:
             return prefill
-        if (not args and os.environ.get("JITTOR_VLLM_DECODE_REPLAY") == "1"
+        if (not args and object.__getattribute__(self, "_decode_scope")
+                and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
+                and os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") != "0"
                 and kwargs.get("input_ids") is not None
-                and kwargs.get("inputs_embeds") is None):
+                and kwargs.get("positions") is not None
+                and kwargs.get("inputs_embeds") is None
+                and kwargs.get("intermediate_tensors") is None
+                and not any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors"}
+                            and value is not None for name, value in kwargs.items())):
             metadata = _decode_metadata_now()
             if metadata is not None:
+                ids = kwargs["input_ids"]
+                positions = kwargs["positions"]
+                shape = int(ids.numel())
                 values = _metadata_tensors(metadata)
-                if len(values) == 4:
+                if len(values) == 4 and _decode_metadata_matches_shape(metadata, shape):
                     calls = object.__getattribute__(self, "_calls") + 1
                     object.__setattr__(self, "_calls", calls)
                     skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "6"))
-                    ids = kwargs.get("input_ids")
                     dummy = False
                     if not object.__getattribute__(self, "_real"):
-                        if ids is not None and int(ids.numel()) > 0:
+                        if shape > 0:
                             ids_np = ids.numpy().reshape(-1)
                             dummy = bool((ids_np <= 1).all())
                             if not dummy:
@@ -2391,7 +2928,21 @@ class _ReplayModel:
                     if calls < skip or dummy:
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
-                    dirty = [entry for entry in _MIRRORS.values() if entry[2]]
+                    if object.__getattribute__(self, "_seen_external_epoch") != _EXTERNAL_KV_EPOCH:
+                        self._drop()
+                        object.__setattr__(self, "_seen_external_epoch", _EXTERNAL_KV_EPOCH)
+                    dirty = []
+                    for mk, entry in list(_MIRRORS.items()):
+                        raw = _mirror_raw(entry)
+                        if raw is None:
+                            if _MIRRORS.get(mk) is entry:
+                                _MIRRORS.pop(mk, None)
+                                last = _LAST_MIRROR[0]
+                                if last is not None and last[1] is entry:
+                                    _LAST_MIRROR[0] = None
+                            continue
+                        if entry[2]:
+                            dirty.append((entry, raw))
                     if dirty:
                         # Dropped by default. A kept capture reads the mirror
                         # buffer it recorded at capture time; a later prompt's
@@ -2406,14 +2957,29 @@ class _ReplayModel:
                                 and os.environ.get(
                                     "JITTOR_VLLM_MIRROR_INPLACE", "1") != "0"):
                             self._drop()
-                        for entry in dirty:
-                            entry[1]._copy_into(entry[0])
+                        for entry, raw in dirty:
+                            entry[1]._copy_into(raw)
                             entry[2] = False
-                        jt.sync([entry[1] for entry in dirty])
-                        object.__setattr__(self, "_template", metadata)
+                        jt.sync([entry[1] for entry, _ in dirty])
+                    caches = _decode_layer_caches(metadata)
+                    cache_ids = tuple(id(c) for c in caches)
+                    prev_ids = object.__getattribute__(self, "_decode_cache_ids")
+                    prev_refs = object.__getattribute__(self, "_decode_cache_refs")
+                    if prev_ids is not None:
+                        cache_changed = (
+                            cache_ids != prev_ids
+                            or len(prev_refs) != len(caches)
+                            or any((ref() if is_w else ref) is not c
+                                   for (is_w, ref), c in zip(prev_refs, caches))
+                        )
+                        if not cache_changed and caches:
+                            if _decode_cache_signature(caches) != object.__getattribute__(
+                                    self, "_decode_cache_sig"):
+                                cache_changed = True
+                        if cache_changed:
+                            self._drop()
                     multi = os.environ.get(
-                        "JITTOR_VLLM_REPLAY_MULTI") == "1"
-                    shape = int(ids.numel())
+                        "JITTOR_VLLM_REPLAY_MULTI", "1") != "0"
                     initial = object.__getattribute__(self, "_initial_shape")
                     if initial is None:
                         object.__setattr__(self, "_initial_shape", shape)
@@ -2421,38 +2987,49 @@ class _ReplayModel:
                     if (shape < initial
                             and os.environ.get(
                                 "JITTOR_VLLM_REPLAY_SMALLER_SHAPES",
-                                "0") != "1"):
-                        # A replay is recorded at one batch size, and one taken
-                        # after the batch has already shrunk does not reproduce
-                        # the eager step: with batch 8 -> 1 the remaining
-                        # request's decode diverged from eager from that step
-                        # on.  Smaller batches keep the eager path, which is
-                        # text-identical to torch; the full batch still
-                        # replays.
+                                "1") == "0"):
+                        # Explicit opt-out: keep shrunk decode batches on eager.
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
-                    if multi:
-                        # One capture per batch size: the decode batch shrinks
-                        # as requests finish, and a replay cannot change
-                        # shape.  A fresh shape costs one eager step and is
-                        # then reused for as long as the engine lives.
-                        replays = object.__getattribute__(self, "_replays")
-                        templates = object.__getattribute__(
-                            self, "_templates")
-                        replay = replays.get(shape)
-                        if replay is None:
-                            templates[shape] = metadata
-                            replay = self._capture(metadata)
-                            replays[shape] = replay
-                        object.__setattr__(self, "_template",
-                                           templates[shape])
-                    else:
-                        replay = object.__getattribute__(self, "_replay")
-                        if replay is None:
-                            replay = self._capture(metadata)
-                            object.__setattr__(self, "_replay", replay)
-                    result = replay(kwargs["input_ids"],
-                                    kwargs.get("positions"), *values)
+                    key = (
+                        tuple(int(d) for d in ids.shape),
+                        tuple(int(d) for d in positions.shape),
+                        tuple(tuple(int(d) for d in v.shape) for v in values),
+                    )
+                    if object.__getattribute__(self, "_decode_cache_ids") is None:
+                        self._bind_decode_caches(caches)
+                    prev_template = object.__getattribute__(self, "_template")
+                    object.__setattr__(self, "_template", metadata)
+                    try:
+                        if multi:
+                            # One capture per unpadded decode input shape tuple:
+                            # the decode batch shrinks as requests finish, and a
+                            # replay cannot change shape. A fresh shape costs one
+                            # eager step and is then reused until cache binding
+                            # or shutdown invalidates it.
+                            replays = object.__getattribute__(self, "_replays")
+                            replay = replays.get(key)
+                            if replay is None:
+                                if len(replays) >= 64:
+                                    oldest = next(iter(replays))
+                                    evicted = replays.pop(oldest)
+                                    object.__getattribute__(
+                                        self, "_captured_arities").pop(id(evicted), None)
+                                    evicted.invalidate()
+                                replay = self._capture(metadata)
+                                replays[key] = replay
+                        else:
+                            replay = object.__getattribute__(self, "_replay")
+                            if replay is None:
+                                replay = self._capture(metadata)
+                                object.__setattr__(self, "_replay", replay)
+                                object.__setattr__(self, "_replay_key", key)
+                            elif key != object.__getattribute__(self, "_replay_key"):
+                                return object.__getattribute__(self, "_model")(
+                                    *args, **kwargs)
+                        result = self._invoke_step(replay, ids, positions, *values)
+                    finally:
+                        object.__setattr__(self, "_template", prev_template)
                     if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"
                             and calls % 8 == 0):
                         print("REPLAY_STATS", calls, replay.stats,
@@ -2461,8 +3038,8 @@ class _ReplayModel:
         return object.__getattribute__(self, "_model")(*args, **kwargs)
 
     def _prefill_call(self, args, kwargs):
-        if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") != "1"
-                or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION") != "1"
+        if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") == "0"
+                or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "1") == "0"
                 or not object.__getattribute__(self, "_prefill_scope")
                 or not object.__getattribute__(self, "_prefill_new_requests")
                 or kwargs.get("input_ids") is None or kwargs.get("positions") is None
@@ -2487,10 +3064,22 @@ class _ReplayModel:
             if use_cudnn_prefill else _MAX_NATIVE_PREFILL_QUERY
         )
         caches = []
+        if tokens <= 0:
+            return None
         for name, meta in metadata.items():
+            actual = getattr(meta, "num_actual_tokens", None)
+            seq_lens = getattr(meta, "seq_lens", None)
+            slot_mapping = getattr(meta, "slot_mapping", None)
+            block_table = getattr(meta, "block_table", None)
+            qsl = getattr(meta, "query_start_loc", None)
             if (not 1 < int(getattr(meta, "max_query_len", 0)) <= max_replay_q
                     or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
-                    or int(getattr(meta, "num_actual_tokens", tokens)) != tokens):
+                    or actual is None or int(actual) != tokens
+                    or seq_lens is None or int(seq_lens.numel()) <= 0
+                    or slot_mapping is None or int(slot_mapping.numel()) != tokens
+                    or block_table is None or getattr(block_table, "ndim", 0) != 2
+                    or int(block_table.shape[0]) != int(seq_lens.numel())
+                    or qsl is None or int(qsl.numel()) != int(seq_lens.numel()) + 1):
                 return None
             layer = context.no_compile_layers.get(name)
             impl = getattr(layer, "impl", None)
@@ -2505,43 +3094,45 @@ class _ReplayModel:
         values = _metadata_tensors(metadata)
         if len(values) != 4:
             return None
-        key = (tokens, int(values[0].numel()),
-               tuple((int(meta.max_query_len), int(meta.max_seq_len))
-                     for meta in metadata.values()),
-               tuple(id(cache) for cache in caches))
+        key = (
+            tuple(int(d) for d in ids.shape),
+            tuple(int(d) for d in positions.shape),
+            tuple(tuple(int(d) for d in v.shape) for v in values),
+            tuple((int(meta.max_query_len), int(meta.max_seq_len))
+                  for meta in metadata.values()),
+            tuple((id(cache), _tensor_data_ptr(cache)) for cache in caches),
+        )
         steps = object.__getattribute__(self, "_prefill_steps")
-        templates = object.__getattribute__(self, "_prefill_templates")
         owners = object.__getattribute__(self, "_prefill_cache_owners")
         if key not in steps:
             if len(steps) >= 8:
                 oldest = next(iter(steps))
-                steps.pop(oldest).invalidate()
-                templates.pop(oldest)
+                evicted = steps.pop(oldest)
+                object.__getattribute__(self, "_captured_arities").pop(id(evicted), None)
+                evicted.invalidate()
                 owners.pop(oldest)
-            templates[key] = metadata
             steps[key] = jt.capture_step(
                 self._step,
                 record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
             owners[key] = tuple(caches)
         previous = object.__getattribute__(self, "_template")
-        object.__setattr__(self, "_template", templates[key])
+        object.__setattr__(self, "_template", metadata)
         global _PURE_NEW_PREFILL_STEP
         prev_pure = _PURE_NEW_PREFILL_STEP
         _PURE_NEW_PREFILL_STEP = True
-        for cache in caches:
-            _flush_mirror_to_raw(cache)
         try:
-            result = steps[key](ids, positions, *values)
+            for cache in caches:
+                _flush_mirror_to_raw(cache)
+                _kv_cache_physical(cache, allow_mirrored=True)
+            result = self._invoke_step(steps[key], ids, positions, *values)
         finally:
             _PURE_NEW_PREFILL_STEP = prev_pure
             object.__setattr__(self, "_template", previous)
-        if isinstance(result, tuple):
-            result = result[0]
         # Python KV-update hooks do not run on a replay. Refresh the mirrors
         # owned by these layers before decode consumes the new prompt.
         for cache in caches:
-            entry = _MIRRORS.get(id(cache))
-            if entry is not None and entry[0] is cache:
+            entry = _mirror_lookup(cache)
+            if entry is not None:
                 entry[2] = True
         return result
 
@@ -2570,28 +3161,50 @@ class _ReplayModel:
         elif isinstance(original_slots, list):
             context.slot_mapping = [{k: slot_mapping for k in g}
                                     for g in original_slots]
-        global _CAPTURED_SIDE_EFFECTS
+        global _CAPTURED_SIDE_EFFECTS, _CAPTURED_SCATTER_TOKENS
         prev_effects = _CAPTURED_SIDE_EFFECTS
+        prev_tokens = _CAPTURED_SCATTER_TOKENS
         effects = []
+        scatter_tokens = {}
         _CAPTURED_SIDE_EFFECTS = effects
+        _CAPTURED_SCATTER_TOKENS = scatter_tokens
         with jt.flag_scope(auto_graph_replay=0):
             try:
                 out = object.__getattribute__(self, "_model")(
                     input_ids=input_ids, positions=positions,
                     intermediate_tensors=None)
-                return (out, *effects) if effects else out
+                if effects:
+                    if isinstance(out, tuple):
+                        arity = len(out)
+                        packed = (*out, *effects)
+                    else:
+                        arity = -1
+                        packed = (out, *effects)
+                else:
+                    arity = None
+                    packed = out
+                object.__setattr__(self, "_step_ran", True)
+                object.__setattr__(self, "_step_arity", arity)
+                flags = getattr(jt, "flags", None)
+                if flags is not None and getattr(flags, "keep_graph", 0) == 2:
+                    step_id = object.__getattribute__(self, "_active_step_id")
+                    if step_id is not None:
+                        object.__getattribute__(self, "_captured_arities")[step_id] = arity
+                return packed
             finally:
                 _CAPTURED_SIDE_EFFECTS = prev_effects
+                _CAPTURED_SCATTER_TOKENS = prev_tokens
                 context.attn_metadata = original_meta
                 if original_slots is not None:
                     context.slot_mapping = original_slots
 
 
 def _install_decode_replay():
-    if os.environ.get("JITTOR_VLLM_DECODE_REPLAY") != "1":
+    if os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") == "0":
         return False
     import importlib
     from jittor.compat.transaction import set_attr as _set
+    from .buffers import _native_cuda_active
     try:
         module = importlib.import_module("vllm.v1.worker.gpu.model_runner")
     except Exception:
@@ -2603,24 +3216,35 @@ def _install_decode_replay():
 
     def execute_model(self, *a, **k):
         model = getattr(self, "model", None)
-        if model is not None and not isinstance(model, _ReplayModel):
+        if (model is not None and not isinstance(model, _ReplayModel)
+                and _native_cuda_active(jt)
+                and getattr(model, "_jittor_qwen35_mode", None) not in ("eager", "graph")):
+            config = getattr(self, "vllm_config", None)
+            decode_scope = False
             prefill_scope = False
-            if os.environ.get("JITTOR_VLLM_PREFILL_REPLAY") == "1":
-                config = self.vllm_config
+            if config is not None:
                 parallel = config.parallel_config
-                prefill_scope = (
-                    not config.cache_config.enable_prefix_caching
-                    and not config.scheduler_config.enable_chunked_prefill
-                    and parallel.tensor_parallel_size == 1
+                base_scope = (
+                    parallel.tensor_parallel_size == 1
                     and parallel.pipeline_parallel_size == 1
                     and parallel.data_parallel_size == 1
                     and not getattr(parallel, "enable_dbo", False)
-                    and config.speculative_config is None and config.lora_config is None
+                    and config.speculative_config is None
+                    and config.lora_config is None
                     and not config.model_config.is_encoder_decoder
-                    and config.model_config.quantization is None
-                    and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
                 )
-            object.__setattr__(self, "model", _ReplayModel(model, prefill_scope=prefill_scope))
+                decode_scope = base_scope
+                if base_scope and os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") != "0":
+                    prefill_scope = (
+                        not config.cache_config.enable_prefix_caching
+                        and not config.scheduler_config.enable_chunked_prefill
+                        and config.model_config.quantization is None
+                        and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
+                    )
+            if decode_scope or prefill_scope:
+                object.__setattr__(
+                    self, "model",
+                    _ReplayModel(model, prefill_scope=prefill_scope, decode_scope=decode_scope))
         wrapped = getattr(self, "model", None)
         if isinstance(wrapped, _ReplayModel):
             scheduled = a[0] if a else k.get("scheduler_output")
@@ -2628,11 +3252,17 @@ def _install_decode_replay():
             pure_new = bool(new) and {request.req_id for request in new} == set(
                 scheduled.num_scheduled_tokens)
             object.__setattr__(wrapped, "_prefill_new_requests", pure_new)
+        flag_scope = getattr(jt, "flag_scope", None)
+        if flag_scope is not None:
+            with flag_scope(auto_graph_replay=0):
+                return original_execute(self, *a, **k)
         return original_execute(self, *a, **k)
 
+    _patch_model_runner_kv_helpers(module)
     _set(runner, "execute_model", execute_model)
     _set(runner, "_jittor_explicit_replay", True)
-    print("EXPLICIT_REPLAY_INSTALLED", flush=True)
+    if os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1":
+        print("EXPLICIT_REPLAY_INSTALLED", flush=True)
     return True
 
 

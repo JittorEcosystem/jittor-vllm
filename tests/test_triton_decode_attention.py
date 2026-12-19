@@ -441,7 +441,8 @@ class TestAttentionTailReduction(unittest.TestCase):
             captured["src"] = cuda_src
 
         fake = _types.ModuleType("jittor")
-        fake.flags = _types.SimpleNamespace(use_cuda=1)
+        fake.flags = _types.SimpleNamespace(use_cuda=1, use_acl=0)
+        fake.compiler = _types.SimpleNamespace(has_cuda=1, has_acl=0)
         fake.Var = Var
         fake.float32 = "float32"
         fake.float16 = "float16"
@@ -523,16 +524,105 @@ class TestBf16Kernels(unittest.TestCase):
 
 
 class TestDecodeReplay(unittest.TestCase):
-    """The opt-in device-graph replay of one decode step."""
+    """Default-on device-graph replay of one decode step with opt-out."""
 
-    def test_install_is_off_by_default(self):
-        os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
-        self.assertFalse(_install_decode_replay())
-        os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
-        try:
-            self.assertFalse(_install_decode_replay())
-        finally:
-            del os.environ["JITTOR_VLLM_DECODE_REPLAY"]
+    def test_install_is_on_by_default_and_can_opt_out(self):
+        import uuid
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from jittor.compat import transaction as tx
+
+        class Runner:
+            def execute_model(self, *args, **kwargs):
+                return "ok"
+
+        module = SimpleNamespace(GPUModelRunner=Runner)
+        with patch.dict(os.environ, {}, clear=False):
+            os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
+            with tx.runtime_hook("decode-replay-default-" + uuid.uuid4().hex) as hook:
+                with patch("importlib.import_module", return_value=module):
+                    self.assertTrue(_install_decode_replay())
+            hook.rollback()
+            os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
+            with patch("importlib.import_module", return_value=module):
+                self.assertFalse(_install_decode_replay())
+
+    def test_runner_no_auto_replay_scopes_flag_and_restores_on_error(self):
+        import uuid
+        from types import SimpleNamespace
+        from unittest.mock import patch
+        from jittor.compat import transaction as tx
+        from jittor_vllm.buffers import patch_v2_model_runner_no_auto_replay
+
+        for raises in (False, True):
+            with self.subTest(raises=raises):
+                seen = []
+
+                class Runner:
+                    def execute_model(self):
+                        seen.append(int(jt.flags.auto_graph_replay))
+                        if raises:
+                            raise RuntimeError("boom")
+                        return "ran"
+
+                module = SimpleNamespace(GPUModelRunner=Runner)
+                with tx.runtime_hook("no-auto-replay-" + uuid.uuid4().hex) as hook:
+                    self.assertTrue(patch_v2_model_runner_no_auto_replay(module))
+                    self.assertFalse(patch_v2_model_runner_no_auto_replay(module))
+                    with jt.flag_scope(auto_graph_replay=1):
+                        if raises:
+                            with self.assertRaisesRegex(RuntimeError, "boom"):
+                                Runner().execute_model()
+                        else:
+                            self.assertEqual(Runner().execute_model(), "ran")
+                        self.assertEqual(jt.flags.auto_graph_replay, 1)
+                hook.rollback()
+                self.assertEqual(seen, [0])
+
+    def test_attention_patch_delegates_on_cpu_acl_and_incomplete_stub(self):
+        import types as _types
+        import uuid
+        from unittest.mock import patch
+        from jittor.compat import transaction as tx
+        import jittor_vllm.triton_attn as ta
+
+        for label, fake_jt in (
+            ("cpu", _types.SimpleNamespace(
+                flags=_types.SimpleNamespace(use_cuda=0, use_acl=0, auto_graph_replay=0),
+                compiler=_types.SimpleNamespace(has_cuda=0, has_acl=0))),
+            ("acl", _types.SimpleNamespace(
+                flags=_types.SimpleNamespace(use_cuda=1, use_acl=1, auto_graph_replay=0),
+                compiler=_types.SimpleNamespace(has_cuda=0, has_acl=1))),
+            ("incomplete_stub", _types.SimpleNamespace()),
+        ):
+            with self.subTest(backend=label):
+                calls = []
+
+                class TritonAttentionImpl:
+                    attn_type = "decoder"
+
+                    def forward(self, *args, **kwargs):
+                        calls.append("forward")
+                        return "upstream_fwd"
+
+                    def do_kv_cache_update(self, *args, **kwargs):
+                        calls.append("update")
+                        return "upstream_upd"
+
+                mod = _types.SimpleNamespace(TritonAttentionImpl=TritonAttentionImpl)
+                with tx.runtime_hook("attn-guard-" + uuid.uuid4().hex) as hook:
+                    with patch.object(ta, "jt", fake_jt),                             patch.object(ta, "_install_decode_replay", return_value=False):
+                        self.assertTrue(ta.patch_triton_attention_impl(mod))
+                        impl = TritonAttentionImpl()
+                        meta = _types.SimpleNamespace(causal=True)
+                        self.assertEqual(
+                            impl.do_kv_cache_update(None, None, None, None, None),
+                            "upstream_upd")
+                        self.assertEqual(
+                            impl.forward(None, None, None, None, None, meta, None),
+                            "upstream_fwd")
+                hook.rollback()
+                self.assertEqual(calls, ["update", "forward"])
 
     def test_metadata_helper_needs_a_forward_context(self):
         # No vLLM engine in this process: the helper must answer None rather
