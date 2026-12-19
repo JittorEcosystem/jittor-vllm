@@ -332,6 +332,27 @@ def _tensor_stride(t):
     return None
 
 
+def _tensor_data_ptr(t):
+    flags = getattr(jt, "flags", None)
+    if flags is not None and getattr(flags, "keep_graph", 0) == 2:
+        return None
+    fn = getattr(t, "data_ptr", None)
+    if callable(fn):
+        try:
+            return int(fn())
+        except Exception:
+            return None
+    if isinstance(t, jt.Var):
+        tensor_cls = _compat_tensor_cls()
+        cls_fn = getattr(tensor_cls, "data_ptr", None) if tensor_cls is not None else None
+        if callable(cls_fn):
+            try:
+                return int(cls_fn(t))
+            except Exception:
+                return None
+    return None
+
+
 def _direct_kv_enabled():
     return os.environ.get("JITTOR_VLLM_DIRECT_KV_CACHE", "1") != "0"
 
@@ -419,7 +440,15 @@ def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
     key = id(kv_cache)
     entry = _PHYS_CACHES.get(key)
     if entry is not None and entry[0]() is kv_cache:
-        return entry[1], True
+        if keep_graph == 2:
+            return entry[1], True
+        cached_ptr = entry[2] if len(entry) >= 3 else None
+        live_ptr = _tensor_data_ptr(kv_cache)
+        phys_ptr = _tensor_data_ptr(entry[1])
+        if (cached_ptr is None or live_ptr is None
+                or (live_ptr == cached_ptr and phys_ptr == cached_ptr)):
+            return entry[1], True
+        _PHYS_CACHES.pop(key, None)
     if keep_graph == 2:
         return None
     b, kh, s, w = (int(x) for x in kv_cache.shape)
@@ -430,14 +459,15 @@ def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
         if _tensor_is_contiguous(phys) and phys.data_ptr() == kv_cache.data_ptr():
             if not phys.is_finished:
                 phys.sync()
-            if phys.data_ptr() != kv_cache.data_ptr():
+            live_ptr = int(kv_cache.data_ptr())
+            if int(phys.data_ptr()) != live_ptr:
                 return None
             try:
                 def _evict(ref, k=key):
                     cur = _PHYS_CACHES.get(k)
                     if cur is not None and cur[0] is ref:
                         _PHYS_CACHES.pop(k, None)
-                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys)
+                _PHYS_CACHES[key] = (weakref.ref(kv_cache, _evict), phys, live_ptr)
             except TypeError:
                 pass
             return phys, True
@@ -1900,10 +1930,20 @@ def _mirror_raw(entry):
 
 
 def _mirror_lookup(kv_cache):
-    entry = _MIRRORS.get(id(kv_cache))
-    if entry is not None and _mirror_raw(entry) is kv_cache:
-        return entry
-    return None
+    key = id(kv_cache)
+    entry = _MIRRORS.get(key)
+    if entry is None or _mirror_raw(entry) is not kv_cache:
+        return None
+    if len(entry) >= 5 and entry[4] is not None:
+        live_ptr = _tensor_data_ptr(kv_cache)
+        if live_ptr is not None and live_ptr != entry[4]:
+            if _MIRRORS.get(key) is entry:
+                _MIRRORS.pop(key, None)
+                last = _LAST_MIRROR[0]
+                if last is not None and last[1] is entry:
+                    _LAST_MIRROR[0] = None
+            return None
+    return entry
 
 
 def _is_decode_step():
@@ -1963,7 +2003,8 @@ def _mirror_entry(kv_cache):
             raw_holder = weakref.ref(kv_cache, _evict)
         except TypeError:
             raw_holder = kv_cache
-        entry = [raw_holder, mirror, False, False]
+        raw_ptr = _tensor_data_ptr(kv_cache)
+        entry = [raw_holder, mirror, False, False, raw_ptr]
         _MIRRORS[key] = entry
         if len(_MIRRORS) > 256:
             old_k = next(iter(_MIRRORS))
@@ -2094,24 +2135,37 @@ def release_runtime_caches(model=None, kv_caches=None, *,
     target_ids = set()
     _collect_cache_ids(kv_caches, target_ids)
 
+    removed_mirror_ids = set()
     for key, entry in list(_MIRRORS.items()):
         raw = _mirror_raw(entry)
         if clear_all_mirrors or raw is None or key in target_ids:
             if _MIRRORS.get(key) is entry:
+                if entry[1] is not None:
+                    removed_mirror_ids.add(id(entry[1]))
                 _MIRRORS.pop(key, None)
                 last = _LAST_MIRROR[0]
                 if last is not None and last[1] is entry:
                     _LAST_MIRROR[0] = None
 
+    removed_phys_ids = set()
     for key, pair in list(_PHYS_CACHES.items()):
         ref = pair[0]
         if clear_all_mirrors or ref() is None or key in target_ids:
             if _PHYS_CACHES.get(key) is pair:
+                if pair[1] is not None:
+                    removed_phys_ids.add(id(pair[1]))
                 _PHYS_CACHES.pop(key, None)
 
     pending = _PENDING[0]
     if pending is not None:
-        if clear_all_mirrors or id(pending[0]) in target_ids:
+        released_ids = target_ids | removed_mirror_ids | removed_phys_ids
+        pending_matches = (
+            clear_all_mirrors
+            or id(pending[0]) in released_ids
+            or (len(pending) >= 5 and id(pending[4]) in released_ids)
+            or (len(pending) == 2 and id(pending[1]) in released_ids)
+        )
+        if pending_matches:
             _PENDING[0] = None
 
     if clear_all_mirrors:
@@ -2727,6 +2781,7 @@ def _decode_cache_signature(caches):
             str(cache.dtype),
             _tensor_stride(cache),
             _tensor_storage_offset(cache),
+            _tensor_data_ptr(cache),
             mirror_id,
         ))
     return tuple(sig)
@@ -3045,7 +3100,7 @@ class _ReplayModel:
             tuple(tuple(int(d) for d in v.shape) for v in values),
             tuple((int(meta.max_query_len), int(meta.max_seq_len))
                   for meta in metadata.values()),
-            tuple(id(cache) for cache in caches),
+            tuple((id(cache), _tensor_data_ptr(cache)) for cache in caches),
         )
         steps = object.__getattribute__(self, "_prefill_steps")
         owners = object.__getattribute__(self, "_prefill_cache_owners")

@@ -102,7 +102,8 @@ class GraphTeardownTests(unittest.TestCase):
         entry = [cache, mirror, False, False]
         ta._MIRRORS[id(cache)] = entry
         ta._LAST_MIRROR[0] = (mirror, entry)
-        ta._PENDING[0] = [cache, None, None, None]
+        # Mirror deferred updates store the mirror in _PENDING[0][0], not the raw cache.
+        ta._PENDING[0] = [mirror, object(), object(), object(), mirror]
 
         replay_model = ta._ReplayModel(object(), prefill_scope=True)
         dec_cap = FakeCapture('decode')
