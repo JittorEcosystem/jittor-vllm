@@ -129,7 +129,7 @@ def patch_minimax_h3_modulation(module):
         return x
 
     try:
-        from jittor.kernels import acl_adaln_ops
+        from .acl_serving_kernels import acl_adaln_ops
         (
             _indexed_gate_acl,
             _rms_norm_indexed_scale_shift_acl,
@@ -278,7 +278,7 @@ def patch_fused_qk_norm_rope(module):
         cos_4d, sin_4d = _get_cos_sin(rope_table, rdim, q.dtype)
         if rdim < head_dim:
             try:
-                from jittor.kernels import acl_fused_qk_norm_rope as run_fused_qk_norm_rope
+                from .acl_serving_kernels import acl_fused_qk_norm_rope as run_fused_qk_norm_rope
                 fused_qk = run_fused_qk_norm_rope(
                     q, k, qw, kw, cos_4d, sin_4d, eps=float(eps), rotary_dim=rdim
                 )

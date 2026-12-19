@@ -75,7 +75,7 @@ def run(args):
             os.environ["JITTOR_VLLM_DECODE_REPLAY"] = "0"
             os.environ["JITTOR_VLLM_PREFILL_REPLAY"] = "0"
         else:
-            assert os.environ.get("JITTOR_VLLM_DECODE_REPLAY") == "1", "Enable Jittor decode capture"
+            assert os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0", "Enable Jittor decode capture"
     else:
         assert "jittor" not in sys.modules
         assert str(torch._C.__file__).endswith(".so")
