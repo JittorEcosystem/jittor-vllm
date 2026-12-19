@@ -1826,7 +1826,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM integration: [`35d33f7`](https://github.com/JittorEcosystem/jittor-vllm/commit/35d33f75245c286d5e7ae35ce524fa8df1375f7f)
+- vLLM integration: [`12a9619`](https://github.com/JittorEcosystem/jittor-vllm/commit/12a96193d2e4a341221231df6a86a8f0e2fd8596)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -21809,6 +21809,48 @@ Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 comput
 
 Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 Nonfinite: {"first_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-generate-acl-off-native-fp32-12a96193d"></a>
+
+### PyTorch — generate acl off native fp32 12a96193d
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native reference
+
+
+<a id="execution-generate-acl-off-jittor-fp32-12a96193d"></a>
+
+### Jittor — generate acl off jittor fp32 12a96193d
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · Ascend ACL 适配合入后 CUDA 回归 / post-ACL CUDA regression
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 2.0503997802734375e-05 | 2.513938323190952e-06 | 9.298324584960938e-06 | 3.2656427784768195e-06 | 5.05960503711043e-05 |
+| all_steps (float32) | 2.7179718017578125e-05 | 2.7143401176194853e-06 | 9.775161743164062e-06 | 3.49090292079823e-06 | 5.8283414634825976e-05 |
+
+Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+Nonfinite: {"all_steps": {"jittor": 0, "native": 0}}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
