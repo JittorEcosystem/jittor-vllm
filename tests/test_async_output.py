@@ -125,6 +125,16 @@ class AsyncOutputTests(unittest.TestCase):
                 self.assertIsNotNone(out._pending)
             hook.rollback()
 
+            # Explicit =0 also overrides active Qwen3.5 without tripping UVA_COPY_SYNC=0.
+            os.environ['JITTOR_VLLM_UVA_COPY_SYNC'] = '0'
+            with patch('jittor_vllm.qwen35.active', return_value=True):
+                with tx.runtime_hook('async-out-q35-optout-' + uuid.uuid4().hex) as hook:
+                    self.assertTrue(async_output.patch(module))
+                    out = self._make(module, sampler_output)
+                    self.assertEqual(len(pending), 1)
+                    self.assertIsNotNone(out._pending)
+                hook.rollback()
+
     def test_async_fetch_keeps_extended_output_fields_on_existing_path(self):
         for field in ('logprobs_tensors', 'num_nans', 'sampling_mask_tensors'):
             module, events, sampler_output = self._module()

@@ -70,9 +70,9 @@ def _queue_simple_output(self, model_runner_output, sampler_output,
     """Publish early enough to overlap with the next model step."""
     from .qwen35 import active
     raw_flag = os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH')
-    qwen35_active = active()
-    if raw_flag == '0' and not qwen35_active:
+    if raw_flag == '0':
         return False
+    qwen35_active = active()
     if (check_ep_fault or routed_experts is not None
             or sampler_output.logprobs_tensors is not None
             or sampler_output.num_nans is not None

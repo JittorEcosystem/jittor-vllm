@@ -36,6 +36,21 @@ _SYNC_KV = os.environ.get("JITTOR_VLLM_KV_SYNC", "1") != "0"
 _MASKED = -1.0e30
 
 
+def _native_cuda_ready():
+    """Return True only on native CUDA (never CPU, ACL, or incomplete stubs)."""
+    from .buffers import _native_cuda_active
+    return _native_cuda_active(jt)
+
+
+def _auto_graph_replay_active():
+    flags = getattr(jt, "flags", None)
+    return bool(flags is not None and getattr(flags, "auto_graph_replay", 0))
+
+
+def _cuda_attn_runtime_active():
+    return _native_cuda_ready() and not _auto_graph_replay_active()
+
+
 _COPY_SCATTER_SRC = """
 __global__ static void copy_scatter(@ARGS_DEF) {
     @PRECALC
@@ -75,7 +90,7 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
     """
     if os.environ.get("JITTOR_VLLM_COPY_SCATTER", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(kv_cache.dtype):
         return None
@@ -138,7 +153,7 @@ _SCATTER_KV_SCALAR_BSHD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_SRC.replace(
     "scatter_kv_scalar_bshd", "scatter_kv_scalar_bshd_view"
 ).replace(
     "@PRECALC",
-    "@PRECALC\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
+    "@PRECALC\n    __PREV_DEP__\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
 ).replace(
     "@out0(blk, off, kh, d) = (out0_type)",
     "(*const_cast<in3_type*>(&@in3(blk, off, kh, d))) = (in3_type)",
@@ -161,7 +176,7 @@ _SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
 
 def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     """Negative-slot-safe CUDA scatter supporting FP32/FP16/BF16 & BHSD/BSHD."""
-    if (not jt.flags.use_cuda or not _is_float_dtype(kv_cache.dtype)
+    if (not _native_cuda_ready() or not _is_float_dtype(kv_cache.dtype)
             or not isinstance(kv_cache, jt.Var) or kv_cache.ndim != 4):
         return False
     block_size = int(kv_cache.shape[2])
@@ -185,13 +200,23 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     if is_view:
         if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
             return False
+        prev_dep = None
+        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
+            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
+            if prev_entry is not None and prev_entry[0] is phys_cache:
+                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_SCALAR_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_SCALAR_BHSD_VIEW_SRC)
-        source = template.replace("__S__", str(block_size))
+        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
+        source = (template
+                  .replace("__PREV_DEP__", prev_guard)
+                  .replace("__S__", str(block_size)))
         if jt.flags.keep_graph != 2:
             jt.sync_all(False)
-        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
-                        cuda_src=source)
+        inputs = [key, value, slot_mapping, phys_cache]
+        if prev_dep is not None:
+            inputs.append(prev_dep)
+        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
         if jt.flags.keep_graph == 2:
             _CAPTURED_SIDE_EFFECTS.append(token)
             if _CAPTURED_SCATTER_TOKENS is not None:
@@ -473,7 +498,7 @@ _SCATTER_KV_VEC_BSHD_VIEW_SRC = _SCATTER_KV_VEC_BSHD_SRC.replace(
     "scatter_kv_vec_bshd", "scatter_kv_vec_bshd_view"
 ).replace(
     "@PRECALC",
-    "@PRECALC\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
+    "@PRECALC\n    __PREV_DEP__\n    if (blockIdx.x == 0 && threadIdx.x == 0) @out0(0) = 0;",
 ).replace(
     "uint4* dst = reinterpret_cast<uint4*>(&@out0(blk, off, kh, 0));",
     "uint4* dst = reinterpret_cast<uint4*>(const_cast<in3_type*>(&@in3(blk, off, kh, 0)));",
@@ -498,7 +523,7 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
     """Write ``(key, value)`` into a contiguous physical KV cache via one
     128-bit ``uint4`` CUDA kernel with zero host-device sync stall.
     """
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return False
     dtype_name = str(key.dtype).split(".")[-1]
     if dtype_name not in ("bfloat16", "float16"):
@@ -526,9 +551,16 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
     if is_view:
         if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
             return False
+        prev_dep = None
+        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
+            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
+            if prev_entry is not None and prev_entry[0] is phys_cache:
+                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_VEC_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_VEC_BHSD_VIEW_SRC)
+        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
         source = (template
+                  .replace("__PREV_DEP__", prev_guard)
                   .replace("__D__", str(head_dim))
                   .replace("__KH__", str(kv_heads))
                   .replace("__S__", str(block_size)))
@@ -536,8 +568,10 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
             # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
             # onto the stream before overwriting slots in place.
             jt.sync_all(False)
-        token = jt.code((1,), jt.int32, [key, value, slot_mapping, phys_cache],
-                        cuda_src=source)
+        inputs = [key, value, slot_mapping, phys_cache]
+        if prev_dep is not None:
+            inputs.append(prev_dep)
+        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
         if jt.flags.keep_graph == 2:
             _CAPTURED_SIDE_EFFECTS.append(token)
             if _CAPTURED_SCATTER_TOKENS is not None:
@@ -567,7 +601,7 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
         return None
     if os.environ.get("VLLM_BATCH_INVARIANT") == "1":
         return None
-    if not jt.flags.use_cuda or not jt.flags.no_grad:
+    if not _native_cuda_ready() or not jt.flags.no_grad:
         return None
     if key is None or value is None:
         return None
@@ -884,18 +918,13 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
     """
     if os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "1") == "0":
         return None
-    if not jt.flags.use_cuda or not _is_float_dtype(query.dtype):
+    if not _native_cuda_ready() or not _is_float_dtype(query.dtype):
         return None
     phys_info = _kv_cache_physical(kv_cache, allow_mirrored=True)
     if phys_info is not None:
         cache_var, is_bshd = phys_info
     else:
         cache_var, is_bshd = kv_cache, False
-    dep_token = None
-    if _CAPTURED_SCATTER_TOKENS is not None:
-        tok_entry = _CAPTURED_SCATTER_TOKENS.pop(id(cache_var), None)
-        if tok_entry is not None and tok_entry[0] is cache_var:
-            dep_token = tok_entry[1]
     tokens, heads, head_dim = (int(s) for s in query.shape)
     if is_bshd:
         _, block_size, kv_heads, width = (int(s) for s in cache_var.shape)
@@ -905,6 +934,11 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
         return None
     if tokens > 4096 or width < 2 * head_dim:
         return None
+    dep_token = None
+    if _CAPTURED_SCATTER_TOKENS is not None:
+        tok_entry = _CAPTURED_SCATTER_TOKENS.pop(id(cache_var), None)
+        if tok_entry is not None and tok_entry[0] is cache_var:
+            dep_token = tok_entry[1]
     template = _PREFILL_ATTN_SRC
     if head_dim == 128 and str(query.dtype) in ("bfloat16", "torch.bfloat16"):
         template = _PREFILL_BF16_TILED_SRC
@@ -1584,7 +1618,7 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     """
     if os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(query.dtype):
         return None
@@ -1707,7 +1741,7 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
                      slot_mapping, scale):
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN_COPY", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     if not _is_float_dtype(query.dtype):
         return None
@@ -1793,7 +1827,7 @@ def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
     """
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN", "1") == "0":
         return None
-    if not jt.flags.use_cuda:
+    if not _native_cuda_ready():
         return None
     requests, heads, head_dim = (int(size) for size in query.shape)
     kv_heads = int(kv_cache.shape[1])
@@ -1990,7 +2024,7 @@ def patch_triton_attention_impl(module):
                 output, output_scale=None, output_block_scale=None):
         raw_kv_cache = kv_cache
         eligible = (
-            not jt.flags.auto_graph_replay
+            _cuda_attn_runtime_active()
             and attn_metadata is not None
             and _plain_causal_decoder_eligible(
                 self, attn_metadata, output_scale, output_block_scale)
@@ -2194,7 +2228,7 @@ def patch_triton_attention_impl(module):
         layout, and neither is on the decode path this module replaces.
         """
         plain = (
-            not jt.flags.auto_graph_replay
+            _cuda_attn_runtime_active()
             and getattr(self, "attn_type", None) is not None
             and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
@@ -2373,7 +2407,7 @@ def _decode_metadata_now():
 class _ReplayModel:
     """Call the decoder through one explicit replay per decode step."""
 
-    def __init__(self, model, *, prefill_scope=False):
+    def __init__(self, model, *, prefill_scope=False, decode_scope=True):
         object.__setattr__(self, "_model", model)
         object.__setattr__(self, "_replay", None)
         object.__setattr__(self, "_template", None)
@@ -2382,11 +2416,16 @@ class _ReplayModel:
         object.__setattr__(self, "_initial_shape", None)
         object.__setattr__(self, "_replays", {})
         object.__setattr__(self, "_templates", {})
+        object.__setattr__(self, "_decode_scope", decode_scope)
         object.__setattr__(self, "_prefill_scope", prefill_scope)
         object.__setattr__(self, "_prefill_new_requests", False)
         object.__setattr__(self, "_prefill_steps", {})
         object.__setattr__(self, "_prefill_templates", {})
         object.__setattr__(self, "_prefill_cache_owners", {})
+        object.__setattr__(self, "_captured_arities", {})
+        object.__setattr__(self, "_active_step_id", None)
+        object.__setattr__(self, "_step_ran", False)
+        object.__setattr__(self, "_step_arity", None)
 
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
@@ -2399,24 +2438,56 @@ class _ReplayModel:
             self._step,
             record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
 
+    def _invoke_step(self, step_obj, *step_args):
+        arities = object.__getattribute__(self, "_captured_arities")
+        prev_step = object.__getattribute__(self, "_active_step_id")
+        prev_ran = object.__getattribute__(self, "_step_ran")
+        prev_arity = object.__getattribute__(self, "_step_arity")
+        step_id = id(step_obj)
+        object.__setattr__(self, "_active_step_id", step_id)
+        object.__setattr__(self, "_step_ran", False)
+        object.__setattr__(self, "_step_arity", None)
+        try:
+            result = step_obj(*step_args)
+            ran = object.__getattribute__(self, "_step_ran")
+            arity = (object.__getattribute__(self, "_step_arity")
+                     if ran else arities.get(step_id))
+        finally:
+            object.__setattr__(self, "_active_step_id", prev_step)
+            object.__setattr__(self, "_step_ran", prev_ran)
+            object.__setattr__(self, "_step_arity", prev_arity)
+        if arity is None:
+            return result
+        if arity == -1:
+            return result[0]
+        return result[:arity]
+
     def _drop(self):
         replay = object.__getattribute__(self, "_replay")
+        arities = object.__getattribute__(self, "_captured_arities")
         object.__setattr__(self, "_replay", None)
         object.__setattr__(self, "_template", None)
         for cached in object.__getattribute__(self, "_replays").values():
+            arities.pop(id(cached), None)
             cached.invalidate()
         object.__getattribute__(self, "_replays").clear()
         object.__getattribute__(self, "_templates").clear()
         if replay is not None:
+            arities.pop(id(replay), None)
             replay.invalidate()
 
     def __call__(self, *args, **kwargs):
         prefill = self._prefill_call(args, kwargs)
         if prefill is not None:
             return prefill
-        if (not args and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
+        if (not args and object.__getattribute__(self, "_decode_scope")
+                and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
                 and kwargs.get("input_ids") is not None
-                and kwargs.get("inputs_embeds") is None):
+                and kwargs.get("positions") is not None
+                and kwargs.get("inputs_embeds") is None
+                and kwargs.get("intermediate_tensors") is None
+                and not any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors"}
+                            and value is not None for name, value in kwargs.items())):
             metadata = _decode_metadata_now()
             if metadata is not None:
                 values = _metadata_tensors(metadata)
@@ -2466,13 +2537,7 @@ class _ReplayModel:
                             and os.environ.get(
                                 "JITTOR_VLLM_REPLAY_SMALLER_SHAPES",
                                 "1") == "0"):
-                        # A replay is recorded at one batch size, and one taken
-                        # after the batch has already shrunk does not reproduce
-                        # the eager step: with batch 8 -> 1 the remaining
-                        # request's decode diverged from eager from that step
-                        # on.  Smaller batches keep the eager path, which is
-                        # text-identical to torch; the full batch still
-                        # replays.
+                        # Explicit opt-out: keep shrunk decode batches on eager.
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
                     if multi:
@@ -2495,8 +2560,8 @@ class _ReplayModel:
                         if replay is None:
                             replay = self._capture(metadata)
                             object.__setattr__(self, "_replay", replay)
-                    result = replay(kwargs["input_ids"],
-                                    kwargs.get("positions"), *values)
+                    result = self._invoke_step(
+                        replay, kwargs["input_ids"], kwargs["positions"], *values)
                     if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"
                             and calls % 8 == 0):
                         print("REPLAY_STATS", calls, replay.stats,
@@ -2559,7 +2624,9 @@ class _ReplayModel:
         if key not in steps:
             if len(steps) >= 8:
                 oldest = next(iter(steps))
-                steps.pop(oldest).invalidate()
+                evicted = steps.pop(oldest)
+                object.__getattribute__(self, "_captured_arities").pop(id(evicted), None)
+                evicted.invalidate()
                 templates.pop(oldest)
                 owners.pop(oldest)
             templates[key] = metadata
@@ -2576,12 +2643,10 @@ class _ReplayModel:
             for cache in caches:
                 _flush_mirror_to_raw(cache)
                 _kv_cache_physical(cache, allow_mirrored=True)
-            result = steps[key](ids, positions, *values)
+            result = self._invoke_step(steps[key], ids, positions, *values)
         finally:
             _PURE_NEW_PREFILL_STEP = prev_pure
             object.__setattr__(self, "_template", previous)
-        if isinstance(result, tuple):
-            result = result[0]
         # Python KV-update hooks do not run on a replay. Refresh the mirrors
         # owned by these layers before decode consumes the new prompt.
         for cache in caches:
@@ -2627,7 +2692,24 @@ class _ReplayModel:
                 out = object.__getattribute__(self, "_model")(
                     input_ids=input_ids, positions=positions,
                     intermediate_tensors=None)
-                return (out, *effects) if effects else out
+                if effects:
+                    if isinstance(out, tuple):
+                        arity = len(out)
+                        packed = (*out, *effects)
+                    else:
+                        arity = -1
+                        packed = (out, *effects)
+                else:
+                    arity = None
+                    packed = out
+                object.__setattr__(self, "_step_ran", True)
+                object.__setattr__(self, "_step_arity", arity)
+                flags = getattr(jt, "flags", None)
+                if flags is not None and getattr(flags, "keep_graph", 0) == 2:
+                    step_id = object.__getattribute__(self, "_active_step_id")
+                    if step_id is not None:
+                        object.__getattribute__(self, "_captured_arities")[step_id] = arity
+                return packed
             finally:
                 _CAPTURED_SIDE_EFFECTS = prev_effects
                 _CAPTURED_SCATTER_TOKENS = prev_tokens
@@ -2656,23 +2738,32 @@ def _install_decode_replay():
         if (model is not None and not isinstance(model, _ReplayModel)
                 and _native_cuda_active(jt)
                 and getattr(model, "_jittor_qwen35_mode", None) not in ("eager", "graph")):
+            config = getattr(self, "vllm_config", None)
+            decode_scope = False
             prefill_scope = False
-            if os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") != "0":
-                config = self.vllm_config
+            if config is not None:
                 parallel = config.parallel_config
-                prefill_scope = (
-                    not config.cache_config.enable_prefix_caching
-                    and not config.scheduler_config.enable_chunked_prefill
-                    and parallel.tensor_parallel_size == 1
+                base_scope = (
+                    parallel.tensor_parallel_size == 1
                     and parallel.pipeline_parallel_size == 1
                     and parallel.data_parallel_size == 1
                     and not getattr(parallel, "enable_dbo", False)
-                    and config.speculative_config is None and config.lora_config is None
+                    and config.speculative_config is None
+                    and config.lora_config is None
                     and not config.model_config.is_encoder_decoder
-                    and config.model_config.quantization is None
-                    and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
                 )
-            object.__setattr__(self, "model", _ReplayModel(model, prefill_scope=prefill_scope))
+                decode_scope = base_scope
+                if base_scope and os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") != "0":
+                    prefill_scope = (
+                        not config.cache_config.enable_prefix_caching
+                        and not config.scheduler_config.enable_chunked_prefill
+                        and config.model_config.quantization is None
+                        and str(config.model_config.dtype) in _PREFILL_REPLAY_DTYPES
+                    )
+            if decode_scope or prefill_scope:
+                object.__setattr__(
+                    self, "model",
+                    _ReplayModel(model, prefill_scope=prefill_scope, decode_scope=decode_scope))
         wrapped = getattr(self, "model", None)
         if isinstance(wrapped, _ReplayModel):
             scheduled = a[0] if a else k.get("scheduler_output")

@@ -929,5 +929,168 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                     self.assertIsNone(cap.refused)
                     self.assertGreaterEqual(cap.stats["graph"], 2)
 
+    def test_decode_replay_unwraps_scatter_effects_and_preserves_tuples_and_extra_args(self):
+        """Regressions for P1.1 (decode replay exposing auxiliary scatter tokens
+        as tuple on FP16/BF16 BHSD views, plus preserving legitimate tuple model
+        outputs) and P1.2 (non-null intermediate_tensors / extra kwargs bypassing
+        replay instead of being silently dropped)."""
+        import sys
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {"JITTOR_VLLM_REPLAY_SKIP": "2"}, clear=False),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            for key in ("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "JITTOR_VLLM_DECODE_REPLAY",
+                        "JITTOR_VLLM_REPLAY_MULTI", "JITTOR_VLLM_REPLAY_SMALLER_SHAPES"):
+                os.environ.pop(key, None)
+            jv_attn.patch_triton_attention_impl(vta)
+            heads, kv_heads, head_dim, block_size = 4, 2, 64, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            pool = torch.zeros((2, 4, kv_heads, block_size, 2 * head_dim),
+                               dtype=torch.bfloat16, device="cuda")
+            kv_cache = pool[1]
+            jt.sync([pool, kv_cache])
+            jv_attn._kv_cache_physical(kv_cache, allow_mirrored=True)
+
+            sm = torch.tensor([0], dtype=torch.int64, device="cuda")
+            bt = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+            sl = torch.tensor([1], dtype=torch.int32, device="cuda")
+            qsl = torch.tensor([0, 1], dtype=torch.int32, device="cuda")
+            meta = types.SimpleNamespace(
+                max_query_len=1, max_seq_len=1, num_actual_tokens=1,
+                seq_lens=sl, block_table=bt, slot_mapping=sm, query_start_loc=qsl,
+                causal=True, use_cascade=False, rswa_window=None, common_prefix_len=0,
+            )
+            ctx = types.SimpleNamespace(
+                attn_metadata={"layer": meta},
+                slot_mapping={"layer": sm},
+                no_compile_layers={"layer": types.SimpleNamespace(impl=impl, kv_cache=kv_cache)},
+            )
+            fc_mod = types.ModuleType("vllm.forward_context")
+            fc_mod.get_forward_context = lambda: ctx
+
+            for return_tuple in (False, True):
+                with self.subTest(return_tuple=return_tuple):
+                    def decoder(input_ids, positions, intermediate_tensors=None, extra_bias=None):
+                        val = input_ids.float().reshape((1, 1, 1)).cast(jt.bfloat16)
+                        q = jt.ones((1, heads, head_dim), dtype=jt.bfloat16)
+                        k = jt.ones((1, kv_heads, head_dim), dtype=jt.bfloat16)
+                        v = jt.ones((1, kv_heads, head_dim), dtype=jt.bfloat16) * val
+                        out = jt.zeros((1, heads, head_dim), dtype=jt.bfloat16)
+                        cur_sm = ctx.attn_metadata["layer"].slot_mapping
+                        impl.do_kv_cache_update(layer, k, v, kv_cache, cur_sm)
+                        impl.forward(layer, q, k, v, kv_cache, ctx.attn_metadata["layer"], out)
+                        if intermediate_tensors is not None:
+                            out = out + intermediate_tensors
+                        if extra_bias is not None:
+                            out = out + extra_bias
+                        return (out, out + 1.0) if return_tuple else out
+
+                    wrapped = jv_attn._ReplayModel(decoder)
+                    with patch.dict(sys.modules, {"vllm.forward_context": fc_mod}):
+                        for step_i in range(7):
+                            ids = jt.array([3 + step_i], dtype=jt.int64)
+                            pos = jt.array([0], dtype=jt.int64)
+                            res = wrapped(input_ids=ids, positions=pos)
+                            expected = float(3 + step_i)
+                            if return_tuple:
+                                self.assertIsInstance(res, tuple)
+                                self.assertEqual(len(res), 2)
+                                self.assertAlmostEqual(float(res[0].float().mean().item()), expected, places=1)
+                                self.assertAlmostEqual(float(res[1].float().mean().item()), expected + 1.0, places=1)
+                            else:
+                                self.assertIsInstance(res, jt.Var)
+                                self.assertNotIsInstance(res, tuple)
+                                self.assertAlmostEqual(float(res.float().mean().item()), expected, places=1)
+                        replays = object.__getattribute__(wrapped, "_replays")
+                        self.assertIn(1, replays)
+                        self.assertGreaterEqual(replays[1].stats["graph"], 2)
+
+                        if not return_tuple:
+                            ids = jt.array([5], dtype=jt.int64)
+                            pos = jt.array([0], dtype=jt.int64)
+                            inter = jt.full((1, heads, head_dim), 100.0, dtype=jt.bfloat16)
+                            r_inter = wrapped(input_ids=ids, positions=pos, intermediate_tensors=inter)
+                            self.assertIsInstance(r_inter, jt.Var)
+                            self.assertAlmostEqual(float(r_inter.float().mean().item()), 105.0, places=1)
+                            bias = jt.full((1, heads, head_dim), 50.0, dtype=jt.bfloat16)
+                            r_extra = wrapped(input_ids=ids, positions=pos, extra_bias=bias)
+                            self.assertIsInstance(r_extra, jt.Var)
+                            self.assertAlmostEqual(float(r_extra.float().mean().item()), 55.0, places=1)
+
+    def test_captured_overlapping_view_scatters_chain_and_declined_prefill_keeps_token(self):
+        """Regression for P2.2: overlapping captured view scatters chain through
+        predecessor tokens, and a declined _prefill_attention call preserves the
+        pending scatter token for the actual consumer."""
+        import vllm.v1.attention.backends.triton_attn as vta
+        with patch.dict(os.environ, {}, clear=False),                 jt.flag_scope(use_cuda=1, auto_graph_replay=0), jt.no_grad():
+            for key in ("JITTOR_VLLM_JITTOR_DECODE_ATTENTION",
+                        "JITTOR_VLLM_JITTOR_PREFILL_ATTENTION"):
+                os.environ.pop(key, None)
+            jv_attn.patch_triton_attention_impl(vta)
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            layer = types.SimpleNamespace(
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            pool = torch.zeros((2, 4, block_size, kv_heads, 2 * head_dim),
+                               dtype=torch.float32, device="cuda")
+            kv_cache = pool[1].transpose(1, 2)
+            jt.sync([pool, kv_cache])
+            phys, _ = jv_attn._kv_cache_physical(kv_cache, allow_mirrored=True)
+
+            def step(q, k, v1, v2, sm, bt, sl, qsl):
+                prev_eff = jv_attn._CAPTURED_SIDE_EFFECTS
+                prev_tok = jv_attn._CAPTURED_SCATTER_TOKENS
+                eff, toks = [], {}
+                jv_attn._CAPTURED_SIDE_EFFECTS = eff
+                jv_attn._CAPTURED_SCATTER_TOKENS = toks
+                try:
+                    with patch.object(jv_attn, "_is_decode_step", return_value=False):
+                        impl.do_kv_cache_update(layer, k, v1, kv_cache, sm)
+                        impl.do_kv_cache_update(layer, k, v2, kv_cache, sm)
+                        bad_q = jt.ones((4, heads, 96), dtype=jt.float32)
+                        self.assertIsNone(jv_attn._prefill_attention(
+                            bad_q, kv_cache, bt, sl, qsl, 96 ** -0.5))
+                        if jt.flags.keep_graph == 2:
+                            self.assertIn(id(phys), toks)
+                        out = jv_attn._prefill_attention(
+                            q, kv_cache, bt, sl, qsl, head_dim ** -0.5)
+                        if jt.flags.keep_graph == 2:
+                            self.assertNotIn(id(phys), toks)
+                finally:
+                    jv_attn._CAPTURED_SIDE_EFFECTS = prev_eff
+                    jv_attn._CAPTURED_SCATTER_TOKENS = prev_tok
+                return (out, *eff) if eff else out
+
+            cap = jt.capture_step(step)
+            sm = torch.tensor([0, 1, 2, 3], dtype=torch.int64, device="cuda")
+            bt = torch.tensor([[0]], dtype=torch.int32, device="cuda")
+            sl = torch.tensor([4], dtype=torch.int32, device="cuda")
+            qsl = torch.tensor([0, 4], dtype=torch.int32, device="cuda")
+            q = torch.ones((4, heads, head_dim), dtype=torch.float32, device="cuda")
+            for step_i in range(6):
+                k = torch.ones((4, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                v1 = torch.full((4, kv_heads, head_dim), 1.0, dtype=torch.float32, device="cuda")
+                v2 = torch.full((4, kv_heads, head_dim), float(10 + step_i), dtype=torch.float32, device="cuda")
+                res = cap(q, k, v1, v2, sm, bt, sl, qsl)
+                out = res[0] if isinstance(res, tuple) else res
+                jt.sync([out])
+                self.assertAlmostEqual(float(out.float().mean().item()), float(10 + step_i), places=2)
+            self.assertIsNone(cap.refused)
+            self.assertGreaterEqual(cap.stats["graph"], 2)
+
 if __name__ == "__main__":
     unittest.main()
