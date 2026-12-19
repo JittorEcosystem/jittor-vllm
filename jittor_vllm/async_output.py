@@ -1,8 +1,10 @@
 """Owned host output snapshots for the pinned vLLM runner.
 
-The default path defers synchronous readback until ``get_output``. The opt-in
-fetch path queues an owned side-stream snapshot in the constructor, allowing
+On native CUDA, the default path queues an owned side-stream snapshot in the
+constructor (``JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=0`` disables it), allowing
 the scheduler to submit the next model step before waiting for this result.
+When disabled or off native CUDA, synchronous readback is deferred until
+``get_output`` (``JITTOR_VLLM_DEFER_OUTPUT=0`` copies inline).
 """
 
 import inspect

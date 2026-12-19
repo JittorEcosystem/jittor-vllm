@@ -89,7 +89,7 @@ class StatefulCaptureApiTests(unittest.TestCase):
         self.assertIs(result, capture.return_value)
         capture.assert_called_once_with(model._step, record=True)
         stateless.assert_not_called()
-        self.assertIs(model._template, metadata)
+        self.assertIsNone(model._template)
 
     def test_no_device_graph_uses_the_public_record_option(self):
         model = ta._ReplayModel(object())
@@ -346,6 +346,39 @@ class DecodeMetadataShapeGuardTests(unittest.TestCase):
                       positions=jt.array([0, 1, 2, 3]), inputs_embeds=None)
                 self.assertEqual(captures, [])
                 self.assertEqual(eager_seen, [4])
+        hook.rollback()
+
+    def test_decode_capture_restores_template_on_success_and_error(self):
+        captures = []
+
+        def fake_capture_step(fn, **kwargs):
+            replay = _Replay(captures)
+            captures.append(replay)
+            return replay
+
+        sentinel = object()
+        meta = {'layer0': self._make_meta(4, 4)}
+        model = ta._ReplayModel(lambda *a, **k: jt.zeros((4, 4)))
+        model._template = sentinel
+        env = {'JITTOR_VLLM_REPLAY_SKIP': '1'}
+        with tx.runtime_hook('replay-tpl-restore-' + uuid.uuid4().hex) as hook:
+            with patch.dict(os.environ, env, clear=False), \
+                    patch.object(ta, '_decode_metadata_now', return_value=meta), \
+                    patch.object(ta, 'jt') as fake_jt:
+                fake_jt.capture_step = fake_capture_step
+                fake_jt.Var = jt.Var
+                model(input_ids=jt.array([2, 3, 4, 5]),
+                      positions=jt.array([0, 1, 2, 3]), inputs_embeds=None)
+                self.assertIs(model._template, sentinel)
+
+                def boom(*args, **kwargs):
+                    raise RuntimeError('capture boom')
+
+                with patch.object(_Replay, '__call__', side_effect=boom):
+                    with self.assertRaisesRegex(RuntimeError, 'capture boom'):
+                        model(input_ids=jt.array([2, 3, 4, 5]),
+                              positions=jt.array([0, 1, 2, 3]), inputs_embeds=None)
+                self.assertIs(model._template, sentinel)
         hook.rollback()
 
 if __name__ == '__main__':

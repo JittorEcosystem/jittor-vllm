@@ -654,9 +654,10 @@ def patch_async_copy_to_np(module):
                 num_sampled_tokens, main_stream, copy_stream)
 
         # The default ``numpy()`` path already waits; a compatibility Event
-        # would perform a second ``sync_all(True)``. The opt-in fetch path
-        # instead signals its own host callback. Keep prompt-logprob copies
-        # on the known synchronous path until their lifetime is tested.
+        # would perform a second ``sync_all(True)``. The async fetch path
+        # (enabled by default on native CUDA; ``JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=0``
+        # disables it) instead signals its own host callback. Keep prompt-logprob
+        # copies on the known synchronous path until their lifetime is tested.
         self.model_runner_output = model_runner_output
         self.sampler_output = sampler_output
         self.num_sampled_tokens = num_sampled_tokens
@@ -2047,11 +2048,14 @@ def patch_v2_model_runner_graph_teardown(module):
 
     @wraps(original_shutdown)
     def shutdown(self, *args, **kwargs):
+        import sys
+        synced = False
         manager = getattr(self, 'cudagraph_manager', None)
         graphs_by_shape = getattr(manager, 'graphs', None)
         if graphs_by_shape:
             import jittor as jt
             jt.sync_all(True)
+            synced = True
             # Different shape descriptors may refer to the same executable.
             graphs = {id(graph): graph for graph in graphs_by_shape.values()}
             for graph in graphs.values():
@@ -2060,6 +2064,25 @@ def patch_v2_model_runner_graph_teardown(module):
             keepalive = getattr(manager, '_jittor_capture_keepalive', None)
             if keepalive is not None:
                 keepalive.clear()
+        ta = sys.modules.get('jittor_vllm.triton_attn')
+        if ta is not None and hasattr(ta, 'release_runtime_caches'):
+            model = getattr(self, 'model', None)
+            caches = []
+            kv_caches = getattr(self, 'kv_caches', None)
+            if kv_caches is not None:
+                caches.append(kv_caches)
+            vllm_config = getattr(self, 'vllm_config', None)
+            comp = getattr(vllm_config, 'compilation_config', None)
+            sfc = getattr(comp, 'static_forward_context', None)
+            if isinstance(sfc, dict):
+                caches.append(sfc)
+            if model is not None or caches:
+                ta.release_runtime_caches(
+                    model=model,
+                    kv_caches=caches or None,
+                    clear_all_mirrors=bool(not caches and isinstance(model, ta._ReplayModel)),
+                    synced=synced,
+                )
         return original_shutdown(self, *args, **kwargs)
 
     set_attr(cls, 'shutdown', shutdown)
@@ -2128,7 +2151,9 @@ def patch_v2_model_runner(module):
     h2d_batch = patch_model_runner_h2d_batch(module)
     metadata_scope = patch_v2_model_runner_block_metadata_scope(module)
     no_auto_replay = patch_v2_model_runner_no_auto_replay(module)
-    return hybrid or teardown or h2d_batch or metadata_scope or no_auto_replay
+    from .triton_attn import _patch_model_runner_kv_helpers
+    kv_helpers = _patch_model_runner_kv_helpers(module)
+    return hybrid or teardown or h2d_batch or metadata_scope or no_auto_replay or kv_helpers
 
 
 PATCHES = {

@@ -1245,5 +1245,235 @@ class TestVllmPerfKernelsCuda(unittest.TestCase):
                     self.assertAlmostEqual(float(o2.float().mean().item()), 1.0, places=2)
                     self.assertAlmostEqual(float(o6.float().mean().item()), 1.0, places=2)
 
+    def test_decode_replay_recaptures_on_same_shape_kv_cache_replacement(self):
+        """P1.1 + P2.1: replacing layer.kv_cache with an identically shaped KV pool
+        must invalidate and recapture in both multi-shape and single-shape modes,
+        and _template must be restored after initial capture."""
+        import gc
+        import sys
+        import types
+        from unittest.mock import patch
+        from vllm.v1.attention.backends import triton_attn as vta
+        import jittor_vllm.triton_attn as jv_attn
+
+        with jt.flag_scope(auto_graph_replay=0):
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+
+            for multi_val in ("1", "0"):
+                with self.subTest(multi=multi_val):
+                    pool_a = torch.zeros((2, 4, block_size, kv_heads, 2 * head_dim),
+                                         dtype=torch.bfloat16, device="cuda")
+                    pool_a[0, 0, 0, :, :head_dim] = 1.0
+                    pool_a[0, 0, 0, :, head_dim:] = 2.0
+                    cache_a = pool_a[0].transpose(1, 2)
+                    jt.sync([pool_a, cache_a])
+
+                    layer = types.SimpleNamespace(
+                        impl=impl, kv_cache=cache_a,
+                        _k_scale_float=1.0, _v_scale_float=1.0,
+                        _k_scale=ones, _v_scale=ones, _q_scale=ones,
+                    )
+                    fc_mod = types.ModuleType("vllm.forward_context")
+                    ctx = types.SimpleNamespace(attn_metadata=None, no_compile_layers={"layer0": layer})
+                    fc_mod.get_forward_context = lambda: ctx
+
+                    class Decoder:
+                        def __call__(self, input_ids=None, positions=None, intermediate_tensors=None):
+                            meta = ctx.attn_metadata["layer0"]
+                            val = input_ids.float().to(torch.bfloat16).reshape(1, 1, 1)
+                            q = torch.zeros((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                            k = torch.zeros((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                            v = torch.ones((1, kv_heads, head_dim), dtype=torch.bfloat16, device="cuda") * val
+                            out = torch.zeros((1, heads, head_dim), dtype=torch.bfloat16, device="cuda")
+                            impl.do_kv_cache_update(layer, k, v, layer.kv_cache, meta.slot_mapping)
+                            return impl.forward(layer, q, k, v, layer.kv_cache, meta, out)
+
+                    def make_meta():
+                        return types.SimpleNamespace(
+                            max_query_len=1, max_seq_len=2, num_actual_tokens=1,
+                            seq_lens=torch.tensor([2], dtype=torch.int32, device="cuda"),
+                            block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                            slot_mapping=torch.tensor([1], dtype=torch.int64, device="cuda"),
+                            query_start_loc=torch.tensor([0, 1], dtype=torch.int32, device="cuda"),
+                            use_cascade=False, common_prefix_len=0, causal=True,
+                        )
+
+                    with patch.dict(sys.modules, {"vllm.forward_context": fc_mod}), \
+                         patch.dict(os.environ, {"JITTOR_VLLM_REPLAY_SKIP": "1",
+                                                 "JITTOR_VLLM_REPLAY_MULTI": multi_val}, clear=False):
+                        os.environ.pop("JITTOR_VLLM_DECODE_REPLAY", None)
+                        os.environ.pop("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", None)
+                        rm = jv_attn._ReplayModel(Decoder())
+                        pos = torch.tensor([1], dtype=torch.int32, device="cuda")
+                        # Warm up and capture on pool_a (prefix=2.0).
+                        for tok in (4, 6, 8, 10):
+                            ctx.attn_metadata = {"layer0": make_meta()}
+                            out = rm(input_ids=torch.tensor([tok], dtype=torch.int32, device="cuda"),
+                                     positions=pos)
+                            jt.sync([out])
+                            self.assertAlmostEqual(float(out.float().mean().item()), (2.0 + tok) / 2.0, places=1)
+                            # P2.1: _template must be restored to None after every call including capture.
+                            self.assertIsNone(object.__getattribute__(rm, "_template"))
+
+                        # Replace with identically shaped pool_b (prefix=20.0).
+                        pool_b = torch.zeros((2, 4, block_size, kv_heads, 2 * head_dim),
+                                             dtype=torch.bfloat16, device="cuda")
+                        pool_b[0, 0, 0, :, :head_dim] = 1.0
+                        pool_b[0, 0, 0, :, head_dim:] = 20.0
+                        cache_b = pool_b[0].transpose(1, 2)
+                        jt.sync([pool_b, cache_b])
+                        layer.kv_cache = cache_b
+                        del cache_a, pool_a
+                        gc.collect()
+
+                        for tok, expected in ((6, 13.0), (7, 13.5), (8, 14.0), (9, 14.5)):
+                            ctx.attn_metadata = {"layer0": make_meta()}
+                            out = rm(input_ids=torch.tensor([tok], dtype=torch.int32, device="cuda"),
+                                     positions=pos)
+                            jt.sync([out])
+                            self.assertAlmostEqual(float(out.float().mean().item()), expected, places=1)
+                            self.assertAlmostEqual(float(pool_b[0, 0, 1, 0, head_dim].float().item()),
+                                                   float(tok), places=1)
+                        rm._drop_all()
+
+    def test_fp32_mirror_coherent_with_upstream_prefix_cache_block_copy(self):
+        """P1.2: upstream copy_kv_cache_blocks_inplace must see authoritative FP32
+        decode mirror writes and subsequent cached-prefix prefill must not clobber
+        copied blocks."""
+        import sys
+        import types
+        from unittest.mock import patch
+        from vllm.v1.attention.backends import triton_attn as vta
+        from vllm.v1.worker import utils as worker_utils
+        import jittor_vllm.triton_attn as jv_attn
+
+        with jt.flag_scope(auto_graph_replay=0):
+            jv_attn.patch_worker_kv_utils(worker_utils)
+            heads, kv_heads, head_dim, block_size = 4, 2, 128, 16
+            impl = vta.TritonAttentionImpl(
+                num_heads=heads, head_size=head_dim, scale=head_dim ** -0.5,
+                num_kv_heads=kv_heads, alibi_slopes=None, sliding_window=None,
+                kv_cache_dtype="auto",
+            )
+            ones = torch.tensor(1.0, dtype=torch.float32, device="cuda")
+            pool = torch.zeros((2, 4, block_size, kv_heads, 2 * head_dim),
+                               dtype=torch.float32, device="cuda")
+            kv_cache = pool[1].transpose(1, 2)
+            jt.sync([pool, kv_cache])
+            layer = types.SimpleNamespace(
+                impl=impl, kv_cache=kv_cache,
+                _k_scale_float=1.0, _v_scale_float=1.0,
+                _k_scale=ones, _v_scale=ones, _q_scale=ones,
+            )
+            fc_mod = types.ModuleType("vllm.forward_context")
+            ctx = types.SimpleNamespace(attn_metadata=None, no_compile_layers={"layer0": layer})
+            fc_mod.get_forward_context = lambda: ctx
+
+            fb0 = jt.core.backend_fallback_count()
+            try:
+                with patch.dict(sys.modules, {"vllm.forward_context": fc_mod}):
+                    # 1. Prefill block 0 with values [1, 3].
+                    meta_p0 = types.SimpleNamespace(
+                        max_query_len=2, max_seq_len=2, num_actual_tokens=2,
+                        seq_lens=torch.tensor([2], dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                        slot_mapping=torch.tensor([0, 1], dtype=torch.int64, device="cuda"),
+                        query_start_loc=torch.tensor([0, 2], dtype=torch.int32, device="cuda"),
+                        use_cascade=False, common_prefix_len=0, causal=True,
+                    )
+                    ctx.attn_metadata = {"layer0": meta_p0}
+                    k0 = torch.zeros((2, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                    v0 = torch.empty((2, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                    v0[0].fill_(1.0)
+                    v0[1].fill_(3.0)
+                    q0 = torch.zeros((2, heads, head_dim), dtype=torch.float32, device="cuda")
+                    o0 = torch.zeros((2, heads, head_dim), dtype=torch.float32, device="cuda")
+                    impl.do_kv_cache_update(layer, k0, v0, kv_cache, meta_p0.slot_mapping)
+                    impl.forward(layer, q0, k0, v0, kv_cache, meta_p0, o0)
+                    jt.sync([o0])
+
+                    # 2. Decode value 5 into slot 2 (establishes authoritative FP32 mirror).
+                    meta_d0 = types.SimpleNamespace(
+                        max_query_len=1, max_seq_len=3, num_actual_tokens=1,
+                        seq_lens=torch.tensor([3], dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor([[0]], dtype=torch.int32, device="cuda"),
+                        slot_mapping=torch.tensor([2], dtype=torch.int64, device="cuda"),
+                        query_start_loc=torch.tensor([0, 1], dtype=torch.int32, device="cuda"),
+                        use_cascade=False, common_prefix_len=0, causal=True,
+                    )
+                    ctx.attn_metadata = {"layer0": meta_d0}
+                    kd = torch.zeros((1, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                    vd = torch.full((1, kv_heads, head_dim), 5.0, dtype=torch.float32, device="cuda")
+                    qd = torch.zeros((1, heads, head_dim), dtype=torch.float32, device="cuda")
+                    od = torch.zeros((1, heads, head_dim), dtype=torch.float32, device="cuda")
+                    impl.do_kv_cache_update(layer, kd, vd, kv_cache, meta_d0.slot_mapping)
+                    impl.forward(layer, qd, kd, vd, kv_cache, meta_d0, od)
+                    jt.sync([od])
+                    self.assertAlmostEqual(float(od.mean().item()), 3.0, places=3)
+
+                    # 3. Upstream copy-on-write block copy: block 0 -> block 1.
+                    worker_utils.copy_kv_cache_blocks_inplace([kv_cache], 4, [(0, 1)])
+                    jt.sync([pool, kv_cache])
+                    copied_vals = [float(kv_cache[1, 0, s, head_dim].item()) for s in range(3)]
+                    self.assertEqual(copied_vals, [1.0, 3.0, 5.0])
+
+                    # 4. Cached-prefix prefill appends [8, 12] to slots 2, 3 of block 1.
+                    meta_p1 = types.SimpleNamespace(
+                        max_query_len=2, max_seq_len=4, num_actual_tokens=2,
+                        seq_lens=torch.tensor([4], dtype=torch.int32, device="cuda"),
+                        block_table=torch.tensor([[1]], dtype=torch.int32, device="cuda"),
+                        slot_mapping=torch.tensor([block_size + 2, block_size + 3],
+                                                  dtype=torch.int64, device="cuda"),
+                        query_start_loc=torch.tensor([0, 2], dtype=torch.int32, device="cuda"),
+                        use_cascade=False, common_prefix_len=0, causal=True,
+                    )
+                    ctx.attn_metadata = {"layer0": meta_p1}
+                    k1 = torch.zeros((2, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                    v1 = torch.empty((2, kv_heads, head_dim), dtype=torch.float32, device="cuda")
+                    v1[0].fill_(8.0)
+                    v1[1].fill_(12.0)
+                    q1 = torch.zeros((2, heads, head_dim), dtype=torch.float32, device="cuda")
+                    o1 = torch.zeros((2, heads, head_dim), dtype=torch.float32, device="cuda")
+                    impl.do_kv_cache_update(layer, k1, v1, kv_cache, meta_p1.slot_mapping)
+                    impl.forward(layer, q1, k1, v1, kv_cache, meta_p1, o1)
+                    jt.sync([o1, kv_cache])
+                    final_vals = [float(kv_cache[1, 0, s, head_dim].item()) for s in range(4)]
+                    self.assertEqual(final_vals, [1.0, 3.0, 8.0, 12.0])
+                    # With zero Q/K, causal averages over [1, 3, 8] -> 4.0 and [1, 3, 8, 12] -> 6.0.
+                    self.assertAlmostEqual(float(o1[0].mean().item()), 4.0, places=3)
+                    self.assertAlmostEqual(float(o1[1].mean().item()), 6.0, places=3)
+                    self.assertEqual(jt.core.backend_fallback_count(), fb0)
+            finally:
+                jv_attn.release_runtime_caches(kv_caches=[kv_cache])
+
+    def test_fp32_mirror_does_not_retain_released_kv_allocations(self):
+        """P1.3: removing references to a mirrored FP32 KV cache must allow GC
+        reclamation and evict _MIRRORS / _LAST_MIRROR cleanly."""
+        import gc
+        import weakref
+        import jittor_vllm.triton_attn as jv_attn
+
+        with jt.flag_scope(auto_graph_replay=0):
+            pool = torch.zeros((2, 4, 16, 2, 256), dtype=torch.float32, device="cuda")
+            kv_cache = pool[0].transpose(1, 2)
+            jt.sync([pool, kv_cache])
+            cache_id = id(kv_cache)
+            ref = weakref.ref(kv_cache)
+
+            mirror = jv_attn._mirror_ready(kv_cache)
+            self.assertIn(cache_id, jv_attn._MIRRORS)
+            self.assertIsNotNone(jv_attn._LAST_MIRROR[0])
+            del mirror, kv_cache, pool
+            gc.collect()
+            self.assertIsNone(ref())
+            self.assertNotIn(cache_id, jv_attn._MIRRORS)
+            self.assertIsNone(jv_attn._LAST_MIRROR[0])
+
 if __name__ == "__main__":
     unittest.main()
