@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "855ffe5c36df7d6063613deb0787871221728b45",
-  "adapter_code_commit": "cc2422d3b6fdf27f317ab137effacbf48f5840d8",
+  "adapter_code_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca",
   "installation": {
     "adapter_code_commit": "2ce116ab069a8518ebd1b9ed0e417122841ee6ff",
     "framework_source_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -125258,7 +125258,7 @@
         "scope": "Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons."
       }
     },
-    "r252_native_official_generate_fp32_default_on_cc2422d3b": {
+    "r252_native_official_generate_fp32_default_on_3f8224d7c": {
       "backend": "torch",
       "hardware_backend": "cuda",
       "hardware": [
@@ -125266,7 +125266,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "cc2422d3b6fdf27f317ab137effacbf48f5840d8",
+      "source_adapter_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca",
       "source_framework_commit": null,
       "comparison_dependency_framework": "855ffe5c36df7d6063613deb0787871221728b45",
       "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
@@ -125313,13 +125313,13 @@
         },
         "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45"
       },
-      "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_04_cc2422d3b/receipt.json",
-      "raw_sha256": "7447b32844ce9316045b4e93ac94f43f4989d05b999dc8f4a150949ba0ce376a",
-      "stdout_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_04_cc2422d3b/run.log",
-      "stdout_sha256": "77a64b0626c63696e03b6e3606f3f1ff050df0c6af4318258b388efd6b547b91",
-      "observations_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_04_cc2422d3b/result.json",
-      "observations_sha256": "d6036026dbec9176f3b2caae8204c88b36a66b6b68a3df1385a2d4f3cdc5787d",
-      "execution_run_id": "native_generate_04_cc2422d3b",
+      "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_05_3f8224d7c/receipt.json",
+      "raw_sha256": "3160b748808320296107fdac215e32116b59ce10c74884173758fb7ed8a2a138",
+      "stdout_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_05_3f8224d7c/run.log",
+      "stdout_sha256": "045b139a77196d47516ce0e62b9322be4745502113f347a306a931596eef09d7",
+      "observations_artifact": "private-evidence:offline_gen_pair_855ffe5c3/native_generate_05_3f8224d7c/result.json",
+      "observations_sha256": "dcac7304db464f452baa79b96b173b03e6d511cf15990f80dc55d1711d11d275",
+      "execution_run_id": "native_generate_05_3f8224d7c",
       "command": [
         "<isolated-python>",
         "-B",
@@ -125339,7 +125339,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 44.76074755506124,
+        "seconds": 38.71388166199904,
         "actual_parameter": {
           "shape": [
             151936,
@@ -125354,7 +125354,7 @@
         "FP32 TP1 eager TRITON_ATTN declared model scope only; other models/dtypes verified separately."
       ]
     },
-    "r252_jittor_official_generate_fp32_default_on_cc2422d3b": {
+    "r252_jittor_official_generate_fp32_default_on_3f8224d7c": {
       "backend": "jittor",
       "hardware_backend": "cuda",
       "hardware": [
@@ -125362,7 +125362,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "cc2422d3b6fdf27f317ab137effacbf48f5840d8",
+      "source_adapter_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca",
       "source_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
       "framework_usage": "Jittor Core + compat torch shim at merged 2.0-refactor commit 855ffe5c3 with default-enabled adapter fast paths (zero JITTOR_VLLM_* perf env overrides)",
       "vllm_version": "0.29.0",
@@ -125408,13 +125408,13 @@
         },
         "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45"
       },
-      "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_10_cc2422d3b/receipt.json",
-      "raw_sha256": "b8c7187d98529075c45b42551524c0bf4d665a8c335d1df09c2f87ce2ca44546",
-      "stdout_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_10_cc2422d3b/run.log",
-      "stdout_sha256": "8736486a33897332dae7f8d631705e3d99598ba9da18058435f4fa1394ddc13e",
-      "observations_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_10_cc2422d3b/result.json",
-      "observations_sha256": "a51bc33c91b78ba5da35960d7e2d9de49858982a09272df31fc357a21fda2990",
-      "execution_run_id": "jittor_generate_10_cc2422d3b",
+      "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_11_3f8224d7c/receipt.json",
+      "raw_sha256": "64fa7418aec41d4ddc633b79b9c3324d614e17e896a2b48c93235e0c5fbe0fb7",
+      "stdout_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_11_3f8224d7c/run.log",
+      "stdout_sha256": "cd083b8a03d689888cd00b54b53c3db3a4c154165a89f380a5522ca59509e172",
+      "observations_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_11_3f8224d7c/result.json",
+      "observations_sha256": "67326c3b1b12bcaccab7a5d0a2d5b497259b7d603081b2919a1f6ab32381eaed",
+      "execution_run_id": "jittor_generate_11_3f8224d7c",
       "command": [
         "<isolated-python>",
         "-B",
@@ -125434,7 +125434,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 52.5261055349838,
+        "seconds": 50.13159717596136,
         "actual_parameter": {
           "shape": [
             151936,
@@ -125452,9 +125452,9 @@
       "fallback_before": 0,
       "fallback_after": 0,
       "l2_audit": {
-        "reference_run_id": "r252_native_official_generate_fp32_default_on_cc2422d3b",
-        "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_10_cc2422d3b/PAIR_VERIFICATION_cc2422d3b.json",
-        "raw_sha256": "d7a4e979bfabca64d2288501470cd9789aadbbabb89ea2b6229a66ab106f05dd",
+        "reference_run_id": "r252_native_official_generate_fp32_default_on_3f8224d7c",
+        "raw_artifact": "private-evidence:offline_gen_pair_855ffe5c3/jittor_generate_11_3f8224d7c/PAIR_VERIFICATION_3f8224d7c.json",
+        "raw_sha256": "dd3a5a533012d53f84e3502b2bfa01c9cdda48e591a13aa8d41737c77da388b2",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -125535,7 +125535,7 @@
         "exit_code": 0,
         "scope": "Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
       },
-      "adapter_code_commit": "cc2422d3b6fdf27f317ab137effacbf48f5840d8"
+      "adapter_code_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -125676,7 +125676,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "cc2422d3b6fdf27f317ab137effacbf48f5840d8",
+    "current_commit": "3f8224d7c32265be5adfab8953ac1d6921884fca",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -126408,6 +126408,9 @@
       },
       "cc2422d3b6fdf27f317ab137effacbf48f5840d8": {
         "content_sha256": "95d9a4b763c01f975d6c16253f5b1316bee707f7615f0e54cb2682bcb85d58bf"
+      },
+      "3f8224d7c32265be5adfab8953ac1d6921884fca": {
+        "content_sha256": "f035b61be973bc22f36aa8b201d317d262860cdb224cb915a7f2d1f9ff80f8a0"
       }
     },
     "content_manifests": {
@@ -134618,6 +134621,115 @@
           "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
           "jittor_vllm/cuda_flash_attn_paged.py": "ec547c82b660605233e31ead69a2cc1a0aa992ffdc4b3c9d98439306346eb9ac",
           "jittor_vllm/triton_attn.py": "86dd96dae351300c1c623e61e5ad6c0427ac0b9efcfe0ff37c3695e0533993f6",
+          "jittor_vllm/moe_permute.py": "9aac520cbe903eac9e7edba14eca35c5d4469001d0fe6da87eb323d97f4e3fa1",
+          "jittor_vllm/cuda_topk_softmax.py": "4365e57c45cef239116688009af45aca2a9a89f2c6f81929056562e32d6e9316",
+          "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
+          "jittor_vllm/moe_relu2.py": "cc786193094c9f060f137471a5ce0b38512e02afd6dc988cd645fa68acf0ec1b",
+          "jittor_vllm/time_embedding.py": "e9321ac1818e0b3b582c46eb4bd7a2030ec128b0bc1adc61712d89ac8d5b7ed7",
+          "jittor_vllm/_hadacore_kernel.py": "481c62e0d53770f20290fb7093d94b20fd7208a86122c8ab867b0e2579ee1c99",
+          "jittor_vllm/qkv_rmsnorm_launch.py": "0d845a03394429103196a62e1741953f7313170ccbab3db0a258ab24274f36cf",
+          "jittor_vllm/cuda_shuffle_rows.py": "f8499f73744da47098af158809760fd9d30aa7c98b8016ce742439a051b82dcc",
+          "jittor_vllm/cuda_moe_unpermute.py": "36b1ed30a571cb5c89c95738969bc2d122b653ca81db7f6e9737f974145216c6",
+          "jittor_vllm/kimi_context_concat.py": "9ed992178b4ffd6776bd6f9e5005fbb6a9f418a60f71af9cc8fda2f161d45a3e",
+          "jittor_vllm/dsa_decode_topk.py": "a1cdf07a5f583900f2a06637277a78ded052f64f3210b181c93f773f24b51426",
+          "jittor_vllm/cuda_kimi_context_concat.py": "36ba27b0d4d3775d208186a1c3a72adc4120eda8ca401e8a5315fe974fbe4ca1",
+          "jittor_vllm/runtime.py": "85f207dba042f4ece3d58a134eb2e9bad532582364eef45b79b02d95ab6df317",
+          "jittor_vllm/cuda_lora_moe_alignment.py": "428f16f06022c6b12566ef7792095dfeec1e2288f1ed0f9e4e43c01655583d6e",
+          "jittor_vllm/cuda_indexer_cache.py": "bdbdadb7a53a45b8309b169d3ffa909da292088f089bc4944a79d9efeec96f6e",
+          "jittor_vllm/model_loader.py": "e3f2411fce792aa2f112863fc5a53ff9206c1134596e31b29ff9ec03ad036d5b",
+          "jittor_vllm/grouped_block_metadata.py": "98da3729e0655803beea19ab298a75114afa2b7d47fa20e5e77474a118477c49",
+          "jittor_vllm/pooling_wire.py": "48a3f5f97305b23c8834880184cbf7d9807a2ac225834dc74fc37e2158a3c808",
+          "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
+          "jittor_vllm/swiglu_oai.py": "2e5203977bf8389597f754e0574333a3ff47206e4ef0c254493ab3b54ef059b6",
+          "jittor_vllm/custom_ops.py": "e7645257d766548d7c43a96e6b9018d9492cd9b7b7efc847a1597617554417f6",
+          "jittor_vllm/lora_replace.py": "796470a52877ee22c1c3f24d9d0a26c2195eb3ab6bdbc0a130a7cef6fc3ff5fa",
+          "jittor_vllm/structured_output.py": "2647d34905668f69e84d60ac40f1c4f80af328dde252ac13aba0a1aefaea9101",
+          "jittor_vllm/moe_ops.py": "7959e4c142fe43ae4b7ecf2d3eafd62d5e72284a7be3cc431326c48dcd2ef8f4",
+          "jittor_vllm/fp32_grouped_topk.py": "62f5f7c4c2a8378807305de24d90337d65246c8851cfd38b6acf0150cefc16dd",
+          "jittor_vllm/qwen35.py": "365b917f4823a63d2568631b4a0e74dbbaa98dc9b838f87b185e04ec1c42add9",
+          "jittor_vllm/layers.py": "c91f188b8680dcd46f468f90ef06b96ca1f050825e7094ea2b8e36c74633dea6",
+          "jittor_vllm/cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+          "jittor_vllm/indexer_gather.py": "db9f3401f7747ad4d1ef61898c4d88ca2a98b47c92358881555061c53b75c7cb",
+          "jittor_vllm/cuda_swiglu_oai.py": "1eb9395c3045f645d34ef90d545f244f852e59d34bd3254efdd5d4ea1e0c8018",
+          "jittor_vllm/bootstrap.py": "690579987929cb1a56b9ac37a2c0b4d882c0644d0e52928813aaf88524e842c3",
+          "jittor_vllm/int8_kv_readers.py": "b48d2071b26ae2b02afd9df83c400732f92019bdbbbe9d8efeca460a5ce90f50",
+          "jittor_vllm/qwen35_gdn.py": "568aac98d38c5f6190c5f9918bc7a5194c3e15dbaaa12d605cdc6814fe8388cf",
+          "jittor_vllm/whisper_inputs.py": "c2e2bf1a6fa699fe8b95dc11c85479f84e37365ce0fb0eb10a60f5f4e9fa4d4e",
+          "jittor_vllm/cuda_flash_attn_lse.py": "7d2c925ac86db0e41a60d828c08206bcc366287ba6edb4d648991fd8c4dfdc87",
+          "jittor_vllm/persistent_topk.py": "68a946156ac330b0023d3d0a42b7c750bc9e7b52176d84394d94e179ecf08761",
+          "jittor_vllm/__init__.py": "d40a7d898a4080654fc70a72b2323529765edb1f94b68e883cd1e60f8c096069",
+          "jittor_vllm/dsv4_topk_launch.py": "ed81bb18b4794b4612572c4f7cd3cfaf943df19fc79372bdb3d4a56c1a75712c",
+          "jittor_vllm/cache_ops.py": "b9f63ed319514b27a0084f6b5f6a35fadaa7cfa487e78519e6d50a5fd5e3995d",
+          "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
+          "jittor_vllm/packed_clamp.py": "3e35872655f2d2c3991262e9dc0a46ce6657c8b4471f3e1cb2da4006bdf65d7f",
+          "jittor_vllm/cuda_vocab_embedding.py": "ed69fc061bcc218aaa5f6db5fa69f54c720e04c343387f186f60c74d50b2336e",
+          "jittor_vllm/kda_metadata_launch.py": "d066d438b7d0d4ec99c24be01acdd9da7ab2cab707e9f69e4bf3d105fc468934",
+          "jittor_vllm/cuda_ds_mla_cache.py": "c9267889651b4b5327373eba67c27794cacf6fad45b5e55ebbe1f2a4742ec232",
+          "jittor_vllm/kimi_prefill.py": "7b183bd818533792575db82f7ab2b42613a14d9bf83c036b233f3414779739d5",
+          "jittor_vllm/cuda_moe_sum.py": "59fb6421422025757104775cf4eea3a8fba63936d183495ea8eb598bf730c524",
+          "jittor_vllm/optional_imports.py": "38985798c56f4521fca73ac746f20415321b0a69aa4717c4d2708db52a09146c",
+          "jittor_vllm/prompt_embeds.py": "1bc242e1ce58d7c51082f244046f78636a3eea2a2c342e7e8dd9676e0cc27af5",
+          "jittor_vllm/lora_moe_ops.py": "60824b07a5c94b0d2ee8272c1ee94b81ceede086d90441e581175eb76717ad47",
+          "jittor_vllm/backend.py": "1904056cacafbe38299f4e34324a2dc57ac613e13cff3d41326422ddad0c61f9",
+          "jittor_vllm/mla_query.py": "7e1a5051dc56082a0c27e07de945b38c7fa932be525e074793fbf34dc9089381",
+          "jittor_vllm/multimodal.py": "378ae0603e6f3238029b35e18444d6ac717e802691fcbf4624ae57315a6096fd",
+          "jittor_vllm/pooling_output.py": "db0b6d81fb98299fdf0139fd358c553dd543b1e84e4359913c9e221b60f5feb6"
+        },
+        "pins": {
+          "pyproject.toml": "1ce56c8d0009a2afc8bd74bf2c4ab44ba9e3f1fa7843ccb57329fdf45084cb0a",
+          "compatibility.json": "0cb7ff710e1df96a3645ca464026001881e3f057f80efaa92579bcccc0ee704f",
+          "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
+        }
+      },
+      "f035b61be973bc22f36aa8b201d317d262860cdb224cb915a7f2d1f9ff80f8a0": {
+        "runtime_files": {
+          "jittor_vllm/prefix_platform.py": "190a7559c10c3d72bc061205a80a92d5656fbbe299384e16f02bfb8e016cab14",
+          "jittor_vllm/qwen35_norm.py": "57538ba50afbb5a5c2d6c2afdddf4fb9f58ce1c5aa89b87884e0bce320535b78",
+          "jittor_vllm/cuda_indexer_gather.py": "51c5e16b3be9da40e71933f096d8c964feac6815659d979ae46bc2c3c1dd09d9",
+          "jittor_vllm/mla_cache_gather.py": "ffbe2bc438a479ae54f7ff819ae6d926b9e3e6bf0d99f2ddec10b2761a9eb14a",
+          "jittor_vllm/hadacore.py": "bd6459eb173bc6a170011eec90419bd22fd5053e4ce60291473cfb2691803a78",
+          "jittor_vllm/vocab_embedding.py": "e16676401a96c991cb39794694df1195e5a358efa9bdbc40211978d4e3b74ed3",
+          "jittor_vllm/qwen35_step.py": "8392188f9f68c0ff0b30707289da9143e1aa11eaff66782778dd8f1533193bce",
+          "jittor_vllm/cuda_dsa_prefill_topk.py": "c4995eff26dde5c63ef97292c78fdeae64c37a5621bc05c4f40d50623dc2c5fa",
+          "jittor_vllm/ds_mla_cache.py": "3562ebfe33356c2c6312a1753acb7cacf0293d497abef41002b418ed9d5cbdef",
+          "jittor_vllm/cuda_topk_sigmoid.py": "3983e2eaaaa4c80379296a116cbe2a9b129df0930161a6f2b7bab3c555f15922",
+          "jittor_vllm/cuda_packed_clamp.py": "597b85625078e086f39e8fdf67ec95bd9d42409654a044b522531309ed46fa27",
+          "jittor_vllm/kimi_decode.py": "1bc9f6b378a25cc94e11e5059a55953fffdc1c6731fe8fdb7fef3b95cabf8d36",
+          "jittor_vllm/step_trim.py": "a5ddb24dfce081e7b75163acfc831692b21db58f9c518ba96037c0d45cf09203",
+          "jittor_vllm/cuda_utils_ops.py": "158674128aed5ecfc713d2bf9ff463580464e1bf33ef6eab539469fd1d117664",
+          "jittor_vllm/pooling_serialization.py": "e86cf83aec4072056f60317a8e9ba21975788620b1f60afb257613fadceed1d5",
+          "jittor_vllm/cuda_kimi_prefill.py": "d66f7a3311c11a12fda8e099d76ed49b7bd624a290d3dd19113aeba028152824",
+          "jittor_vllm/attention_merge.py": "43824da94d50cd9b8e8eace66d223dad3cb91db73bc62372010126ac89f3b85b",
+          "jittor_vllm/async_output.py": "16668fbb8e90ac43e5fcc4d646000bee7a1d5e5d939883547c50d231c0b1f121",
+          "jittor_vllm/dspark_markov.py": "291a93e7ed043b0b69c21d13dfd3b484d9b76ce3f2d236408b8e43b554e31ab2",
+          "jittor_vllm/serve.py": "35346337ae802c686db2cb56ba1edb2b33ba2a245f0940bc6e85175daba1e540",
+          "jittor_vllm/bert_tokens.py": "ba5aa7a650ae117e122afae8c83234b90792f77094a8e24c615a6c53524d6411",
+          "jittor_vllm/dsa_prefill_topk.py": "e22974e0e2554676662cf8aaa28e3301a19c7ba88ef2ebca5825f450a6291d77",
+          "jittor_vllm/rag_client.py": "3484416f93299419fbe8c6dfb0f9287e5b7de410bee8b4385dad920a527f16fd",
+          "jittor_vllm/indexer_cache.py": "1dcbcbfc694a0eccf96e12e9a556df0cfba034724501398410cc2f22e39124f7",
+          "jittor_vllm/cuda_kimi_decode.py": "9cb5baca44d204e08919dc57ca38f78e90056adbe0ca47c4d0dc0b889b51c6a8",
+          "jittor_vllm/cuda_batched_moe_alignment.py": "e01ce83d1d51f355440fa1a2e956b910cc00827647751f131e26475515cca243",
+          "jittor_vllm/worker.py": "20460554bb3db9318ce2e8c357789c1257048b47beabd806482fb6111f6ce863",
+          "jittor_vllm/cuda_mla_cache_gather.py": "7a7c5d9d10d6ad1921aff86e48d9af53a201fac2e5821b7f71f6d831eba4aa20",
+          "jittor_vllm/cuda_moe_alignment.py": "5d67867a9d3a4a826f6dc5c4a9687d56be42e3e17dc15fbe835f9de8aac496b3",
+          "jittor_vllm/flash_attn.py": "e9c2a295add56883cebc9388ead9f1f4fae1922828910c70c5b7d07a5822195c",
+          "jittor_vllm/cuda_moe_relu2.py": "5e206db81e493aae8812287d583ac861a2bdd73f0f0e56834f37722364ad8bb4",
+          "jittor_vllm/cuda_rms_norm.py": "cb9cb8030a040144d2e08e695960881a46c9aca7a2b9a9b8c0b8e2852a5d8668",
+          "jittor_vllm/flash_attn_paged.py": "cb24fbb81d9b4eb91ffcac76777b8f91cd17337f7a11a76fa105642fa4e24363",
+          "jittor_vllm/int8_group_quant.py": "f6393e7d09414c08576223c490211ac339f9dde13814906215355181f98e8cff",
+          "jittor_vllm/buffers.py": "25ccc268e2da927cad8b2d86916d7846435430105ea3336ca97b6c682648b666",
+          "jittor_vllm/head_dtype.py": "318c3db94000b9a1badb209b23ede6025e23956705b3a5e32ba44c6a1a672157",
+          "jittor_vllm/perses_dashboard.py": "dfe83caad2c655b91454c223f0ad8f899baddd1afb3539bc6d36f87b371f8347",
+          "jittor_vllm/cuda_fp32_grouped_topk.py": "7bfeed43482e173bef8c2fb00cbf42bf9b82bb559c9d9e5207a0844e9533d027",
+          "jittor_vllm/moe_sigmoid.py": "6e1b5f5ee1c69fe359b0582a18eca647905b4989149e15b8eedf388e9875e27d",
+          "jittor_vllm/pooling_fp8_wire.py": "5b53f5ee5ddbd6be1a50d51d1e5c82a00ea9c7ae693bb5ba328e6cef6594b9ce",
+          "jittor_vllm/encoder_lengths.py": "af7e0586f12db9d4cdfb73c15859eec5753ffbd75d830a30f0bcb5e047b59702",
+          "jittor_vllm/aten_ops.py": "2b91ff128dd3e13bb1ab95099578be2479089c544b34e8a099571841668d7642",
+          "jittor_vllm/qwen35_attention.py": "693e42c03e7490db84621c476e58711efb663be1787eb9faaaa84861aa8c40b3",
+          "jittor_vllm/cuda_dsa_decode_topk.py": "52f1c7b5f62e9d192a98363fbb3e433cc805c980e9b23f27a2a503d797cab444",
+          "jittor_vllm/runner_policy.py": "528f76e46cb67865f25ff23a5fb7572663bdf9f7e68efbb33d56aeca76bef964",
+          "jittor_vllm/cuda_flash_attn_paged.py": "ec547c82b660605233e31ead69a2cc1a0aa992ffdc4b3c9d98439306346eb9ac",
+          "jittor_vllm/triton_attn.py": "8baa37f727162f84067f9d9160a68383d4e9947331a3d5003da2be89dcdd772d",
           "jittor_vllm/moe_permute.py": "9aac520cbe903eac9e7edba14eca35c5d4469001d0fe6da87eb323d97f4e3fa1",
           "jittor_vllm/cuda_topk_softmax.py": "4365e57c45cef239116688009af45aca2a9a89f2c6f81929056562e32d6e9316",
           "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
