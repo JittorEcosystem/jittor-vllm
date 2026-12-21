@@ -10,10 +10,12 @@
 # Derived from vLLM 0.29.0, commit 98dff2a81d747d1dba01a47f939f48c3526d4206.
 # Original triton_unified_attention.py SHA256: 992a2bc892e2e2b43fbd3c8163816ccf7e97ced56cb542bd827adb0ddb2df9fa
 # Changes: export natural-log softmax normalizer in 2D mode; mask padded
-# page-table loads; define zero output/+inf LSE for Q>K masked rows.
+# page-table loads; define zero output/+inf LSE for Q>K masked rows;
+# use CUDA tanh for capped scores and omit the LSE store when unrequested.
 # This adapter only launches unquantized FA2 with the 2D pointer path.
 
 import torch
+from triton.language.extra.cuda import libdevice
 
 import vllm.envs as envs
 from vllm.logger import init_logger
@@ -21,7 +23,6 @@ from vllm.platforms import current_platform
 from vllm.triton_utils import tl, triton
 from vllm.v1.attention.ops.triton_attention_helpers import (
     apply_alibi_to_score,
-    apply_softcap,
     cdiv_fn,
     compute_kv_seq_mask,
     compute_tile_loop_bounds,
@@ -549,7 +550,8 @@ def kernel_unified_attention(
             S += score_scale * tl.dot(Q, K)
 
         if USE_SOFTCAP:
-            S = apply_softcap(S, softcap)
+            # The upstream exp(+x)/exp(-x) form overflows for large finite x.
+            S = softcap * libdevice.tanh(S / softcap)
 
         S = tl.where(
             query_mask_1[:, None] & query_mask_0[:, None] & seq_mask, S, float("-inf")
@@ -651,9 +653,10 @@ def kernel_unified_attention(
         # FA2 uses +inf for a Q>K masked softmax row. M/L
         # are the FP32 online softmax state, using natural exp throughout.
         has_keys = (seq_len > 0) & ((not USE_CAUSAL) | (query_pos + context_len >= 0))
-        normalizer = tl.where(has_keys, M + tl.log(L), float("inf"))
-        tl.store(lse_ptr + query_offset_1 * total_tokens + query_offset_0,
-                 normalizer, mask=query_mask_0 & query_mask_1)
+        if lse_ptr is not None:
+            normalizer = tl.where(has_keys, M + tl.log(L), float("inf"))
+            tl.store(lse_ptr + query_offset_1 * total_tokens + query_offset_0,
+                     normalizer, mask=query_mask_0 & query_mask_1)
         acc = tl.where(has_keys[:, None], acc / L[:, None], 0.0)
         if USE_FP8_Q_DESCALE:
             acc *= value_scale
@@ -696,7 +699,7 @@ def kernel_unified_attention(
 
 def attention_lse(q, k, v, out, lse, cu_seqlens_q, max_seqlen_q,
                   seqused_k, max_seqlen_k, softmax_scale, causal,
-                  window_size, block_table, **unused):
+                  window_size, block_table, softcap=0.0, **unused):
     heads, dim = int(q.shape[1]), int(q.shape[2])
     kvheads = int(k.shape[2])
     ratio = heads // kvheads
@@ -708,7 +711,7 @@ def attention_lse(q, k, v, out, lse, cu_seqlens_q, max_seqlen_q,
         query_ptr=q, key_cache_ptr=k, value_cache_ptr=v,
         sink_ptr=None, block_tables_ptr=block_table, seq_lens_ptr=seqused_k,
         alibi_slopes_ptr=None, qq_bias_ptr=None, scale=softmax_scale,
-        q_scale=None, k_scale=None, v_scale=None, out_scale=1.0, softcap=0.0,
+        q_scale=None, k_scale=None, v_scale=None, out_scale=1.0, softcap=softcap,
         num_query_heads=heads, num_queries_per_kv=ratio,
         block_table_stride=block_table.stride(0),
         query_stride_0=q.stride(0), query_stride_1=q.stride(1),
@@ -716,7 +719,7 @@ def attention_lse(q, k, v, out, lse, cu_seqlens_q, max_seqlen_q,
         qq_bias_stride_0=0, BLOCK_SIZE=int(k.shape[1]), TILE_SIZE=32,
         HEAD_SIZE=dim, HEAD_SIZE_PADDED=triton.next_power_of_2(dim),
         USE_ALIBI_SLOPES=False, USE_ALIBI_SQRT=False, USE_QQ_BIAS=False,
-        USE_SOFTCAP=False, USE_SINKS=False, SLIDING_WINDOW=1+window_size[0],
+        USE_SOFTCAP=(softcap > 0), USE_SINKS=False, SLIDING_WINDOW=1+window_size[0],
         USE_CAUSAL=causal, USE_PER_SEQ_CAUSAL=False, per_seq_causal_ptr=None,
         USE_MM_PREFIX=False, MAX_MM_RANGES=0, mm_prefix_range_ptr=None,
         rswa_prefix_lens_ptr=seqused_k, R_SWA_WINDOW=0, USE_R_SWA=False,
