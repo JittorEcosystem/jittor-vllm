@@ -347,3 +347,138 @@ def test_reranker_real_lm_head_created_after_discard_context_is_untouched(fixtur
         assert owner.assigned['lm_head'] is real_loader_head
         assert real_loader_head.params['weight'] is embedding_weight
         assert HOOKS == []
+
+
+@pytest.mark.parametrize('problem', [None, 'head_fp32', 'convert', 'dtype', 'head_dtype',
+    'tp', 'pp', 'quantization', 'hf_quantization', 'architecture', 'model_type',
+    'hidden_size', 'num_hidden_layers', 'num_attention_heads', 'num_key_value_heads',
+    'head_dim', 'intermediate_size', 'vocab_size', 'num_labels', 'tied', 'pooling',
+    'classifier_from_token', 'method', 'model_identity', 'other_owner', 'subclass',
+    'file_source', 'method_source', 'method_signature'])
+def test_nemotron_scope_is_fixed_and_source_guarded(monkeypatch, tmp_path, problem):
+    class Nemotron: pass
+    class Derived(Nemotron): pass
+    def init(self, *, vllm_config=None, prefix='', layer_type=None): pass
+    def load(self, weights): pass
+    def create(orig_cls): pass
+    def convert(cls): pass
+    def tie(self, layer, embed_tokens): pass
+    def head_tie(self, embed_tokens): pass
+    llama = ModuleType('vllm.model_executor.models.llama')
+    llama.__file__ = str(tmp_path / 'llama.py')
+    llama.LlamaBidirectionalForSequenceClassification = Nemotron
+    llama.LlamaForCausalLM = SimpleNamespace(__init__=init, load_weights=load)
+    adapters = ModuleType('vllm.model_executor.models.adapters')
+    adapters.__file__ = str(tmp_path / 'adapters.py')
+    adapters._create_pooling_model_cls = create
+    adapters.as_seq_cls_model = convert
+    vocab = ModuleType('vllm.model_executor.layers.vocab_parallel_embedding')
+    vocab.__file__ = str(tmp_path / 'vocab.py')
+    vocab.UnquantizedEmbeddingMethod = SimpleNamespace(tie_weights=tie)
+    vocab.ParallelLMHead = SimpleNamespace(tie_weights=head_tie)
+    modules = {'llama':llama, 'adapters':adapters, 'vocab':vocab}
+    files, methods = {}, {}
+    for name, module in modules.items():
+        product.Path(module.__file__).write_text('# frozen '+name+'\n')
+        files[name] = product.hashlib.sha256(product.Path(module.__file__).read_bytes()).hexdigest()
+    for key in product._NEMOTRON_METHODS:
+        obj = modules[key[0]]
+        for part in key[1].split('.'): obj = getattr(obj, part)
+        methods[key] = (tuple(product.inspect.signature(obj).parameters),
+            product.hashlib.sha256(product.inspect.getsource(obj).encode()).hexdigest())
+    monkeypatch.setattr(product, '_NEMOTRON_FILES', files)
+    monkeypatch.setattr(product, '_NEMOTRON_METHODS', methods)
+    monkeypatch.setitem(sys.modules, 'vllm.model_executor.models', SimpleNamespace(llama=llama, adapters=adapters))
+    monkeypatch.setitem(sys.modules, 'vllm.model_executor.layers', SimpleNamespace(vocab_parallel_embedding=vocab))
+    hf = SimpleNamespace(architectures=['LlamaBidirectionalForSequenceClassification'],
+        model_type='llama_bidirec', hidden_size=2048, num_hidden_layers=16,
+        num_attention_heads=32, num_key_value_heads=8, head_dim=64,
+        intermediate_size=8192, vocab_size=128256, num_labels=1,
+        tie_word_embeddings=True, pooling='avg')
+    mc = SimpleNamespace(hf_config=hf, convert_type='none', dtype='torch.float32',
+        head_dtype=None, model=product._NEMOTRON_MODEL, revision=product._NEMOTRON_REVISION)
+    parallel = SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1)
+    config = SimpleNamespace(model_config=mc, parallel_config=parallel)
+    owner = Nemotron()
+    if problem == 'head_fp32': mc.head_dtype = 'torch.float32'
+    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
+    elif problem == 'convert': mc.convert_type = 'classify'
+    elif problem in ('tp', 'pp'): setattr(parallel, 'tensor_parallel_size' if problem=='tp' else 'pipeline_parallel_size', 2)
+    elif problem == 'quantization': mc.quantization = 'fp8'
+    elif problem == 'hf_quantization': hf.quantization_config = {'quant_method':'fp8'}
+    elif problem == 'architecture': hf.architectures = ['LlamaForCausalLM']
+    elif problem == 'tied': hf.tie_word_embeddings = False
+    elif problem in ('classifier_from_token', 'method'): setattr(hf, problem, 'unsupported')
+    elif problem in ('model_type', 'hidden_size', 'num_hidden_layers', 'num_attention_heads',
+        'num_key_value_heads', 'head_dim', 'intermediate_size', 'vocab_size', 'num_labels', 'pooling'):
+        setattr(hf, problem, 'unsupported')
+    elif problem == 'model_identity': mc.revision = 'unreviewed'
+    elif problem == 'other_owner': owner = Module()
+    elif problem == 'subclass': owner = Derived()
+    elif problem == 'file_source': product.Path(llama.__file__).write_text('# drift\n')
+    elif problem == 'method_source': methods[('vocab','ParallelLMHead.tie_weights')] = (('self','embed_tokens'), 'drift')
+    elif problem == 'method_signature': vocab.ParallelLMHead.tie_weights = lambda self:None
+    if problem in ('file_source', 'method_source', 'method_signature'):
+        with pytest.raises(RuntimeError, match='Nemotron initializer/loader source'):
+            product._nemotron_scope(owner, config)
+    else:
+        assert product._nemotron_scope(owner, config) is (problem in (None, 'head_fp32'))
+
+
+def test_nemotron_local_model_identity_requires_exact_config_bytes(tmp_path, monkeypatch):
+    mc = SimpleNamespace(model=str(tmp_path))
+    config_file = tmp_path / 'config.json'
+    assert not product._nemotron_model_identity(mc)
+    config_file.write_bytes(b'{"reviewed":true}')
+    monkeypatch.setattr(product, '_NEMOTRON_CONFIG_SHA256', product.hashlib.sha256(config_file.read_bytes()).hexdigest())
+    assert product._nemotron_model_identity(mc)
+    config_file.write_bytes(b'{"reviewed":false}')
+    assert not product._nemotron_model_identity(mc)
+
+
+@pytest.mark.parametrize('fail_second', [False, True])
+def test_tied_head_double_assignment_and_failure_restores_shared_owner(fixture, fail_second):
+    _, module = fixture
+    owner, head = Module(), Head()
+    initial, embedding = head.params['weight'], Parameter()
+    embedding_state = vars(embedding).copy()
+    class Placeholder:
+        def __init__(self, delegated): self.module = delegated
+        def __getattr__(self, name): return getattr(self.module, name)
+    count = []
+    def placeholder(value):
+        count.append(value)
+        if fail_second and len(count)==2: raise ValueError('second discard failure')
+        return Placeholder(value)
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        try:
+            with module.no_init_weights(owner, placeholder, targets=(Logits,Head)):
+                owner.assign('lm_head', head)
+                assert owner.assigned['lm_head'].module is head
+                head.register_parameter('weight', embedding)
+                owner.assign('lm_head', head)
+        except ValueError as exc:
+            assert fail_second and str(exc)=='second discard failure'
+        assert len(count)==2 and vars(embedding)==embedding_state
+        assert head.params['weight'] is initial if fail_second else head.params['weight'] is not embedding
+        assert HOOKS == []
+
+
+def test_partial_parameter_installation_failure_restores_all_references(fixture, monkeypatch):
+    torch, _ = fixture
+    head = Head()
+    head.params['bias'] = Parameter()
+    head.params['bias']._shape = (3,)
+    previous = head.params.copy()
+    register = head.register_parameter
+    armed = [True]
+    def fail_once(name, value):
+        if name == 'bias' and armed[0]:
+            armed[0] = False
+            raise RuntimeError('partial parameter publication failed')
+        register(name, value)
+    monkeypatch.setattr(head, 'register_parameter', fail_once)
+    with pytest.raises(RuntimeError, match='partial parameter publication failed'):
+        product._replace_discarded_head(head, torch, (Logits, Head, Method))
+    assert all(head.params[name] is old for name, old in previous.items())

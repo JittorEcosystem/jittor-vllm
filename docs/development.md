@@ -394,3 +394,9 @@ CUDA服务的固定`vllm.utils.serial_utils.tensor2binary`仅为已经由原vLLM
 安装核验固定vLLM模块/函数源码、签名与活动Jittor namespace，使用公开事务注册并支持回滚。FP8编码前从该vLLM分发根只读定位唯一真实Native Torch参考分发，分别核验METADATA版本`2.13.0`、实际`version.py`的`2.13.0+cu130`及RECORD和两份原始FP8头文件哈希；不导入Native Torch。缺失、重复、foreign或变化的参考明确拒绝，不修改sysconfig或共享包。该CUDA选择不启用PR #230的CPU/ACL服务profile；后者仍独立交付。
 
 Host同输入字节对照只证明CPU响应表示；完整原始客户端、模型向量、生命周期及真实CUDA服务验收单独记录，不据此声明Support11或Framework FP8计算支持。
+
+### 固定Nemotron Reranker的废弃输出头
+
+仅对已审核的`nvidia/llama-nemotron-rerank-1b-v2`原始配置，在CUDA、FP32、TP1/PP1、非量化及内置`convert=none`的Pooling初始化中复用既有废弃Head元数据机制。模型revision或本地原始config字节、架构维度、初始化/加载/共享权重源码及签名均受保护。两次LM Head注册（含共享Embedding后的重注册）仅分离被丢弃Head的参数引用；真实Embedding、独立score头及原检查点加载路径不变。不提供通用Meta Tensor能力。
+
+废弃Head的CPU参数数值未定义且不可执行，每份FP32元数据参数约占0.98 GiB Host地址空间；初始化异常沿既有上下文回滚并清理注册Hook。局部Host结构验证和模型初始化不代表官方在线三文档评分、完整Score或Support通过。
