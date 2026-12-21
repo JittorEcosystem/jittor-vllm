@@ -407,3 +407,7 @@ Host同输入字节对照只证明CPU响应表示；完整原始客户端、模�
 同一私有ABI在同时提供连续同设备`input_ids[rows]`和`tid2eid[vocab,k]`时提供Hash路径，两者须为相同int32/int64，输出ID可独立选择int32/int64。按表顺序保留重复Expert，忽略bias数值，完全保留source行缓冲。通用路径复用原20阈值评分，按Native lane归属依次累加，再执行XOR树；FP32、k6、重归一化且256/384 Expert时单独采用稳定softplus公式及先乘scale后除sum。只写原权重/ID存储，显式padding输出零/-1；原非Hash计算不变。
 
 写入前在设备上校验所有Token及整个表的非负范围，Host仅读取归约布尔结果；Native没有完整校验这些域，因此这是Adapter准入限制。输入独有而无表、非连续布局、重叠输出、空行、uint32输出和非有限scale仍拒绝。Hash允许非有限FP32 bias，因为不读取其数值。Kernel只写新建权重/ID中间量，再通过公开`copy_`更新调用方存储，由其管理旧读取者和别名，不添加强制全局同步；评分和输出临时量及范围归约有开销，未作性能/Graph/训练声明。该路径已有固定配置的同设备Native/Jittor局部数值与存储对照；完整模型、图捕获和性能仍未验收。
+
+## DS-MLA Decode字节缓存ABI
+
+无RoPE的私有`_C.fused_kimi_k3_mla_decode_q_concat_ds_mla_insert`接受BF16的512维潜在Query与64维位置分量，按原始16位拼接到调用方576维输出，并复用既有DS-MLA编码器写入uint8的656字节Cache行。负slot仍输出Query，仅跳过Cache；不创建Framework FP8 Tensor。输入布局、Native对齐、独立输出、有限潜变量、slot容量及唯一性在任何写入前验证，随后公开同步完成旧读取者。Query拼接与原字节编码为两次CUDA启动，不分配整份Query/Cache临时副本；不声明Native单次启动或性能等价。RoPE、其他精度、训练、Graph及完整模型不在本项范围。
