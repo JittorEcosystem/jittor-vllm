@@ -28,6 +28,7 @@ HOST_FILES = frozenset((
     'tests/test_vocab_parallel_embedding_contract.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
+    'tests/test_mooncake_launcher.py',
     'tests/test_serve.py',
     'tests/test_prefill_replay_policy.py',
     'tests/test_graph_comparison.py',
