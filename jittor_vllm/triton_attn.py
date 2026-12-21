@@ -23,6 +23,7 @@ import weakref
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+from .buffers import _acl_active, _native_cuda_active
 
 _PATCHED = "_jittor_decode_attention"
 _ORIGINAL = "_jittor_original_forward"
@@ -109,6 +110,12 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
     source = _COPY_SCATTER_SRC.replace("__H__", "")
     return jt.code(tuple(kv_cache.shape), kv_cache.dtype,
                    [rows, kv_cache, slot_mapping], cuda_src=source)
+
+
+_HEAD_IDS_CACHE = {}
+_PREFILL_KV_TOKENS = [None]
+_ACL_KV_IDX_CACHE = [None]
+_ACL_LAST_BLOCK_SIZE = [16]
 
 
 _SCATTER_KV_SCALAR_BSHD_SRC = r"""
@@ -239,22 +246,37 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
     ``slot_mapping`` names one flat slot per token; negative slots are ignored
     as padding so they never wrap around to the last block.
     """
+    block_size = int(kv_cache.shape[2])
+    _ACL_LAST_BLOCK_SIZE[0] = block_size
+    if _acl_active(jt) and kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2:
+        from .acl_serving_kernels import acl_kv_cache_scatter_5d
+        toks = _PREFILL_KV_TOKENS[0]
+        if toks is not None:
+            res, tok = acl_kv_cache_scatter_5d(
+                kv_cache, slot_mapping, key, value, emit_token=True,
+            )
+            toks.append(tok)
+        else:
+            res = acl_kv_cache_scatter_5d(kv_cache, slot_mapping, key, value)
+        if os.environ.get("JITTOR_VLLM_ACL_KV_SYNC", "0") == "1":
+            jt.sync([res])
+        return kv_cache
     if jt.flags.keep_graph == 2:
         if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
             return kv_cache
-    slot_np = slot_mapping.numpy().reshape(-1)
-    if (slot_np < 0).any():
-        if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
-            return kv_cache
-        import numpy as _np
-        valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
-        if valid_idx.size == 0:
-            return kv_cache
-        keep = jt.array(valid_idx)
-        slot_mapping = slot_mapping[keep]
-        key = key[keep]
-        value = value[keep]
-    block_size = int(kv_cache.shape[2])
+    if not (_acl_active(jt) and jt.flags.keep_graph == 2):
+        slot_np = slot_mapping.numpy().reshape(-1)
+        if (slot_np < 0).any():
+            if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
+                return kv_cache
+            import numpy as _np
+            valid_idx = _np.flatnonzero(slot_np >= 0).astype(_np.int64)
+            if valid_idx.size == 0:
+                return kv_cache
+            keep = jt.array(valid_idx)
+            slot_mapping = slot_mapping[keep]
+            key = key[keep]
+            value = value[keep]
     if os.environ.get("JITTOR_VLLM_SPLIT_CACHE", "1") == "0":
         blocks = slot_mapping // block_size
         offsets = slot_mapping % block_size
@@ -269,6 +291,29 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
         else:
             blocks, offsets = entry[1], entry[2]
     rows = jt.concat([key, value], dim=-1)
+    if _acl_active(jt):
+        kv_heads = int(kv_cache.shape[1])
+        sm_ver = slot_mapping._autograd_version() if hasattr(slot_mapping, "_autograd_version") else -1
+        idx_entry = _ACL_KV_IDX_CACHE[0]
+        if (idx_entry is not None and idx_entry[0] is slot_mapping
+                and idx_entry[1] == sm_ver and idx_entry[2] == kv_heads):
+            b_idx, h_idx, o_idx = idx_entry[3], idx_entry[4], idx_entry[5]
+        else:
+            head_ids = _HEAD_IDS_CACHE.get(kv_heads)
+            if head_ids is None:
+                head_ids = jt.arange(kv_heads, dtype="int32")
+                _HEAD_IDS_CACHE[kv_heads] = head_ids
+            n_tok = int(blocks.shape[0])
+            b_idx = blocks.cast("int32").reshape((-1, 1)).broadcast((n_tok, kv_heads)).contiguous()
+            h_idx = head_ids.reshape((1, kv_heads)).broadcast((n_tok, kv_heads)).contiguous()
+            o_idx = offsets.cast("int32").reshape((-1, 1)).broadcast((n_tok, kv_heads)).contiguous()
+            _ACL_KV_IDX_CACHE[0] = (slot_mapping, sm_ver, kv_heads, b_idx, h_idx, o_idx)
+        from .acl_serving_kernels import acl_kv_cache_scatter_4d
+        # In-place update directly into kv_cache (outputs=[kv_cache] -> zero 41 GiB buffer copy)
+        res = acl_kv_cache_scatter_4d(kv_cache, rows, b_idx, h_idx, o_idx)
+        if os.environ.get("JITTOR_VLLM_ACL_KV_SYNC", "0") == "1":
+            jt.sync([res])
+        return kv_cache
     kv_cache[blocks, :, offsets, :] = rows
     # The attention that follows reads this cache through a different call.
     # Force the write now so the read cannot be scheduled ahead of it: the
@@ -427,7 +472,7 @@ def _kv_cache_physical(kv_cache, *, allow_mirrored=False):
     ``data_ptr()`` (which would trip Jittor's opaque-operation capture barrier)
     while releasing the view immediately when ``kv_cache`` is garbage-collected.
     """
-    if (not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
+    if (_acl_active(jt) or not _direct_kv_enabled() or not isinstance(kv_cache, jt.Var)
             or kv_cache.ndim != 4
             or (not allow_mirrored and _mirror_lookup(kv_cache) is not None)):
         return None
@@ -995,17 +1040,173 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
     return attended
 
 
-def _decode_invariants(seq_lens, block_table, block_size):
+def _decode_invariants(seq_lens, block_table, block_size, max_seq_len=None):
     """The block table and position mask, which every layer of a step shares."""
     requests = int(seq_lens.numel())
     max_blocks = int(block_table.shape[1])
+    if max_seq_len is not None and int(max_seq_len) > 0:
+        need = (int(max_seq_len) + block_size - 1) // block_size
+        # Round up to a small bucket (multiple of 8 blocks = 128 tokens) to keep
+        # compiled/captured shapes steady across decode steps while avoiding
+        # gathering the full max_model_len table (e.g. 288 blocks -> 24..32).
+        bucket = min(max_blocks, max(8, ((need + 7) // 8) * 8))
+        if bucket < max_blocks:
+            block_table = block_table[:, :bucket]
+            max_blocks = bucket
     # A padded block-table entry names no allocation; read block 0 in its
     # place and let the position mask discard those positions.
     safe_table = jt.where(block_table >= 0, block_table,
                           jt.zeros_like(block_table))
     positions = jt.arange(max_blocks * block_size).reshape((1, 1, 1, -1))
-    mask = positions < seq_lens.reshape((requests, 1, 1, 1))
-    return safe_table, mask
+    if _acl_active(jt):
+        if str(safe_table.dtype) != "int32":
+            safe_table = safe_table.cast("int32")
+        drop_mask = positions >= seq_lens.reshape((requests, 1, 1, 1))
+        mask = None
+    else:
+        mask = positions < seq_lens.reshape((requests, 1, 1, 1))
+        drop_mask = None
+    return safe_table, mask, drop_mask
+
+
+def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
+                          invariants):
+    """Native Ascend ACL decode attention via aclnnIncreFlashAttentionV4."""
+    dt = str(query.dtype)
+    if "float16" not in dt and "bfloat16" not in dt:
+        return None
+    requests, heads, head_dim = (int(size) for size in query.shape)
+    if head_dim > 256:
+        return None
+    safe_table, _keep_mask, drop_mask = invariants
+    if drop_mask is None:
+        drop_mask = jt.logical_not(_keep_mask)
+    q_bnsd = query.reshape((requests, heads, 1, head_dim))
+    if kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2:
+        block_size = int(kv_cache.shape[2])
+        kv_heads = int(kv_cache.shape[3])
+        if str(safe_table.dtype) != "int32":
+            safe_table = safe_table.cast("int32")
+        from jittor.kernels import acl_paged_incre_flash_attention
+        kv_len = int(safe_table.shape[1]) * block_size
+        out_bnsd = acl_paged_incre_flash_attention(
+            heads, kv_heads, block_size, float(scale),
+            [kv_len] * requests, layout="BNSD",
+        )(q_bnsd, kv_cache, safe_table, atten_mask=drop_mask)
+        return out_bnsd.reshape((requests, heads, head_dim))
+    kv_heads = int(kv_cache.shape[1])
+    block_size = int(kv_cache.shape[2])
+    max_blocks = int(safe_table.shape[1])
+    pages = kv_cache[safe_table]
+    pages = pages.permute(0, 2, 1, 3, 4).reshape(
+        (requests, kv_heads, max_blocks * block_size, 2 * head_dim))
+    keys = pages[..., :head_dim]
+    values = pages[..., head_dim:]
+    from jittor.kernels import acl_incre_flash_attention
+    out_bnsd = acl_incre_flash_attention(
+        heads, kv_heads, float(scale), layout="BNSD",
+    )(q_bnsd, keys, values, drop_mask)
+    return out_bnsd.reshape((requests, heads, head_dim))
+
+
+_ACL_CAUSAL_MASK = [None]
+
+
+def _get_acl_causal_mask():
+    m = _ACL_CAUSAL_MASK[0]
+    if m is None:
+        import numpy as np
+        arr = np.triu(np.ones((2048, 2048), dtype=np.bool_), k=1)
+        m = jt.array(arr)
+        jt.sync([m])
+        _ACL_CAUSAL_MASK[0] = m
+    return m
+
+
+def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
+                           prefill_meta_cache):
+    """Native Ascend ACL prefill attention via aclnnFusedInferAttentionScoreV2."""
+    tokens = int(attn_metadata.num_actual_tokens)
+    if tokens <= 0:
+        return query[:0]
+    heads, head_dim = int(query.shape[1]), int(query.shape[2])
+    kv_heads = int(key.shape[1])
+    block_size = int(kv_cache.shape[2])
+    uniform_hint = getattr(attn_metadata, "_jittor_acl_uniform_prefill", None)
+    if uniform_hint is not None:
+        qs_list, sl_list, uniform = None, None, uniform_hint
+    else:
+        entry = prefill_meta_cache.get(id(attn_metadata))
+        if entry is not None and entry[0] is attn_metadata:
+            qs_list, sl_list, uniform = entry[1]
+        else:
+            qs_list = [int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()]
+            sl_list = [int(v) for v in attn_metadata.seq_lens.numpy().reshape(-1).tolist()]
+            num_reqs = len(sl_list)
+            uniform = None
+            if num_reqs > 0 and len(qs_list) >= num_reqs + 1:
+                q0 = qs_list[1] - qs_list[0]
+                if (q0 > 0 and qs_list[0] == 0 and qs_list[num_reqs] == tokens
+                        and all(qs_list[i + 1] - qs_list[i] == q0 and sl_list[i] == q0
+                                for i in range(num_reqs))):
+                    uniform = (num_reqs, q0)
+            prefill_meta_cache[id(attn_metadata)] = (attn_metadata, (qs_list, sl_list, uniform))
+            if len(prefill_meta_cache) > 4:
+                prefill_meta_cache.pop(next(iter(prefill_meta_cache)), None)
+
+    from jittor.kernels import acl_fused_infer_attention
+    q_act = query if int(query.shape[0]) == tokens else query[:tokens]
+    k_act = key if int(key.shape[0]) == tokens else key[:tokens]
+    v_act = value if int(value.shape[0]) == tokens else value[:tokens]
+    if uniform is not None:
+        bs, seq_len = uniform
+        q_bsnd = q_act.reshape((bs, seq_len, heads, head_dim)).contiguous()
+        k_bsnd = k_act.reshape((bs, seq_len, kv_heads, head_dim)).contiguous()
+        v_bsnd = v_act.reshape((bs, seq_len, kv_heads, head_dim)).contiguous()
+        out_bsnd = acl_fused_infer_attention(
+            heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
+        )(q_bsnd, k_bsnd, v_bsnd, atten_mask=_get_acl_causal_mask())
+        return out_bsnd.reshape((tokens, heads, head_dim))
+
+    parts = []
+    block_table = attn_metadata.block_table
+    for r, s_len in enumerate(sl_list):
+        s0, s1 = qs_list[r], qs_list[r + 1]
+        q_len = s1 - s0
+        if q_len <= 0:
+            continue
+        q_r = q_act[s0:s1].reshape((1, q_len, heads, head_dim)).transpose(1, 2)
+        if s_len == q_len:
+            k_r = k_act[s0:s1].reshape((1, q_len, kv_heads, head_dim)).transpose(1, 2)
+            v_r = v_act[s0:s1].reshape((1, q_len, kv_heads, head_dim)).transpose(1, 2)
+            out_r = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="BNSD", sparse_mode=2,
+            )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask())
+        else:
+            n_blk = (s_len + block_size - 1) // block_size
+            blk_ids = block_table[r, :n_blk]
+            if kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2:
+                k_r = kv_cache[0][blk_ids].permute(2, 0, 1, 3).reshape(
+                    (1, kv_heads, n_blk * block_size, head_dim))[:, :, :s_len, :]
+                v_r = kv_cache[1][blk_ids].permute(2, 0, 1, 3).reshape(
+                    (1, kv_heads, n_blk * block_size, head_dim))[:, :, :s_len, :]
+            else:
+                pages = kv_cache[blk_ids].permute(1, 0, 2, 3).reshape(
+                    (1, kv_heads, n_blk * block_size, 2 * head_dim))[:, :, :s_len, :]
+                k_r = pages[..., :head_dim]
+                v_r = pages[..., head_dim:]
+            if q_len == 1:
+                out_r = acl_fused_infer_attention(
+                    heads, kv_heads, float(scale), layout="BNSD", sparse_mode=0,
+                )(q_r, k_r, v_r)
+            else:
+                out_r = acl_fused_infer_attention(
+                    heads, kv_heads, float(scale), layout="BNSD", sparse_mode=3,
+                )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask())
+        parts.append(out_r.transpose(1, 2).reshape((q_len, heads, head_dim)))
+    if len(parts) == 1:
+        return parts[0]
+    return (jt.concat(parts, dim=0)).contiguous()
 
 
 def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
@@ -1025,7 +1226,7 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
     repeat = heads // kv_heads
     if invariants is None:
         invariants = _decode_invariants(seq_lens, block_table, block_size)
-    safe_table, mask = invariants
+    safe_table, mask = invariants[0], invariants[1]
     pages = kv_cache[safe_table]
     # [requests, blocks, kv_heads, block_size, 2 * head_dim] -> one position
     # axis, in block-then-offset order.
@@ -1873,12 +2074,18 @@ def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
 
 def _decode_shapes(attn_metadata, query, kv_cache):
     """Whether this call is a plain decode these operations answer for."""
-    if kv_cache.ndim != 4 or getattr(attn_metadata, "use_cascade", False):
+    if getattr(attn_metadata, "use_cascade", False):
+        return False
+    if kv_cache.ndim == 4:
+        kv_heads = int(kv_cache.shape[1])
+    elif _acl_active(jt) and kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2:
+        kv_heads = int(kv_cache.shape[3])
+    else:
         return False
     if getattr(attn_metadata, "max_query_len", None) != 1:
         return False
     requests = int(attn_metadata.seq_lens.numel())
-    heads, kv_heads = int(query.shape[1]), int(kv_cache.shape[1])
+    heads = int(query.shape[1])
     return (requests == attn_metadata.num_actual_tokens
             and int(query.shape[0]) == requests
             and kv_heads > 0 and heads % kv_heads == 0)
@@ -1915,7 +2122,7 @@ _SPLITS = {}
 #: advanced-index write and gather transpose the whole page table around that
 #: view, which is most of the operators the decode step used to launch. The
 #: mirror is refreshed from the paged cache after prompt processing.
-_MIRROR = os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0"
+_MIRROR = (os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0") and (not _acl_active(jt))
 
 #: paged cache id -> [weakref(cache) | cache, mirror, stale, ready].
 #: Weak-referencing the raw cache lets GC reclaim released KV pools and their
@@ -2207,14 +2414,37 @@ def patch_triton_attention_impl(module):
     # the normalized block table and the position mask depend only on it.
     # Keeping the object alive in the entry is what makes the id key safe.
     step_invariants = {}
+    prefill_meta_cache = {}
 
     def _invariants_for(attn_metadata, block_size):
-        entry = step_invariants.get(id(attn_metadata))
-        if entry is not None and entry[0] is attn_metadata:
-            return entry[1]
-        computed = _decode_invariants(
-            attn_metadata.seq_lens, attn_metadata.block_table, block_size)
-        step_invariants[id(attn_metadata)] = (attn_metadata, computed)
+        import sys as _sys
+        fc_mod = _sys.modules.get("vllm.forward_context")
+        ctx_meta = None
+        if fc_mod is not None:
+            try:
+                ctx_meta = fc_mod.get_forward_context().attn_metadata
+            except Exception:
+                ctx_meta = None
+        seq_lens = attn_metadata.seq_lens
+        block_table = attn_metadata.block_table
+        max_seq_len = getattr(attn_metadata, "max_seq_len", None)
+        if ctx_meta is not None:
+            key = (id(ctx_meta), id(seq_lens), id(block_table), int(block_size), max_seq_len)
+            entry = step_invariants.get(key)
+            if (entry is not None and entry[0] is ctx_meta
+                    and entry[1] is seq_lens and entry[2] is block_table):
+                return entry[3]
+            computed = _decode_invariants(
+                seq_lens, block_table, block_size, max_seq_len=max_seq_len)
+            step_invariants[key] = (ctx_meta, seq_lens, block_table, computed)
+        else:
+            key = (id(attn_metadata), int(block_size))
+            entry = step_invariants.get(key)
+            if entry is not None and entry[0] is attn_metadata:
+                return entry[1]
+            computed = _decode_invariants(
+                seq_lens, block_table, block_size, max_seq_len=max_seq_len)
+            step_invariants[key] = (attn_metadata, computed)
         if len(step_invariants) > 4:
             step_invariants.pop(next(iter(step_invariants)), None)
         return computed
@@ -2338,6 +2568,12 @@ def patch_triton_attention_impl(module):
                     attended = _decode_attention_fused(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
                         attn_metadata.block_table, self.scale)
+                if attended is None and _acl_active(jt):
+                    attended = _acl_decode_attention(
+                        query[:tokens], kv_cache, attn_metadata.seq_lens,
+                        attn_metadata.block_table, self.scale,
+                        invariants=_invariants_for(
+                            attn_metadata, int(kv_cache.shape[2])))
                 if attended is None:
                     attended = _decode_attention(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -2364,33 +2600,38 @@ def patch_triton_attention_impl(module):
                 else:
                     output[:tokens] = reshaped
                 return output
-            _flush_deferred()
-            attended = _prefill_cudnn_sdpa(
-                query, key, value, attn_metadata, self.scale)
-            if attended is not None:
+            if (_acl_active(jt)
+                    and (kv_cache.ndim == 4
+                         or (kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2))
+                    and not getattr(attn_metadata, "use_cascade", False)
+                    and getattr(attn_metadata, "max_query_len", 0) > 1):
                 tokens = int(attn_metadata.num_actual_tokens)
+                attended = _acl_prefill_attention(
+                    query, key, value, kv_cache, attn_metadata, self.scale,
+                    prefill_meta_cache)
                 if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
                         and tuple(attended.shape) == tuple(output.shape)):
+                    if not attended._storage_is_contiguous():
+                        attended = attended.contiguous()
                     output.swap(attended)
                     return output
-                if tuple(attended.shape) == tuple(output.shape):
-                    reshaped = attended
-                else:
-                    reshaped = attended.reshape(
-                        (tokens,) + tuple(output.shape[1:]))
+                reshaped = (
+                    attended
+                    if tuple(attended.shape) == tuple(output.shape)
+                    else attended.reshape((tokens,) + tuple(output.shape[1:]))
+                )
                 if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
                         and int(output.shape[0]) == tokens):
                     output.assign(reshaped)
                 else:
                     output[:tokens] = reshaped
                 return output
-            if _prefill_shapes(attn_metadata, query, kv_cache):
-                tokens = int(attn_metadata.num_actual_tokens)
-                attended = _prefill_attention(
-                    query[:tokens], kv_cache, attn_metadata.block_table,
-                    attn_metadata.seq_lens, attn_metadata.query_start_loc,
-                    self.scale)
+            if not _acl_active(jt):
+                _flush_deferred()
+                attended = _prefill_cudnn_sdpa(
+                    query, key, value, attn_metadata, self.scale)
                 if attended is not None:
+                    tokens = int(attn_metadata.num_actual_tokens)
                     if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
                             and tuple(attended.shape) == tuple(output.shape)):
                         output.swap(attended)
@@ -2406,6 +2647,28 @@ def patch_triton_attention_impl(module):
                     else:
                         output[:tokens] = reshaped
                     return output
+                if _prefill_shapes(attn_metadata, query, kv_cache):
+                    tokens = int(attn_metadata.num_actual_tokens)
+                    attended = _prefill_attention(
+                        query[:tokens], kv_cache, attn_metadata.block_table,
+                        attn_metadata.seq_lens, attn_metadata.query_start_loc,
+                        self.scale)
+                    if attended is not None:
+                        if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
+                                and tuple(attended.shape) == tuple(output.shape)):
+                            output.swap(attended)
+                            return output
+                        if tuple(attended.shape) == tuple(output.shape):
+                            reshaped = attended
+                        else:
+                            reshaped = attended.reshape(
+                                (tokens,) + tuple(output.shape[1:]))
+                        if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                                and int(output.shape[0]) == tokens):
+                            output.assign(reshaped)
+                        else:
+                            output[:tokens] = reshaped
+                        return output
         _sync_mirror_to_raw()
         _flush_deferred(to_raw=True)
         return original(self, layer, query, key, value,
@@ -2420,13 +2683,18 @@ def patch_triton_attention_impl(module):
         first needs negative slots dropped, the second a different dtype
         layout, and neither is on the decode path this module replaces.
         """
+        is_4d = (kv_cache.ndim == 4
+                 and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1]))
+        is_5d_acl = (_acl_active(jt) and kv_cache.ndim == 5
+                     and int(kv_cache.shape[0]) == 2
+                     and int(kv_cache.shape[-1]) == int(key.shape[-1]))
         plain = (
             _cuda_attn_runtime_active()
             and getattr(self, "attn_type", None) is not None
             and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
-            and kv_cache.ndim == 4
-            and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1])
+            and (is_4d or is_5d_acl)
+            and not getattr(self, "_is_per_token_head_quant", False)
         )
         if plain:
             phys_info = _kv_cache_physical(kv_cache)
@@ -2470,7 +2738,7 @@ def patch_triton_attention_impl(module):
                     if entry is not None:
                         entry[2] = True
             if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
-                if jt.flags.keep_graph == 2:
+                if jt.flags.keep_graph == 2 and not _acl_active(jt):
                     return original_update(self, layer, key, value, kv_cache,
                                            slot_mapping)
                 _scatter_kv(key, value, kv_cache, slot_mapping)
@@ -2668,6 +2936,49 @@ def _metadata_tensors(metadata):
     return found
 
 
+def _uniform_prefill_metadata_now(max_tokens=8192):
+    import sys as _sys
+    forward_context = _sys.modules.get("vllm.forward_context")
+    if forward_context is None:
+        return None
+    try:
+        metadata = forward_context.get_forward_context().attn_metadata
+    except Exception:
+        return None
+    if isinstance(metadata, dict):
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        groups = [g for g in metadata if isinstance(g, dict)]
+    else:
+        return None
+    if not groups:
+        return None
+    m0 = None
+    for group in groups:
+        for m in group.values():
+            mq = getattr(m, "max_query_len", None)
+            toks = getattr(m, "num_actual_tokens", None)
+            if (mq is None or mq <= 1 or toks is None or toks <= 1
+                    or toks > max_tokens or getattr(m, "use_cascade", False)):
+                return None
+            if m0 is None:
+                m0 = m
+    if m0 is None:
+        return None
+    qs_list = [int(v) for v in m0.query_start_loc.numpy().reshape(-1).tolist()]
+    sl_list = [int(v) for v in m0.seq_lens.numpy().reshape(-1).tolist()]
+    num_reqs = len(sl_list)
+    toks = int(m0.num_actual_tokens)
+    if num_reqs <= 0 or len(qs_list) < num_reqs + 1:
+        return None
+    q0 = qs_list[1] - qs_list[0]
+    if not (q0 > 1 and qs_list[0] == 0 and qs_list[num_reqs] == toks
+            and all(qs_list[i + 1] - qs_list[i] == q0 and sl_list[i] == q0
+                    for i in range(num_reqs))):
+        return None
+    return metadata, (num_reqs, q0)
+
+
 def _decode_metadata_now():
     import sys as _sys
     forward_context = _sys.modules.get("vllm.forward_context")
@@ -2823,6 +3134,13 @@ class _ReplayModel:
             self._step,
             record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
 
+    def _capture_acl_prefill(self, metadata, call_args=None):
+        replay = self._capture(metadata)
+        replay._record_delay = 0
+        if call_args is not None and hasattr(replay, "_call_signature"):
+            replay._seen = replay._call_signature(call_args, {})
+        return replay
+
     def _invoke_step(self, step_obj, *step_args):
         arities = object.__getattribute__(self, "_captured_arities")
         prev_step = object.__getattribute__(self, "_active_step_id")
@@ -2860,6 +3178,12 @@ class _ReplayModel:
             arities.pop(id(cached), None)
             cached.invalidate()
         object.__getattribute__(self, "_replays").clear()
+        pf_replays = self.__dict__.get("_prefill_replays")
+        if pf_replays:
+            for old_rep, _ in pf_replays.values():
+                arities.pop(id(old_rep), None)
+                old_rep.invalidate()
+            pf_replays.clear()
         if replay is not None:
             arities.pop(id(replay), None)
             replay.invalidate()
@@ -2896,10 +3220,13 @@ class _ReplayModel:
         object.__setattr__(self, "_decode_cache_sig", cache_sig)
 
     def __call__(self, *args, **kwargs):
-        prefill = self._prefill_call(args, kwargs)
-        if prefill is not None:
-            return prefill
-        if (not args and object.__getattribute__(self, "_decode_scope")
+        _acl_on = _acl_active(jt)
+        if not _acl_on:
+            prefill = self._prefill_call(args, kwargs)
+            if prefill is not None:
+                return prefill
+        if (not args
+                and (_acl_on or object.__getattribute__(self, "_decode_scope"))
                 and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
                 and os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") != "0"
                 and kwargs.get("input_ids") is not None
@@ -2917,7 +3244,7 @@ class _ReplayModel:
                 if len(values) == 4 and _decode_metadata_matches_shape(metadata, shape):
                     calls = object.__getattribute__(self, "_calls") + 1
                     object.__setattr__(self, "_calls", calls)
-                    skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "6"))
+                    skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "2" if _acl_on else "6"))
                     dummy = False
                     if not object.__getattribute__(self, "_real"):
                         if shape > 0:
@@ -2991,11 +3318,28 @@ class _ReplayModel:
                         # Explicit opt-out: keep shrunk decode batches on eager.
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
-                    key = (
-                        tuple(int(d) for d in ids.shape),
-                        tuple(int(d) for d in positions.shape),
-                        tuple(tuple(int(d) for d in v.shape) for v in values),
-                    )
+                    if _acl_on:
+                        _m0 = next(iter((metadata if isinstance(metadata, dict) else metadata[0]).values()))
+                        _msl = getattr(_m0, "max_seq_len", None)
+                        _bt_w = int(values[1].shape[1]) if values[1].ndim >= 2 else 0
+                        if _msl is not None and int(_msl) > 0 and _bt_w > 0:
+                            _bsz = int(getattr(_m0, "block_size", 0) or _ACL_LAST_BLOCK_SIZE[0] or 16)
+                            _need = (int(_msl) + _bsz - 1) // _bsz
+                            _bkt = min(_bt_w, max(8, ((_need + 7) // 8) * 8))
+                        else:
+                            _bkt = _bt_w
+                        key = (
+                            tuple(int(d) for d in ids.shape),
+                            tuple(int(d) for d in positions.shape),
+                            tuple(tuple(int(d) for d in v.shape) for v in values),
+                            _bkt,
+                        )
+                    else:
+                        key = (
+                            tuple(int(d) for d in ids.shape),
+                            tuple(int(d) for d in positions.shape),
+                            tuple(tuple(int(d) for d in v.shape) for v in values),
+                        )
                     if object.__getattribute__(self, "_decode_cache_ids") is None:
                         self._bind_decode_caches(caches)
                     prev_template = object.__getattribute__(self, "_template")
@@ -3010,14 +3354,24 @@ class _ReplayModel:
                             replays = object.__getattribute__(self, "_replays")
                             replay = replays.get(key)
                             if replay is None:
-                                if len(replays) >= 64:
+                                max_cache = (
+                                    max(2, int(os.environ.get("JITTOR_VLLM_ACL_DECODE_REPLAY_CACHE", "2")))
+                                    if _acl_on else 64
+                                )
+                                evicted_any = False
+                                while len(replays) >= max_cache:
                                     oldest = next(iter(replays))
                                     evicted = replays.pop(oldest)
                                     object.__getattribute__(
                                         self, "_captured_arities").pop(id(evicted), None)
                                     evicted.invalidate()
+                                    evicted_any = True
+                                if _acl_on and evicted_any:
+                                    jt.gc()
                                 replay = self._capture(metadata)
                                 replays[key] = replay
+                            elif _acl_on:
+                                replays[key] = replays.pop(key)
                         else:
                             replay = object.__getattribute__(self, "_replay")
                             if replay is None:
@@ -3035,10 +3389,59 @@ class _ReplayModel:
                         print("REPLAY_STATS", calls, replay.stats,
                               replay._graph_refused, flush=True)
                     return result
+        # Bounded ACLGraph replay for small uniform fresh prefills (tokens <= 2048).
+        if (not args and "input_ids" in kwargs and _acl_active(jt)
+                and os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") != "0"):
+            max_pf_toks = int(os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_MAX_TOKENS", "8192"))
+            pf = _uniform_prefill_metadata_now(max_tokens=max_pf_toks)
+            if pf is not None:
+                pf_meta, uniform = pf
+                ids = kwargs["input_ids"]
+                if isinstance(ids, jt.Var) and int(ids.numel()) == uniform[0] * uniform[1]:
+                    pf_vals = _metadata_tensors(pf_meta)
+                    if len(pf_vals) == len(_METADATA_FIELDS):
+                        from collections import OrderedDict
+                        pf_replays = self.__dict__.get("_prefill_replays")
+                        if pf_replays is None:
+                            pf_replays = OrderedDict()
+                            object.__setattr__(self, "_prefill_replays", pf_replays)
+                        rkey = ("prefill", uniform[0], uniform[1])
+                        max_pf_cache = max(1, int(os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_CACHE", "1")))
+                        entry = pf_replays.get(rkey)
+                        if entry is None:
+                            # Evict & invalidate older prefill ACLGraphs BEFORE capturing to keep HBM bounded.
+                            evicted_pf = False
+                            while len(pf_replays) >= max_pf_cache:
+                                _, (old_rep, _) = pf_replays.popitem(last=False)
+                                old_rep.invalidate()
+                                evicted_pf = True
+                            if evicted_pf:
+                                jt.gc()
+                            # Stamp uniform hint onto template copies so capture never syncs .numpy()
+                            groups = [pf_meta] if isinstance(pf_meta, dict) else pf_meta
+                            for g in groups:
+                                for m in g.values():
+                                    m._jittor_acl_uniform_prefill = uniform
+                            call_args = (kwargs["input_ids"], kwargs.get("positions"), *pf_vals)
+                            replay = self._capture_acl_prefill(pf_meta, call_args)
+                            pf_replays[rkey] = (replay, pf_meta)
+                        else:
+                            pf_replays.move_to_end(rkey)
+                            replay, tmpl = entry
+                            object.__setattr__(self, "_template", tmpl)
+                            call_args = (kwargs["input_ids"], kwargs.get("positions"), *pf_vals)
+                        return self._invoke_step(replay, *call_args)
+            else:
+                # Non-replayed (e.g. large 4096/8192-token) prefill: release cached prefill ACLGraph HBM.
+                pf_replays = self.__dict__.get("_prefill_replays")
+                if pf_replays:
+                    for old_rep, _ in pf_replays.values():
+                        old_rep.invalidate()
+                    pf_replays.clear()
         return object.__getattribute__(self, "_model")(*args, **kwargs)
 
     def _prefill_call(self, args, kwargs):
-        if (args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") == "0"
+        if (_acl_active(jt) or args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") == "0"
                 or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "1") == "0"
                 or not object.__getattribute__(self, "_prefill_scope")
                 or not object.__getattribute__(self, "_prefill_new_requests")
@@ -3145,14 +3548,19 @@ class _ReplayModel:
         original_slots = getattr(context, "slot_mapping", None)
         groups = [template] if isinstance(template, dict) else template
         cloned = []
+        meta_clones = {}
         for group in groups:
             layer_metadata = {}
             for name, meta in group.items():
-                item = _copy.copy(meta)
-                item.seq_lens = seq_lens
-                item.block_table = block_table
-                item.slot_mapping = slot_mapping
-                item.query_start_loc = query_start_loc
+                mid = id(meta)
+                item = meta_clones.get(mid)
+                if item is None:
+                    item = _copy.copy(meta)
+                    item.seq_lens = seq_lens
+                    item.block_table = block_table
+                    item.slot_mapping = slot_mapping
+                    item.query_start_loc = query_start_loc
+                    meta_clones[mid] = item
                 layer_metadata[name] = item
             cloned.append(layer_metadata)
         context.attn_metadata = cloned[0] if isinstance(template, dict) else cloned
@@ -3161,6 +3569,13 @@ class _ReplayModel:
         elif isinstance(original_slots, list):
             context.slot_mapping = [{k: slot_mapping for k in g}
                                     for g in original_slots]
+        first_m = next(iter(groups[0].values())) if groups and groups[0] else None
+        collect_kv = (first_m is not None
+                      and getattr(first_m, "_jittor_acl_uniform_prefill", None) is not None)
+        kv_toks = [] if collect_kv else None
+        prev_toks = _PREFILL_KV_TOKENS[0]
+        if collect_kv:
+            _PREFILL_KV_TOKENS[0] = kv_toks
         global _CAPTURED_SIDE_EFFECTS, _CAPTURED_SCATTER_TOKENS
         prev_effects = _CAPTURED_SIDE_EFFECTS
         prev_tokens = _CAPTURED_SCATTER_TOKENS
@@ -3173,6 +3588,8 @@ class _ReplayModel:
                 out = object.__getattribute__(self, "_model")(
                     input_ids=input_ids, positions=positions,
                     intermediate_tensors=None)
+                if kv_toks:
+                    effects.append(jt.concat(kv_toks, dim=0))
                 if effects:
                     if isinstance(out, tuple):
                         arity = len(out)
@@ -3194,6 +3611,7 @@ class _ReplayModel:
             finally:
                 _CAPTURED_SIDE_EFFECTS = prev_effects
                 _CAPTURED_SCATTER_TOKENS = prev_tokens
+                _PREFILL_KV_TOKENS[0] = prev_toks
                 context.attn_metadata = original_meta
                 if original_slots is not None:
                     context.slot_mapping = original_slots
