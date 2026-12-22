@@ -70,7 +70,9 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     dispatcher=api._OpsDispatcher(None)
     monkeypatch.setattr(api,'_library_state',lambda:{'dispatcher':dispatcher})
     target=SimpleNamespace(ops=dispatcher,library=api);name='moe-rows-'+uuid4().hex
-    with tx.runtime_hook(name):assert ops.register(target)==('shuffle_rows','moe_lora_align_block_size','moe_align_block_size','batched_moe_align_block_size','moe_sum','topk_softmax','topk_sigmoid','grouped_topk')+tuple(x[0] for x in ops._PERMUTE_OPERATORS)
+    with tx.runtime_hook(name):assert ops.register(target)==('topk_softplus_sqrt','shuffle_rows','moe_lora_align_block_size','moe_align_block_size','batched_moe_align_block_size','moe_sum','topk_softmax','topk_sigmoid','grouped_topk')+tuple(x[0] for x in ops._PERMUTE_OPERATORS)
+    assert dispatcher._moe_C.topk_softplus_sqrt._schema=='_moe_C::'+ops._ROUTER_SCHEMA
+    assert dispatcher._moe_C.topk_softplus_sqrt._implementations['CompositeExplicitAutograd'] is ops.topk_softplus_sqrt
     assert dispatcher._moe_C.moe_lora_align_block_size._schema=='_moe_C::'+ops.LORA_ALIGN_SCHEMA
     assert dispatcher._moe_C.moe_lora_align_block_size._implementations['CompositeExplicitAutograd'] is ops.moe_lora_align_block_size
     bound=dispatcher._moe_C.shuffle_rows
