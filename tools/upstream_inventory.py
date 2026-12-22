@@ -136,8 +136,6 @@ def adapter_content_certificate():
 def adapter_commit_matches(commit, results):
     certified = results.get('source_equivalence', {}).get('validated_adapter_commits', {})
     baseline = results['adapter_code_commit']
-    if commit == baseline and not certified:
-        return True
     if any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
            or c not in certified for c in (commit, baseline)):
         return False
@@ -147,6 +145,10 @@ def adapter_commit_matches(commit, results):
 
 def adapter_record_matches(case, backend, results):
     """Keep historical identities distinct; admit only reviewed, measured deltas."""
+    return _adapter_record_matches(case, backend, results, adapter_content_certificate())
+
+
+def _adapter_record_matches(case, backend, results, expected_certificate):
     registry = results.get('adapter_source_validation')
     if registry is None:
         return adapter_commit_matches(case['adapter_commit'], results)
@@ -162,7 +164,7 @@ def adapter_record_matches(case, backend, results):
     if any(not isinstance(c, str) or c not in manifests
            or manifest_certificate(manifests[c]) != c for c in certificates):
         return False
-    if certificates[1] != adapter_content_certificate():
+    if certificates[1] != expected_certificate:
         return False
     if certificates[0] == certificates[1]:
         return True
@@ -208,7 +210,45 @@ def adapter_record_matches(case, backend, results):
     return True
 
 
+# These published inputs and the previous runtime travel together. Changing
+# the pending adapter inventory can never certify a new device result.
+_HISTORY = 'e725f9d80599b1938a0621cf6bd35a30e8a2caad9c23c5906eb4ddcdd93c2851'
+
+
+def _published_certificate(payloads):
+    info = json.loads((ROOT / 'support/source-qualification.json').read_bytes())
+    original = info['published_source_sha256']
+    history = [info['base_commit'], info['base_runtime_sha256'], original]
+    if (type(info.get('schema_version')) is not int or info['schema_version'] != 1
+            or info.get('status') != 'pending' or type(info.get('new_device_claims')) is not int
+            or info['new_device_claims'] != 0
+            or digest(json.dumps(history, sort_keys=True).encode()) != _HISTORY):
+        raise ValueError('published adapter identity or pending status changed')
+    for name, sha in original.items():
+        if name == 'compatibility.json':
+            continue  # The candidate adds a separate, opt-in wheel contract.
+        path = ROOT / name
+        data = payloads[name] if name in payloads else path.read_bytes()
+        if path.is_symlink() or digest(data) != sha:
+            raise ValueError('published support input changed: ' + name)
+
+    actual = adapter_content_manifest()
+    pending = {'jittor_vllm/' + p: sha for p, sha in info['current_runtime_sha256'].items()}
+    if (actual['runtime_files'] != pending
+            or actual['pins']['compatibility.json'] != info['current_compatibility_sha256']):
+        raise ValueError('unreviewed change to the pending adapter or wheel contract')
+    files = {'jittor_vllm/' + p: sha for p, sha in info['base_runtime_sha256'].items()}
+    pins = dict(actual['pins'])
+    pins['compatibility.json'] = original['compatibility.json']
+    return manifest_certificate(dict(runtime_files=files, pins=pins))
+
+
 def validate_device_claims(scope, results):
+    """Require new evidence to match the working adapter and all of its pins."""
+    _validate_device_claims(scope, results, adapter_content_certificate())
+
+
+def _validate_device_claims(scope, results, expected_certificate):
     historical_runs = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
     for case in scope['cases']:
         devices = case.get('backends', {})
@@ -278,7 +318,7 @@ def validate_device_claims(scope, results):
                             raise ValueError('descriptive L2 output metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
-                    or not adapter_record_matches(case, backend, results)):
+                    or not _adapter_record_matches(case, backend, results, expected_certificate)):
                 raise ValueError('support source identity differs from evidence')
 
 
@@ -294,7 +334,9 @@ def check():
     if actual != lock['files']:
         raise ValueError('upstream snapshot missing/added/modified files; restore original bytes')
     expected = derive(actual, lock['commit'])
-    if json.loads((UPSTREAM / 'catalog.json').read_text()) != expected:
+    payloads = {name: (ROOT / name).read_bytes() for name in
+                ('upstream/catalog.json', 'support/scope.json', 'support/results.json')}
+    if json.loads(payloads['upstream/catalog.json']) != expected:
         raise ValueError('catalog differs from snapshot')
     ids = {e['id'] for e in expected['entries']}
     suites = json.loads((ROOT / 'support/upstream-suites.json').read_text())
@@ -307,11 +349,10 @@ def check():
             filename = node.split('::', 1)[0]
             if not filename.startswith('tests/') or filename not in lock['files']:
                 raise ValueError('test suite references a missing upstream file')
-    scope = json.loads((ROOT / 'support/scope.json').read_text())
-    results = json.loads((ROOT / 'support/results.json').read_text())
+    scope = json.loads(payloads['support/scope.json'])
+    results = json.loads(payloads['support/results.json'])
     if results['framework_source_commit'] != compatibility['framework_source']['commit']:
         raise ValueError('validation baseline differs from the default framework pin')
-    validate_device_claims(scope, results)
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
     for case in scope['cases']:
@@ -327,6 +368,7 @@ def check():
                 raise ValueError('stale support claim after upstream upgrade')
         if case['status'] == 'not_applicable' and not case['limitations']:
             raise ValueError('not-applicable requires explanation')
+    _validate_device_claims(scope, results, _published_certificate(payloads))
     counts = {}
     for entry in expected['entries']:
         counts[entry['kind']] = counts.get(entry['kind'], 0) + 1

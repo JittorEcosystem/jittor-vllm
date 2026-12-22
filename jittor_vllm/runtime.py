@@ -95,7 +95,9 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         if versions[name] is not None and versions[name] != FRAMEWORK_VERSION:
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
                           (name, FRAMEWORK_VERSION, versions[name]))
-    if versions["vllm"] is not None and versions["vllm"] != ENGINE_API_VERSION:
+    from .cpu_wheel import verified_cpu_wheel
+    if (versions["vllm"] is not None and versions["vllm"] != ENGINE_API_VERSION
+            and not (device == "cpu" and verified_cpu_wheel(versions["vllm"]))):
         issues.append("Experimental engine CLI requires vllm==%s; found %s" %
                       (ENGINE_API_VERSION, versions["vllm"]))
     entries = _entry_points()

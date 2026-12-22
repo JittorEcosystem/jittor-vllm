@@ -33,7 +33,16 @@
           "0.29.0"
         ],
         "normalization": "none",
-        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206"
+        "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "private_cpu_wheel": {
+          "distribution": "0.29.0+cpu",
+          "module": "0.29.0",
+          "opt_in": "JITTOR_VLLM_CPU_WHEEL=1",
+          "backend": "cpu",
+          "source_contract": "jittor_vllm/cpu_wheel.py",
+          "framework_commit": "a7d525c77e8f0d3b89ffca8cef20142647792ada",
+          "recipe": "tools/materialize_cpu_recipe.py"
+        }
       },
       "scope": "Compiled-extension surface and after-import layer integration",
       "full_training_claim": false,
@@ -61,6 +70,14 @@
       "constants": {
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"
+      }
+    },
+    {
+      "module": "jittor_vllm/cpu_wheel.py",
+      "constants": {
+        "CPU_VERSION": "0.29.0+cpu",
+        "CPU_WHEEL_SHA256": "4d22dac8259e7e24dbc615531c73cbd1a6d4b4214a3329ccddb7854f26c9dac8",
+        "CPU_PYTHON_SHA256": "87d9495a1ba892060f5ef9335cac8af3491e70a1e46d1bd69e0b9c7849be8b96"
       }
     }
   ],

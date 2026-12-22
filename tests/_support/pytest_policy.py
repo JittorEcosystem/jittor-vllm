@@ -31,6 +31,8 @@ HOST_FILES = frozenset((
     'tests/test_benchmark_http.py',
     'tests/test_mooncake_launcher.py',
     'tests/test_serve.py',
+    'tests/test_cpu_wheel_identity.py',
+    'tests/test_cpu_recipe.py',
     'tests/test_prefill_replay_policy.py',
     'tests/test_graph_comparison.py',
     'tests/test_optional_imports.py',
@@ -127,6 +129,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_async_output_cuda.py',
     'tests/test_bf16_graph_workloads.py',
     'tests/test_graph_generation.py',
+    'tests/test_cpu_paged_attention.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
@@ -245,7 +248,7 @@ def pytest_configure(config):
 
 def pytest_ignore_collect(collection_path, config):
     suite = config.getoption("--adapter-suite")
-    path = Path(str(collection_path))
+    path = Path(str(collection_path)).resolve()
     try:
         relative = path.relative_to(ROOT).as_posix()
     except ValueError:
@@ -262,7 +265,7 @@ def pytest_collection_modifyitems(config, items):
     selected, excluded = [], []
     excluded_counts = {"host": 0, "runtime": 0}
     for item in items:
-        relative = Path(str(item.path)).relative_to(ROOT).as_posix()
+        relative = Path(str(item.path)).resolve().relative_to(ROOT).as_posix()
         kind = ("runtime" if relative in RUNTIME_FILES or
                 item.get_closest_marker("runtime") is not None else "host")
         (selected if kind == suite else excluded).append(item)

@@ -364,7 +364,13 @@ def register(torch_module):
     hook = current_runtime_hook()
     table = getattr(getattr(torch_module, "ops", None), "__dict__", {}).get("_namespaces")
     namespace_before_creation = table.get("_C") if isinstance(table, dict) else None
-    names = ([name for name, _ in _OPERATORS]
+    from .cpu_wheel import requested
+    operators, implementations = _OPERATORS, _IMPLEMENTATIONS
+    if requested():
+        from .cpu_attention import SCHEMAS, IMPLEMENTATIONS
+        operators = operators + SCHEMAS
+        implementations = {**implementations, **IMPLEMENTATIONS}
+    names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:
         # Outside an install transaction there is no ledger to roll back, and
@@ -404,7 +410,7 @@ def register(torch_module):
                         raise TransactionConflict("vLLM operator namespace changed externally")
                     del namespaces["_C"]
                 hook.record_undo(undo_namespace)
-            names = ([name for name, _ in _OPERATORS]
+            names = ([name for name, _ in operators]
                  + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
             if any(name in owned_ops for name in names):
                 raise TransactionConflict("vLLM cannot replace an existing _C operator")
@@ -431,8 +437,8 @@ def register(torch_module):
         finally:
             record_operator(name)
     registered = []
-    for name, schema in _OPERATORS:
-        register_one(name, schema, _IMPLEMENTATIONS[name])
+    for name, schema in operators:
+        register_one(name, schema, implementations[name])
         registered.append(name)
     for probe in _CAPABILITY_PROBES:
         register_one(probe, "%s(int cuda_device_capability) -> bool" % probe,

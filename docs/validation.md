@@ -2,6 +2,8 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
+> 本页保留[已发布源码](../support/README.md)的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。
+
 按建议实施优先级排列，与支持表顺序一致。
 
 [测试说明](testing.md) · [维护约定](../support/README.md#validation-template)

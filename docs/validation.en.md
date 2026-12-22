@@ -2,6 +2,8 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
+> Historical results for the [published sources](../support/README.en.md). The current adapter and CPU wheel integration await independent qualification.
+
 Ordered by recommended implementation priority, matching the support matrix.
 
 [Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)

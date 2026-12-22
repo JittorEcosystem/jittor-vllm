@@ -2,6 +2,8 @@
 
 [中文](support.md) · [English](support.en.md)
 
+> 本页保留[已发布源码](../support/README.md)的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。
+
 按建议实施优先级排序，优先完成上方任务；点击芯片状态查看配置与结果。
 
 [验证记录](validation.md) · [验收标准与复现方法](testing.md#acceptance-criteria)

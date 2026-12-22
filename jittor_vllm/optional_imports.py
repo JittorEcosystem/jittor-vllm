@@ -176,7 +176,9 @@ class _LazyCompilationImport(importlib.abc.Loader):
             distribution_version = metadata.version("vllm")
         except metadata.PackageNotFoundError as error:
             raise UnsupportedOptionalImport("vLLM distribution metadata is required") from error
-        if distribution_version != UPSTREAM_VERSION or version != distribution_version:
+        from .cpu_wheel import verified_cpu_wheel
+        if version != UPSTREAM_VERSION or (
+                distribution_version != UPSTREAM_VERSION and not verified_cpu_wheel(distribution_version)):
             raise UnsupportedOptionalImport("vLLM module/distribution must both report 0.29.0")
         source = self.delegate.get_data(self.filename)
         compiler = {GDN_MODULE: _compile_gdn_source,
