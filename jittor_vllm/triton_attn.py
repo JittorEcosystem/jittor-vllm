@@ -1040,16 +1040,62 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
     return attended
 
 
+def _acl_block_bucket(max_seq_len, block_size, max_blocks):
+    """Coarse power-of-2 / 512-token block bucket to prevent mid-decode graph recaptures."""
+    if max_seq_len is None or int(max_seq_len) <= 0 or max_blocks <= 0:
+        return max_blocks
+    need = (int(max_seq_len) + block_size - 1) // block_size
+    if _acl_active(jt):
+        toks = need * block_size
+        if toks <= 128:
+            b_toks = 128
+        elif toks <= 256:
+            b_toks = 256
+        elif toks <= 512:
+            b_toks = 512
+        elif toks <= 1024:
+            b_toks = 1024
+        else:
+            b_toks = ((toks + 511) // 512) * 512
+        bucket = (b_toks + block_size - 1) // block_size
+        return min(max_blocks, max(8, bucket))
+    return min(max_blocks, max(8, ((need + 7) // 8) * 8))
+
+
+def _acl_decode_bucket_lens(sl_cpu, kv_len):
+    """Per-request coarse KV length buckets for skewed decode under ACLGraph replay.
+
+    Returns a tuple of per-request lengths (each >= actual seq_len and <= kv_len)
+    only when the batch has significant length skew (>=25% KV read savings);
+    otherwise returns None so uniform batches keep a single uniform graph key.
+    """
+    if (sl_cpu is None or len(sl_cpu) <= 1 or kv_len <= 256
+            or os.environ.get("JITTOR_VLLM_ACL_DECODE_BUCKETS", "1") == "0"):
+        return None
+    buckets = []
+    for s in sl_cpu:
+        sv = max(1, int(s))
+        if sv <= 256:
+            b = 256
+        elif sv <= 512:
+            b = 512
+        elif sv <= 1024:
+            b = 1024
+        else:
+            b = ((sv + 511) // 512) * 512
+        buckets.append(kv_len if b > kv_len else b)
+    total = sum(buckets)
+    if total <= (3 * len(buckets) * kv_len) // 4 and max(buckets) >= 2 * min(buckets):
+        return tuple(buckets)
+    return None
+
+
 def _decode_invariants(seq_lens, block_table, block_size, max_seq_len=None):
     """The block table and position mask, which every layer of a step shares."""
     requests = int(seq_lens.numel())
     max_blocks = int(block_table.shape[1])
     if max_seq_len is not None and int(max_seq_len) > 0:
-        need = (int(max_seq_len) + block_size - 1) // block_size
-        # Round up to a small bucket (multiple of 8 blocks = 128 tokens) to keep
-        # compiled/captured shapes steady across decode steps while avoiding
-        # gathering the full max_model_len table (e.g. 288 blocks -> 24..32).
-        bucket = min(max_blocks, max(8, ((need + 7) // 8) * 8))
+        bucket = _acl_block_bucket(max_seq_len, block_size, max_blocks)
         if bucket < max_blocks:
             block_table = block_table[:, :bucket]
             max_blocks = bucket
@@ -1070,7 +1116,7 @@ def _decode_invariants(seq_lens, block_table, block_size, max_seq_len=None):
 
 
 def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
-                          invariants):
+                          invariants, attn_metadata=None):
     """Native Ascend ACL decode attention via aclnnIncreFlashAttentionV4."""
     dt = str(query.dtype)
     if "float16" not in dt and "bfloat16" not in dt:
@@ -1089,9 +1135,20 @@ def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
             safe_table = safe_table.cast("int32")
         from jittor.kernels import acl_paged_incre_flash_attention
         kv_len = int(safe_table.shape[1]) * block_size
+        actual_lens = None
+        if attn_metadata is not None:
+            b = getattr(attn_metadata, "_jittor_acl_decode_buckets", None)
+            if b is None:
+                sl_cpu = getattr(attn_metadata, "_jittor_acl_seq_lens_cpu", None)
+                if sl_cpu is not None and len(sl_cpu) == requests:
+                    b = _acl_decode_bucket_lens(sl_cpu, kv_len)
+            if b is not None and len(b) == requests:
+                actual_lens = [min(int(v), kv_len) for v in b]
+        if actual_lens is None:
+            actual_lens = [kv_len] * requests
         out_bnsd = acl_paged_incre_flash_attention(
             heads, kv_heads, block_size, float(scale),
-            [kv_len] * requests, layout="BNSD",
+            actual_lens, layout="BNSD",
         )(q_bnsd, kv_cache, safe_table, atten_mask=drop_mask)
         return out_bnsd.reshape((requests, heads, head_dim))
     kv_heads = int(kv_cache.shape[1])
@@ -1134,23 +1191,92 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
     block_size = int(kv_cache.shape[2])
     uniform_hint = getattr(attn_metadata, "_jittor_acl_uniform_prefill", None)
     if uniform_hint is not None:
-        qs_list, sl_list, uniform = None, None, uniform_hint
+        qs_list, sl_list, uniform, plan = None, None, uniform_hint, None
     else:
         entry = prefill_meta_cache.get(id(attn_metadata))
         if entry is not None and entry[0] is attn_metadata:
-            qs_list, sl_list, uniform = entry[1]
+            qs_list, sl_list, uniform, plan = entry[1]
         else:
-            qs_list = [int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()]
-            sl_list = [int(v) for v in attn_metadata.seq_lens.numpy().reshape(-1).tolist()]
+            qs_cpu = getattr(attn_metadata, "_jittor_acl_query_start_loc_cpu", None)
+            sl_cpu = getattr(attn_metadata, "_jittor_acl_seq_lens_cpu", None)
+            qs_list = list(qs_cpu) if qs_cpu is not None else [
+                int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()
+            ]
+            sl_list = list(sl_cpu) if sl_cpu is not None else [
+                int(v) for v in attn_metadata.seq_lens.numpy().reshape(-1).tolist()
+            ]
             num_reqs = len(sl_list)
             uniform = None
-            if num_reqs > 0 and len(qs_list) >= num_reqs + 1:
-                q0 = qs_list[1] - qs_list[0]
-                if (q0 > 0 and qs_list[0] == 0 and qs_list[num_reqs] == tokens
-                        and all(qs_list[i + 1] - qs_list[i] == q0 and sl_list[i] == q0
-                                for i in range(num_reqs))):
+            plan = None
+            if num_reqs > 0 and len(qs_list) >= num_reqs + 1 and qs_list[0] == 0 and qs_list[num_reqs] == tokens:
+                q_lens = [qs_list[i + 1] - qs_list[i] for i in range(num_reqs)]
+                q0 = q_lens[0]
+                if (q0 > 0 and all(ql == q0 and sl_list[i] == q0 for i, ql in enumerate(q_lens))):
                     uniform = (num_reqs, q0)
-            prefill_meta_cache[id(attn_metadata)] = (attn_metadata, (qs_list, sl_list, uniform))
+                elif (head_dim in (64, 128, 192)
+                      and all(ql > 0 and sl_list[i] == ql for i, ql in enumerate(q_lens))):
+                    # Pure variable-length prefill: single zero-copy TND causal FIA call.
+                    plan = ("tnd_prefill", qs_list[1:num_reqs + 1])
+                elif (head_dim in (64, 128, 192)
+                      and kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2):
+                    # General partition into decode (q_len == 1) and pure prefill (q_len > 1, s_len == q_len),
+                    # handling both contiguous and arbitrary interleaved slot orderings from vLLM v1 continuous batching.
+                    dec_reqs = []
+                    pf_reqs = []
+                    valid_split = True
+                    for r in range(num_reqs):
+                        ql = q_lens[r]
+                        if ql == 1:
+                            dec_reqs.append(r)
+                        elif ql > 1 and sl_list[r] == ql:
+                            pf_reqs.append(r)
+                        else:
+                            valid_split = False
+                            break
+                    if valid_split and dec_reqs and pf_reqs:
+                        dec_sl = [sl_list[r] for r in dec_reqs]
+                        max_dec_blk = max((s + block_size - 1) // block_size for s in dec_sl)
+                        # Check fast contiguous cases first
+                        n_dec = len(dec_reqs)
+                        n_pf = len(pf_reqs)
+                        if dec_reqs == list(range(n_dec)):
+                            p0 = qs_list[n_dec]
+                            pf_cu = [qs_list[i + 1] - p0 for i in range(n_dec, num_reqs)]
+                            plan = ("dec_then_pf", n_dec, dec_sl, max_dec_blk, p0, pf_cu)
+                        elif pf_reqs == list(range(n_pf)):
+                            p1 = qs_list[n_pf]
+                            pf_cu = qs_list[1:n_pf + 1]
+                            plan = ("pf_then_dec", n_pf, dec_sl, max_dec_blk, p1, pf_cu)
+                        else:
+                            import numpy as _np
+                            dec_tok_idx = jt.array(_np.array([qs_list[r] for r in dec_reqs], dtype=_np.int32))
+                            dec_req_idx = jt.array(_np.array(dec_reqs, dtype=_np.int32))
+                            pf_spans = [(qs_list[r], qs_list[r + 1]) for r in pf_reqs]
+                            pf_cu = []
+                            acc = 0
+                            for s0, s1 in pf_spans:
+                                acc += (s1 - s0)
+                                pf_cu.append(acc)
+                            # Reassemble sequence: merge adjacent same-type runs to minimize concat parts!
+                            runs = []
+                            di = 0
+                            po = 0
+                            for r in range(num_reqs):
+                                ql = q_lens[r]
+                                if ql == 1:
+                                    if runs and runs[-1][0] == "d":
+                                        runs[-1] = ("d", runs[-1][1], di + 1)
+                                    else:
+                                        runs.append(("d", di, di + 1))
+                                    di += 1
+                                else:
+                                    if runs and runs[-1][0] == "p":
+                                        runs[-1] = ("p", runs[-1][1], po + ql)
+                                    else:
+                                        runs.append(("p", po, po + ql))
+                                    po += ql
+                            plan = ("interleaved_mixed", dec_tok_idx, dec_req_idx, dec_sl, max_dec_blk, pf_spans, pf_cu, runs)
+            prefill_meta_cache[id(attn_metadata)] = (attn_metadata, (qs_list, sl_list, uniform, plan))
             if len(prefill_meta_cache) > 4:
                 prefill_meta_cache.pop(next(iter(prefill_meta_cache)), None)
 
@@ -1167,6 +1293,104 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
         )(q_bsnd, k_bsnd, v_bsnd, atten_mask=_get_acl_causal_mask())
         return out_bsnd.reshape((tokens, heads, head_dim))
+
+    if plan is not None and plan[0] == "tnd_prefill" and os.environ.get("JITTOR_VLLM_ACL_TND_PREFILL", "1") != "0":
+        cu = plan[1]
+        q_c = q_act if q_act._storage_is_contiguous() else q_act.contiguous()
+        k_c = k_act if k_act._storage_is_contiguous() else k_act.contiguous()
+        v_c = v_act if v_act._storage_is_contiguous() else v_act.contiguous()
+        return acl_fused_infer_attention(
+            heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+            actual_seq_lengths=cu, actual_seq_lengths_kv=cu,
+        )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask())
+
+    if plan is not None and plan[0] in ("dec_then_pf", "pf_then_dec") and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
+        from jittor.kernels import acl_paged_incre_flash_attention
+        kind, split_req, dec_sl, max_dec_blk, tok_split, pf_cu = plan
+        block_table = attn_metadata.block_table
+        if kind == "dec_then_pf":
+            n_dec = split_req
+            q_dec = q_act[:n_dec].reshape((n_dec, heads, 1, head_dim))
+            bt_dec = block_table[:n_dec, :max_dec_blk]
+            q_pf = q_act[tok_split:]
+            k_pf = k_act[tok_split:]
+            v_pf = v_act[tok_split:]
+        else:
+            n_dec = len(dec_sl)
+            q_dec = q_act[tok_split:].reshape((n_dec, heads, 1, head_dim))
+            bt_dec = block_table[split_req:split_req + n_dec, :max_dec_blk]
+            q_pf = q_act[:tok_split]
+            k_pf = k_act[:tok_split]
+            v_pf = v_act[:tok_split]
+        safe_bt = jt.where(bt_dec >= 0, bt_dec, jt.zeros_like(bt_dec))
+        if str(safe_bt.dtype) != "int32":
+            safe_bt = safe_bt.cast("int32")
+        dec_out = acl_paged_incre_flash_attention(
+            heads, kv_heads, block_size, float(scale),
+            dec_sl, layout="BNSD",
+        )(q_dec, kv_cache, safe_bt, atten_mask=None).reshape((n_dec, heads, head_dim))
+        q_pfc = q_pf if q_pf._storage_is_contiguous() else q_pf.contiguous()
+        k_pfc = k_pf if k_pf._storage_is_contiguous() else k_pf.contiguous()
+        v_pfc = v_pf if v_pf._storage_is_contiguous() else v_pf.contiguous()
+        if len(pf_cu) == 1:
+            pf_len = pf_cu[0]
+            pf_out = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
+            )(q_pfc.reshape((1, pf_len, heads, head_dim)),
+              k_pfc.reshape((1, pf_len, kv_heads, head_dim)),
+              v_pfc.reshape((1, pf_len, kv_heads, head_dim)),
+              atten_mask=_get_acl_causal_mask()).reshape((pf_len, heads, head_dim))
+        else:
+            pf_out = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+                actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
+            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask())
+        if kind == "dec_then_pf":
+            return jt.concat([dec_out, pf_out], dim=0).contiguous()
+        return jt.concat([pf_out, dec_out], dim=0).contiguous()
+
+    if plan is not None and plan[0] == "interleaved_mixed" and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
+        from jittor.kernels import acl_paged_incre_flash_attention
+        _, dec_tok_idx, dec_req_idx, dec_sl, max_dec_blk, pf_spans, pf_cu, runs = plan
+        block_table = attn_metadata.block_table
+        n_dec = len(dec_sl)
+        q_dec = q_act[dec_tok_idx].reshape((n_dec, heads, 1, head_dim))
+        bt_dec = block_table[:, :max_dec_blk][dec_req_idx]
+        safe_bt = jt.where(bt_dec >= 0, bt_dec, jt.zeros_like(bt_dec))
+        if str(safe_bt.dtype) != "int32":
+            safe_bt = safe_bt.cast("int32")
+        dec_out = acl_paged_incre_flash_attention(
+            heads, kv_heads, block_size, float(scale),
+            dec_sl, layout="BNSD",
+        )(q_dec, kv_cache, safe_bt, atten_mask=None).reshape((n_dec, heads, head_dim))
+        if len(pf_spans) == 1:
+            s0, s1 = pf_spans[0]
+            pf_len = s1 - s0
+            q_pfc = q_act[s0:s1]
+            k_pfc = k_act[s0:s1]
+            v_pfc = v_act[s0:s1]
+            if not q_pfc._storage_is_contiguous(): q_pfc = q_pfc.contiguous()
+            if not k_pfc._storage_is_contiguous(): k_pfc = k_pfc.contiguous()
+            if not v_pfc._storage_is_contiguous(): v_pfc = v_pfc.contiguous()
+            pf_out = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
+            )(q_pfc.reshape((1, pf_len, heads, head_dim)),
+              k_pfc.reshape((1, pf_len, kv_heads, head_dim)),
+              v_pfc.reshape((1, pf_len, kv_heads, head_dim)),
+              atten_mask=_get_acl_causal_mask()).reshape((pf_len, heads, head_dim))
+        else:
+            q_pfc = jt.concat([q_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+            k_pfc = jt.concat([k_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+            v_pfc = jt.concat([v_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+            pf_out = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+                actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
+            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask())
+        merged = [
+            dec_out[a:b] if tag == "d" else pf_out[a:b]
+            for tag, a, b in runs
+        ]
+        return jt.concat(merged, dim=0).contiguous()
 
     parts = []
     block_table = attn_metadata.block_table
@@ -2453,7 +2677,7 @@ def patch_triton_attention_impl(module):
                 output, output_scale=None, output_block_scale=None):
         raw_kv_cache = kv_cache
         eligible = (
-            _cuda_attn_runtime_active()
+            (_cuda_attn_runtime_active() or _acl_active(jt))
             and attn_metadata is not None
             and _plain_causal_decoder_eligible(
                 self, attn_metadata, output_scale, output_block_scale)
@@ -2573,7 +2797,8 @@ def patch_triton_attention_impl(module):
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
                         attn_metadata.block_table, self.scale,
                         invariants=_invariants_for(
-                            attn_metadata, int(kv_cache.shape[2])))
+                            attn_metadata, int(kv_cache.shape[2])),
+                        attn_metadata=attn_metadata)
                 if attended is None:
                     attended = _decode_attention(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -2689,7 +2914,7 @@ def patch_triton_attention_impl(module):
                      and int(kv_cache.shape[0]) == 2
                      and int(kv_cache.shape[-1]) == int(key.shape[-1]))
         plain = (
-            _cuda_attn_runtime_active()
+            (_cuda_attn_runtime_active() or _acl_active(jt))
             and getattr(self, "attn_type", None) is not None
             and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
@@ -2749,6 +2974,34 @@ def patch_triton_attention_impl(module):
             entry[2] = True
         return original_update(self, layer, key, value, kv_cache,
                                slot_mapping)
+
+    builder = getattr(module, "TritonAttentionMetadataBuilder", None)
+    if builder is not None and not getattr(builder, "_jittor_acl_meta_patched", False):
+        orig_build = builder.build
+        def _acl_build(self, common_prefix_len, common_attn_metadata, fast_build=False):
+            meta = orig_build(self, common_prefix_len, common_attn_metadata, fast_build=fast_build)
+            if _acl_active(jt) and meta is not None:
+                try:
+                    n_req = int(common_attn_metadata.num_reqs)
+                    n_tok = int(common_attn_metadata.num_actual_tokens)
+                    sl_cpu = getattr(common_attn_metadata, "_seq_lens_cpu", None)
+                    if sl_cpu is None:
+                        sl_cpu = getattr(common_attn_metadata, "seq_lens_cpu_upper_bound", None)
+                    if sl_cpu is not None and not getattr(sl_cpu, "is_cuda", False):
+                        sl_t = tuple(int(v) for v in sl_cpu[:n_req].numpy().reshape(-1).tolist())
+                        if len(sl_t) == n_req and all(v > 0 for v in sl_t):
+                            meta._jittor_acl_seq_lens_cpu = sl_t
+                    qs_cpu = getattr(common_attn_metadata, "query_start_loc_cpu", None)
+                    if qs_cpu is not None and not getattr(qs_cpu, "is_cuda", False):
+                        qs_t = tuple(int(v) for v in qs_cpu[:n_req + 1].numpy().reshape(-1).tolist())
+                        if (len(qs_t) == n_req + 1 and qs_t[0] == 0 and qs_t[-1] == n_tok
+                                and all(qs_t[i + 1] > qs_t[i] for i in range(n_req))):
+                            meta._jittor_acl_query_start_loc_cpu = qs_t
+                except Exception:
+                    pass
+            return meta
+        set_attr(builder, "build", _acl_build)
+        set_attr(builder, "_jittor_acl_meta_patched", True)
 
     set_attr(impl, "forward", forward)
     set_attr(impl, "do_kv_cache_update", do_kv_cache_update)
@@ -3322,17 +3575,27 @@ class _ReplayModel:
                         _m0 = next(iter((metadata if isinstance(metadata, dict) else metadata[0]).values()))
                         _msl = getattr(_m0, "max_seq_len", None)
                         _bt_w = int(values[1].shape[1]) if values[1].ndim >= 2 else 0
+                        _bsz = int(getattr(_m0, "block_size", 0) or _ACL_LAST_BLOCK_SIZE[0] or 16)
                         if _msl is not None and int(_msl) > 0 and _bt_w > 0:
-                            _bsz = int(getattr(_m0, "block_size", 0) or _ACL_LAST_BLOCK_SIZE[0] or 16)
-                            _need = (int(_msl) + _bsz - 1) // _bsz
-                            _bkt = min(_bt_w, max(8, ((_need + 7) // 8) * 8))
+                            _bkt = _acl_block_bucket(_msl, _bsz, _bt_w)
                         else:
                             _bkt = _bt_w
+                        _sl_cpu = getattr(_m0, "_jittor_acl_seq_lens_cpu", None)
+                        _dec_buckets = (
+                            _acl_decode_bucket_lens(_sl_cpu, _bkt * _bsz)
+                            if (_sl_cpu is not None and len(_sl_cpu) == shape and _bkt > 0)
+                            else None
+                        )
+                        _groups_stamp = [metadata] if isinstance(metadata, dict) else metadata
+                        for _g in _groups_stamp:
+                            for _m in _g.values():
+                                _m._jittor_acl_decode_buckets = _dec_buckets
                         key = (
                             tuple(int(d) for d in ids.shape),
                             tuple(int(d) for d in positions.shape),
                             tuple(tuple(int(d) for d in v.shape) for v in values),
                             _bkt,
+                            _dec_buckets,
                         )
                     else:
                         key = (
@@ -3355,7 +3618,7 @@ class _ReplayModel:
                             replay = replays.get(key)
                             if replay is None:
                                 max_cache = (
-                                    max(2, int(os.environ.get("JITTOR_VLLM_ACL_DECODE_REPLAY_CACHE", "2")))
+                                    max(2, int(os.environ.get("JITTOR_VLLM_ACL_DECODE_REPLAY_CACHE", "16")))
                                     if _acl_on else 64
                                 )
                                 evicted_any = False
@@ -3425,12 +3688,17 @@ class _ReplayModel:
                             call_args = (kwargs["input_ids"], kwargs.get("positions"), *pf_vals)
                             replay = self._capture_acl_prefill(pf_meta, call_args)
                             pf_replays[rkey] = (replay, pf_meta)
+                            tmpl = pf_meta
                         else:
                             pf_replays.move_to_end(rkey)
                             replay, tmpl = entry
-                            object.__setattr__(self, "_template", tmpl)
                             call_args = (kwargs["input_ids"], kwargs.get("positions"), *pf_vals)
-                        return self._invoke_step(replay, *call_args)
+                        prev_template = object.__getattribute__(self, "_template")
+                        object.__setattr__(self, "_template", tmpl)
+                        try:
+                            return self._invoke_step(replay, *call_args)
+                        finally:
+                            object.__setattr__(self, "_template", prev_template)
             else:
                 # Non-replayed (e.g. large 4096/8192-token) prefill: release cached prefill ACLGraph HBM.
                 pf_replays = self.__dict__.get("_prefill_replays")
