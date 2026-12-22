@@ -177,7 +177,7 @@ def arm(transaction=None, *, register_callback=None):
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, structured_output, prompt_embeds,
                    multimodal, time_embedding, head_dtype, bert_tokens, dspark_markov, pooling_wire, pooling_fp8_wire,
-                   pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, lora_replace, moe_relu2, prefix_platform,
+                   pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, lora_replace, lora_pdl, moe_relu2, prefix_platform,
                    int8_kv_readers, dsv4_topk_launch, qkv_rmsnorm_launch, kda_metadata_launch, qwen35)
     registrar = register_module_patch if register_callback is None else register_callback
 
@@ -217,7 +217,7 @@ def arm(transaction=None, *, register_callback=None):
                     dspark_markov.PATCHES,
                     pooling_wire.PATCHES, pooling_serialization.PATCHES, pooling_fp8_wire.PATCHES,
                     whisper_inputs.PATCHES, encoder_lengths.PATCHES,
-                    lora_replace.PATCHES, moe_relu2.PATCHES,
+                    lora_replace.PATCHES, lora_pdl.PATCHES, moe_relu2.PATCHES,
                     step_trim.PATCHES, prefix_platform.PATCHES, int8_kv_readers.PATCHES,
                     dsv4_topk_launch.PATCHES, qkv_rmsnorm_launch.PATCHES, kda_metadata_launch.PATCHES,
                     qwen35.PATCHES, async_output.PATCHES, acl_platform.PATCHES):

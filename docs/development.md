@@ -418,3 +418,7 @@ Host同输入字节对照只证明CPU响应表示；完整原始客户端、模�
 ## DS-MLA Decode字节缓存ABI
 
 无RoPE的私有`_C.fused_kimi_k3_mla_decode_q_concat_ds_mla_insert`接受BF16的512维潜在Query与64维位置分量，按原始16位拼接到调用方576维输出，并复用既有DS-MLA编码器写入uint8的656字节Cache行。负slot仍输出Query，仅跳过Cache；不创建Framework FP8 Tensor。输入布局、Native对齐、独立输出、有限潜变量、slot容量及唯一性在任何写入前验证，随后公开同步完成旧读取者。Query拼接与原字节编码为两次CUDA启动，不分配整份Query/Cache临时副本；不声明Native单次启动或性能等价。RoPE、其他精度、训练、Graph及完整模型不在本项范围。
+
+## LoRA PDL拒绝边界
+
+固定vLLM LoRA expand/shrink私有Kernel的`launch_pdl=True`在Jittor原生CUDA后端明确拒绝。补丁核验原模块/Kernel源码与签名，通过公开事务安装并支持回滚。`False`、省略参数与其他后端原样交给当前Core，不改参数绑定、不将元数据搬到CPU、不加入同步；它不声明PDL加速或完整LoRA模型验收。

@@ -458,3 +458,7 @@ Before writing, device reductions validate nonnegative token ranges and every ta
 ## DS-MLA Decode byte-cache ABI
 
 The no-RoPE private `_C.fused_kimi_k3_mla_decode_q_concat_ds_mla_insert` concatenates BF16 512-wide latent query and 64-wide positional components as raw 16-bit values into the caller's 576-wide output. It reuses the existing DS-MLA encoder for uint8 656-byte cache rows. Negative slots still produce the query and skip only cache writes; no Framework FP8 tensor is created. Layout, Native alignment, disjoint outputs, finite latent values, slot capacity and uniqueness are validated before any write, followed by public synchronization for pending readers. Query copy and the original byte encoder use two CUDA launches without whole-query/cache temporary copies; Native single-launch or performance equivalence is not claimed. RoPE, other precisions, training, graphs and full models are outside this scope.
+
+## LoRA PDL refusal boundary
+
+The two pinned private vLLM LoRA expand/shrink kernels explicitly reject `launch_pdl=True` on the native Jittor CUDA backend. Original module/kernel sources and signatures are checked, with public transactional installation and rollback. False/default calls and other backends forward unchanged to the current Core; no argument rebinding, CPU metadata copy or synchronization is added. This does not claim PDL acceleration or complete LoRA model acceptance.
