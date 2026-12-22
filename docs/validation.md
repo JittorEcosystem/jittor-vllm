@@ -1826,7 +1826,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`9a0033b`](https://github.com/JittorEcosystem/jittor-vllm/commit/9a0033be2e184653ea6f2579dcdab5ab4c6cade4)
+- vLLM 集成: [`0700cef`](https://github.com/JittorEcosystem/jittor-vllm/commit/0700cef950f02e3957f9b1ed28e25bc138fd454e)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -22161,6 +22161,43 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 <a id="execution-e-pr244-reused-pr143-same-gpu-native-original-generate-20261222"></a>
 
 ### PyTorch：e pr244 reused pr143 same gpu native original generate 20261222
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-e-pr102-final-generate-0700cef-pin855-jittor"></a>
+
+### Jittor：e pr102 final generate 0700cef pin855 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager TRITON_ATTN, all4x16 output token IDs/texts and actual first generation compute_logits. Descriptive L2, no new numerical pass tolerance, no throughput or4B acceptance. The unchanged generation collector is preceded by an explicit realCUDA LoRA early-refusal prelude, recorded separately; timings are not matched performance evidence.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 2.0503997802734375e-05 | 2.513938323190952e-06 | 9.298324584960938e-06 | 3.2656427784768195e-06 | 5.05960503711043e-05 |
+
+离散输出：{"generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-e-pr102-reused-pr143-same-gpu-native-original-generate-20261222"></a>
+
+### PyTorch：e pr102 reused pr143 same gpu native original generate 20261222
 
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|

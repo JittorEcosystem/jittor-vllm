@@ -1826,7 +1826,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM integration: [`9a0033b`](https://github.com/JittorEcosystem/jittor-vllm/commit/9a0033be2e184653ea6f2579dcdab5ab4c6cade4)
+- vLLM integration: [`0700cef`](https://github.com/JittorEcosystem/jittor-vllm/commit/0700cef950f02e3957f9b1ed28e25bc138fd454e)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -22161,6 +22161,43 @@ Nonfinite: {"jittor": 0, "native": 0}
 <a id="execution-e-pr244-reused-pr143-same-gpu-native-original-generate-20261222"></a>
 
 ### PyTorch — e pr244 reused pr143 same gpu native original generate 20261222
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch Not recorded.
+
+
+<a id="execution-e-pr102-final-generate-0700cef-pin855-jittor"></a>
+
+### Jittor — e pr102 final generate 0700cef pin855 jittor
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager TRITON_ATTN, all4x16 output token IDs/texts and actual first generation compute_logits. Descriptive L2, no new numerical pass tolerance, no throughput or4B acceptance. The unchanged generation collector is preceded by an explicit realCUDA LoRA early-refusal prelude, recorded separately; timings are not matched performance evidence.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 2.0503997802734375e-05 | 2.513938323190952e-06 | 9.298324584960938e-06 | 3.2656427784768195e-06 | 5.05960503711043e-05 |
+
+Discrete: {"generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+Nonfinite: {"jittor": 0, "native": 0}
+
+
+<a id="execution-e-pr102-reused-pr143-same-gpu-native-original-generate-20261222"></a>
+
+### PyTorch — e pr102 reused pr143 same gpu native original generate 20261222
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
