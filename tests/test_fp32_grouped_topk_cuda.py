@@ -177,3 +177,88 @@ def test_native_common_invalid_metadata_does_not_touch_inputs(experts, case):
         _custom_ops.grouped_topk(*args)
     for t,expected in zip((x,b),before):np.testing.assert_array_equal(array(t).view(np.uint32),expected.view(np.uint32))
     assert [t.data_ptr()for t in (x,b)]==ptrs
+
+
+@pytest.mark.parametrize('experts,k,dtype,bias_dtype,sf,renorm', [
+    (512, 9, torch.bfloat16, torch.float32, 1, False),
+    (513, 16, torch.bfloat16, torch.float32, 1, True),
+    (896, 16, torch.float32, torch.float16, 0, True),
+    (897, 9, torch.float16, torch.bfloat16, 0, False),
+    (1024, 16, torch.bfloat16, torch.float16, 0, True),
+])
+def test_single_group_bias_ties_and_storage(experts, k, dtype, bias_dtype, sf, renorm):
+    # Negative biased scores must still beat padding. Bias moves the last
+    # expert to first place, but its weight comes from its original score.
+    data = np.zeros((2, experts), np.float32)
+    if sf:
+        data[1, -1] = -2.
+    else:
+        data[1] = .25
+        data[1, -1] = .125
+    correction = np.full(experts, -2., np.float32)
+    correction[-1] = -1.
+    parent = torch.full((data.size + 2,), -7., dtype=dtype, device='cuda')
+    scores = parent[1:-1].view(data.shape)
+    scores.copy_(torch.tensor(data, device='cuda', dtype=dtype))
+    bias = torch.tensor(correction, device='cuda', dtype=bias_dtype)
+    before, old_bias = array(parent), array(bias)
+    ptrs = scores.data_ptr(), bias.data_ptr()
+    weights, ids = _custom_ops.grouped_topk(scores, 1, 1, k, renorm, 2.5, bias, sf)
+    assert weights.dtype == torch.float32 and ids.dtype == torch.int32
+    assert len({*ptrs, weights.data_ptr(), ids.data_ptr()}) == 4
+    expected_ids = np.broadcast_to(np.r_[experts - 1, :k - 1], (2, k))
+    unbiased = .5 * np.tanh(.5 * data) + .5 if sf else data
+    values = np.take_along_axis(unbiased, expected_ids, axis=1)
+    if renorm:
+        values /= values.sum(axis=1, keepdims=True) + np.float32(1e-20)
+    np.testing.assert_array_equal(ids.cpu().numpy(), expected_ids)
+    np.testing.assert_allclose(array(weights), values * 2.5, atol=2e-5, rtol=0)
+    assert (scores.data_ptr(), bias.data_ptr()) == ptrs
+    np.testing.assert_array_equal(array(parent), before)
+    np.testing.assert_array_equal(array(bias), old_bias)
+
+
+def test_single_group_selection_canonicalizes_negative_zero():
+    scores = np.zeros((1, 513), dtype=np.float32)
+    scores[0, 0] = -0.
+    bias = np.full(513, -0., dtype=np.float32)
+    weights, ids = _custom_ops.grouped_topk(
+        torch.tensor(scores, device='cuda'), 1, 1, 16, False, 1.,
+        torch.tensor(bias, device='cuda'), 0)
+    np.testing.assert_array_equal(ids.cpu().numpy(), np.arange(16)[None])
+    np.testing.assert_array_equal(array(weights).view(np.uint32), scores[:, :16].view(np.uint32))
+
+
+@pytest.mark.parametrize('renorm', [False, True])
+@pytest.mark.parametrize('rows,experts,k,dtype,bias_dtype,sf,bias_value,warp', [
+    (1, 1, 1, torch.float32, torch.float32, 0, 1e30, True),
+    (2, 255, 8, torch.float16, torch.bfloat16, 1, -1e30, True),
+    (1024, 256, 16, torch.bfloat16, torch.float32, 0, 1e30, False),
+    (1025, 256, 16, torch.bfloat16, torch.float32, 0, 1e30, True),
+    (1025, 768, 16, torch.float32, torch.float32, 1, -1e30, True),
+    (1025, 769, 16, torch.float32, torch.float32, 1, -1e30, False),
+    (1025, 1024, 8, torch.float16, torch.float16, 0, 32768., False),
+    (1, 17, 8, torch.float16, torch.float16, 0, 32768., True),
+])
+def test_single_group_bias_rounding(rows, experts, k, dtype, bias_dtype, sf,
+                                    bias_value, warp, renorm):
+    # Every addition rounds to bias. Native therefore selects the lowest IDs
+    # and returns zero on the warp path, including after renormalization.
+    score = 0. if sf else (2. ** -10 if bias_dtype == torch.float16 else .25)
+    scores = torch.full((rows, experts), score, dtype=dtype, device='cuda')
+    bias = torch.full((experts,), bias_value, dtype=bias_dtype, device='cuda')
+    before = array(scores), array(bias)
+    ptrs = scores.data_ptr(), bias.data_ptr()
+    weights, ids = _custom_ops.grouped_topk(scores, 1, 1, k, renorm, 1., bias, sf)
+    assert weights.dtype == torch.float32 and ids.dtype == torch.int32
+    assert weights.is_cuda and ids.is_cuda
+    assert len({*ptrs, weights.data_ptr(), ids.data_ptr()}) == 4
+    expected = .5 if sf else score
+    if renorm:
+        expected = 1. / k
+    np.testing.assert_array_equal(ids.cpu().numpy(), np.broadcast_to(np.arange(k), (rows, k)))
+    np.testing.assert_allclose(array(weights), np.full((rows, k), 0. if warp else expected,
+                                                       dtype=np.float32), atol=2e-5, rtol=0)
+    assert (scores.data_ptr(), bias.data_ptr()) == ptrs
+    np.testing.assert_array_equal(array(scores), before[0])
+    np.testing.assert_array_equal(array(bias), before[1])
