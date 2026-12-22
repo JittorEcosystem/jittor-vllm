@@ -308,6 +308,17 @@ def _apply_repetition_penalties_(logits, prompt_mask, output_mask,
     logits.assign(jt.where(seen, adjusted, logits))
 
 
+
+def _apply_repetition_penalties_meta(logits, prompt_mask, output_mask,
+                                     repetition_penalties):
+    """Describe the no-return mutation without changing tensor metadata.
+
+    The real kernel updates logits values only: shape, strides, dtype, device
+    and alias relationships of every argument remain unchanged.
+    """
+    return None
+
+
 def _weak_ref_tensor(tensor):
     """Experimental strong alias for vLLM V2 CUDA Graph output lifetimes.
 
@@ -425,6 +436,8 @@ def register(torch_module):
         try:
             fragment.define(schema)
             fragment.impl(name, implementation)
+            if name == "apply_repetition_penalties_":
+                fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
         finally:
             record_operator(name)
     registered = []
