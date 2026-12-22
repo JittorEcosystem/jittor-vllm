@@ -312887,6 +312887,18 @@
         "scope_blob": "8b6fd574d6abd8feafe29d5cf8509dbb1f65b02e",
         "results_blob": "aeb80e2c9e7a8326bbe42eb249ffe72fad433a62",
         "adapter_code_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20"
+      },
+      {
+        "commit": "66f30419d4f9b3453f81abf2d213a41568856251",
+        "scope_blob": "21cc74f4a94d3b4179cdc10a2f2846e4a43d1b8d",
+        "results_blob": "1d2b22b7c6d4e384d399a62ce58c2f9cf22e850c",
+        "adapter_code_commit": "6412c36e39782179d5ef44c0d48b0316fe9f9f20"
+      },
+      {
+        "commit": "450389a7f3dd6f3f64552c7d6a5d92ab01bac718",
+        "scope_blob": "7e2791c6c609c333e58c0a228d609148c7155862",
+        "results_blob": "eed1270046bb6280c07d5eacb44a4e57c7223c7c",
+        "adapter_code_commit": "ee603d7a49a892d9abac2beb2e057236f387d694"
       }
     ]
   },
