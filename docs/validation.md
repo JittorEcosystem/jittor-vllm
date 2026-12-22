@@ -1826,7 +1826,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`12a9619`](https://github.com/JittorEcosystem/jittor-vllm/commit/12a96193d2e4a341221231df6a86a8f0e2fd8596)
+- vLLM 集成: [`82c54a2`](https://github.com/JittorEcosystem/jittor-vllm/commit/82c54a21e1345edeafb09265a7b79506dd1b624d)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -21851,6 +21851,213 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 
 离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 非有限值：{"all_steps": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-cascade-c35-merge-native"></a>
+
+### PyTorch：cascade c35 merge native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 2.13.0+cu130.
+
+Official merge controls, compared within each process. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-cascade-c35-merge-jittor"></a>
+
+### Jittor：cascade c35 merge jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Official merge controls, compared within each process. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 3 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-float32"></a>
+
+### Jittor：cascade c35 merge jittor subset float32
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-float16"></a>
+
+### Jittor：cascade c35 merge jittor subset float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-merge-jittor-subset-bfloat16"></a>
+
+### Jittor：cascade c35 merge jittor subset bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Subset of cascade_c35_merge_jittor on the same device. Counted in that batch only.
+
+| 官方测试文件 | 选定节点数 |
+|---|---|
+| [tests/kernels/attention/test_merge_attn_states.py](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/tests/kernels/attention/test_merge_attn_states.py) | 1 |
+
+<a id="execution-cascade-c35-paged-native"></a>
+
+### PyTorch：cascade c35 paged native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, PyTorch 2.13.0+cu130.
+
+Adapter-local frozen paged checks in tests/test_flash_attn_paged_lse_cuda.py. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+
+<a id="execution-cascade-c35-paged-jittor"></a>
+
+### Jittor：cascade c35 paged jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 6 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Adapter-local frozen paged checks in tests/test_flash_attn_paged_lse_cuda.py. One CUDA batch with per-test public configurations. The dtype subsets refer to the same calls.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Six local FP16 and BF16 probes. Outputs were saved as FP32. The metrics compare finite elements only. No model request.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| frozen_bfloat16_128_4_causal output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| frozen_bfloat16_128_4_causal lse (float32) | 2.384185791015625e-07 | 3.3527612686157227e-08 | 2.384185791015625e-07 | 8.560065398421926e-08 | 8.486771821854959e-08 |
+| frozen_float16_128_4_causal output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| frozen_float16_128_4_causal lse (float32) | 5.960464477539063e-08 | 7.450580596923828e-09 | 5.960464477539063e-08 | 2.1073424255447017e-08 | 9.124784416196983e-08 |
+| softcap_bfloat16_50_False output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_bfloat16_6000_True output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_bfloat16_6000_True lse (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_50_False output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_6000_True output (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+| softcap_float16_6000_True lse (float32) | 0.0 | 0.0 | 0.0 | 0.0 | 0.0 |
+
+离散输出：The captured Q, K and V values agree byte for byte in every pair. Both implementations pass the original output alias and input checks.
+非有限值：Both causal uncapped LSE pairs have identical +Inf indices [1,2,5,8,9,12,15,16,19,22,23,26] in flattened C order. All other values are finite. No NaN or negative infinity.
+
+
+<a id="execution-cascade-c35-paged-jittor-subset-float16"></a>
+
+### Jittor：cascade c35 paged jittor subset float16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Subset of cascade_c35_paged_jittor on the same device. Counted in that batch only.
+
+
+<a id="execution-cascade-c35-paged-jittor-subset-bfloat16"></a>
+
+### Jittor：cascade c35 paged jittor subset bfloat16
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 3 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 未记录, torch API 2.0.2.
+
+Subset of cascade_c35_paged_jittor on the same device. Counted in that batch only.
+
+
+<a id="execution-e-pr246-original-generate-82c54a2-pin855-jittor"></a>
+
+### Jittor：e pr246 original generate 82c54a2 pin855 jittor
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager TRITON_ATTN, all4x16 output token IDs/texts and actual first generation compute_logits. Descriptive L2, no new numerical pass tolerance, no throughput or4B acceptance.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 2.0503997802734375e-05 | 2.513938323190952e-06 | 9.298324584960938e-06 | 3.2656427784768195e-06 | 5.05960503711043e-05 |
+
+离散输出：{"generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"jittor": 0, "native": 0}
+
+
+<a id="execution-e-pr246-original-generate-82c54a2-native"></a>
+
+### PyTorch：e pr246 original generate 82c54a2 native
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 未记录.
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。

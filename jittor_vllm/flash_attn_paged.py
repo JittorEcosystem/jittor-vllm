@@ -41,7 +41,13 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
                 "aux_tensor_leading_dims": None, "dynamic_causal": None}
     if any(name not in defaults for name in options):
         raise TypeError("unexpected paged FlashAttention keyword")
-    if (fa_version != 2 or alibi is not None or softcap not in (None, 0.0)
+    if softcap in (None, 0.0):
+        softcap = 0.0
+    elif type(softcap) in (int, float) and softcap == 50:
+        softcap = float(softcap)
+    else:
+        raise NotImplementedError("paged FlashAttention supports only softcap 50 or no cap")
+    if (fa_version != 2 or alibi is not None
             or any(x is not None for x in (q_descale, k_descale, v_descale))
             or any((value is not None if defaults[name] is None else
                     not isinstance(value, (bool, int, float)) or value != defaults[name])
@@ -50,6 +56,8 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     window = (-1, -1) if window is None else tuple(window)
     if len(window) != 2 or any(type(n) is not int for n in window):
         raise ValueError("paged FlashAttention window must contain two integers")
+    if softcap and window != (-1, -1):
+        raise NotImplementedError("paged FlashAttention softcap 50 requires a global window")
     if not isinstance(causal, bool):
         raise NotImplementedError("paged FlashAttention requires boolean causal")
     # The pinned unified op uses window[0]+1 for its causal left window.
@@ -75,8 +83,10 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
             or q.shape[2] % 8 or q.shape[2] > 256):
         raise ValueError("invalid paged QKV shape or GQA head ratio")
     ratio = int(q.shape[1]) // int(k.shape[2])
-    if return_lse and ratio & (ratio - 1):
-        raise NotImplementedError("paged FlashAttention LSE requires power-of-two GQA ratio")
+    # Both capped routes use the same stable FP32 tanh before masking.
+    use_derived = return_lse or softcap > 0
+    if use_derived and ratio & (ratio - 1):
+        raise NotImplementedError("paged FlashAttention LSE or softcap requires power-of-two GQA ratio")
     if (any(len(t.shape) != n or _dtype(t) != "int32"
             for t, n in ((cu_q, 1), (seqused_k, 1), (table, 2)))
             or seqused_k.shape[0] <= 0
@@ -104,7 +114,7 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     # Metadata values must describe valid query prefixes and in-range pages,
     # exactly as required by the Native kernel. Do not copy or transpose KV.
     function = _upstream()
-    if return_lse:
+    if use_derived:
         _validate_lse_metadata(q, k, v, cu_q, seqused_k, table, max_q, max_k)
         function = _lse_kernel()
     if out is None:
@@ -114,7 +124,7 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
         # A caller may still have lazy readers of this backing (e.g. clone).
         # External Triton stores are not in that graph: finish old reads first.
         jt.sync_all(True)
-    extra = {}
+    extra = {"lse": None} if use_derived else {}
     if return_lse:
         import torch
         lse = torch.empty((q.shape[1], q.shape[0]), device=q.device, dtype=torch.float32)
@@ -122,9 +132,9 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     function(q=q, k=k, v=v, out=out, cu_seqlens_q=cu_q,
              max_seqlen_q=max_q, seqused_k=seqused_k, max_seqlen_k=max_k,
              softmax_scale=q.shape[2] ** -0.5 if scale is None else float(scale),
-             causal=causal, window_size=window, block_table=table, softcap=0.0,
+             causal=causal, window_size=window, block_table=table, softcap=softcap,
              q_descale=None, k_descale=None, v_descale=None, **extra)
-    if causal and not return_lse:
+    if causal and not use_derived:
         # The shared upstream kernel assumes Q <= K; FA2 also defines Q > K.
         # Restore only rows with no visible keys, without scanning/copying KV.
         _clear_empty_rows(out, cu_q, seqused_k, max_q)
