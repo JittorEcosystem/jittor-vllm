@@ -1827,6 +1827,11 @@ Test selection, original source baselines and results: [execution summary](#exec
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
 - vLLM integration: [`0700cef`](https://github.com/JittorEcosystem/jittor-vllm/commit/0700cef950f02e3957f9b1ed28e25bc138fd454e)
+
+Reviewed source inheritance below preserves the original execution identities; it adds no model execution or performance result.
+
+- offline-generation / cuda: `b309ba366a0d38d17d857c556f56f4bb2f22d794` → `acabc132333a51409a05ff158640518e24d73c4a`
+
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)

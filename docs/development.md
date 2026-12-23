@@ -440,3 +440,11 @@ python tools/source_inheritance.py --verify-revision <完整提交SHA> \
 ```
 
 第二条命令在临时目录按 Git 原始字节校验当前设备声明，不导入 Core、不启动模型。候选结果仍须经审查后登记；验证页通过正常生成器显示继承关系，并保持真实执行记录的原身份。
+
+### 从 PR #68 保留的 RAG Embedding 待办
+
+PR #238 承接旧 Qwen3 专用 `DiscardedOutput` 方案（#68）的有效 RAG 要求。公共契约保留原占位模块和仅 CPU 的丢弃头元数据，不删除整个模块或将 `tie_weights` 改为空操作；须释放未共享设备权重引用，保留共享输入 Embedding 的参数、存储和检查点 loader，并保留真实分类/评分头及其 loader。Host 契约覆盖引用释放、重复绑权、loader 身份和失败回滚，不能证明 Engine 生命周期安全。
+
+当前明确的真机回归项是原 LangChain 首次 42 文档 Embedding 请求：#68 独立审查记录 EngineCore 在 `Node::release_both_liveness` / `recycle_batch_state` / `Executor::run_sync` 中 SIGSEGV。后续客户端连接失败不是独立崩溃；当前源码重新执行证明修复前，原失败仍未解决。
+
+执行 `upstream/vllm/examples/applications/rag/` 中未修改的 LangChain、LlamaIndex 两个原例，各覆盖单问题和交互模式。保留原文档和提示词，选定 Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`、FP32/TP1/eager/TRITON_ATTN、原 seed 7，作为明确的选定配置比较。检查真实 Milvus 写入/检索（历史行数 42/42/10/10）、六次回答、有限 Embedding（历史共 112 向量）、fallback 计数及服务和 EngineCore 双方退出。记录新安装 Adapter/Core/Compat 身份及同硬件 Native 对照；RC1 Core 候选不能算作 Core855 证据。旧成功向量、描述性误差和旧失败均保留原身份；该配置不覆盖默认模型/编译、图重放或已批准数值容差。当前复验：NOT_RUN。

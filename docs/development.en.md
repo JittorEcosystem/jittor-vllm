@@ -480,3 +480,11 @@ python tools/source_inheritance.py --verify-revision <full-commit-SHA> \
 ```
 
 The second command validates current device claims on exact Git bytes in a temporary directory without importing Core or launching a model. Proposed records still require review before registration. The normal validation-page generator displays inheritance separately while retaining each actual execution's original identity.
+
+### RAG embedding follow-up retained from PR #68
+
+PR #238 carries the useful RAG requirements from the old Qwen3-only `DiscardedOutput` proposal (#68). The public contract keeps the original placeholder and CPU-only discarded-head metadata instead of deleting the entire module or making `tie_weights` a no-op. It must release unshared device-weight references, preserve a tied input embedding's parameter/storage and checkpoint loader, and leave real classification/score heads and loaders intact. Host contracts cover release, repeated tied-head assignment, loader identity and rollback; they do not establish engine lifetime safety.
+
+The outstanding device regression is the original LangChain first 42-document embedding request: independent review of #68 observed EngineCore SIGSEGV in `Node::release_both_liveness` / `recycle_batch_state` / `Executor::run_sync`. Its subsequent client failures are not independent crashes. That historical failure remains unresolved until current-source execution proves otherwise.
+
+Run both unchanged originals under `upstream/vllm/examples/applications/rag/` (LangChain and LlamaIndex), each in single-question and interactive modes. Preserve the original input document and prompts, selected Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`, FP32/TP1/eager/TRITON_ATTN and original seed 7 for an explicit selected-profile comparison. Verify actual Milvus storage/retrieval (historical rows 42/42/10/10), all six answers, finite embeddings (historical total 112 vectors), fallback counters and both service/EngineCore exits. Record the new installed Adapter/Core/Compat identities and same-hardware Native control; an RC1 Core candidate is not Core855 evidence. Old successful vectors, descriptive errors and old failures stay historical. This selected profile establishes neither default models/compilation nor graph replay or an approved numerical tolerance. Current rerun: NOT_RUN.

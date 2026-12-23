@@ -149,10 +149,40 @@ def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
     assert record['probe_device'] is None
 
 
+def bind_synthetic_current_source(inventory, results):
+    """Anchor fabricated controls to fixture bytes, never to real run evidence.
+
+    These tests invent a new claim/run to exercise non-source validation axes.
+    Their baseline must describe this temporary fixture's current code, rather
+    than borrow the real generation-only inheritance approval for another case.
+    """
+    commit = 'f' * 40
+    manifest = inventory.adapter_content_manifest()
+    stamp = inventory.manifest_certificate(manifest)
+    results['adapter_code_commit'] = commit
+    results['adapter_source_validation'] = {
+        'current_commit': commit,
+        'sources': {commit: {'content_sha256': stamp}},
+        'content_manifests': {stamp: manifest},
+        'reviewed_changes': {},
+    }
+
+
+def test_synthetic_control_source_anchor_rejects_runtime_drift(inventory):
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    bind_synthetic_current_source(inventory, results)
+    case = {'adapter_commit': results['adapter_code_commit']}
+    assert inventory.adapter_record_matches(case, 'cuda', results)
+    path = inventory.ROOT / 'jittor_vllm' / 'pooling_output.py'
+    path.write_text(path.read_text() + '\n# changed fixture runtime\n')
+    assert not inventory.adapter_record_matches(case, 'cuda', results)
+
+
 @pytest.mark.parametrize('fault', ['backend', 'hardware', 'nodes', 'version'])
 def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    bind_synthetic_current_source(inventory, results)
     # Make the positive control independent of the number of configurations
     # accepted on today's pin. Mutate exactly one field in each negative case.
     case = copy.deepcopy(next(c for c in scope['cases'] if c.get('test_nodes')
@@ -603,6 +633,7 @@ def test_official_example_claim_requires_original_source_and_all_conditions(inve
     import hashlib
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    bind_synthetic_current_source(inventory, results)
     case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
         'example:examples/features/logging_configuration.md'))
     source = case['official_examples'][0]
@@ -640,6 +671,7 @@ def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
     import hashlib
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
     results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    bind_synthetic_current_source(inventory, results)
     case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
         'example:examples/deployment/llm_engine_example.py'))
     source = case['official_examples'][0]

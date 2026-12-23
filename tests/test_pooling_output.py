@@ -305,3 +305,32 @@ def test_unknown_model_uses_real_public_scope_and_restores_tied_embedding(fixtur
     assert vars(embedding)==before
     if fail:assert head.params['weight'] is embedding
     assert HOOKS==[]
+
+
+def test_rag_discard_releases_unshared_weight_without_touching_checkpoint_loader(fixture):
+    """PR68's memory/loader requirement survives the public placeholder path."""
+    import gc
+    import weakref
+    _, module = fixture
+    owner, head = Module(), Head()
+    embedding = Parameter()
+    checkpoint_calls = []
+    embedding.weight_loader = lambda param, value: checkpoint_calls.append((param, value))
+    discarded_reference = weakref.ref(head.params['weight'])
+    loader = head.params['weight'].weight_loader
+    class Placeholder:
+        def __init__(self, child): self.module = child
+        def __getattr__(self, name): return getattr(self.module, name)
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        with module.no_init_weights(owner, Placeholder, targets=(Logits, Head)):
+            owner.assign('lm_head', head)
+        gc.collect()
+        assert discarded_reference() is None
+        assert owner.assigned['lm_head'].module is head
+        assert head.params['weight'].weight_loader is loader
+        assert checkpoint_calls == []
+        payload = object()
+        embedding.weight_loader(embedding, payload)
+        assert checkpoint_calls == [(embedding, payload)]
+        assert HOOKS == []
