@@ -137,7 +137,8 @@ def _silu_and_mul(out, x):
     out.assign(jt.nn.silu_and_mul(x))
 
 
-def _gelu_new(out, x):
+def _gelu_new(out, input):
+    x = input
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
     capability = jt.capability.accelerator('cuda')
     if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
@@ -171,25 +172,28 @@ def _activation_float_input(out, x):
     return x.float()
 
 
-def _gelu_fast(out, x):
+def _gelu_fast(out, input):
+    x = input
     value = _activation_float_input(out, x)
     result = 0.5 * value * (1.0 + jt.tanh(value * 0.7978845608 *
                                        (1.0 + 0.044715 * value * value)))
     out.copy_(result.to(dtype=x.dtype))
 
 
-def _gelu_quick(out, x):
+def _gelu_quick(out, input):
+    x = input
     value = _activation_float_input(out, x)
     out.copy_((value / (1.0 + jt.exp(-1.702 * value))).to(dtype=x.dtype))
 
 
-def _relu_squared(out, x):
+def _relu_squared(out, input):
+    x = input
     value = _activation_float_input(out, x)
     positive = jt.maximum(value, 0.0)
     out.copy_((positive * positive).to(dtype=x.dtype))
 
 
-def _gelu_new_meta(out, x):
+def _gelu_new_meta(out, input):
     """Output-buffer activations preserve input/output metadata and storage."""
     return None
 
