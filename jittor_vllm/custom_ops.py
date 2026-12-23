@@ -39,7 +39,10 @@ from .kimi_context_concat import SCHEMA as _KIMI_CONTEXT_SCHEMA, concat as _kimi
 from .ds_mla_cache import FUSED_NAME as _DS_FUSED_NAME, FUSED_SCHEMA as _DS_FUSED_SCHEMA, fused_insert as _ds_fused_insert
 from .ds_mla_cache import DECODE_NAME as _DS_DECODE_NAME, DECODE_SCHEMA as _DS_DECODE_SCHEMA, decode_insert as _ds_decode_insert
 from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
-from .packed_clamp import SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp
+from .packed_clamp import (
+    SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp,
+    silu_and_mul_with_clamp_meta as _packed_clamp_meta,
+)
 
 from .swiglu_oai import (
     SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul,
@@ -493,6 +496,8 @@ def register(torch_module):
             if name in ("silu_and_mul", "gelu_and_mul", "gelu_tanh_and_mul",
                         "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
                 fragment.impl(name, _gelu_new_meta, "Meta")
+            if name == "silu_and_mul_with_clamp":
+                fragment.impl(name, _packed_clamp_meta, "Meta")
             if name == "swigluoai_and_mul":
                 fragment.impl(name, _swigluoai_and_mul_meta, "Meta")
             if name == "apply_repetition_penalties_":

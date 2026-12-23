@@ -65,3 +65,25 @@ def test_swiglu_oai_full_opcheck_preserves_output_metadata(rows, dtype_name, par
         "test_schema", "test_autograd_registration", "test_faketensor",
         "test_aot_dispatch_dynamic")}
     assert pointers == (output.data_ptr(), value.data_ptr())
+
+
+@pytest.mark.runtime
+@pytest.mark.parametrize("dtype_name", ["float32", "float16", "bfloat16"])
+@pytest.mark.parametrize("rows", [0, 3])
+@pytest.mark.parametrize("limit", [3.0, 7.0, 15.0])
+@pytest.mark.parametrize("parameters", [{}, {"alpha": 1.25, "beta": 0.5}])
+def test_packed_clamp_full_opcheck_preserves_output_metadata(rows, dtype_name, limit, parameters):
+    import torch
+    if not torch.cuda.is_available():
+        pytest.skip("requires CUDA accelerator")
+    import vllm  # noqa: F401 -- exercise the production owned bootstrap
+    dtype = getattr(torch, dtype_name)
+    value = torch.arange(rows * 34, device="cuda", dtype=dtype).reshape(rows, 34) - 4
+    output = torch.empty((rows, 17), device="cuda", dtype=dtype)
+    pointers = (output.data_ptr(), value.data_ptr())
+    result = torch.library.opcheck(torch.ops._C.silu_and_mul_with_clamp,
+        (), {"result": output, "input": value, "limit": limit, **parameters})
+    assert result == {name: "SUCCESS" for name in (
+        "test_schema", "test_autograd_registration", "test_faketensor",
+        "test_aot_dispatch_dynamic")}
+    assert pointers == (output.data_ptr(), value.data_ptr())
