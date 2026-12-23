@@ -25,6 +25,33 @@ class EntryPoint:
         return self.loader()
 
 
+def test_adapter_does_not_register_framework_reshape():
+    from jittor_vllm import aten_ops
+
+    definitions = []
+    implementations = {}
+
+    class Fragment:
+        def define(self, schema):
+            definitions.append(schema.split("(", 1)[0])
+
+        def impl(self, name, impl):
+            implementations[name] = impl
+
+    def library(namespace, kind):
+        assert (namespace, kind) == ("aten", "FRAGMENT")
+        return Fragment()
+
+    frontend = types.SimpleNamespace(library=types.SimpleNamespace(Library=library))
+    registered = aten_ops.register(frontend)
+    assert tuple(definitions) == registered == tuple(implementations)
+    assert {"reshape", "reshape.default"}.isdisjoint(registered)
+    for name in ("_scaled_dot_product_flash_attention",
+                 "_scaled_dot_product_efficient_attention"):
+        with pytest.raises(NotImplementedError, match=name):
+            implementations[name]()
+
+
 def test_cumem_is_not_published_as_an_empty_extension():
     assert "vllm.cumem_allocator" not in bootstrap._EXTENSION_MODULES
 
