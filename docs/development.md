@@ -426,3 +426,17 @@ Host同输入字节对照只证明CPU响应表示；完整原始客户端、模�
 ### Pooling丢弃输出头的公共语义
 
 CUDA上未量化的pooling模型使用vLLM原始`no_init_weights`与明确的`LogitsProcessor/ParallelLMHead`目标契约处理丢弃输出头；不按模型名称、revision或层数选择修复。仅丢弃头的参数引用替换为不可执行的CPU元数据，真实Embedding、分类/评分头、共享权重及原检查点加载路径保持原行为。原helper源码和签名、参数dtype/形状/无梯度要求、未知元数据及子模块/缓冲区拒绝、失败回滚与事务所有权均保留。生成任务、量化、其他后端和非目标上下文保持原实现。Host契约不代表完整模型、默认编译或设备图通过；新增模型范围须独立真实CUDA验证。
+## 已审源码范围的继承
+
+`tools/source_inheritance.py` 提供版本化的源码继承格式。它沿用增量审查的 `CASES.json`、`CHANGES.json` 和独立 A 审查回执，生成 `support/results.json` 的候选副本；不修改历史运行、原执行提交、数值标准或支持范围。仅已通过原校验的精确模型、输入、dtype、设备、编译模式与调用域可以作为继承起点。
+
+校验器绑定原运行与来源审查摘要、Core/Compat 和上游提交、依赖锁、完整运行时文件差异、每个变化的 Python 符号及模块初始化行为。每个变化都必须有对应的独立范围排除证明；缺失、越域、未覆盖的新文件、旧证据变动和无法回溯到原通过版本的循环继承均拒绝。非 Python 运行时代码变化不能使用第 1 版格式。源码继承不产生新的真机执行、默认编译、图重放或性能验收。
+
+```bash
+python tools/source_inheritance.py --cases CASES.json --changes CHANGES.json \
+  --approval A_SCOPE_REVIEW.json --output proposed-results.json
+python tools/source_inheritance.py --verify-revision <完整提交SHA> \
+  --results proposed-results.json --output source-check.json
+```
+
+第二条命令在临时目录按 Git 原始字节校验当前设备声明，不导入 Core、不启动模型。候选结果仍须经审查后登记；验证页通过正常生成器显示继承关系，并保持真实执行记录的原身份。

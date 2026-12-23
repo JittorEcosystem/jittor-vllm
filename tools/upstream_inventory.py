@@ -145,8 +145,8 @@ def adapter_commit_matches(commit, results):
     return all(certified[c].get('content_sha256') == current for c in (commit, baseline))
 
 
-def adapter_record_matches(case, backend, results):
-    """Keep historical identities distinct; admit only reviewed, measured deltas."""
+def _adapter_record_matches(case, backend, results, current_certificate):
+    """The original source/regression rule, also used to anchor inheritance."""
     registry = results.get('adapter_source_validation')
     if registry is None:
         return adapter_commit_matches(case['adapter_commit'], results)
@@ -162,7 +162,7 @@ def adapter_record_matches(case, backend, results):
     if any(not isinstance(c, str) or c not in manifests
            or manifest_certificate(manifests[c]) != c for c in certificates):
         return False
-    if certificates[1] != adapter_content_certificate():
+    if certificates[1] != current_certificate:
         return False
     if certificates[0] == certificates[1]:
         return True
@@ -206,6 +206,21 @@ def adapter_record_matches(case, backend, results):
                 or run.get('fallback_count') != 0 or not run.get('device_execution_verified')):
             return False
     return True
+
+
+def adapter_record_matches(case, backend, results):
+    """Validate actual-source regressions or explicit reviewed scope inheritance."""
+    stamp = adapter_content_certificate()
+    if _adapter_record_matches(case, backend, results, stamp):
+        return True
+    if 'scoped_source_inheritance' not in results:
+        return False
+    from source_inheritance import certificate, validate_inheritance
+    manifest = adapter_content_manifest()
+    if certificate(manifest) != stamp:
+        return False
+    return validate_inheritance(case, backend, results, manifest, ROOT,
+        lambda baseline: _adapter_record_matches(case, backend, results, baseline))
 
 
 def validate_device_claims(scope, results):

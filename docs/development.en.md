@@ -466,3 +466,17 @@ The two pinned private vLLM LoRA expand/shrink kernels explicitly reject `launch
 ### Public semantics for discarded pooling output heads
 
 Unquantized CUDA pooling models use the pinned vLLM `no_init_weights` contract with explicit `LogitsProcessor/ParallelLMHead` targets, without selecting repairs by model name, revision or layer count. Only the discarded head parameter references receive non-executable CPU metadata; real embeddings, classifier/score heads, tied weights and original checkpoint loaders retain their behavior. Helper source/signature guards, dtype/shape/no-gradient requirements, unknown-metadata and child/buffer rejection, failure rollback and transaction ownership remain enforced. Generation, quantization, other backends and non-target contexts keep the original implementation. Host contracts do not establish full-model, default-compile or device-graph support; newly admitted model scopes require independent real CUDA qualification.
+## Inheriting reviewed source scopes
+
+`tools/source_inheritance.py` provides a versioned source inheritance format. It consumes the incremental review's `CASES.json`, `CHANGES.json` and independent A review receipt to prepare a proposed `support/results.json`; historical runs, executed commits, numerical standards and support scopes are preserved. Only an exact model, input, dtype, device, compilation mode and execution domain already accepted by the original validator can anchor inheritance.
+
+The validator binds historical run and source-review digests, Core/Compat and upstream commits, dependency locks, the complete runtime file delta, every changed Python symbol and module initialization effects. Each change needs an independently reviewed domain exclusion. Missing coverage, expanded scope, unreviewed files, modified evidence and cycles without an accepted original version are rejected. Version 1 excludes non-Python runtime changes. Inheritance grants no new device execution, default compilation, graph replay or performance acceptance.
+
+```bash
+python tools/source_inheritance.py --cases CASES.json --changes CHANGES.json \
+  --approval A_SCOPE_REVIEW.json --output proposed-results.json
+python tools/source_inheritance.py --verify-revision <full-commit-SHA> \
+  --results proposed-results.json --output source-check.json
+```
+
+The second command validates current device claims on exact Git bytes in a temporary directory without importing Core or launching a model. Proposed records still require review before registration. The normal validation-page generator displays inheritance separately while retaining each actual execution's original identity.

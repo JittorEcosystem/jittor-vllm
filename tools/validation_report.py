@@ -150,6 +150,19 @@ def execution_sections(results, english):
         ('adapter_code_commit','vLLM 集成','vLLM integration','JittorEcosystem/jittor-vllm')):
         commit = results.get(key)
         if commit:lines.append('- '+(en if english else zh)+': [`'+commit[:7]+'`](https://github.com/'+repo+'/commit/'+commit+')')
+    inheritance = results.get('scoped_source_inheritance')
+    if inheritance:
+        if type(inheritance.get('schema_version')) is not int or inheritance['schema_version'] != 1:
+            raise ValueError('Unknown scoped source inheritance version')
+        lines += ['', ('Reviewed source inheritance below preserves the original execution identities; '
+                       'it adds no model execution or performance result.' if english else
+                       '以下已审源码继承保留原执行身份，不新增模型执行或性能结果。'), '']
+        for transition in inheritance['transitions']:
+            claim = transition['approval']['scope']['case']
+            source, target = transition['from_identity'], transition['to_identity']
+            lines.append('- ' + claim + ' / ' + transition['backend'] + ': `'
+                         + source + '` → `' + target + '`')
+        lines.append('')
     snapshots = results.get('baseline_transition', {}).get('previous_snapshots', {})
     if snapshots:
         lines += ['Previous dependency baselines:' if english else '上一个依赖版本的原始验收记录：', '']
