@@ -21,3 +21,24 @@ def test_new_gelu_full_opcheck_preserves_output_metadata(rows, dtype_name, opera
         "test_schema", "test_autograd_registration", "test_faketensor",
         "test_aot_dispatch_dynamic")}
     assert pointers == (output.data_ptr(), value.data_ptr())
+
+
+@pytest.mark.runtime
+@pytest.mark.parametrize("dtype_name", ["float32", "float16", "bfloat16"])
+@pytest.mark.parametrize("rows", [0, 3])
+def test_silu_and_mul_full_opcheck_preserves_output_metadata(rows, dtype_name):
+    import torch
+    from jittor_vllm import custom_ops
+    if not torch.cuda.is_available():
+        pytest.skip("requires CUDA accelerator")
+    custom_ops.register(torch)
+    dtype = getattr(torch, dtype_name)
+    value = torch.arange(rows * 32, device="cuda", dtype=dtype).reshape(rows, 32) - 4
+    output = torch.empty((rows, 16), device="cuda", dtype=dtype)
+    pointers = (output.data_ptr(), value.data_ptr())
+    result = torch.library.opcheck(torch.ops._C.silu_and_mul,
+                                  (), {"out": output, "input": value})
+    assert result == {name: "SUCCESS" for name in (
+        "test_schema", "test_autograd_registration", "test_faketensor",
+        "test_aot_dispatch_dynamic")}
+    assert pointers == (output.data_ptr(), value.data_ptr())

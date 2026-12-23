@@ -133,8 +133,8 @@ def _unsupported_compute(name):
     return reject
 
 
-def _silu_and_mul(out, x):
-    out.assign(jt.nn.silu_and_mul(x))
+def _silu_and_mul(out, input):
+    out.assign(jt.nn.silu_and_mul(input))
 
 
 def _gelu_new(out, input):
@@ -487,7 +487,7 @@ def register(torch_module):
         try:
             fragment.define(schema)
             fragment.impl(name, implementation)
-            if name in ("gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
+            if name in ("silu_and_mul", "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
                 fragment.impl(name, _gelu_new_meta, "Meta")
             if name == "apply_repetition_penalties_":
                 fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
