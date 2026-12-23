@@ -8,6 +8,8 @@ import pytest
 from jittor_vllm import pooling_output as product
 from jittor.compat.transaction import runtime_hook
 
+_PUBLIC_SCOPE = product._scope
+
 ORIGINAL = '@contextmanager\ndef no_init_weights(\n    module: nn.Module,\n    placeholder: Callable[[nn.Module], nn.Module],\n    *,\n    targets: type[nn.Module] | tuple[type[nn.Module], ...] | None = None,\n):\n    """\n    Within this context, prevent weight initialization from using device memory and\n    replace direct child assignments to `module` with the result of `placeholder()`.\n\n    If `targets` is set, instead prevent weight initialization and\n    replace assignments where the child is an instance of `targets`,\n    even if they aren\'t direct children of `module`.\n    """\n    if targets is None:\n\n        def hook(module_: nn.Module, name: str, submodule: nn.Module):\n            if module_ is module:\n                return placeholder(submodule)\n\n            return submodule\n\n        with register_module_module_registration_hook(hook), torch.device("meta"):\n            yield\n    else:\n\n        def hook(module_: nn.Module, name: str, submodule: nn.Module):\n            if isinstance(module_, targets):\n                submodule.to("meta")  # Free memory\n            if isinstance(submodule, targets):\n                submodule.to("meta")  # Free memory\n                return placeholder(submodule)\n\n            return submodule\n\n        # Not all descendents are targeted, so we can\'t use a blanket\n        # `torch.device("meta")` context\n        with register_module_module_registration_hook(hook):\n            yield\n'
 
 class Parameter:
@@ -134,103 +136,6 @@ def test_non_selected_scope_keeps_original_meta_path(fixture,monkeypatch):
     assert head.requested_device=='meta'
 
 
-@pytest.mark.parametrize('problem', [None, 'quant', 'runner', 'convert', 'dtype',
-                                    'architecture', 'model_type', 'num_labels',
-                                    'hidden_size', 'num_hidden_layers', 'vocab_size',
-                                    'classifier_from_token', 'method', 'other_model'])
-def test_selected_reward_scope_is_bounded(monkeypatch, problem):
-    class Qwen3: pass
-    class Vision: pass
-    hf = SimpleNamespace(architectures=['Qwen3ForSequenceClassification'],
-                         model_type='qwen3', num_labels=1, hidden_size=1024,
-                         num_hidden_layers=28, vocab_size=151936)
-    mc = SimpleNamespace(runner_type='pooling', convert_type='classify',
-                         dtype='torch.float32', hf_config=hf)
-    config = SimpleNamespace(model_config=mc, quant_config=None)
-    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
-        accelerator=lambda name:SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'}))))
-    modules = {
-      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
-      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
-      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
-          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
-      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
-      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
-    }
-    for name, module in modules.items():monkeypatch.setitem(sys.modules,name,module)
-    owner=Qwen3()
-    if problem=='quant':config.quant_config=object()
-    elif problem=='runner':mc.runner_type='generate'
-    elif problem=='convert':mc.convert_type='embed'
-    elif problem=='dtype':mc.dtype='torch.bfloat16'
-    elif problem=='architecture':hf.architectures=['Qwen3ForCausalLM']
-    elif problem in ('model_type', 'num_labels', 'hidden_size', 'num_hidden_layers', 'vocab_size'):
-        setattr(hf,problem,'unsupported')
-    elif problem in ('classifier_from_token','method'):setattr(hf,problem,'conversion')
-    elif problem=='other_model':owner=Module()
-    actual=product._scope(owner,(Logits,Head))
-    assert actual == ((Logits,Head,Method) if problem is None else None)
-
-
-@pytest.mark.parametrize('problem', [None, 'quant', 'runner', 'convert', 'dtype',
-    'head_dtype', 'architecture', 'model_type', 'hidden_size', 'num_hidden_layers',
-    'vocab_size', 'num_attention_heads', 'num_key_value_heads', 'reward_token_id',
-    'tied', 'missing_tied', 'tp', 'pp', 'missing_parallel', 'other_owner', 'subclass',
-    'init_source', 'init_signature'])
-def test_internlm_token_reward_scope_is_exact_and_guarded(monkeypatch, problem):
-    class Qwen3: pass
-    class Vision: pass
-    class InternLM:
-        def __init__(self, *, vllm_config=None, prefix='', model_type=None): pass
-    class Derived(InternLM): pass
-    hf = SimpleNamespace(architectures=['InternLM2ForRewardModel'],
-        model_type='internlm2', hidden_size=2048, num_hidden_layers=24,
-        vocab_size=92544, num_attention_heads=16, num_key_value_heads=8,
-        reward_token_id=92527, tie_word_embeddings=False)
-    mc = SimpleNamespace(runner_type='pooling', convert_type='none',
-        dtype='torch.float32', head_dtype='torch.float32', hf_config=hf)
-    parallel = SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1)
-    config = SimpleNamespace(model_config=mc, quant_config=None, parallel_config=parallel)
-    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
-        accelerator=lambda name:SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'}))))
-    modules = {
-      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
-      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
-      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
-          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
-      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
-      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
-      'vllm.model_executor.models.internlm2': SimpleNamespace(InternLM2ForRewardModel=InternLM),
-    }
-    for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
-    original_source = product.inspect.getsource(InternLM.__init__)
-    monkeypatch.setattr(product, '_INTERNLM_INIT_SOURCE',
-        product.hashlib.sha256(original_source.encode()).hexdigest())
-    owner = InternLM()
-    if problem == 'quant': config.quant_config = object()
-    elif problem == 'runner': mc.runner_type = 'generate'
-    elif problem == 'convert': mc.convert_type = 'classify'
-    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
-    elif problem == 'architecture': hf.architectures = ['InternLM2ForCausalLM']
-    elif problem in ('model_type', 'hidden_size', 'num_hidden_layers', 'vocab_size',
-                     'num_attention_heads', 'num_key_value_heads', 'reward_token_id'):
-        setattr(hf, problem, 'unsupported')
-    elif problem == 'tied': hf.tie_word_embeddings = True
-    elif problem == 'missing_tied': del hf.tie_word_embeddings
-    elif problem == 'tp': parallel.tensor_parallel_size = 2
-    elif problem == 'pp': parallel.pipeline_parallel_size = 2
-    elif problem == 'missing_parallel': del config.parallel_config
-    elif problem == 'other_owner': owner = Module()
-    elif problem == 'subclass': owner = Derived()
-    elif problem == 'init_source': monkeypatch.setattr(product, '_INTERNLM_INIT_SOURCE', 'drift')
-    elif problem == 'init_signature':
-        monkeypatch.setattr(InternLM, '__init__', lambda self:None)
-    if problem in ('init_source', 'init_signature'):
-        with pytest.raises(RuntimeError, match='initializer source/signature'):
-            product._scope(owner, (Logits, Head))
-    else:
-        actual = product._scope(owner, (Logits, Head))
-        assert actual == ((Logits, Head, Method) if problem is None else None)
 
 
 def test_discard_context_preserves_real_embedding_and_scalar_head(fixture):
@@ -253,84 +158,6 @@ def test_discard_context_preserves_real_embedding_and_scalar_head(fixture):
         assert owner.assigned['output'] == ('placeholder', discarded)
 
 
-@pytest.mark.parametrize('problem', [None, 'explicit_fp32_head', 'quant', 'runner',
-    'convert', 'dtype', 'head_dtype', 'tp', 'pp', 'missing_parallel', 'architecture',
-    'model_type', 'flag', 'tokens', 'method', 'num_labels', 'hidden_size',
-    'num_hidden_layers', 'num_attention_heads', 'num_key_value_heads', 'head_dim',
-    'intermediate_size', 'vocab_size', 'tied', 'other_owner', 'targets',
-    'disabled_cuda', 'other_build', 'helper_source', 'helper_signature',
-    'init_source', 'init_signature'])
-def test_qwen_reranker_scope_preserves_original_two_token_loader(monkeypatch, problem):
-    class Qwen3:
-        def __init__(self, *, vllm_config=None, prefix=''): pass
-    class Vision: pass
-    def make_pooling(orig_cls): pass
-    def load_two(model, weights): pass
-    def seq_load(model, weights): pass
-    helpers = SimpleNamespace(_create_pooling_model_cls=make_pooling,
-        load_weights_using_from_2_way_softmax=load_two, seq_cls_model_loader=seq_load)
-    hf = SimpleNamespace(architectures=['Qwen3ForSequenceClassification'],
-        model_type='qwen3', is_original_qwen3_reranker=True,
-        classifier_from_token=['no', 'yes'], method='from_2_way_softmax',
-        num_labels=1, hidden_size=1024, num_hidden_layers=28,
-        num_attention_heads=16, num_key_value_heads=8, head_dim=128,
-        intermediate_size=3072, vocab_size=151669, tie_word_embeddings=True)
-    mc = SimpleNamespace(runner_type='pooling', convert_type='classify',
-        dtype='torch.float32', head_dtype=None, hf_config=hf)
-    config = SimpleNamespace(model_config=mc, quant_config=None,
-        parallel_config=SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1))
-    cap = SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'})
-    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
-        accelerator=lambda name:cap)))
-    modules = {
-      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
-      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
-      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
-          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
-      'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
-      'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Qwen3),
-      'vllm.model_executor.models': SimpleNamespace(adapters=helpers),
-    }
-    for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
-    sources = {name:(tuple(product.inspect.signature(getattr(helpers,name)).parameters),
-        product.hashlib.sha256(product.inspect.getsource(getattr(helpers,name)).encode()).hexdigest())
-        for name in product._QWEN_RERANKER_SOURCES}
-    monkeypatch.setattr(product, '_QWEN_RERANKER_SOURCES', sources)
-    monkeypatch.setattr(product, '_QWEN_INIT_SOURCE',
-        product.hashlib.sha256(product.inspect.getsource(Qwen3.__init__).encode()).hexdigest())
-    owner, targets = Qwen3(), (Logits, Head)
-    if problem == 'explicit_fp32_head': mc.head_dtype = 'torch.float32'
-    elif problem == 'quant': config.quant_config = object()
-    elif problem == 'runner': mc.runner_type = 'generate'
-    elif problem == 'convert': mc.convert_type = 'embed'
-    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
-    elif problem in ('tp', 'pp'):
-        setattr(config.parallel_config, 'tensor_parallel_size' if problem=='tp' else 'pipeline_parallel_size', 2)
-    elif problem == 'missing_parallel': del config.parallel_config
-    elif problem == 'architecture': hf.architectures = ['Qwen3ForCausalLM']
-    elif problem == 'flag': hf.is_original_qwen3_reranker = False
-    elif problem == 'tokens': hf.classifier_from_token = ['yes', 'no']
-    elif problem == 'method': hf.method = 'no_post_processing'
-    elif problem == 'tied': hf.tie_word_embeddings = False
-    elif problem in ('model_type', 'num_labels', 'hidden_size', 'num_hidden_layers',
-        'num_attention_heads', 'num_key_value_heads', 'head_dim', 'intermediate_size', 'vocab_size'):
-        setattr(hf, problem, 'unsupported')
-    elif problem == 'other_owner': owner = Module()
-    elif problem == 'targets': targets = (Head,)
-    elif problem == 'disabled_cuda': cap.enabled = False
-    elif problem == 'other_build': cap.evidence['build_backend'] = 'cpu'
-    elif problem == 'helper_source': sources['_create_pooling_model_cls'] = (('orig_cls',), 'drift')
-    elif problem == 'helper_signature': helpers.load_weights_using_from_2_way_softmax = lambda model:None
-    elif problem == 'init_source': monkeypatch.setattr(product, '_QWEN_INIT_SOURCE', 'drift')
-    elif problem == 'init_signature': Qwen3.__init__ = lambda self:None
-    if problem in ('helper_source', 'helper_signature', 'init_source', 'init_signature'):
-        with pytest.raises(RuntimeError, match='source/signature'):
-            product._scope(owner, targets)
-    else:
-        actual = product._scope(owner, targets)
-        assert actual == ((Logits, Head, Method) if problem in (None, 'explicit_fp32_head') else None)
-
-
 def test_reranker_real_lm_head_created_after_discard_context_is_untouched(fixture):
     _, module = fixture
     owner = Module()
@@ -347,93 +174,6 @@ def test_reranker_real_lm_head_created_after_discard_context_is_untouched(fixtur
         assert owner.assigned['lm_head'] is real_loader_head
         assert real_loader_head.params['weight'] is embedding_weight
         assert HOOKS == []
-
-
-@pytest.mark.parametrize('problem', [None, 'head_fp32', 'convert', 'dtype', 'head_dtype',
-    'tp', 'pp', 'quantization', 'hf_quantization', 'architecture', 'model_type',
-    'hidden_size', 'num_hidden_layers', 'num_attention_heads', 'num_key_value_heads',
-    'head_dim', 'intermediate_size', 'vocab_size', 'num_labels', 'tied', 'pooling',
-    'classifier_from_token', 'method', 'model_identity', 'other_owner', 'subclass',
-    'file_source', 'method_source', 'method_signature'])
-def test_nemotron_scope_is_fixed_and_source_guarded(monkeypatch, tmp_path, problem):
-    class Nemotron: pass
-    class Derived(Nemotron): pass
-    def init(self, *, vllm_config=None, prefix='', layer_type=None): pass
-    def load(self, weights): pass
-    def create(orig_cls): pass
-    def convert(cls): pass
-    def tie(self, layer, embed_tokens): pass
-    def head_tie(self, embed_tokens): pass
-    llama = ModuleType('vllm.model_executor.models.llama')
-    llama.__file__ = str(tmp_path / 'llama.py')
-    llama.LlamaBidirectionalForSequenceClassification = Nemotron
-    llama.LlamaForCausalLM = SimpleNamespace(__init__=init, load_weights=load)
-    adapters = ModuleType('vllm.model_executor.models.adapters')
-    adapters.__file__ = str(tmp_path / 'adapters.py')
-    adapters._create_pooling_model_cls = create
-    adapters.as_seq_cls_model = convert
-    vocab = ModuleType('vllm.model_executor.layers.vocab_parallel_embedding')
-    vocab.__file__ = str(tmp_path / 'vocab.py')
-    vocab.UnquantizedEmbeddingMethod = SimpleNamespace(tie_weights=tie)
-    vocab.ParallelLMHead = SimpleNamespace(tie_weights=head_tie)
-    modules = {'llama':llama, 'adapters':adapters, 'vocab':vocab}
-    files, methods = {}, {}
-    for name, module in modules.items():
-        product.Path(module.__file__).write_text('# frozen '+name+'\n')
-        files[name] = product.hashlib.sha256(product.Path(module.__file__).read_bytes()).hexdigest()
-    for key in product._NEMOTRON_METHODS:
-        obj = modules[key[0]]
-        for part in key[1].split('.'): obj = getattr(obj, part)
-        methods[key] = (tuple(product.inspect.signature(obj).parameters),
-            product.hashlib.sha256(product.inspect.getsource(obj).encode()).hexdigest())
-    monkeypatch.setattr(product, '_NEMOTRON_FILES', files)
-    monkeypatch.setattr(product, '_NEMOTRON_METHODS', methods)
-    monkeypatch.setitem(sys.modules, 'vllm.model_executor.models', SimpleNamespace(llama=llama, adapters=adapters))
-    monkeypatch.setitem(sys.modules, 'vllm.model_executor.layers', SimpleNamespace(vocab_parallel_embedding=vocab))
-    hf = SimpleNamespace(architectures=['LlamaBidirectionalForSequenceClassification'],
-        model_type='llama_bidirec', hidden_size=2048, num_hidden_layers=16,
-        num_attention_heads=32, num_key_value_heads=8, head_dim=64,
-        intermediate_size=8192, vocab_size=128256, num_labels=1,
-        tie_word_embeddings=True, pooling='avg')
-    mc = SimpleNamespace(hf_config=hf, convert_type='none', dtype='torch.float32',
-        head_dtype=None, model=product._NEMOTRON_MODEL, revision=product._NEMOTRON_REVISION)
-    parallel = SimpleNamespace(tensor_parallel_size=1, pipeline_parallel_size=1)
-    config = SimpleNamespace(model_config=mc, parallel_config=parallel)
-    owner = Nemotron()
-    if problem == 'head_fp32': mc.head_dtype = 'torch.float32'
-    elif problem in ('dtype', 'head_dtype'): setattr(mc, problem, 'torch.bfloat16')
-    elif problem == 'convert': mc.convert_type = 'classify'
-    elif problem in ('tp', 'pp'): setattr(parallel, 'tensor_parallel_size' if problem=='tp' else 'pipeline_parallel_size', 2)
-    elif problem == 'quantization': mc.quantization = 'fp8'
-    elif problem == 'hf_quantization': hf.quantization_config = {'quant_method':'fp8'}
-    elif problem == 'architecture': hf.architectures = ['LlamaForCausalLM']
-    elif problem == 'tied': hf.tie_word_embeddings = False
-    elif problem in ('classifier_from_token', 'method'): setattr(hf, problem, 'unsupported')
-    elif problem in ('model_type', 'hidden_size', 'num_hidden_layers', 'num_attention_heads',
-        'num_key_value_heads', 'head_dim', 'intermediate_size', 'vocab_size', 'num_labels', 'pooling'):
-        setattr(hf, problem, 'unsupported')
-    elif problem == 'model_identity': mc.revision = 'unreviewed'
-    elif problem == 'other_owner': owner = Module()
-    elif problem == 'subclass': owner = Derived()
-    elif problem == 'file_source': product.Path(llama.__file__).write_text('# drift\n')
-    elif problem == 'method_source': methods[('vocab','ParallelLMHead.tie_weights')] = (('self','embed_tokens'), 'drift')
-    elif problem == 'method_signature': vocab.ParallelLMHead.tie_weights = lambda self:None
-    if problem in ('file_source', 'method_source', 'method_signature'):
-        with pytest.raises(RuntimeError, match='Nemotron initializer/loader source'):
-            product._nemotron_scope(owner, config)
-    else:
-        assert product._nemotron_scope(owner, config) is (problem in (None, 'head_fp32'))
-
-
-def test_nemotron_local_model_identity_requires_exact_config_bytes(tmp_path, monkeypatch):
-    mc = SimpleNamespace(model=str(tmp_path))
-    config_file = tmp_path / 'config.json'
-    assert not product._nemotron_model_identity(mc)
-    config_file.write_bytes(b'{"reviewed":true}')
-    monkeypatch.setattr(product, '_NEMOTRON_CONFIG_SHA256', product.hashlib.sha256(config_file.read_bytes()).hexdigest())
-    assert product._nemotron_model_identity(mc)
-    config_file.write_bytes(b'{"reviewed":false}')
-    assert not product._nemotron_model_identity(mc)
 
 
 @pytest.mark.parametrize('fail_second', [False, True])
@@ -482,3 +222,86 @@ def test_partial_parameter_installation_failure_restores_all_references(fixture,
     with pytest.raises(RuntimeError, match='partial parameter publication failed'):
         product._replace_discarded_head(head, torch, (Logits, Head, Method))
     assert all(head.params[name] is old for name, old in previous.items())
+
+
+@pytest.mark.parametrize('problem', [None, 'backend', 'disabled', 'targets',
+    'reversed_targets', 'config', 'model_config', 'runner', 'quant', 'model_quant'])
+def test_public_pooling_scope_preserves_execution_boundaries(monkeypatch, problem):
+    cap = SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'})
+    mc = SimpleNamespace(runner_type='pooling')
+    config = SimpleNamespace(model_config=mc, quant_config=None)
+    current = [config]
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:cap)))
+    modules = {
+      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:current[0]),
+      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+    }
+    for name, module in modules.items():monkeypatch.setitem(sys.modules,name,module)
+    targets = (Logits, Head)
+    if problem=='backend':cap.evidence['build_backend']='acl'
+    elif problem=='disabled':cap.enabled=False
+    elif problem=='targets':targets=(Head,)
+    elif problem=='reversed_targets':targets=(Head,Logits)
+    elif problem=='config':current[0]=None
+    elif problem=='model_config':config.model_config=None
+    elif problem=='runner':mc.runner_type='generate'
+    elif problem=='quant':config.quant_config=object()
+    elif problem=='model_quant':mc.quantization='gptq'
+    assert product._scope(Module(), targets) == ((Logits,Head,Method) if problem is None else None)
+
+
+@pytest.mark.parametrize('model', ['local-arbitrary-classifier', 'vendor/new-embedding',
+    'nvidia/llama-nemotron-rerank-1b-v2', 'Qwen/Qwen3-Embedding'])
+@pytest.mark.parametrize('dtype', ['torch.float32','torch.float16','torch.bfloat16'])
+def test_discard_contract_does_not_select_model_identity_or_dimensions(monkeypatch, model, dtype):
+    mc=SimpleNamespace(runner_type='pooling', model=model, revision='new-revision',
+        dtype=dtype, convert_type='none', hf_config=SimpleNamespace(
+            hidden_size=17, num_hidden_layers=3, vocab_size=257))
+    config=SimpleNamespace(model_config=mc,quant_config=None)
+    monkeypatch.setattr(product,'jt',SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'}))))
+    for name,module in {
+      'vllm.config':SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor':SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding':SimpleNamespace(
+          ParallelLMHead=Head,UnquantizedEmbeddingMethod=Method),
+    }.items():monkeypatch.setitem(sys.modules,name,module)
+    assert product._scope(Module(),(Logits,Head)) == (Logits,Head,Method)
+
+
+@pytest.mark.parametrize('fail', [False, True])
+def test_unknown_model_uses_real_public_scope_and_restores_tied_embedding(fixture, monkeypatch, fail):
+    _, module=fixture
+    monkeypatch.setattr(product,'_scope',_PUBLIC_SCOPE)
+    mc=SimpleNamespace(runner_type='pooling', model='arbitrary/new-classifier',
+        revision='not-in-a-whitelist', hf_config=SimpleNamespace(hidden_size=17))
+    config=SimpleNamespace(model_config=mc,quant_config=None)
+    monkeypatch.setattr(product,'jt',SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'}))))
+    for name,value in {
+      'vllm.config':SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor':SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding':SimpleNamespace(
+          ParallelLMHead=Head,UnquantizedEmbeddingMethod=Method),
+    }.items():monkeypatch.setitem(sys.modules,name,value)
+    owner,head=Module(),Head()
+    embedding=head.params['weight']
+    before=vars(embedding).copy()
+    with runtime_hook(('pooling-output',uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        try:
+            with module.no_init_weights(owner,lambda h:h,targets=(Logits,Head)):
+                owner.assign('head',head)
+                assert head.params['weight'] is not embedding
+                head.register_parameter('weight',embedding)
+                owner.assign('head',head)
+                assert head.params['weight'] is not embedding
+                if fail:raise ValueError('abort after tie')
+        except ValueError as exc:
+            assert fail and str(exc)=='abort after tie'
+    assert vars(embedding)==before
+    if fail:assert head.params['weight'] is embedding
+    assert HOOKS==[]

@@ -181,7 +181,7 @@ CUDA私有`_moe_C.batched_moe_align_block_size`按每个Expert的有效前缀Tok
 
 ## FlashAttention公共分页入口
 
-固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。量化、窗口、ALiBi、softcap、LSE及FA3/4等未验收配置明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
+固定vLLM的`flash_attn_varlen_func`接受`q/k/v`关键字和`seqused_k`有效长度。Adapter对连续CUDA FP16/BF16、int32分页元数据、全局FA2入口复用固定上游`unified_attention` Triton实现，按原页表读取独立四维K/V，保留底部右对齐因果掩码、GQA及调用方输出存储；不复制整缓存或修改Framework。原三维打包位置参数路径保留。下文另述因果窗口、分页 LSE 和全局掩码 softcap 50 的支持范围。量化、ALiBi 和 FA3/4 仍明确拒绝。此项为局部接口验证，不等于完整FlashAttention后端、模型性能或Support整组验收。
 
 因果调用另发射一个小型Triton Kernel，仅将无可见Key的前缀行写零，以补齐Native FA2在Q长于KV时的语义；正常非空行不重算，不分配整输出副本。该额外发射尚未进行模型性能评估。
 
@@ -304,7 +304,7 @@ CUDA 调用在参数绑定验证后、原 Kernel 写入前，通过公开 `jt.sy
 
 Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入前明确拒绝。
 
-该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。FA3、训练、dropout、softcap、ALiBi、sink 和其他未实现选项仍明确拒绝。不请求 LSE 的调用继续使用原固定上游入口。此实现与局部验证不构成完整服务或 Support 验收。
+该入口仅接受 CUDA FP16/BF16、无量化 FA2 推理，以及 2 的幂 GQA 比率；支持全局掩码和已有的因果左窗口。后缀页表可以是列连续、行间有间隙的切片；其他输入仍须连续。紧凑索引元数据在写入前回读校验，调用方输出的旧读依赖在外部 kernel 写入前完成。全局掩码下的 softcap 50 复用此内核，在掩码前以 FP32 计算 `50 * tanh(score / 50)`，避免大分数的指数溢出。不请求 LSE 时省略其写入，无需额外工作区。未启用软上限且不请求 LSE 时仍使用原固定上游入口。其他非零软上限、FA3、训练、dropout、ALiBi 和 sink 仍明确拒绝。此实现与局部验证不构成完整服务或 Support 验收。
 
 
 ## EP1 MoE置换与逆置换
@@ -328,9 +328,16 @@ Native 对整条 KV 长度为零的序列未初始化 LSE；该形式在写入�
 
 私有`_C.rms_norm`额外接收5120/7168维、少于256行的连续FP16/BF16输入，继续复用现有CUDA归约及原输出`copy_`路径。这些输入只有640/896个有效向量线程，局部启动补足CUB模板的1024线程；额外线程贡献零，不读取越界元素。已有256/1024线程、残差融合、Batch Invariance及其他未验证维度保留原路径。此为vLLM私有算子局部实现，不修改Framework通用归约、官方容差或Tensor语义；性能未评估。
 
-## FP32小型分组MoE路由
+## CUDA 分组 MoE 路由
 
-私有`_moe_C.grouped_topk`为连续CUDA FP32分数及FP32 bias提供受控binding，仅覆盖`(组数,Expert数)=(8,16)/(4,32)/(8,64)`、最多4个选中组和8个TopK。SF0读取调用方已计算的概率，SF1在Kernel内按Native计算Sigmoid；bias仅影响Top2组选择及Expert排序，权重来自未加bias的分数。输出为新分配的FP32权重与int32索引，保留输入存储、偏移和别名；不修改通用Tensor或Framework。输入与bias须有限，概率限定[0,1]；检查带来Host同步，未做吞吐验收。低精度、其他布局和大组配置明确拒绝；旧BF16 compiled/eager参考链FAIL保持独立，不据本项声明完整MoE支持。
+私有算子 `_moe_C.grouped_topk` 仅用于推理。分数矩阵 `[tokens, E]` 和偏置向量 `[E]` 必须连续，位于同一 CUDA 设备上，且所有元素均为有限值。E 表示专家总数，K 表示每个 token 选取的专家数。
+
+- **单组**要求 `n_group = topk_group = 1`、`1 <= E <= 1024`、`1 <= K <= min(16, E)`。分数和偏置可分别使用 FP16、BF16 或 FP32。内核将两者分别转换为 FP32，按加偏置后的分数降序选择专家，同分时优先选择索引较小的专家。
+- **多组**仍要求分数和偏置均为 FP32，且 `(n_group, E)` 仅限 `(8, 16)`、`(4, 32)`、`(8, 64)`。每组最高的两个加偏置分数之和决定组间排序。可选 1 至 4 组，K 至少为 1，最多为 8，且不能超过所选组的专家总数。
+
+`scoring_func=0` 接收调用方按输入精度计算的概率，取值范围为 [0, 1]。`scoring_func=1` 接收原始分数，由内核计算 sigmoid。算子按加偏置后的分数选择专家。单组中，E 小于 256，或 E 在 256 至 768 之间且 token 数超过 1024 时，按固定 Native 的 warp 路径从 FP32 选择分数中减去偏置来计算权重。大偏置可能使原分数在加法时被舍入，减回后得到零。其他单组配置沿 block 路径保留原分数。算子返回新分配的 FP32 权重和 int32 索引，保留输入存储、偏移和别名。输入检查会引入主机同步，尚未评估吞吐量。
+
+历史 BF16 多组参考路径的两项失败（编译模式和即时执行模式）仍保留为 FAIL。单组验证不涵盖这些路径或完整 MoE 模型。
 
 
 SwiGLU-OAI 的外部 CUDA 写入在所有参数校验通过后，使用公开 `jt.sync_all(True)` 完成调用方输出的旧读取者；合法空输出仍不发射 Kernel。原 Kernel、舍入、输出指针及别名不变。该进程范围同步可能增加延迟，未声明模型性能、Graph 或训练等效。
@@ -395,8 +402,27 @@ CUDA服务的固定`vllm.utils.serial_utils.tensor2binary`仅为已经由原vLLM
 
 Host同输入字节对照只证明CPU响应表示；完整原始客户端、模型向量、生命周期及真实CUDA服务验收单独记录，不据此声明Support11或Framework FP8计算支持。
 
-### 固定Nemotron Reranker的废弃输出头
+## 通用MoE sqrt-softplus路由binding
 
-仅对已审核的`nvidia/llama-nemotron-rerank-1b-v2`原始配置，在CUDA、FP32、TP1/PP1、非量化及内置`convert=none`的Pooling初始化中复用既有废弃Head元数据机制。模型revision或本地原始config字节、架构维度、初始化/加载/共享权重源码及签名均受保护。两次LM Head注册（含共享Embedding后的重注册）仅分离被丢弃Head的参数引用；真实Embedding、独立score头及原检查点加载路径不变。不提供通用Meta Tensor能力。
+私有CUDA `_moe_C.topk_softplus_sqrt`的非hash分支以局部Triton评分Kernel调用CUDA libdevice的`fast_expf/fast_logf/sqrt_rn`，匹配Native显式`__expf/__logf/sqrtf`的FP32分数和并列层级；后续仍复用公开CUDA Tensor选择与写入算子。保留Native的FP32 `sqrt(log(1+exp(x)))`、20阈值、NaN logits置零、bias参与选择后减回、并列小Expert ID优先、逐项归一化及路由缩放。原位写入FP32权重、int32/int64 Expert ID和int32源行索引；显式Padding输出零权重/-1 ID。只支持同设备连续Tensor、Native支持的Expert数和非空行；非Hash的uint32 ID及非有限bias明确拒绝，Hash候选范围见下节。实现先在GPU检查bias有限性，再同步读取一个布尔结果；重复argmax、分数临时量及该同步构成保守兼容开销，尚无模型性能结论。不修改全局Tensor/Framework或dsv4快路径，也不声明完整MoE模型、hash或其他路由入口支持。
 
-废弃Head的CPU参数数值未定义且不可执行，每份FP32元数据参数约占0.98 GiB Host地址空间；初始化异常沿既有上下文回滚并清理注册Hook。局部Host结构验证和模型初始化不代表官方在线三文档评分、完整Score或Support通过。
+评分Kernel只写新分配的FP32分数缓冲，不改变选择规则或加入tie epsilon。固定2×128相邻FP32输入同时验证k8专家成员与k12未归一化分数位；原成员FAIL和旧候选身份保留。新增局部评分启动的性能尚未评测，不改变Framework通用数学。
+
+
+### Hash sqrt-softplus 局部候选
+
+同一私有ABI在同时提供连续同设备`input_ids[rows]`和`tid2eid[vocab,k]`时提供Hash路径，两者须为相同int32/int64，输出ID可独立选择int32/int64。按表顺序保留重复Expert，忽略bias数值，完全保留source行缓冲。通用路径复用原20阈值评分，按Native lane归属依次累加，再执行XOR树；FP32、k6、重归一化且256/384 Expert时单独采用稳定softplus公式及先乘scale后除sum。只写原权重/ID存储，显式padding输出零/-1；原非Hash计算不变。
+
+写入前在设备上校验所有Token及整个表的非负范围，Host仅读取归约布尔结果；Native没有完整校验这些域，因此这是Adapter准入限制。输入独有而无表、非连续布局、重叠输出、空行、uint32输出和非有限scale仍拒绝。Hash允许非有限FP32 bias，因为不读取其数值。Kernel只写新建权重/ID中间量，再通过公开`copy_`更新调用方存储，由其管理旧读取者和别名，不添加强制全局同步；评分和输出临时量及范围归约有开销，未作性能/Graph/训练声明。该路径已有固定配置的同设备Native/Jittor局部数值与存储对照；完整模型、图捕获和性能仍未验收。
+
+## DS-MLA Decode字节缓存ABI
+
+无RoPE的私有`_C.fused_kimi_k3_mla_decode_q_concat_ds_mla_insert`接受BF16的512维潜在Query与64维位置分量，按原始16位拼接到调用方576维输出，并复用既有DS-MLA编码器写入uint8的656字节Cache行。负slot仍输出Query，仅跳过Cache；不创建Framework FP8 Tensor。输入布局、Native对齐、独立输出、有限潜变量、slot容量及唯一性在任何写入前验证，随后公开同步完成旧读取者。Query拼接与原字节编码为两次CUDA启动，不分配整份Query/Cache临时副本；不声明Native单次启动或性能等价。RoPE、其他精度、训练、Graph及完整模型不在本项范围。
+
+## LoRA PDL拒绝边界
+
+固定vLLM LoRA expand/shrink私有Kernel的`launch_pdl=True`在Jittor原生CUDA后端明确拒绝。补丁核验原模块/Kernel源码与签名，通过公开事务安装并支持回滚。`False`、省略参数与其他后端原样交给当前Core，不改参数绑定、不将元数据搬到CPU、不加入同步；它不声明PDL加速或完整LoRA模型验收。
+
+### Pooling丢弃输出头的公共语义
+
+CUDA上未量化的pooling模型使用vLLM原始`no_init_weights`与明确的`LogitsProcessor/ParallelLMHead`目标契约处理丢弃输出头；不按模型名称、revision或层数选择修复。仅丢弃头的参数引用替换为不可执行的CPU元数据，真实Embedding、分类/评分头、共享权重及原检查点加载路径保持原行为。原helper源码和签名、参数dtype/形状/无梯度要求、未知元数据及子模块/缓冲区拒绝、失败回滚与事务所有权均保留。生成任务、量化、其他后端和非目标上下文保持原实现。Host契约不代表完整模型、默认编译或设备图通过；新增模型范围须独立真实CUDA验证。

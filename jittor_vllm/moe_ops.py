@@ -4,6 +4,7 @@ from importlib import import_module
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict
 
+from .moe_router import topk_softplus_sqrt
 from .moe_permute import OPERATORS as _PERMUTE_OPERATORS
 from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
 from .fp32_grouped_topk import SCHEMA as GROUPED_TOPK_SCHEMA, grouped_topk
@@ -24,6 +25,12 @@ _SUM_SCHEMA = ('moe_sum(Tensor input, Tensor! output, Tensor? topk_ids=None, '
 _TOPK_SOFTMAX_SCHEMA = ('topk_softmax(Tensor! topk_weights, Tensor! topk_indices, '
                         'Tensor! token_expert_indices, Tensor gating_output, '
                         'bool renormalize, Tensor? bias, Tensor? is_padding) -> ()')
+
+_ROUTER_SCHEMA = ('topk_softplus_sqrt(Tensor! topk_weights, Tensor! topk_indices, '
+                  'Tensor! token_expert_indices, Tensor gating_output, bool renormalize, '
+                  'float routed_scaling_factor, Tensor? bias, Tensor? input_ids, '
+                  'Tensor? tid2eid, Tensor? is_padding) -> ()')
+
 
 def _native_cuda():
     capability = jt.capability.accelerator('cuda')
@@ -259,7 +266,8 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
 
 
 def register(torch_module):
-    operators = (('shuffle_rows', _SCHEMA, shuffle_rows),
+    operators = (('topk_softplus_sqrt', _ROUTER_SCHEMA, topk_softplus_sqrt),
+                 ('shuffle_rows', _SCHEMA, shuffle_rows),
                  ('moe_lora_align_block_size', LORA_ALIGN_SCHEMA, moe_lora_align_block_size),
                  ('moe_align_block_size', _ALIGN_SCHEMA, moe_align_block_size),
                  ('batched_moe_align_block_size', _BATCHED_SCHEMA, batched_moe_align_block_size),
