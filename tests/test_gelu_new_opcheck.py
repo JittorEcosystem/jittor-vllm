@@ -26,7 +26,8 @@ def test_new_gelu_full_opcheck_preserves_output_metadata(rows, dtype_name, opera
 @pytest.mark.runtime
 @pytest.mark.parametrize("dtype_name", ["float32", "float16", "bfloat16"])
 @pytest.mark.parametrize("rows", [0, 3])
-def test_silu_and_mul_full_opcheck_preserves_output_metadata(rows, dtype_name):
+@pytest.mark.parametrize("operator", ["silu_and_mul", "gelu_and_mul", "gelu_tanh_and_mul"])
+def test_gated_activation_full_opcheck_preserves_output_metadata(rows, dtype_name, operator):
     import torch
     from jittor_vllm import custom_ops
     if not torch.cuda.is_available():
@@ -36,7 +37,7 @@ def test_silu_and_mul_full_opcheck_preserves_output_metadata(rows, dtype_name):
     value = torch.arange(rows * 32, device="cuda", dtype=dtype).reshape(rows, 32) - 4
     output = torch.empty((rows, 16), device="cuda", dtype=dtype)
     pointers = (output.data_ptr(), value.data_ptr())
-    result = torch.library.opcheck(torch.ops._C.silu_and_mul,
+    result = torch.library.opcheck(getattr(torch.ops._C, operator),
                                   (), {"out": output, "input": value})
     assert result == {name: "SUCCESS" for name in (
         "test_schema", "test_autograd_registration", "test_faketensor",

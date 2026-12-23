@@ -198,14 +198,14 @@ def _gelu_new_meta(out, input):
     return None
 
 
-def _gelu_and_mul(out, x):
-    d = int(x.shape[-1]) // 2
-    out.assign(jt.nn.gelu(x[..., :d]) * x[..., d:])
+def _gelu_and_mul(out, input):
+    d = int(input.shape[-1]) // 2
+    out.assign(jt.nn.gelu(input[..., :d]) * input[..., d:])
 
 
-def _gelu_tanh_and_mul(out, x):
-    d = int(x.shape[-1]) // 2
-    out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
+def _gelu_tanh_and_mul(out, input):
+    d = int(input.shape[-1]) // 2
+    out.assign(jt.nn.gelu(input[..., :d], approximate="tanh") * input[..., d:])
 
 
 def _rms_norm_value(x, weight, epsilon):
@@ -487,7 +487,8 @@ def register(torch_module):
         try:
             fragment.define(schema)
             fragment.impl(name, implementation)
-            if name in ("silu_and_mul", "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
+            if name in ("silu_and_mul", "gelu_and_mul", "gelu_tanh_and_mul",
+                        "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
                 fragment.impl(name, _gelu_new_meta, "Meta")
             if name == "apply_repetition_penalties_":
                 fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
