@@ -41,7 +41,10 @@ from .ds_mla_cache import DECODE_NAME as _DS_DECODE_NAME, DECODE_SCHEMA as _DS_D
 from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
 from .packed_clamp import SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp
 
-from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul
+from .swiglu_oai import (
+    SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul,
+    swigluoai_and_mul_meta as _swigluoai_and_mul_meta,
+)
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
@@ -490,6 +493,8 @@ def register(torch_module):
             if name in ("silu_and_mul", "gelu_and_mul", "gelu_tanh_and_mul",
                         "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
                 fragment.impl(name, _gelu_new_meta, "Meta")
+            if name == "swigluoai_and_mul":
+                fragment.impl(name, _swigluoai_and_mul_meta, "Meta")
             if name == "apply_repetition_penalties_":
                 fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
         finally:
