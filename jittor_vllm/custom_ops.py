@@ -37,6 +37,7 @@ from .dsa_decode_topk import SCHEMA as _DSA_TOPK_SCHEMA, decode as _dsa_decode_t
 from .kimi_decode import decode_concat_cache as _kimi_decode
 from .kimi_context_concat import SCHEMA as _KIMI_CONTEXT_SCHEMA, concat as _kimi_context_concat
 from .ds_mla_cache import FUSED_NAME as _DS_FUSED_NAME, FUSED_SCHEMA as _DS_FUSED_SCHEMA, fused_insert as _ds_fused_insert
+from .ds_mla_cache import DECODE_NAME as _DS_DECODE_NAME, DECODE_SCHEMA as _DS_DECODE_SCHEMA, decode_insert as _ds_decode_insert
 from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
 from .packed_clamp import SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp
 
@@ -46,6 +47,7 @@ from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swig
 # same thing the compiled extension would have said.
 _OPERATORS = (
     (_DS_FUSED_NAME, _DS_FUSED_SCHEMA),
+    (_DS_DECODE_NAME, _DS_DECODE_SCHEMA),
     ("hadacore_transform", _HADACORE_SCHEMA),
     ("vocab_parallel_embedding", _VOCAB_SCHEMA),
     ("top_k_per_row_prefill", _DSA_PREFILL_TOPK_SCHEMA),
@@ -377,6 +379,7 @@ def _weak_ref_tensor(tensor):
 
 _IMPLEMENTATIONS = {
     _DS_FUSED_NAME: _ds_fused_insert,
+    _DS_DECODE_NAME: _ds_decode_insert,
     "hadacore_transform": _hadacore_transform,
     "vocab_parallel_embedding": _vocab_embedding,
     "top_k_per_row_prefill": _dsa_prefill_topk,

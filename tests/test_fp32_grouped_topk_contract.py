@@ -59,3 +59,47 @@ def test_valid_shapes_reach_numerical_runtime(monkeypatch, groups, experts):
     monkeypatch.setattr(ops, 'import_module', reached)
     with pytest.raises(RuntimeError, match='valid shape reached numerical validation'):
         ops.grouped_topk(x, groups, 2, 2, True, 1., bias, 0)
+
+
+@pytest.mark.parametrize('experts,k,dtype,bias_dtype,sf,renorm,scale', [
+    (512, 9, 'bfloat16', 'float32', 1, False, 2.5),
+    (513, 16, 'bfloat16', 'float32', 1, False, 2.5),
+    (512, 9, 'bfloat16', 'float32', 1, True, 1.),
+    (1024, 16, 'bfloat16', 'float16', 0, True, 2.5),
+    (512, 9, 'bfloat16', 'float32', 0, True, 2.5),
+    (896, 16, 'float32', 'float16', 0, True, 2.5),
+    (1, 1, 'float16', 'bfloat16', 0, True, 1.),
+])
+def test_single_group_reaches_validation(monkeypatch, experts, k, dtype, bias_dtype,
+                                         sf, renorm, scale):
+    x = Tensor((17, experts), dtype)
+    bias = Tensor((experts,), bias_dtype, ptr=200000)
+    monkeypatch.setattr(ops, '_native_cuda', lambda: True)
+
+    def reached(name):
+        assert name == 'torch'
+        raise RuntimeError('reached numerical validation')
+
+    monkeypatch.setattr(ops, 'import_module', reached)
+    with pytest.raises(RuntimeError, match='reached numerical validation'):
+        ops.grouped_topk(x, 1, 1, k, renorm, scale, bias, sf)
+
+
+@pytest.mark.parametrize('experts,tg,k,dtype,bias_dtype', [
+    (1025, 1, 16, 'float32', 'float32'),
+    (512, 1, 17, 'bfloat16', 'float32'),
+    (8, 1, 9, 'float32', 'float16'),
+    (513, 0, 8, 'float16', 'float32'),
+    (513, 2, 8, 'float16', 'float32'),
+    (513, 1, 0, 'float32', 'float32'),
+    (513, 1, 8, 'float64', 'float32'),
+    (513, 1, 8, 'float32', 'int32'),
+])
+def test_single_group_rejects_before_allocation(monkeypatch, experts, tg, k,
+                                                dtype, bias_dtype):
+    x = Tensor((3, experts), dtype)
+    bias = Tensor((experts,), bias_dtype, ptr=200000)
+    monkeypatch.setattr(ops, '_native_cuda', lambda: True)
+    monkeypatch.setattr(ops, 'import_module', lambda name: pytest.fail(name))
+    with pytest.raises(NotImplementedError):
+        ops.grouped_topk(x, 1, tg, k, False, 1., bias, 1)

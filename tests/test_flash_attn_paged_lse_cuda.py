@@ -99,3 +99,55 @@ def test_adapter_lse_rejection_preserves_output(case):
     for item in (output, alias, old):
         np.testing.assert_array_equal(item.float().cpu().numpy(), frozen)
     np.testing.assert_array_equal(backing.float().cpu().numpy()[[0, 6]], -9.)
+
+
+@pytest.mark.parametrize('dtype', [torch.float16, torch.bfloat16])
+@pytest.mark.parametrize('scores', [(50., 51.), (6000., 6100.)], ids=['cap', 'overflow'])
+@pytest.mark.parametrize('return_lse', [False, True])
+def test_frozen_paged_softcap(dtype, scores, return_lse):
+    """The first pair exposes an ignored cap, the second an unstable exp ratio."""
+    query = np.zeros((1, 1, 128), dtype=np.float32)
+    keys = np.zeros((1, 16, 1, 128), dtype=np.float32)
+    values = np.zeros_like(keys)
+    query[0, 0, 0] = 1.
+    keys[0, :2, 0, 0] = scores
+    values[0, 1, 0, 0] = 1.
+    q, k, v = [torch.tensor(x, device='cuda', dtype=dtype) for x in (query, keys, values)]
+    cu = torch.tensor([0, 1], device='cuda', dtype=torch.int32)
+    used = torch.tensor([2], device='cuda', dtype=torch.int32)
+    table = torch.tensor([[0]], device='cuda', dtype=torch.int32)
+    backing = torch.full((3, 1, 128), -9., device='cuda', dtype=dtype)
+    output = backing[1:2]
+    tracked = (q, k, v, cu, used, table)
+    before = [t.float().cpu().numpy().copy() for t in tracked]
+    pointers = [t.data_ptr() for t in (*tracked, output)]
+    old = backing.clone()
+    result = flash_attn_varlen_func(
+        q=q, k=k, v=v, out=output, cu_seqlens_q=cu, seqused_k=used,
+        max_seqlen_q=1, max_seqlen_k=2, softmax_scale=1., causal=True,
+        window_size=(-1, -1), block_table=table, fa_version=2,
+        softcap=50, return_softmax_lse=return_lse)
+    torch.cuda.synchronize()
+    assert (result[0] if return_lse else result) is output
+    assert pointers == [t.data_ptr() for t in (*tracked, output)]
+    actual = output.float().cpu().numpy().copy()
+    saved = dict(q=before[0], k=before[1], v=before[2], output=actual)
+    if return_lse:
+        assert tuple(result[1].shape) == (1, 1) and result[1].dtype == torch.float32
+        saved['lse'] = result[1].cpu().numpy().copy()
+    if os.environ.get('B1_OUT'):
+        name = f'softcap_{str(dtype).split(".")[-1]}_{int(scores[0])}_{return_lse}.npz'
+        np.savez(Path(os.environ['B1_OUT']) / name, **saved)
+    # Use the actual rounded keys (in particular, BF16 rounds 6000 and 6100).
+    logits = before[1][0, :2, 0].astype(np.float64) @ before[0][0, 0]
+    capped = 50. * np.tanh(logits / 50.)
+    normalizer = np.logaddexp.reduce(capped)
+    expected = np.exp(capped - normalizer) @ before[2][0, :2, 0]
+    assert np.isfinite(actual).all()
+    np.testing.assert_allclose(actual[0, 0], expected, atol=1e-2, rtol=1e-2)
+    if return_lse:
+        np.testing.assert_allclose(saved['lse'][0, 0], normalizer, atol=2e-5, rtol=2e-5)
+    for tensor, frozen in zip(tracked, before):
+        np.testing.assert_array_equal(tensor.float().cpu().numpy(), frozen)
+    np.testing.assert_array_equal(old.float().cpu().numpy(), -9.)
+    np.testing.assert_array_equal(backing.float().cpu().numpy()[[0, 2]], -9.)
