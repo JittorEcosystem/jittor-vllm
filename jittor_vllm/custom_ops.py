@@ -63,6 +63,9 @@ _OPERATORS = (
 
     ("swigluoai_and_mul", _SWIGLU_OAI_SCHEMA),
     ("gelu_new", "gelu_new(Tensor! out, Tensor input) -> ()"),
+    ("gelu_fast", "gelu_fast(Tensor! out, Tensor input) -> ()"),
+    ("gelu_quick", "gelu_quick(Tensor! out, Tensor input) -> ()"),
+    ("relu_squared", "relu_squared(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
     ("rms_norm",
@@ -149,6 +152,44 @@ def _gelu_new(out, x):
     # gated gelu_tanh kernel, it does not promote the whole formula to FP32.
     # The public primitive retains this order; never rebind the output.
     out.copy_(jt.nn.gelu(x, approximate='tanh'))
+
+
+
+def _activation_float_input(out, x):
+    capability = jt.capability.accelerator('cuda')
+    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
+            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+        raise NotImplementedError('vLLM activation requires native CUDA tensors')
+    if str(x.dtype).removeprefix('torch.') not in ('float32', 'float16', 'bfloat16'):
+        raise NotImplementedError('vLLM activation supports FP32/FP16/BF16')
+    if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
+        raise ValueError('activation output must match input device, dtype and shape')
+    if not x.is_contiguous() or not out.is_contiguous():
+        raise NotImplementedError('vLLM activation requires contiguous input/output')
+    return x.float()
+
+
+def _gelu_fast(out, x):
+    value = _activation_float_input(out, x)
+    result = 0.5 * value * (1.0 + jt.tanh(value * 0.7978845608 *
+                                       (1.0 + 0.044715 * value * value)))
+    out.copy_(result.to(dtype=x.dtype))
+
+
+def _gelu_quick(out, x):
+    value = _activation_float_input(out, x)
+    out.copy_((value / (1.0 + jt.exp(-1.702 * value))).to(dtype=x.dtype))
+
+
+def _relu_squared(out, x):
+    value = _activation_float_input(out, x)
+    positive = jt.maximum(value, 0.0)
+    out.copy_((positive * positive).to(dtype=x.dtype))
+
+
+def _gelu_new_meta(out, x):
+    """Output-buffer activations preserve input/output metadata and storage."""
+    return None
 
 
 def _gelu_and_mul(out, x):
@@ -350,6 +391,9 @@ _IMPLEMENTATIONS = {
 
     "swigluoai_and_mul": _swigluoai_and_mul,
     "gelu_new": _gelu_new,
+    "gelu_fast": _gelu_fast,
+    "gelu_quick": _gelu_quick,
+    "relu_squared": _relu_squared,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
     "rms_norm": _rms_norm,
@@ -436,6 +480,8 @@ def register(torch_module):
         try:
             fragment.define(schema)
             fragment.impl(name, implementation)
+            if name in ("gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
+                fragment.impl(name, _gelu_new_meta, "Meta")
             if name == "apply_repetition_penalties_":
                 fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
         finally:
