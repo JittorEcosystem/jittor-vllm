@@ -1826,7 +1826,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`c54f7d5`](https://github.com/JittorEcosystem/jittor-vllm/commit/c54f7d5b2fab437283c7c36963771b7be2979caa)
+- vLLM 集成: [`4ac3c5c`](https://github.com/JittorEcosystem/jittor-vllm/commit/4ac3c5c823d353e4323e5e1599503f8e618d8f27)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -21881,6 +21881,48 @@ Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native refe
 实测版本：vLLM 0.29.0, torch API None.
 
 Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · Ascend ACL W5 混合批次与审查修复后 CUDA 回归 / post-ACL-W5 CUDA regression
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.024930953979492188 | 0.0022455756267087787 | 0.011275904178619373 | 0.0032542551962628234 | 0.043054266846270256 |
+| all_steps (float32) | 0.024930953979492188 | 0.0019935417918757856 | 0.007369518280029297 | 0.00259244205860546 | 0.041924531113268965 |
+
+离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"all_steps": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-generate-acl-off-native-fp32-4ac3c5c82"></a>
+
+### PyTorch：generate acl off native fp32 4ac3c5c82
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native reference
+
+
+<a id="execution-generate-acl-off-jittor-fp32-4ac3c5c82"></a>
+
+### Jittor：generate acl off jittor fp32 4ac3c5c82
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · Ascend 910B3 Qwen3.8/Qwen4 推理优化与主机边界修复后 CUDA 回归 / post-ACL-Qwen38-Qwen4 CUDA regression
 
 描述性 L2 审计（未设数值 PASS 阈值）
 
