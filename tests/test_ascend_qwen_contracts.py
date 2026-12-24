@@ -50,3 +50,16 @@ def test_kv_fallback_clears_partial_pool():
     source = read("acl_platform.py")
     assert "kv_caches.clear()" in source
     assert "Do not enter the original allocator with partially allocated" in source
+
+
+def test_gdn_replay_plan_includes_current_slot_signature():
+    source = read("acl_qwen_gdn.py")
+    assert "_jittor_acl_pf_plan_sig" in source
+    assert "tuple(idx_list)" in source
+
+
+def test_gdn_legacy_wrapper_abis_include_num_slots():
+    source = read("acl_qwen_gdn.py")
+    assert "using GdnConvPreFn" in source
+    assert "using GdnChunkHFn" in source
+    assert "TotalNC, num_slots, cores" in source
