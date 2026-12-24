@@ -16,23 +16,14 @@ import struct
 import numpy as np
 import jittor as jt
 import jittor.kernels as jtk
-_ACL_INF_FNS = [None, None]
 
 
 def _acl_pack_linear_weight(*args, **kwargs):
-    fn = _ACL_INF_FNS[0]
-    if fn is None:
-        from jittor.backends.acl.inference import pack_linear_weight as fn
-        _ACL_INF_FNS[0] = fn
-    return fn(*args, **kwargs)
+    return jtk.acl_pack_linear_weight(*args, **kwargs)
 
 
 def _acl_packed_linear(*args, **kwargs):
-    fn = _ACL_INF_FNS[1]
-    if fn is None:
-        from jittor.backends.acl.inference import packed_linear as fn
-        _ACL_INF_FNS[1] = fn
-    return fn(*args, **kwargs)
+    return jtk.acl_packed_linear(*args, **kwargs)
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active
 

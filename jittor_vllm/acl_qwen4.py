@@ -150,6 +150,8 @@ def patch_qwen4_qsa_backend(module):
     set_attr(impl_cls, "__init__", acl_impl_init)
 
     # 3. 5D KV cache update using native ACL acl_kv_cache_scatter_5d
+    orig_do_kv_cache_update = getattr(impl_cls, "do_kv_cache_update", None)
+
     def acl_do_kv_cache_update(self, layer, key, value, kv_cache, slot_mapping):
         if kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2:
             from .acl_serving_kernels import acl_kv_cache_scatter_5d
@@ -167,9 +169,11 @@ def patch_qwen4_qsa_backend(module):
                 else:
                     acl_kv_cache_scatter_5d(kv_cache, sm_in, k_in, v_in)
             return
-        import torch
+        if orig_do_kv_cache_update is not None:
+            return orig_do_kv_cache_update(self, layer, key, value, kv_cache, slot_mapping)
+        from vllm import _custom_ops as vllm_ops
         key_cache, value_cache = kv_cache.transpose(1, 2).split(self.head_size, dim=-1)
-        torch.ops._C_cache_ops.reshape_and_cache_flash(
+        vllm_ops.reshape_and_cache_flash(
             key, value, key_cache, value_cache, slot_mapping,
             self.kv_cache_dtype, layer._k_scale, layer._v_scale,
         )
