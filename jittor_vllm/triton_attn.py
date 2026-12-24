@@ -4025,7 +4025,9 @@ class _ReplayModel:
                 ids = kwargs["input_ids"]
                 if isinstance(ids, jt.Var) and int(ids.numel()) == uniform[0] * uniform[1]:
                     pf_vals = _metadata_tensors(pf_meta)
-                    if len(pf_vals) == len(_METADATA_FIELDS):
+                    if len(pf_vals) >= len(_METADATA_FIELDS):
+                        # GDN/QSA side metadata may add replay tensors beyond
+                        # the four canonical attention fields.
                         from collections import OrderedDict
                         pf_replays = self.__dict__.get("_prefill_replays")
                         if pf_replays is None:
