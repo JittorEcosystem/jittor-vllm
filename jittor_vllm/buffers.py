@@ -1179,6 +1179,9 @@ def _acl_compute_v1_slot_mapping(table, counts, starts, positions,
 
 def patch_v1_block_table_metadata(module):
     """Replace only the unavailable Triton slot kernel on Jittor ACL."""
+    import jittor as jt
+    if not _acl_active(jt):
+        return False
     cls = module.BlockTable
     marker = '_jittor_acl_slot_mapping'
     if getattr(cls, marker, False):
@@ -1190,6 +1193,9 @@ def patch_v1_block_table_metadata(module):
         import jittor as jt
         if not _acl_active(jt):
             return original(self, num_reqs, query_start_loc, positions)
+        sm_mode = getattr(self, 'slot_mapping_mode', None)
+        if sm_mode is not None and getattr(sm_mode, 'name', None) == 'NONE':
+            return None
         if self.pcp_world_size != 1 or self.dcp_world_size != 1:
             raise NotImplementedError(
                 'Jittor ACL V1 slot mapping does not support context parallelism')
@@ -1229,6 +1235,80 @@ def patch_v1_block_table_metadata(module):
             self.slot_mapping.np[:n_tok] = host[:n_tok]
             self.slot_mapping.copy_to_gpu(n_tok)
 
+    # Dirty-track CPU block_table mutations so steady-state decode skips redundant
+    # H2D copies across all KV cache groups (e.g. 6 groups on Qwen4).
+    orig_append = cls.append_row
+    orig_add = cls.add_row
+    orig_clear_row = cls.clear_row
+    orig_move = cls.move_row
+    orig_swap = cls.swap_row
+    orig_clear = cls.clear
+    orig_commit = cls.commit_block_table
+    orig_get_dev = cls.get_device_tensor
+
+    @wraps(orig_get_dev)
+    def get_device_tensor(self, num_reqs):
+        t = orig_get_dev(self, num_reqs)
+        import jittor as jt
+        if _acl_active(jt):
+            t._acl_bt_obj = self
+        return t
+
+    @wraps(orig_append)
+    def append_row(self, block_ids, row_idx):
+        if block_ids:
+            self._acl_bt_dirty = True
+        return orig_append(self, block_ids, row_idx)
+
+    @wraps(orig_add)
+    def add_row(self, block_ids, row_idx):
+        self._acl_bt_dirty = True
+        return orig_add(self, block_ids, row_idx)
+
+    @wraps(orig_clear_row)
+    def clear_row(self, row_idx):
+        self._acl_bt_dirty = True
+        return orig_clear_row(self, row_idx)
+
+    @wraps(orig_move)
+    def move_row(self, src, tgt):
+        self._acl_bt_dirty = True
+        return orig_move(self, src, tgt)
+
+    @wraps(orig_swap)
+    def swap_row(self, src, tgt):
+        self._acl_bt_dirty = True
+        return orig_swap(self, src, tgt)
+
+    @wraps(orig_clear)
+    def clear(self):
+        ret = orig_clear(self)
+        self._acl_bt_dirty = False
+        self._acl_bt_committed_reqs = int(getattr(self, 'max_num_reqs', 0))
+        return ret
+
+    @wraps(orig_commit)
+    def commit_block_table(self, num_reqs):
+        import jittor as jt
+        if (_acl_active(jt)
+                and os.environ.get('JITTOR_VLLM_ACL_BT_DIRTY_SKIP', '1') != '0'):
+            if (not getattr(self, '_acl_bt_dirty', True)
+                    and int(num_reqs) <= int(getattr(self, '_acl_bt_committed_reqs', 0))):
+                return None
+            ret = orig_commit(self, num_reqs)
+            self._acl_bt_dirty = False
+            self._acl_bt_committed_reqs = int(num_reqs)
+            return ret
+        return orig_commit(self, num_reqs)
+
+    set_attr(cls, 'append_row', append_row)
+    set_attr(cls, 'add_row', add_row)
+    set_attr(cls, 'clear_row', clear_row)
+    set_attr(cls, 'move_row', move_row)
+    set_attr(cls, 'swap_row', swap_row)
+    set_attr(cls, 'clear', clear)
+    set_attr(cls, 'get_device_tensor', get_device_tensor)
+    set_attr(cls, 'commit_block_table', commit_block_table)
     set_attr(cls, 'compute_slot_mapping', compute_slot_mapping)
     set_attr(cls, marker, True)
     return True
@@ -1726,20 +1806,199 @@ def patch_model_runner_host_lengths(module):
     original_prepare = getattr(cls, '_prepare_inputs', None)
     if original_prepare is not None:
         @wraps(original_prepare)
-        def _prepare_inputs_acl(self, *args, **kwargs):
+        def _prepare_inputs_acl(self, scheduler_output, num_scheduled_tokens, *args, **kwargs):
             import jittor as jt
-            if _acl_active(jt):
-                bt = getattr(getattr(self, 'input_batch', None), 'block_table', None)
-                if bt is not None:
-                    bts = getattr(bt, 'block_tables', None) or (bt,)
-                    for t in bts:
-                        t._jittor_acl_runner = self
-                    try:
-                        return original_prepare(self, *args, **kwargs)
-                    finally:
-                        for t in bts:
-                            t._jittor_acl_runner = None
-            return original_prepare(self, *args, **kwargs)
+            if not _acl_active(jt):
+                return original_prepare(self, scheduler_output, num_scheduled_tokens, *args, **kwargs)
+            bt = getattr(getattr(self, 'input_batch', None), 'block_table', None)
+            bts = (getattr(bt, 'block_tables', None) or (bt,)) if bt is not None else ()
+            for t in bts:
+                t._jittor_acl_runner = self
+            try:
+                fast_ok = (
+                    os.environ.get('JITTOR_VLLM_ACL_FAST_PREPARE', '1') != '0'
+                    and not args and not kwargs
+                    and not getattr(self, 'use_async_spec_decode', False)
+                    and not getattr(scheduler_output, 'scheduled_spec_decode_tokens', None)
+                    and not getattr(self, 'enable_prompt_embeds', False)
+                    and not getattr(self.input_batch, 'req_prompt_embeds', None)
+                    and not getattr(self, 'lora_config', None)
+                    and getattr(self, 'uses_xdrope_dim', 0) == 0
+                    and getattr(self, 'mamba_prev_last_scheduled_idx', None) is None
+                    and getattr(self, 'num_accepted_tokens_event', None) is None
+                )
+                if not fast_ok:
+                    self._acl_num_accepted_filled = False
+                    self._acl_prev_seq_lens_n = int(self.seq_lens.shape[0])
+                    _h2d_c = getattr(self, '_acl_h2d_cache', None)
+                    if _h2d_c is not None:
+                        _h2d_c.clear()
+                    return original_prepare(self, scheduler_output, num_scheduled_tokens, *args, **kwargs)
+
+                import numpy as np
+                from jittor.kernels import copy_prefix_async
+
+                total_num_scheduled_tokens = scheduler_output.total_num_scheduled_tokens
+                assert total_num_scheduled_tokens > 0
+                num_reqs = self.input_batch.num_reqs
+                assert num_reqs > 0
+
+                self.input_batch.block_table.commit_block_table(num_reqs)
+
+                req_indices = np.repeat(self.arange_np[:num_reqs], num_scheduled_tokens)
+                cu_num_tokens = self._get_cumsum_and_arange(
+                    num_scheduled_tokens, self.query_pos.np
+                )
+                nct_cpu = self.input_batch.num_computed_tokens_cpu
+                positions_np = (
+                    nct_cpu[req_indices]
+                    + self.query_pos.np[:cu_num_tokens[-1]]
+                )
+
+                if self.uses_mrope:
+                    self._calc_mrope_positions(scheduler_output)
+
+                # Fill input_ids.cpu directly via NumPy (no torch.index_select overhead)
+                token_indices = (
+                    positions_np + req_indices * self.input_batch.token_ids_cpu.shape[1]
+                )
+                ids_np = np.take(self.input_batch.token_ids_cpu.reshape(-1), token_indices)
+                self.input_ids.cpu.data[:total_num_scheduled_tokens] = ids_np
+
+                h2d_cache = getattr(self, '_acl_h2d_cache', None)
+                if h2d_cache is None:
+                    h2d_cache = {}
+                    self._acl_h2d_cache = h2d_cache
+                dedup_h2d = os.environ.get('JITTOR_VLLM_ACL_H2D_DEDUP', '1') != '0'
+
+                def _need_h2d(key, gpu_obj, arr_view, extra=None):
+                    if not dedup_h2d or arr_view.nbytes > 4096:
+                        h2d_cache.pop(key, None)
+                        return True
+                    sig = (id(gpu_obj), extra, arr_view.shape, arr_view.tobytes())
+                    if h2d_cache.get(key) == sig:
+                        return False
+                    h2d_cache[key] = sig
+                    return True
+
+                # query_start_loc
+                self.query_start_loc.np[0] = 0
+                self.query_start_loc.np[1:num_reqs + 1] = cu_num_tokens
+                qsl_slice = self.query_start_loc.np[:num_reqs + 1]
+                if _need_h2d('qsl', self.query_start_loc.gpu, qsl_slice, num_reqs):
+                    self.query_start_loc.np[num_reqs + 1:].fill(cu_num_tokens[-1])
+                    self.query_start_loc.copy_to_gpu()
+
+                # optimistic_seq_lens_cpu (pure NumPy)
+                sl_np = (nct_cpu[:num_reqs] + num_scheduled_tokens).astype(np.int32, copy=False)
+                opt_arr = self.optimistic_seq_lens_cpu.data
+                opt_arr[:num_reqs] = sl_np
+                opt_arr[num_reqs:] = 0
+
+                self._compute_prev_positions(num_reqs)
+
+                num_tokens_np = np.fromiter(
+                    (self.requests[r].num_tokens for r in self.input_batch.req_ids),
+                    dtype=np.int32, count=num_reqs,
+                )
+                self.discard_request_mask.np[:num_reqs] = (sl_np < num_tokens_np)
+                if _need_h2d('discard', self.discard_request_mask.gpu, self.discard_request_mask.np[:num_reqs]):
+                    self.discard_request_mask.copy_to_gpu(num_reqs)
+
+                # num_accepted_tokens: fill(1) once instead of launching an ACL fill every step
+                if not getattr(self, '_acl_num_accepted_filled', False):
+                    self.num_accepted_tokens.np.fill(1)
+                    self.num_accepted_tokens.gpu.fill_(1)
+                    self._acl_num_accepted_filled = True
+
+                # Direct async H2D copies replacing SetItemOp / Gather / Add / Fill kernels
+                _nct_src = jt.array(np.ascontiguousarray(nct_cpu[:num_reqs]), dtype=self.num_computed_tokens.dtype)
+                if not copy_prefix_async(self.num_computed_tokens, _nct_src):
+                    self.num_computed_tokens[:num_reqs].copy_(_nct_src)
+                self.req_indices.np[:total_num_scheduled_tokens] = req_indices
+                if _need_h2d('req_idx', self.req_indices.gpu, self.req_indices.np[:total_num_scheduled_tokens]):
+                    self.req_indices.copy_to_gpu(total_num_scheduled_tokens)
+                if _need_h2d('qpos', self.query_pos.gpu, self.query_pos.np[:total_num_scheduled_tokens]):
+                    self.query_pos.copy_to_gpu(total_num_scheduled_tokens)
+                self.num_scheduled_tokens.np[:num_reqs] = num_scheduled_tokens
+                if _need_h2d('nst', self.num_scheduled_tokens.gpu, self.num_scheduled_tokens.np[:num_reqs]):
+                    self.num_scheduled_tokens.copy_to_gpu(num_reqs)
+
+                # positions directly from CPU positions_np (eliminates Gather+Cast+Add+SetItem!)
+                pos_arr = np.ascontiguousarray(positions_np, dtype=np.int64)
+                _pos_src = jt.array(pos_arr, dtype=self.positions.dtype)
+                if not copy_prefix_async(self.positions, _pos_src):
+                    self.positions[:len(pos_arr)].copy_(_pos_src)
+
+                # seq_lens directly from CPU sl_np + zeroing shrunk tail (eliminates Add+SetItem+Fill!)
+                prev_sl = getattr(self, '_acl_prev_seq_lens_n', int(self.seq_lens.shape[0]))
+                copy_n = max(num_reqs, min(prev_sl, int(self.seq_lens.shape[0])))
+                if copy_n == num_reqs:
+                    sl_upload = np.ascontiguousarray(sl_np, dtype=np.int32)
+                else:
+                    sl_upload = np.zeros(copy_n, dtype=np.int32)
+                    sl_upload[:num_reqs] = sl_np
+                _sl_src = jt.array(sl_upload, dtype=self.seq_lens.dtype)
+                if not copy_prefix_async(self.seq_lens, _sl_src):
+                    self.seq_lens[:copy_n].copy_(_sl_src)
+                self._acl_prev_seq_lens_n = num_reqs
+
+                self.input_batch.block_table.compute_slot_mapping(
+                    num_reqs,
+                    self.query_start_loc.gpu[:num_reqs + 1],
+                    self.positions[:total_num_scheduled_tokens],
+                )
+
+                self._prepare_input_ids(
+                    scheduler_output,
+                    num_reqs,
+                    total_num_scheduled_tokens,
+                    cu_num_tokens,
+                )
+
+                if self.uses_mrope:
+                    # Cache contiguous row views once so copy_prefix_async writes each row directly!
+                    row_views = getattr(self, '_acl_mrope_row_views', None)
+                    if row_views is None or row_views[0] is not self.mrope_positions.gpu:
+                        jt.sync([self.mrope_positions.gpu])
+                        views = [self.mrope_positions.gpu[r] for r in range(self.mrope_positions.gpu.shape[0])]
+                        jt.sync(views)
+                        row_views = (self.mrope_positions.gpu, views)
+                        self._acl_mrope_row_views = row_views
+                    mrope_np = self.mrope_positions.np
+                    mrope_dtype = self.mrope_positions.gpu.dtype
+                    for row, rview in enumerate(row_views[1]):
+                        row_arr = np.ascontiguousarray(mrope_np[row, :total_num_scheduled_tokens])
+                        _rsrc = jt.array(row_arr, dtype=mrope_dtype)
+                        if not copy_prefix_async(rview, _rsrc):
+                            rview[:len(row_arr)].copy_(_rsrc)
+
+                # logits_indices directly from CPU (cu_num_tokens - 1) without NPU Sub kernel!
+                import torch
+                li_buf = getattr(self, '_acl_logits_indices_buf', None)
+                max_reqs = int(self.query_start_loc.gpu.shape[0])
+                if li_buf is None or int(li_buf.shape[0]) < max_reqs:
+                    li_buf = torch.zeros((max_reqs,), dtype=self.query_start_loc.gpu.dtype, device=self.device)
+                    jt.sync([li_buf])
+                    self._acl_logits_indices_buf = li_buf
+                li_arr = np.ascontiguousarray(cu_num_tokens - 1, dtype=np.int32)
+                _li_sig = (id(li_buf), None, li_arr.shape, li_arr.tobytes()) if (dedup_h2d and li_arr.nbytes <= 4096) else None
+                if _li_sig is None or h2d_cache.get('logits_idx') != _li_sig:
+                    _li_src = jt.array(li_arr, dtype=li_buf.dtype)
+                    if copy_prefix_async(li_buf, _li_src):
+                        if _li_sig is not None:
+                            h2d_cache['logits_idx'] = _li_sig
+                        else:
+                            h2d_cache.pop('logits_idx', None)
+                    else:
+                        h2d_cache.pop('logits_idx', None)
+                        li_buf[:len(li_arr)].copy_(_li_src)
+                logits_indices = li_buf[:num_reqs]
+
+                return logits_indices, None, 1
+            finally:
+                for t in bts:
+                    t._jittor_acl_runner = None
         set_attr(cls, '_prepare_inputs', _prepare_inputs_acl)
 
     set_attr(cls, '__init__', initialize)
@@ -1757,7 +2016,9 @@ def patch_model_runner_targeted_output_sync(module):
     without a device-wide wait, then explicitly sync the host copy. Keep
     unusual outputs on vLLM's original route until covered by tests.
     """
-    if os.environ.get('JITTOR_VLLM_EXPERIMENTAL_TARGETED_OUTPUT_SYNC') != '1':
+    import jittor as _jt
+    acl_default = _acl_active(_jt) and os.environ.get('JITTOR_VLLM_ACL_TARGETED_OUTPUT_SYNC', '1') != '0'
+    if not acl_default and os.environ.get('JITTOR_VLLM_EXPERIMENTAL_TARGETED_OUTPUT_SYNC') != '1':
         return False
     cls = getattr(module, 'AsyncGPUModelRunnerOutput', None)
     if cls is None or getattr(cls, '_jittor_targeted_output_sync', False):
@@ -1770,13 +2031,15 @@ def patch_model_runner_targeted_output_sync(module):
     def initialize(self, model_runner_output, sampled_token_ids,
                    logprobs_tensors, invalid_req_indices,
                    async_output_copy_stream, vocab_size,
-                   routed_experts=None):
+                   routed_experts=None, check_ep_fault=False, num_nans=None):
         if (logprobs_tensors is not None or routed_experts is not None
+                or check_ep_fault or num_nans is not None
                 or int(sampled_token_ids.shape[-1]) != 1):
             return original_init(
                 self, model_runner_output, sampled_token_ids,
                 logprobs_tensors, invalid_req_indices,
-                async_output_copy_stream, vocab_size, routed_experts)
+                async_output_copy_stream, vocab_size, routed_experts,
+                check_ep_fault=check_ep_fault, num_nans=num_nans)
 
         import torch
 
@@ -1786,20 +2049,38 @@ def patch_model_runner_targeted_output_sync(module):
         self.vocab_size = vocab_size
         self._logprobs_tensors = None
         self._routed_experts = None
-        default_stream = torch.cuda.current_stream()
-        with torch.cuda.stream(async_output_copy_stream):
-            async_output_copy_stream.wait_stream(default_stream)
+        import jittor as jt
+        deferred_evt = None
+        if _acl_active(jt):
             self.sampled_token_ids_cpu = sampled_token_ids.to(
                 'cpu', non_blocking=True)
-            # A returned token does not depend on every cache write. Publish
-            # all sinks before waiting for this lazy DeviceCopyOp, preserving
-            # the state ordering that Event.record's sync_all(True) provided.
-            import jittor as jt
             jt.sync_all(False)
-            self.sampled_token_ids_cpu.sync()
+            if os.environ.get('JITTOR_VLLM_ACL_ASYNC_OUTPUT_SYNC', '1') != '0':
+                class _DeferredSyncEvent:
+                    __slots__ = ('_var',)
+                    def __init__(self, v):
+                        self._var = v
+                    def synchronize(self):
+                        if self._var is not None:
+                            self._var.sync()
+                            self._var = None
+                deferred_evt = _DeferredSyncEvent(self.sampled_token_ids_cpu)
+            else:
+                self.sampled_token_ids_cpu.sync()
+        else:
+            default_stream = torch.cuda.current_stream()
+            with torch.cuda.stream(async_output_copy_stream):
+                async_output_copy_stream.wait_stream(default_stream)
+                self.sampled_token_ids_cpu = sampled_token_ids.to(
+                    'cpu', non_blocking=True)
+                jt.sync_all(False)
+                self.sampled_token_ids_cpu.sync()
         self._logprobs_tensors_cpu = None
         self._routed_experts_cpu = None
-        self.async_copy_ready_event = CompletedOutputCopyEvent()
+        self._num_nans = None
+        self._num_nans_cpu = None
+        self._has_fault = None
+        self.async_copy_ready_event = deferred_evt if deferred_evt is not None else CompletedOutputCopyEvent()
 
     set_attr(cls, '__init__', initialize)
     set_attr(cls, '_jittor_targeted_output_sync', True)
@@ -1956,6 +2237,12 @@ def patch_cpu_gpu_buffer(module):
             count = len(mirror) if n is None else n
             arr = np.ascontiguousarray(mirror[:count])
             if _acl_active(jt):
+                # Keep self.cpu synchronized with mirror (zero NPU sync; RAM memcpy) so
+                # vLLM metadata builders reading query_start_loc_cpu/etc. see fresh values.
+                try:
+                    self.cpu.data[:count] = arr
+                except Exception:
+                    self.cpu[:count].copy_(torch.from_numpy(np.array(arr, copy=True)))
                 # Direct async host->device prefix copy on compute stream (zero host sync).
                 from jittor.kernels import copy_prefix_async
                 if self.gpu._storage_is_contiguous():
@@ -1969,6 +2256,16 @@ def patch_cpu_gpu_buffer(module):
             # Own the bytes before handing them to Jittor's lazy copy graph.
             source = torch.from_numpy(np.array(arr, copy=True))
             self.cpu[:count].copy_(source)
+        elif _acl_active(jt) and getattr(self, '_jittor_has_numpy', False):
+            import numpy as np
+            from jittor.kernels import copy_prefix_async
+            if self.gpu._storage_is_contiguous():
+                cpu_arr = self.cpu.data
+                count = len(cpu_arr) if n is None else n
+                arr = np.ascontiguousarray(cpu_arr[:count])
+                src = jt.array(arr, dtype=self.gpu.dtype)
+                if copy_prefix_async(self.gpu, src):
+                    return self.gpu[:count]
         return original_copy_to_gpu(self, n)
 
     set_attr(cls, 'np', property(get_numpy, enable_numpy))

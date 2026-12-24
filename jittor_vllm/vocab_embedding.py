@@ -24,7 +24,29 @@ def embedding(out, input_ids, weight, org_vocab_start_index,
               org_vocab_end_index, num_org_vocab_padding,
               added_vocab_start_index, added_vocab_end_index):
     tensors = (out, input_ids, weight)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
+    if not _native_cuda():
+        if getattr(getattr(jt, 'compiler', None), 'has_acl', 0) and all(isinstance(t, jt.Var) for t in tensors):
+            if not out.numel():
+                return None
+            x = input_ids.cast('int64')
+            org_mask = (x >= org_vocab_start_index) & (x < org_vocab_end_index)
+            added_mask = (x >= added_vocab_start_index) & (x < added_vocab_end_index)
+            added_offset = (
+                added_vocab_start_index
+                - (org_vocab_end_index - org_vocab_start_index)
+                - num_org_vocab_padding
+            )
+            valid_offset = (org_vocab_start_index * org_mask.cast('int64')) + (
+                added_offset * added_mask.cast('int64')
+            )
+            valid = org_mask | added_mask
+            idx = valid.cast('int64') * (x - valid_offset)
+            gathered = weight[idx]
+            res = jt.ternary(valid.unsqueeze(-1), gathered, jt.zeros_like(gathered))
+            out.update(res)
+            return None
+        raise NotImplementedError('vocab embedding requires native CUDA tensors')
+    if any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
         raise NotImplementedError('vocab embedding requires native CUDA tensors')
     if any(t.device != out.device for t in tensors):
         raise ValueError('vocab embedding tensors must share a CUDA device')
