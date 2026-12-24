@@ -2844,21 +2844,19 @@ def _solve_tril_64_fast(A_strict):
     return jt.concat([jt.concat([T_top, Z32], dim=2), jt.concat([T_bt, T_bot], dim=2)], dim=1)
 
 
-_GDN_SIDE_EFFECT_SRC = """
-    int32_t v = 0;
-    @out0(0) = v;
-"""
-
-
 def _record_gdn_state_side_effect(conv_state, ssm_state):
-    """Make in-place GDN state writes visible to ACLGraph replay ordering."""
+    """Make in-place GDN state writes visible to ACLGraph replay ordering.
+
+    The token deliberately reads both mutated state pools.  A constant-output
+    op with the states merely listed as unused inputs does not establish a
+    writer-to-token dependency in the replay DAG.
+    """
     from .triton_attn import _CAPTURED_SIDE_EFFECTS, _record_captured_side_effect
     if _CAPTURED_SIDE_EFFECTS is None:
         return None
-    tok = jt.code(
-        [(1,)], ["int32"], [conv_state, ssm_state],
-        cuda_header=_GDN_HEADER, cuda_src=_GDN_SIDE_EFFECT_SRC, backend="acl",
-    )[0]
+    c0 = conv_state.reshape((-1,))[:1].float32().sum().int32()
+    s0 = ssm_state.reshape((-1,))[:1].float32().sum().int32()
+    tok = c0 + s0
     _record_captured_side_effect(tok)
     return tok
 
