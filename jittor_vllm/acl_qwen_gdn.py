@@ -3088,9 +3088,8 @@ def patch_qwen_gdn_acl(module):
         ba_act = ba[:num_actual] if num_actual < num_tokens else ba
 
         def _get_pf_plan(is_mixed):
-            plan = getattr(attn_metadata, "_jittor_acl_pf_plan", None)
-            if plan is not None:
-                return plan
+            cached_plan = getattr(attn_metadata, "_jittor_acl_pf_plan", None)
+            cached_sig = getattr(attn_metadata, "_jittor_acl_pf_plan_sig", None)
             qsl = attn_metadata.prefill_query_start_loc
             if qsl is not None:
                 cu_list = [int(v) for v in qsl.numpy().reshape(-1).tolist()][:num_prefills + 1]
@@ -3118,8 +3117,15 @@ def patch_qwen_gdn_acl(module):
             else:
                 init_list = [0] * num_prefills
 
+            plan_sig = (bool(is_mixed), tuple(cu_list), tuple(idx_list), tuple(init_list))
+            if cached_plan is not None and cached_sig == plan_sig:
+                return cached_plan
+            # Replay can reuse the same metadata object with new requests.  The
+            # state slot map is part of the plan and must be rebuilt whenever
+            # the current request-to-slot binding changes.
             plan = _build_prefill_plan(cu_list, idx_list, init_list)
             attn_metadata._jittor_acl_pf_plan = plan
+            attn_metadata._jittor_acl_pf_plan_sig = plan_sig
             return plan
 
         # Case 2: Pure Prefill (V2 fused Ascend C + MIX Cube + cached step plan!)
