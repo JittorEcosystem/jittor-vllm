@@ -63,3 +63,12 @@ def test_gdn_legacy_wrapper_abis_include_num_slots():
     assert "using GdnConvPreFn" in source
     assert "using GdnChunkHFn" in source
     assert "TotalNC, num_slots, cores" in source
+
+
+def test_gdn_replay_fields_are_captured_and_rebound():
+    source = read("triton_attn.py")
+    assert "_GDN_REPLAY_FIELDS" in source
+    assert "prefill_state_indices" in source
+    assert "prefill_query_start_loc" in source
+    assert "prefill_has_initial_state" in source
+    assert "for fname in _GDN_REPLAY_FIELDS" in source
