@@ -97,6 +97,7 @@ HOST_FILES = frozenset((
     'tests/test_structure.py',
     'tests/test_targeted_output_sync.py',
     'tests/test_weak_graph_alias.py',
+    'tests/test_ascend_qwen_contracts.py',
 ))
 
 RUNTIME_FILES = frozenset((
