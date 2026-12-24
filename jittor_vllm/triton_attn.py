@@ -4246,16 +4246,16 @@ class _ReplayModel:
             if isinstance(v, jt.Var):
                 if id(v) in repl_map:
                     return repl_map[id(v)]
-                if not legacy_synthetic and has_gdn_side and not has_qsa_side:
+                if not legacy_synthetic and _acl_active(jt) and has_gdn_side and not has_qsa_side:
                     # GDN has a second KV group but does not consume the
                     # generic context.slot_mapping. Its state indices are
                     # rebound through _GDN_REPLAY_FIELDS above. Keep the
                     # canonical mapping only for this GDN-only side entry.
                     return slot_mapping
-                if not legacy_synthetic:
+                if not legacy_synthetic and _acl_active(jt):
                     # QSA and any other unmapped attention-group entry must
-                    # fail closed. Substituting the canonical mapping can
-                    # corrupt a different KV cache without a shape error.
+                    # fail closed on ACL. CUDA keeps the upstream-compatible
+                    # fallback because this replay guard is ACL-specific.
                     raise RuntimeError("Unmapped context.slot_mapping tensor in replay")
                 return slot_mapping
             return slot_mapping
