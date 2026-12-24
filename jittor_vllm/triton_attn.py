@@ -4193,6 +4193,10 @@ class _ReplayModel:
         original_meta = context.attn_metadata
         original_slots = getattr(context, "slot_mapping", None)
         groups = [template] if isinstance(template, dict) else template
+        template_metas = [m for group in groups for m in group.values()]
+        has_gdn_side = any(getattr(m, "non_spec_state_indices_tensor", None) is not None
+                           for m in template_metas)
+        has_qsa_side = any(_is_qsa_side_meta(m) for m in template_metas)
         # Build canonical 1-to-1 map from every template metadata tensor id -> replay argument tensor
         all_meta_args = (seq_lens, block_table, slot_mapping, query_start_loc, *meta_extra)
         tmpl_tensors = _metadata_tensors(template)
@@ -4242,13 +4246,15 @@ class _ReplayModel:
             if isinstance(v, jt.Var):
                 if id(v) in repl_map:
                     return repl_map[id(v)]
-                if not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS):
+                if (not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS)
+                        and has_gdn_side and not has_qsa_side):
                     # GDN has a second KV group but does not consume the
                     # generic context.slot_mapping. Its state indices are
                     # rebound through _GDN_REPLAY_FIELDS above. Keep the
-                    # canonical mapping for this unused side entry instead of
-                    # rejecting the whole hybrid replay.
+                    # canonical mapping only for this GDN-only side entry.
                     return slot_mapping
+                if not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS):
+                    raise RuntimeError("Unmapped context.slot_mapping tensor in multi-group replay")
                 return slot_mapping
             return slot_mapping
         if isinstance(original_slots, dict):
