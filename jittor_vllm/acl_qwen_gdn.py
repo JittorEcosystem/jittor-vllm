@@ -2845,12 +2845,16 @@ def gdn_prefill_chunked_v2(
     cu_seqlens, state_idx_list, has_init_list, num_k_heads, num_v_heads,
     eps=1e-6, plan=None, gate_sigmoid=0,
 ):
-    _check_gdn_prefill_slots(state_idx_list, conv_state, ssm_state)
     BT, HD = 64, 128
     T = int(mixed_qkvz.shape[0])
     qkv_dim = (2 * num_k_heads + num_v_heads) * HD
     if plan is None:
+        _check_gdn_prefill_slots(state_idx_list, conv_state, ssm_state)
         plan = _build_prefill_plan(cu_seqlens, state_idx_list, has_init_list)
+    else:
+        # Cached plans are the authoritative device-side metadata.  Mixed and
+        # pure-prefill callers intentionally omit the host lists on replay.
+        _check_gdn_prefill_slots(plan[1], conv_state, ssm_state)
     cu_v, idx_v, init_v, cs_v, cl_v, seq_cu_v, tcs_v, tcp_v, tcl_v, TotalNC = plan
     M = num_v_heads * TotalNC
 
