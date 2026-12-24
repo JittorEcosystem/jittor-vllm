@@ -1192,17 +1192,19 @@ def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
     return out_bnsd.reshape((requests, heads, head_dim))
 
 
-_ACL_CAUSAL_MASK = [None]
+_ACL_CAUSAL_MASK = {}
 
 
-def _get_acl_causal_mask():
-    m = _ACL_CAUSAL_MASK[0]
+def _get_acl_causal_mask(size=2048):
+    size = max(1, int(size))
+    bucket = 2048 if size <= 2048 else (4096 if size <= 4096 else 8192)
+    m = _ACL_CAUSAL_MASK.get(bucket)
     if m is None:
         import numpy as np
-        arr = np.triu(np.ones((2048, 2048), dtype=np.bool_), k=1)
+        arr = np.triu(np.ones((bucket, bucket), dtype=np.bool_), k=1)
         m = jt.array(arr)
         jt.sync([m])
-        _ACL_CAUSAL_MASK[0] = m
+        _ACL_CAUSAL_MASK[bucket] = m
     return m
 
 
@@ -1389,7 +1391,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         v_bsnd = v_act.reshape((bs, seq_len, kv_heads, head_dim)).contiguous()
         out_bsnd = acl_fused_infer_attention(
             heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
-        )(q_bsnd, k_bsnd, v_bsnd, atten_mask=_get_acl_causal_mask())
+        )(q_bsnd, k_bsnd, v_bsnd, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
         return out_bsnd.reshape((tokens, heads, head_dim))
 
     if plan is not None and plan[0] == "tnd_prefill" and os.environ.get("JITTOR_VLLM_ACL_TND_PREFILL", "1") != "0":
@@ -1400,7 +1402,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         return acl_fused_infer_attention(
             heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
             actual_seq_lengths=cu, actual_seq_lengths_kv=cu,
-        )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask())
+        )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
 
     if plan is not None and plan[0] in ("dec_then_pf", "pf_then_dec") and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
         from jittor.kernels import acl_paged_incre_flash_attention
@@ -1437,12 +1439,12 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             )(q_pfc.reshape((1, pf_len, heads, head_dim)),
               k_pfc.reshape((1, pf_len, kv_heads, head_dim)),
               v_pfc.reshape((1, pf_len, kv_heads, head_dim)),
-              atten_mask=_get_acl_causal_mask()).reshape((pf_len, heads, head_dim))
+              atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens])))).reshape((pf_len, heads, head_dim))
         else:
             pf_out = acl_fused_infer_attention(
                 heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
                 actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
-            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask())
+            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
         if kind == "dec_then_pf":
             return jt.concat([dec_out, pf_out], dim=0).contiguous()
         return jt.concat([pf_out, dec_out], dim=0).contiguous()
@@ -1475,7 +1477,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             )(q_pfc.reshape((1, pf_len, heads, head_dim)),
               k_pfc.reshape((1, pf_len, kv_heads, head_dim)),
               v_pfc.reshape((1, pf_len, kv_heads, head_dim)),
-              atten_mask=_get_acl_causal_mask()).reshape((pf_len, heads, head_dim))
+              atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens])))).reshape((pf_len, heads, head_dim))
         else:
             q_pfc = jt.concat([q_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
             k_pfc = jt.concat([k_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
@@ -1483,7 +1485,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             pf_out = acl_fused_infer_attention(
                 heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
                 actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
-            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask())
+            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
         merged = [
             dec_out[a:b] if tag == "d" else pf_out[a:b]
             for tag, a, b in runs
@@ -1503,7 +1505,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             v_r = v_act[s0:s1].reshape((1, q_len, kv_heads, head_dim)).transpose(1, 2)
             out_r = acl_fused_infer_attention(
                 heads, kv_heads, float(scale), layout="BNSD", sparse_mode=2,
-            )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask())
+            )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
         else:
             n_blk = (s_len + block_size - 1) // block_size
             blk_ids = block_table[r, :n_blk]
@@ -1524,7 +1526,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             else:
                 out_r = acl_fused_infer_attention(
                     heads, kv_heads, float(scale), layout="BNSD", sparse_mode=3,
-                )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask())
+                )(q_r, k_r, v_r, atten_mask=_get_acl_causal_mask(max(2048, max(sl_list or [tokens]))))
         parts.append(out_r.transpose(1, 2).reshape((q_len, heads, head_dim)))
     if len(parts) == 1:
         return parts[0]
@@ -1544,11 +1546,11 @@ def _decode_attention(query, kv_cache, seq_lens, block_table, scale,
     requests, heads, head_dim = (int(size) for size in query.shape)
     kv_heads = int(kv_cache.shape[1])
     block_size = int(kv_cache.shape[2])
-    max_blocks = int(block_table.shape[1])
     repeat = heads // kv_heads
     if invariants is None:
         invariants = _decode_invariants(seq_lens, block_table, block_size)
     safe_table, mask = invariants[0], invariants[1]
+    max_blocks = int(safe_table.shape[1])
     pages = kv_cache[safe_table]
     # [requests, blocks, kv_heads, block_size, 2 * head_dim] -> one position
     # axis, in block-then-offset order.

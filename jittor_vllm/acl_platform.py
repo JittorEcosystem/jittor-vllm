@@ -393,6 +393,11 @@ def patch_worker_kv_cache_alloc(module):
                 if gdn_state is not None:
                     gdn_state["allocated"] = (use_compact, int(mamba_slots))
                 return kv_caches
+            # Do not enter the original allocator with partially allocated
+            # standalone tensors still live. This would briefly hold two KV
+            # pools and turn an unsupported-spec fallback into OOM.
+            kv_caches.clear()
+            jt.gc()
         if gdn_state is not None:
             gdn_state["allocated"] = (False, int(getattr(kv_cache_config, "num_blocks", 0)))
         return orig(kv_cache_config, device, layout, kernel_block_sizes=kernel_block_sizes)
