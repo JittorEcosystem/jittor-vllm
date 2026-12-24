@@ -220,8 +220,25 @@ def arm(transaction=None, *, register_callback=None):
                     lora_replace.PATCHES, moe_relu2.PATCHES,
                     step_trim.PATCHES, prefix_platform.PATCHES, int8_kv_readers.PATCHES,
                     dsv4_topk_launch.PATCHES, qkv_rmsnorm_launch.PATCHES, kda_metadata_launch.PATCHES,
-                    qwen35.PATCHES, async_output.PATCHES, acl_platform.PATCHES):
+                    qwen35.PATCHES, async_output.PATCHES):
         for path, patch in patches.items():
             registrar(path, patch)
+    import jittor as _jt
+    _acl_capable = bool(
+        getattr(getattr(_jt, "compiler", None), "has_acl", False)
+        or getattr(getattr(_jt, "flags", None), "use_acl", 0)
+    )
+    if _acl_capable:
+        from . import (
+            acl_platform, acl_fp8, acl_qwen_gdn, acl_qwen4_hc,
+            acl_qwen4_ple, acl_qwen4_moe, acl_qwen4_qsa, acl_qwen4,
+        )
+        for patches in (
+            acl_platform.PATCHES, acl_fp8.PATCHES, acl_qwen_gdn.PATCHES,
+            acl_qwen4_hc.PATCHES, acl_qwen4_ple.PATCHES, acl_qwen4_moe.PATCHES,
+            acl_qwen4_qsa.PATCHES, acl_qwen4.PATCHES,
+        ):
+            for path, patch in patches.items():
+                registrar(path, patch)
     return True
 
