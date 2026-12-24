@@ -397,6 +397,28 @@ def patch_worker_kv_cache_alloc(module):
             # standalone tensors still live. This would briefly hold two KV
             # pools and turn an unsupported-spec fallback into OOM.
             kv_caches.clear()
+            # Drop loop-local aliases as well.  Python keeps the last ``buf``
+            # or ``st`` alive after the loop, even after the dictionary clears.
+            try:
+                del buf
+            except UnboundLocalError:
+                pass
+            try:
+                del states
+            except UnboundLocalError:
+                pass
+            try:
+                del st
+            except UnboundLocalError:
+                pass
+            try:
+                del tensor
+            except UnboundLocalError:
+                pass
+            try:
+                del spec
+            except UnboundLocalError:
+                pass
             jt.gc()
         if gdn_state is not None:
             gdn_state["allocated"] = (False, int(getattr(kv_cache_config, "num_blocks", 0)))
