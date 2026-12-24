@@ -3444,6 +3444,11 @@ def _uniform_prefill_metadata_now(max_tokens=8192):
     m0 = None
     for group in groups:
         for m in group.values():
+            # GDN metadata is a side stream and intentionally has no
+            # max_query_len. Its fields are rebound through _step and must not
+            # make an otherwise eligible full-attention prefill invalid.
+            if getattr(m, "non_spec_state_indices_tensor", None) is not None:
+                continue
             mq = getattr(m, "max_query_len", None)
             toks = getattr(m, "num_actual_tokens", None)
             if (mq is None or mq <= 1 or toks is None or toks <= 1
