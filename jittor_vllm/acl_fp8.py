@@ -472,6 +472,10 @@ def patch_unquantized_linear_nz(module):
                     layer._acl_unquant_k = K
                     layer._acl_unquant_n = N
                     delattr(layer, "weight")
+                    # Drop the local alias before collecting the original BF16
+                    # tensor. Otherwise this layer's source weight remains live.
+                    del w
+                    jt.gc()
 
     def acl_unquant_apply(self, layer, x, bias=None):
         w_nz = getattr(layer, "_acl_unquant_w_nz", None)
@@ -574,6 +578,8 @@ def patch_lm_head_embedding_nz(module):
                 delattr(layer, "weight")
             except Exception:
                 pass
+            del w
+            jt.gc()
 
     def acl_apply(self, layer, x, bias=None):
         w_nz = getattr(layer, "_acl_lm_w_nz", None)
