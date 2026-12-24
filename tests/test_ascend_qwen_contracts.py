@@ -24,6 +24,7 @@ def test_gdn_prefill_kernel_has_slot_upper_bound():
     source = read("acl_qwen_gdn.py")
     assert "static_cast<uint32_t>(slot) < num_slots" in source
     assert "acl_gdn_conv1d_prefill_v2_kernel" in source
+    assert "_record_gdn_state_side_effect" in source
 
 
 def test_decode_uses_bucketed_table_width():
