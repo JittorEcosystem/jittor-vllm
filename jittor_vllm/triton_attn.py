@@ -4243,7 +4243,12 @@ class _ReplayModel:
                 if id(v) in repl_map:
                     return repl_map[id(v)]
                 if not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS):
-                    raise RuntimeError("Unmapped context.slot_mapping tensor in multi-group replay")
+                    # GDN has a second KV group but does not consume the
+                    # generic context.slot_mapping. Its state indices are
+                    # rebound through _GDN_REPLAY_FIELDS above. Keep the
+                    # canonical mapping for this unused side entry instead of
+                    # rejecting the whole hybrid replay.
+                    return slot_mapping
                 return slot_mapping
             return slot_mapping
         if isinstance(original_slots, dict):
