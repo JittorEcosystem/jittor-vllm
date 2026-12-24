@@ -438,7 +438,8 @@ extern "C" __global__ __aicore__ void acl_gdn_conv1d_prefill_silu_kernel(
     GM_ADDR out_addr,        // [T, D] bf16
     uint32_t N,
     uint32_t D,
-    uint32_t x_stride
+    uint32_t x_stride,
+    uint32_t num_slots
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
     TPipe pipe;
@@ -500,7 +501,7 @@ extern "C" __global__ __aicore__ void acl_gdn_conv1d_prefill_silu_kernel(
         DataCopy(w1_b, wGm[(uint64_t)D + off], len_pad);
         DataCopy(w2_b, wGm[(uint64_t)2 * D + off], len_pad);
         DataCopy(w3_b, wGm[(uint64_t)3 * D + off], len_pad);
-        if (has_init && slot >= 0) {
+        if (has_init && slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
             uint64_t s_base = (uint64_t)slot * 3 * D + off;
             DataCopy(s0_b, stGm[s_base], len_pad);
             DataCopy(s1_b, stGm[s_base + D], len_pad);
@@ -558,7 +559,7 @@ extern "C" __global__ __aicore__ void acl_gdn_conv1d_prefill_silu_kernel(
             PipeBarrier<PIPE_ALL>();
         }
 
-        if (slot >= 0) {
+        if (slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
             uint64_t s_base = (uint64_t)slot * 3 * D + off;
             DataCopy(stGm[s_base],         s0_b, len_pad);
             DataCopy(stGm[s_base + D],     s1_b, len_pad);
@@ -656,7 +657,8 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_chunk_h_kernel(
     GM_ADDR state_addr,
     uint32_t N,
     uint32_t H_v,
-    uint32_t TotalNC
+    uint32_t TotalNC,
+    uint32_t num_slots
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
     TPipe pipe;
@@ -713,7 +715,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_chunk_h_kernel(
         int32_t has_init = initGm.GetValue(r);
         if (c1 <= c0) continue;
 
-        if (has_init && slot >= 0) {
+        if (has_init && slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
             DataCopy(H, stGm[((uint64_t)slot * H_v + hv) * FULL_S], FULL_S);
         } else {
             Duplicate<float>(H, 0.0f, FULL_S);
@@ -775,7 +777,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_chunk_h_kernel(
             PipeBarrier<PIPE_ALL>();
         }
 
-        if (slot >= 0) {
+        if (slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
             DataCopy(stGm[((uint64_t)slot * H_v + hv) * FULL_S], H, FULL_S);
             PipeBarrier<PIPE_ALL>();
         }
@@ -908,7 +910,7 @@ extern "C" void acl_gdn_decode_mega_launch(
 
 extern "C" void acl_gdn_conv1d_prefill_silu_launch(
     void* x, void* state, void* weight, void* cu, void* idx, void* has_init, void* out,
-    uint32_t N, uint32_t D, uint32_t x_stride, uint32_t cores, void* stream
+    uint32_t N, uint32_t D, uint32_t x_stride, uint32_t num_slots, uint32_t cores, void* stream
 ) {
     uint32_t n_tiles = (D + CONV_TILE - 1) / CONV_TILE;
     uint32_t grid = N * n_tiles;
@@ -916,7 +918,7 @@ extern "C" void acl_gdn_conv1d_prefill_silu_launch(
     if (grid == 0) return;
     acl_gdn_conv1d_prefill_silu_kernel<<<grid, nullptr, stream>>>(
         (uint8_t*)x, (uint8_t*)state, (uint8_t*)weight, (uint8_t*)cu,
-        (uint8_t*)idx, (uint8_t*)has_init, (uint8_t*)out, N, D, x_stride
+        (uint8_t*)idx, (uint8_t*)has_init, (uint8_t*)out, N, D, x_stride, num_slots
     );
 }
 
@@ -934,7 +936,7 @@ extern "C" void acl_gdn_solve_tril_64_launch(
 extern "C" void acl_gdn_prefill_chunk_h_launch(
     void* w, void* u, void* kd, void* glast, void* seq_cu, void* slot, void* init,
     void* hall, void* vnew, void* state,
-    uint32_t N, uint32_t H_v, uint32_t TotalNC, uint32_t cores, void* stream
+    uint32_t N, uint32_t H_v, uint32_t TotalNC, uint32_t num_slots, uint32_t cores, void* stream
 ) {
     uint32_t grid = N * H_v;
     if (grid > cores) grid = cores;
@@ -943,7 +945,7 @@ extern "C" void acl_gdn_prefill_chunk_h_launch(
         (uint8_t*)w, (uint8_t*)u, (uint8_t*)kd, (uint8_t*)glast,
         (uint8_t*)seq_cu, (uint8_t*)slot, (uint8_t*)init,
         (uint8_t*)hall, (uint8_t*)vnew, (uint8_t*)state,
-        N, H_v, TotalNC
+        N, H_v, TotalNC, num_slots
     );
 }
 
@@ -1070,9 +1072,10 @@ _CONV_PRE_SRC = '''
     uint32_t N = static_cast<uint32_t>(in4->shape[0]);
     uint32_t x_stride = static_cast<uint32_t>(in0->shape[1]);
     uint32_t D = static_cast<uint32_t>(out0->shape[1]);
+    uint32_t num_slots = static_cast<uint32_t>(in1->shape[0]);
     uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
     if (cores < 1u) cores = 1u;
-    fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, out0_p, N, D, x_stride, cores, acl_current_stream());
+    fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, out0_p, N, D, x_stride, num_slots, cores, acl_current_stream());
     acl_ascendc_maybe_sync();
 '''
 
@@ -1092,10 +1095,11 @@ _CHUNK_H_SRC = '''
     uint32_t H_v = static_cast<uint32_t>(in0->shape[0]);
     uint32_t TotalNC = static_cast<uint32_t>(in0->shape[1]);
     uint32_t N = static_cast<uint32_t>(in5->shape[0]);
+    uint32_t num_slots = static_cast<uint32_t>(in7->shape[0]);
     uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
     if (cores < 1u) cores = 1u;
     fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
-       out0_p, out1_p, in7_p, N, H_v, TotalNC, cores, acl_current_stream());
+       out0_p, out1_p, in7_p, N, H_v, TotalNC, num_slots, cores, acl_current_stream());
     acl_ascendc_maybe_sync();
 '''
 
