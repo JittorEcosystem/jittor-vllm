@@ -2844,6 +2844,25 @@ def _solve_tril_64_fast(A_strict):
     return jt.concat([jt.concat([T_top, Z32], dim=2), jt.concat([T_bt, T_bot], dim=2)], dim=1)
 
 
+_GDN_SIDE_EFFECT_SRC = """
+    int32_t v = 0;
+    @out0(0) = v;
+"""
+
+
+def _record_gdn_state_side_effect(conv_state, ssm_state):
+    """Make in-place GDN state writes visible to ACLGraph replay ordering."""
+    from .triton_attn import _CAPTURED_SIDE_EFFECTS, _record_captured_side_effect
+    if _CAPTURED_SIDE_EFFECTS is None:
+        return None
+    tok = jt.code(
+        [(1,)], ["int32"], [conv_state, ssm_state],
+        cuda_header=_GDN_HEADER, cuda_src=_GDN_SIDE_EFFECT_SRC, backend="acl",
+    )[0]
+    _record_captured_side_effect(tok)
+    return tok
+
+
 def gdn_prefill_chunked_v2(
     mixed_qkvz, ba, conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state,
     cu_seqlens, state_idx_list, has_init_list, num_k_heads, num_v_heads,
@@ -3060,6 +3079,7 @@ def patch_qwen_gdn_acl(module):
             ).reshape((int(qkvz_d.shape[0]), H_v * 128))
             if int(core_out.shape[0]) < num_tokens:
                 core_out = jt.concat([core_out, jt.zeros((num_tokens - int(core_out.shape[0]), H_v * 128), dtype=core_out.dtype)], dim=0)
+            _record_gdn_state_side_effect(conv_state, ssm_state)
             out, _ = self.out_proj(core_out)
             return out
 
@@ -3112,6 +3132,7 @@ def patch_qwen_gdn_acl(module):
             ).reshape((num_actual, H_v * 128))
             if num_actual < num_tokens:
                 core_out = jt.concat([core_out, jt.zeros((num_tokens - num_actual, H_v * 128), dtype=core_out.dtype)], dim=0)
+            _record_gdn_state_side_effect(conv_state, ssm_state)
             out, _ = self.out_proj(core_out)
             return out
 
@@ -3135,6 +3156,7 @@ def patch_qwen_gdn_acl(module):
         core_out = jt.concat([dec_out, pf_out], dim=0)
         if num_actual < num_tokens:
             core_out = jt.concat([core_out, jt.zeros((num_tokens - num_actual, H_v * 128), dtype=core_out.dtype)], dim=0)
+        _record_gdn_state_side_effect(conv_state, ssm_state)
         out, _ = self.out_proj(core_out)
         return out
 
