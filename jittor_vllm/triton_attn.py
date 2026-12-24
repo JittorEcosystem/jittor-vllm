@@ -3371,6 +3371,14 @@ _PLE_SC_FIELDS = (
     "non_spec_query_start_loc",
     "has_initial_states_d",
 )
+_GDN_REPLAY_FIELDS = (
+    "non_spec_state_indices_tensor",
+    "non_spec_query_start_loc",
+    "prefill_state_indices",
+    "prefill_query_start_loc",
+    "prefill_has_initial_state",
+    "has_initial_state",
+)
 
 
 def _metadata_tensors(metadata):
@@ -3392,8 +3400,11 @@ def _metadata_tensors(metadata):
                         found.append(v)
     for group in groups:
         for m in group.values():
-            if _is_gdn_decode_meta(m):
-                for gname in ("non_spec_state_indices_tensor", "non_spec_query_start_loc"):
+            if getattr(m, "non_spec_state_indices_tensor", None) is not None:
+                # GDN prefill metadata is dynamic too.  Capturing only the pure
+                # decode fields leaves a replay pinned to the first request's
+                # state slots and query boundaries.
+                for gname in _GDN_REPLAY_FIELDS:
                     v = getattr(m, gname, None)
                     if isinstance(v, jt.Var) and id(v) not in seen:
                         seen.add(id(v))
@@ -4193,13 +4204,11 @@ class _ReplayModel:
                 item = meta_clones.get(mid)
                 if item is None:
                     item = _copy.copy(meta)
-                    if _is_gdn_decode_meta(meta):
-                        v = getattr(meta, "non_spec_state_indices_tensor", None)
-                        if isinstance(v, jt.Var) and id(v) in repl_map:
-                            item.non_spec_state_indices_tensor = repl_map[id(v)]
-                        qsl_v = getattr(meta, "non_spec_query_start_loc", None)
-                        if qsl_v is not None:
-                            item.non_spec_query_start_loc = repl_map.get(id(qsl_v), query_start_loc)
+                    if getattr(meta, "non_spec_state_indices_tensor", None) is not None:
+                        for fname in _GDN_REPLAY_FIELDS:
+                            v = getattr(meta, fname, None)
+                            if isinstance(v, jt.Var) and id(v) in repl_map:
+                                setattr(item, fname, repl_map[id(v)])
                     elif _is_ple_short_conv_decode_meta(meta):
                         for fname in _PLE_SC_FIELDS:
                             v = getattr(meta, fname, None)
