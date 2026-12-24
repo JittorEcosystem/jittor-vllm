@@ -404,6 +404,11 @@ def patch_fp8_linear_acl(module):
             delattr(layer, "weight_scale_inv")
         if hasattr(layer, "weight_scale"):
             delattr(layer, "weight_scale")
+        # Conversion creates temporary FP8, dequantized and packed buffers. The
+        # MoE path already performs this collection explicitly. Do the same for
+        # ordinary linear layers before vLLM allocates the KV cache, otherwise
+        # stale Jittor allocations can consume the cache budget on 64 GiB cards.
+        jt.gc()
 
     def acl_fp8_apply(self, layer, x, bias=None):
         mode = getattr(layer, "_acl_fp8_mode", None)
