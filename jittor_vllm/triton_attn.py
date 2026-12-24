@@ -4246,15 +4246,17 @@ class _ReplayModel:
             if isinstance(v, jt.Var):
                 if id(v) in repl_map:
                     return repl_map[id(v)]
-                if (not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS)
-                        and has_gdn_side and not has_qsa_side):
+                if not legacy_synthetic and has_gdn_side and not has_qsa_side:
                     # GDN has a second KV group but does not consume the
                     # generic context.slot_mapping. Its state indices are
                     # rebound through _GDN_REPLAY_FIELDS above. Keep the
                     # canonical mapping only for this GDN-only side entry.
                     return slot_mapping
-                if not legacy_synthetic and len(tmpl_tensors) > len(_METADATA_FIELDS):
-                    raise RuntimeError("Unmapped context.slot_mapping tensor in multi-group replay")
+                if not legacy_synthetic:
+                    # QSA and any other unmapped attention-group entry must
+                    # fail closed. Substituting the canonical mapping can
+                    # corrupt a different KV cache without a shape error.
+                    raise RuntimeError("Unmapped context.slot_mapping tensor in replay")
                 return slot_mapping
             return slot_mapping
         if isinstance(original_slots, dict):
