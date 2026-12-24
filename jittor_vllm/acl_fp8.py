@@ -407,6 +407,9 @@ def patch_fp8_linear_acl(module):
         # Conversion creates temporary FP8, dequantized and packed buffers. The
         # MoE path already performs this collection explicitly. Do the same for
         # ordinary linear layers before vLLM allocates the KV cache, otherwise
+        # Drop the local aliases too.  Calling jt.gc() while w_raw and
+        # scale_param are still live cannot reclaim their storage.
+        del w_raw, scale_param
         # stale Jittor allocations can consume the cache budget on 64 GiB cards.
         jt.gc()
 
