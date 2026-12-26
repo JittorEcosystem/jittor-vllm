@@ -8,6 +8,8 @@ import pytest
 from jittor_vllm import pooling_output as product
 from jittor.compat.transaction import runtime_hook
 
+_PUBLIC_SCOPE = product._scope
+
 ORIGINAL = '@contextmanager\ndef no_init_weights(\n    module: nn.Module,\n    placeholder: Callable[[nn.Module], nn.Module],\n    *,\n    targets: type[nn.Module] | tuple[type[nn.Module], ...] | None = None,\n):\n    """\n    Within this context, prevent weight initialization from using device memory and\n    replace direct child assignments to `module` with the result of `placeholder()`.\n\n    If `targets` is set, instead prevent weight initialization and\n    replace assignments where the child is an instance of `targets`,\n    even if they aren\'t direct children of `module`.\n    """\n    if targets is None:\n\n        def hook(module_: nn.Module, name: str, submodule: nn.Module):\n            if module_ is module:\n                return placeholder(submodule)\n\n            return submodule\n\n        with register_module_module_registration_hook(hook), torch.device("meta"):\n            yield\n    else:\n\n        def hook(module_: nn.Module, name: str, submodule: nn.Module):\n            if isinstance(module_, targets):\n                submodule.to("meta")  # Free memory\n            if isinstance(submodule, targets):\n                submodule.to("meta")  # Free memory\n                return placeholder(submodule)\n\n            return submodule\n\n        # Not all descendents are targeted, so we can\'t use a blanket\n        # `torch.device("meta")` context\n        with register_module_module_registration_hook(hook):\n            yield\n'
 
 class Parameter:
@@ -346,4 +348,164 @@ def test_reranker_real_lm_head_created_after_discard_context_is_untouched(fixtur
         owner.assign('lm_head', real_loader_head)
         assert owner.assigned['lm_head'] is real_loader_head
         assert real_loader_head.params['weight'] is embedding_weight
+        assert HOOKS == []
+
+
+@pytest.mark.parametrize('fail_second', [False, True])
+def test_tied_head_double_assignment_and_failure_restores_shared_owner(fixture, fail_second):
+    _, module = fixture
+    owner, head = Module(), Head()
+    initial, embedding = head.params['weight'], Parameter()
+    embedding_state = vars(embedding).copy()
+    class Placeholder:
+        def __init__(self, delegated): self.module = delegated
+        def __getattr__(self, name): return getattr(self.module, name)
+    count = []
+    def placeholder(value):
+        count.append(value)
+        if fail_second and len(count)==2: raise ValueError('second discard failure')
+        return Placeholder(value)
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        try:
+            with module.no_init_weights(owner, placeholder, targets=(Logits,Head)):
+                owner.assign('lm_head', head)
+                assert owner.assigned['lm_head'].module is head
+                head.register_parameter('weight', embedding)
+                owner.assign('lm_head', head)
+        except ValueError as exc:
+            assert fail_second and str(exc)=='second discard failure'
+        assert len(count)==2 and vars(embedding)==embedding_state
+        assert head.params['weight'] is initial if fail_second else head.params['weight'] is not embedding
+        assert HOOKS == []
+
+
+def test_partial_parameter_installation_failure_restores_all_references(fixture, monkeypatch):
+    torch, _ = fixture
+    head = Head()
+    head.params['bias'] = Parameter()
+    head.params['bias']._shape = (3,)
+    previous = head.params.copy()
+    register = head.register_parameter
+    armed = [True]
+    def fail_once(name, value):
+        if name == 'bias' and armed[0]:
+            armed[0] = False
+            raise RuntimeError('partial parameter publication failed')
+        register(name, value)
+    monkeypatch.setattr(head, 'register_parameter', fail_once)
+    with pytest.raises(RuntimeError, match='partial parameter publication failed'):
+        product._replace_discarded_head(head, torch, (Logits, Head, Method))
+    assert all(head.params[name] is old for name, old in previous.items())
+
+
+@pytest.mark.parametrize('problem', [None, 'backend', 'disabled', 'targets',
+    'reversed_targets', 'config', 'model_config', 'runner', 'quant', 'model_quant'])
+def test_public_pooling_scope_preserves_execution_boundaries(monkeypatch, problem):
+    cap = SimpleNamespace(enabled=True, evidence={'build_backend':'cuda'})
+    mc = SimpleNamespace(runner_type='pooling')
+    config = SimpleNamespace(model_config=mc, quant_config=None)
+    current = [config]
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:cap)))
+    modules = {
+      'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda:current[0]),
+      'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+          ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+    }
+    for name, module in modules.items():monkeypatch.setitem(sys.modules,name,module)
+    targets = (Logits, Head)
+    if problem=='backend':cap.evidence['build_backend']='acl'
+    elif problem=='disabled':cap.enabled=False
+    elif problem=='targets':targets=(Head,)
+    elif problem=='reversed_targets':targets=(Head,Logits)
+    elif problem=='config':current[0]=None
+    elif problem=='model_config':config.model_config=None
+    elif problem=='runner':mc.runner_type='generate'
+    elif problem=='quant':config.quant_config=object()
+    elif problem=='model_quant':mc.quantization='gptq'
+    assert product._scope(Module(), targets) == ((Logits,Head,Method) if problem is None else None)
+
+
+@pytest.mark.parametrize('model', ['local-arbitrary-classifier', 'vendor/new-embedding',
+    'nvidia/llama-nemotron-rerank-1b-v2', 'Qwen/Qwen3-Embedding'])
+@pytest.mark.parametrize('dtype', ['torch.float32','torch.float16','torch.bfloat16'])
+def test_discard_contract_does_not_select_model_identity_or_dimensions(monkeypatch, model, dtype):
+    mc=SimpleNamespace(runner_type='pooling', model=model, revision='new-revision',
+        dtype=dtype, convert_type='none', hf_config=SimpleNamespace(
+            hidden_size=17, num_hidden_layers=3, vocab_size=257))
+    config=SimpleNamespace(model_config=mc,quant_config=None)
+    monkeypatch.setattr(product,'jt',SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'}))))
+    for name,module in {
+      'vllm.config':SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor':SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding':SimpleNamespace(
+          ParallelLMHead=Head,UnquantizedEmbeddingMethod=Method),
+    }.items():monkeypatch.setitem(sys.modules,name,module)
+    assert product._scope(Module(),(Logits,Head)) == (Logits,Head,Method)
+
+
+@pytest.mark.parametrize('fail', [False, True])
+def test_unknown_model_uses_real_public_scope_and_restores_tied_embedding(fixture, monkeypatch, fail):
+    _, module=fixture
+    monkeypatch.setattr(product,'_scope',_PUBLIC_SCOPE)
+    mc=SimpleNamespace(runner_type='pooling', model='arbitrary/new-classifier',
+        revision='not-in-a-whitelist', hf_config=SimpleNamespace(hidden_size=17))
+    config=SimpleNamespace(model_config=mc,quant_config=None)
+    monkeypatch.setattr(product,'jt',SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'}))))
+    for name,value in {
+      'vllm.config':SimpleNamespace(get_current_vllm_config_or_none=lambda:config),
+      'vllm.model_executor.layers.logits_processor':SimpleNamespace(LogitsProcessor=Logits),
+      'vllm.model_executor.layers.vocab_parallel_embedding':SimpleNamespace(
+          ParallelLMHead=Head,UnquantizedEmbeddingMethod=Method),
+    }.items():monkeypatch.setitem(sys.modules,name,value)
+    owner,head=Module(),Head()
+    embedding=head.params['weight']
+    before=vars(embedding).copy()
+    with runtime_hook(('pooling-output',uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        try:
+            with module.no_init_weights(owner,lambda h:h,targets=(Logits,Head)):
+                owner.assign('head',head)
+                assert head.params['weight'] is not embedding
+                head.register_parameter('weight',embedding)
+                owner.assign('head',head)
+                assert head.params['weight'] is not embedding
+                if fail:raise ValueError('abort after tie')
+        except ValueError as exc:
+            assert fail and str(exc)=='abort after tie'
+    assert vars(embedding)==before
+    if fail:assert head.params['weight'] is embedding
+    assert HOOKS==[]
+
+
+def test_rag_discard_releases_unshared_weight_without_touching_checkpoint_loader(fixture):
+    """PR68's memory/loader requirement survives the public placeholder path."""
+    import gc
+    import weakref
+    _, module = fixture
+    owner, head = Module(), Head()
+    embedding = Parameter()
+    checkpoint_calls = []
+    embedding.weight_loader = lambda param, value: checkpoint_calls.append((param, value))
+    discarded_reference = weakref.ref(head.params['weight'])
+    loader = head.params['weight'].weight_loader
+    class Placeholder:
+        def __init__(self, child): self.module = child
+        def __getattr__(self, name): return getattr(self.module, name)
+    with runtime_hook(('pooling-output', uuid4().hex)):
+        product.patch_pooling_output_metadata(module)
+        with module.no_init_weights(owner, Placeholder, targets=(Logits, Head)):
+            owner.assign('lm_head', head)
+        gc.collect()
+        assert discarded_reference() is None
+        assert owner.assigned['lm_head'].module is head
+        assert head.params['weight'].weight_loader is loader
+        assert checkpoint_calls == []
+        payload = object()
+        embedding.weight_loader(embedding, payload)
+        assert checkpoint_calls == [(embedding, payload)]
         assert HOOKS == []

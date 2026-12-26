@@ -86,18 +86,27 @@ def _scope(module, targets):
     from vllm.model_executor.layers.vocab_parallel_embedding import (
         ParallelLMHead, UnquantizedEmbeddingMethod,
     )
-    from vllm.model_executor.models.qwen3_vl import Qwen3VLForConditionalGeneration
-    from vllm.model_executor.models.qwen3 import Qwen3ForCausalLM
     config = get_current_vllm_config_or_none()
     if (targets != (LogitsProcessor, ParallelLMHead)
             or config is None or config.model_config is None
             or config.model_config.runner_type != 'pooling'
-            or config.quant_config is not None):
+            or config.quant_config is not None
+            or getattr(config.model_config, 'quantization', None) is not None):
         return None
+    # Keep the existing reward and two-token loader contracts fail-closed
+    # even if either the model type or the architecture has drifted.
+    hf = getattr(config.model_config, 'hf_config', None)
+    architectures = getattr(hf, 'architectures', None) or ()
+    if (getattr(hf, 'model_type', None) not in ('qwen3', 'internlm2', 'qwen3_vl')
+            and 'Qwen3ForSequenceClassification' not in architectures
+            and 'InternLM2ForRewardModel' not in architectures):
+        return LogitsProcessor, ParallelLMHead, UnquantizedEmbeddingMethod
+
+    from vllm.model_executor.models.qwen3_vl import Qwen3VLForConditionalGeneration
+    from vllm.model_executor.models.qwen3 import Qwen3ForCausalLM
     model_config = config.model_config
     vision = (isinstance(module, Qwen3VLForConditionalGeneration)
               and model_config.convert_type == 'embed')
-    hf = model_config.hf_config
     reward = (isinstance(module, Qwen3ForCausalLM)
               and model_config.convert_type == 'classify'
               and str(model_config.dtype) == 'torch.float32'
