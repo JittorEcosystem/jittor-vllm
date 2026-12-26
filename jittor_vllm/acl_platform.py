@@ -329,6 +329,8 @@ def patch_worker_kv_cache_alloc(module):
     import torch
 
     def acl_allocate_kv_cache(kv_cache_config, device, layout, kernel_block_sizes=None):
+        # Reclaim transient dummy_run profiling buffers before allocating standalone KV pools.
+        jt.gc()
         plan, gdn_state = _acl_lookup_kv_cfg_gdn_plan(kv_cache_config)
         tensors = getattr(kv_cache_config, "kv_cache_tensors", None) or []
         if tensors:
@@ -444,6 +446,705 @@ def patch_worker_kv_cache_alloc(module):
 
 
 
+
+_ACL_ASYNC_D2H_HDR = r"""
+#include <cstdint>
+#include <cstdlib>
+#include "acl/acl.h"
+#include "acl_jittor.h"
+#include "acl_runtime.h"
+"""
+
+_ACL_ASYNC_D2H_SLOTS = 16
+
+_ACL_ASYNC_D2H_SRC = r"""
+int dev = 0;
+aclrtGetDevice(&dev);
+char env_k[64];
+std::snprintf(env_k, sizeof(env_k), "JT_ACL_D2H_META_%d", dev);
+const char* env_v = std::getenv(env_k);
+CHECK(env_v != nullptr) << "missing " << env_k;
+uint64_t* meta = reinterpret_cast<uint64_t*>(std::strtoull(env_v, nullptr, 10));
+int sl = static_cast<int>(in1->shape[0]) - 2;
+CHECK(sl >= 0 && sl < 16) << "invalid async d2h slot " << sl;
+aclrtStream cs = acl_current_stream();
+aclrtStream copy_s = reinterpret_cast<aclrtStream>(meta[0]);
+aclrtEvent ready_ev = reinterpret_cast<aclrtEvent>(meta[1 + sl]);
+aclrtEvent done_ev = reinterpret_cast<aclrtEvent>(meta[17 + sl]);
+void* host_buf = reinterpret_cast<void*>(meta[33 + sl]);
+size_t nb = static_cast<size_t>(in0->size);
+CHECK(nb <= 4096);
+CHECK(aclrtRecordEvent(ready_ev, cs) == ACL_SUCCESS);
+CHECK(aclrtStreamWaitEvent(copy_s, ready_ev) == ACL_SUCCESS);
+CHECK(aclrtMemcpyAsync(host_buf, 4096, in0_p, nb, ACL_MEMCPY_DEVICE_TO_HOST, copy_s) == ACL_SUCCESS);
+CHECK(aclrtRecordEvent(done_ev, copy_s) == ACL_SUCCESS);
+__atomic_store_n(&meta[49 + sl], 1ULL, __ATOMIC_RELEASE);
+"""
+
+
+class _AclAsyncD2HManager:
+    """2-stream ACL async D2H ring backed by process-wide ctypes ACL handles (DSO-independent).
+
+    Unused handles (e.g. non-output TP ranks where AsyncGPUModelRunnerOutput is dropped without
+    calling get_output()) are reclaimed lazily via non-blocking aclrtQueryEventStatus so non-output
+    ranks never stall synchronously at step end.
+    """
+
+    def __init__(self, dev_id: int):
+        import ctypes
+        from collections import deque
+        self._dev_id = int(dev_id)
+        lib = ctypes.CDLL("libascendcl.so")
+        lib.aclrtCreateStream.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+        lib.aclrtCreateStream.restype = ctypes.c_int
+        lib.aclrtCreateEvent.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+        lib.aclrtCreateEvent.restype = ctypes.c_int
+        lib.aclrtSynchronizeEvent.argtypes = [ctypes.c_void_p]
+        lib.aclrtSynchronizeEvent.restype = ctypes.c_int
+        lib.aclrtQueryEventStatus.argtypes = [ctypes.c_void_p, ctypes.POINTER(ctypes.c_int32)]
+        lib.aclrtQueryEventStatus.restype = ctypes.c_int
+        lib.aclrtMallocHost.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_size_t]
+        lib.aclrtMallocHost.restype = ctypes.c_int
+        self._libacl = lib
+
+        copy_s = ctypes.c_void_p()
+        if lib.aclrtCreateStream(ctypes.byref(copy_s)) != 0:
+            raise RuntimeError("aclrtCreateStream failed")
+        self._copy_stream = copy_s
+        self._ready_evs = []
+        self._done_evs = []
+        self._host_bufs = []
+        n_slots = _ACL_ASYNC_D2H_SLOTS
+        meta = (ctypes.c_uint64 * (1 + 4 * n_slots))()
+        meta[0] = int(copy_s.value or 0)
+        for i in range(n_slots):
+            r_ev = ctypes.c_void_p()
+            d_ev = ctypes.c_void_p()
+            h_buf = ctypes.c_void_p()
+            if lib.aclrtCreateEvent(ctypes.byref(r_ev)) != 0:
+                raise RuntimeError("aclrtCreateEvent(ready) failed")
+            if lib.aclrtCreateEvent(ctypes.byref(d_ev)) != 0:
+                raise RuntimeError("aclrtCreateEvent(done) failed")
+            if lib.aclrtMallocHost(ctypes.byref(h_buf), 4096) != 0:
+                raise RuntimeError("aclrtMallocHost failed")
+            self._ready_evs.append(r_ev)
+            self._done_evs.append(d_ev)
+            self._host_bufs.append(int(h_buf.value or 0))
+            meta[1 + i] = int(r_ev.value or 0)
+            meta[1 + n_slots + i] = int(d_ev.value or 0)
+            meta[1 + 2 * n_slots + i] = int(h_buf.value or 0)
+        self._meta_arr = meta
+        self._sub_off = 1 + 3 * n_slots
+        os.environ[f"JT_ACL_D2H_META_{self._dev_id}"] = str(ctypes.addressof(meta))
+        # Shape 2..17 (never 1!) avoids Jittor size-1 specialization splits.
+        self._slot_tags = [jt.zeros((2 + i,), dtype="int8") for i in range(n_slots)]
+        jt.sync(self._slot_tags, True)
+        import threading
+        self._lock = threading.Lock()
+        self._free_slots = deque(range(n_slots))
+        self._deferred_release = deque()
+        self._slot_refs = [None] * n_slots
+        self._retire_refs = deque()
+        self._leaked_refs = []
+        self._poisoned = False
+
+    def _drain_retired_main_thread(self) -> None:
+        # Release retired jt.Var references strictly on the main Jittor thread.
+        with self._lock:
+            if not self._retire_refs:
+                return
+            to_drop = list(self._retire_refs)
+            self._retire_refs.clear()
+        to_drop.clear()
+
+    def _wait_submitted(self, slot: int) -> None:
+        if self._meta_arr[self._sub_off + slot]:
+            return
+        import time
+        deadline = time.monotonic() + 30.0
+        while not self._meta_arr[self._sub_off + slot]:
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"ACL async D2H slot {slot} submission timed out")
+            time.sleep(0.00005)
+
+    def _reclaim_deferred(self, block_one: bool = False) -> None:
+        import ctypes
+        status = ctypes.c_int32(0)
+        dropped = []
+        while True:
+            with self._lock:
+                if not self._deferred_release:
+                    break
+                handle = self._deferred_release[0]
+            slot = handle[0]
+            if not self._meta_arr[self._sub_off + slot]:
+                if not block_one:
+                    break
+                try:
+                    self._wait_submitted(slot)
+                except Exception:
+                    with self._lock:
+                        self._poisoned = True
+                        if self._deferred_release and self._deferred_release[0] is handle:
+                            self._deferred_release.popleft()
+                        if self._slot_refs[slot] is not None:
+                            self._leaked_refs.append(self._slot_refs[slot])
+                            self._slot_refs[slot] = None
+                    break
+            rc = self._libacl.aclrtQueryEventStatus(self._done_evs[slot], ctypes.byref(status))
+            if rc == 0 and int(status.value) == 1:  # ACL_EVENT_RECORDED_STATUS_COMPLETE
+                with self._lock:
+                    if self._deferred_release and self._deferred_release[0] is handle:
+                        self._deferred_release.popleft()
+                        if self._slot_refs[slot] is not None:
+                            dropped.append(self._slot_refs[slot])
+                            self._slot_refs[slot] = None
+                        self._free_slots.append(slot)
+                continue
+            if not block_one:
+                break
+            sync_ok = False
+            try:
+                sync_ok = (int(self._libacl.aclrtSynchronizeEvent(self._done_evs[slot])) == 0)
+            except Exception:
+                sync_ok = False
+            with self._lock:
+                if self._deferred_release and self._deferred_release[0] is handle:
+                    self._deferred_release.popleft()
+                    if sync_ok:
+                        if self._slot_refs[slot] is not None:
+                            dropped.append(self._slot_refs[slot])
+                            self._slot_refs[slot] = None
+                        self._free_slots.append(slot)
+                    else:
+                        # Sync failed: quarantine slot & pin DMA source refs, poison manager.
+                        self._poisoned = True
+                        if self._slot_refs[slot] is not None:
+                            self._leaked_refs.append(self._slot_refs[slot])
+                            self._slot_refs[slot] = None
+            break
+        dropped.clear()
+
+    def enqueue(self, tensor):
+        self._drain_retired_main_thread()
+        if self._poisoned:
+            return None
+        self._reclaim_deferred(block_one=False)
+        with self._lock:
+            if self._poisoned:
+                return None
+            has_free = bool(self._free_slots)
+            has_def = bool(self._deferred_release)
+        if not has_free and has_def:
+            self._reclaim_deferred(block_one=True)
+        if self._poisoned:
+            return None
+        if not isinstance(tensor, jt.Var):
+            return None
+        dt = str(tensor.dtype).removeprefix("torch.")
+        if dt not in ("int32", "int64"):
+            return None
+        t = tensor if (tensor._storage_is_contiguous() and int(tensor._storage_offset()) == 0) else tensor.contiguous()
+        shape = tuple(int(d) for d in t.shape)
+        elem = 4 if dt == "int32" else 8
+        nbytes = 1
+        for d in shape:
+            nbytes *= d
+        nbytes *= elem
+        if nbytes <= 0 or nbytes > 4096:
+            return None
+        t_flat = t if t.ndim == 1 else t.reshape((-1,))
+        with self._lock:
+            if not self._free_slots:
+                return None
+            slot = self._free_slots.popleft()
+        self._meta_arr[self._sub_off + slot] = 0
+        tok = None
+        try:
+            tok = jt.code(
+                [(1,)], ["int8"], [t_flat, self._slot_tags[slot]],
+                cuda_header=_ACL_ASYNC_D2H_HDR, cuda_src=_ACL_ASYNC_D2H_SRC, backend="acl",
+            )[0]
+            jt.sync([tok], False)
+        except Exception:
+            # Submission state is indeterminate: quarantine slot, pin source tensors, and poison manager.
+            with self._lock:
+                self._poisoned = True
+                self._leaked_refs.append((tensor, t, t_flat, tok))
+            raise
+        with self._lock:
+            self._slot_refs[slot] = (tensor, t, t_flat, tok)
+        # Handle carries only pure-Python values (no jt.Var refs) so background
+        # async_output_busy_loop never calls Jittor APIs or destroys jt.Vars.
+        return (slot, shape, dt)
+
+    def materialize(self, handle):
+        # Thread-safe: runs on vLLM async_output_busy_loop background thread.
+        # Must NOT touch Jittor APIs (e.g. torch.from_numpy) or destroy jt.Vars!
+        import ctypes, numpy as np
+        slot, shape, dt = handle
+        completed = False
+        try:
+            self._wait_submitted(slot)
+            rc = self._libacl.aclrtSynchronizeEvent(self._done_evs[slot])
+            if rc != 0:
+                raise RuntimeError(f"aclrtSynchronizeEvent failed rc={rc}")
+            ctype = ctypes.c_int32 if dt == "int32" else ctypes.c_int64
+            arr = np.ctypeslib.as_array(
+                ctypes.cast(self._host_bufs[slot], ctypes.POINTER(ctype)),
+                shape=shape,
+            ).copy()
+            completed = True
+        finally:
+            if completed:
+                with self._lock:
+                    # Transfer ref directly without a local variable so unlocking cannot race
+                    # with main-thread drain and drop the last ref on the background thread.
+                    if self._slot_refs[slot] is not None:
+                        self._retire_refs.append(self._slot_refs[slot])
+                        self._slot_refs[slot] = None
+                    self._free_slots.append(slot)
+            else:
+                with self._lock:
+                    self._poisoned = True
+        return arr
+
+    def release_unused(self, handle):
+        if handle is None:
+            return
+        # Non-blocking deferred reclaim: keeps _slot_refs[slot] alive until done_ev completes
+        # without stalling non-output TP ranks or destroying jt.Vars off-thread.
+        with self._lock:
+            self._deferred_release.append(handle)
+
+
+_ACL_PINNED_H2D_RING = 256
+_ACL_PINNED_H2D_EPOCHS = 4
+_ACL_PINNED_H2D_EPOCH_BYTES = 2 * 1024 * 1024  # 4 x 2 MiB = 8 MiB pinned host ring
+
+_ACL_PINNED_H2D_SRC = r"""
+int dev = 0;
+aclrtGetDevice(&dev);
+char env_k[64];
+std::snprintf(env_k, sizeof(env_k), "JT_ACL_H2D_META_%d", dev);
+const char* env_v = std::getenv(env_k);
+CHECK(env_v != nullptr) << "missing " << env_k;
+uint64_t* meta = reinterpret_cast<uint64_t*>(std::strtoull(env_v, nullptr, 10));
+CHECK(in1->shape.size() >= 1 && in1->shape[0] >= 2 && in1->shape[0] < 2 + 256)
+    << "ACL pinned H2D invalid slot tag shape";
+uint64_t slot = static_cast<uint64_t>(in1->shape[0] - 2);
+uint64_t* desc = meta + 2 + slot * 4;
+void* host_ptr = reinterpret_cast<void*>(desc[0]);
+size_t nbytes = static_cast<size_t>(desc[1]);
+size_t dst_off = static_cast<size_t>(desc[2]);
+aclrtEvent rec_ev = reinterpret_cast<aclrtEvent>(desc[3]);
+size_t dst_sz = static_cast<size_t>(in0->size);
+CHECK(dst_off <= dst_sz && nbytes <= dst_sz - dst_off)
+    << "ACL pinned H2D out of bounds: off=" << dst_off << " nb=" << nbytes << " dst=" << dst_sz;
+aclrtStream cs = acl_current_stream();
+aclrtStream prev_s = reinterpret_cast<aclrtStream>(meta[0]);
+aclrtEvent bridge_ev = reinterpret_cast<aclrtEvent>(meta[1]);
+if (prev_s != nullptr && prev_s != cs && bridge_ev != nullptr) {
+    CHECK(aclrtRecordEvent(bridge_ev, prev_s) == ACL_SUCCESS);
+    CHECK(aclrtStreamWaitEvent(cs, bridge_ev) == ACL_SUCCESS);
+}
+meta[0] = reinterpret_cast<uint64_t>(cs);
+if (nbytes > 0) {
+    CHECK(aclrtMemcpyAsync(
+        reinterpret_cast<uint8_t*>(in0_p) + dst_off,
+        dst_sz - dst_off,
+        host_ptr,
+        nbytes,
+        ACL_MEMCPY_HOST_TO_DEVICE,
+        cs) == ACL_SUCCESS);
+}
+if (rec_ev != nullptr) {
+    CHECK(aclrtRecordEvent(rec_ev, cs) == ACL_SUCCESS);
+}
+__atomic_store_n(&meta[2 + 256 * 4 + slot], 1ULL, __ATOMIC_RELEASE);
+"""
+
+
+class _AclPinnedH2DManager:
+    """Zero-stall pinned-host ring H2D uploader on acl_current_stream().
+
+    Uses 4 x 2 MiB aclrtMallocHost epochs + 256-entry FIFO descriptor ring with
+    epoch completion events and atomic submit fences so metadata H2D copies never
+    block behind a running ACLGraph on pageable memory or async_exec_wait().
+    """
+
+    def __init__(self, dev_id: int):
+        import ctypes
+        self._dev_id = int(dev_id)
+        self._poisoned = False
+        lib = ctypes.CDLL("libascendcl.so")
+        lib.aclrtCreateEvent.argtypes = [ctypes.POINTER(ctypes.c_void_p)]
+        lib.aclrtCreateEvent.restype = ctypes.c_int
+        lib.aclrtSynchronizeEvent.argtypes = [ctypes.c_void_p]
+        lib.aclrtSynchronizeEvent.restype = ctypes.c_int
+        lib.aclrtMallocHost.argtypes = [ctypes.POINTER(ctypes.c_void_p), ctypes.c_size_t]
+        lib.aclrtMallocHost.restype = ctypes.c_int
+        self._libacl = lib
+
+        self._epochs = []
+        self._epoch_evs = []
+        self._epoch_used = [False] * _ACL_PINNED_H2D_EPOCHS
+        self._epoch_ev_slot = [-1] * _ACL_PINNED_H2D_EPOCHS
+        for _ in range(_ACL_PINNED_H2D_EPOCHS):
+            p = ctypes.c_void_p()
+            ev = ctypes.c_void_p()
+            if lib.aclrtMallocHost(ctypes.byref(p), _ACL_PINNED_H2D_EPOCH_BYTES) != 0:
+                raise RuntimeError("aclrtMallocHost(H2D epoch) failed")
+            if lib.aclrtCreateEvent(ctypes.byref(ev)) != 0:
+                raise RuntimeError("aclrtCreateEvent(H2D epoch) failed")
+            self._epochs.append(int(p.value or 0))
+            self._epoch_evs.append(ev)
+
+        bridge_ev = ctypes.c_void_p()
+        if lib.aclrtCreateEvent(ctypes.byref(bridge_ev)) != 0:
+            raise RuntimeError("aclrtCreateEvent(H2D bridge) failed")
+        self._bridge_ev = bridge_ev
+
+        # meta layout: [0]=last_stream, [1]=bridge_ev, [2..2+256*4)=desc[256][4], [2+256*4..2+256*5)=done_flag[256]
+        meta = (ctypes.c_uint64 * (2 + _ACL_PINNED_H2D_RING * 5))()
+        meta[0] = 0
+        meta[1] = int(bridge_ev.value or 0)
+        self._done_off = 2 + _ACL_PINNED_H2D_RING * 4
+        for i in range(_ACL_PINNED_H2D_RING):
+            meta[self._done_off + i] = 1
+        self._meta_arr = meta
+        os.environ[f"JT_ACL_H2D_META_{self._dev_id}"] = str(ctypes.addressof(meta))
+        import threading
+        self._lock = threading.Lock()
+        self._owner_tid = threading.get_ident()
+        self._slot_tags = [jt.zeros((2 + i,), dtype="int8") for i in range(_ACL_PINNED_H2D_RING)]
+        jt.sync(self._slot_tags, True)
+        self._head = 0
+        self._cur_ep = 0
+        self._cur_off = 0
+        self._prev_tok = None
+
+    def _wait_slot_done(self, slot: int) -> None:
+        if self._meta_arr[self._done_off + slot]:
+            return
+        import time
+        deadline = time.monotonic() + 30.0
+        while not self._meta_arr[self._done_off + slot]:
+            if time.monotonic() > deadline:
+                raise RuntimeError(f"ACL pinned H2D slot {slot} timed out")
+            time.sleep(0.00005)
+
+    def copy_bytes(self, dst_var, src_np, dst_byte_off: int = 0) -> bool:
+        import ctypes
+        import threading
+        owner_tid = getattr(self, "_owner_tid", None)
+        if owner_tid is not None and threading.get_ident() != owner_tid:
+            return False
+        lock = getattr(self, "_lock", None)
+        if lock is None:
+            lock = threading.Lock()
+            self._lock = lock
+        with lock:
+            if self._poisoned:
+                return False
+            nbytes = int(src_np.nbytes)
+            if nbytes == 0:
+                return True
+            if nbytes > _ACL_PINNED_H2D_EPOCH_BYTES:
+                return False
+            aligned = (nbytes + 63) & ~63
+            target_ep = self._cur_ep
+            target_off = self._cur_off
+            rec_ev_val = 0
+            prev_ep_recorded = -1
+            cleared_next_ep = -1
+            if target_off + aligned > _ACL_PINNED_H2D_EPOCH_BYTES:
+                # Stage epoch transition without mutating _cur_ep/_cur_off until all waits succeed.
+                prev_ep = self._cur_ep
+                next_ep = (prev_ep + 1) % _ACL_PINNED_H2D_EPOCHS
+                if self._epoch_used[next_ep]:
+                    ev_sl = self._epoch_ev_slot[next_ep]
+                    if ev_sl >= 0:
+                        try:
+                            self._wait_slot_done(ev_sl)
+                        except Exception:
+                            self._poisoned = True
+                            return False
+                    try:
+                        rc = int(self._libacl.aclrtSynchronizeEvent(self._epoch_evs[next_ep]))
+                    except Exception:
+                        rc = -1
+                    if rc != 0:
+                        self._poisoned = True
+                        return False
+                    cleared_next_ep = next_ep
+                rec_ev_val = int(self._epoch_evs[prev_ep].value or 0)
+                prev_ep_recorded = prev_ep
+                target_ep = next_ep
+                target_off = 0
+
+            slot = self._head & (_ACL_PINNED_H2D_RING - 1)
+            try:
+                self._wait_slot_done(slot)
+            except Exception:
+                self._poisoned = True
+                return False
+
+            # All waits succeeded: commit epoch transition & descriptor atomically under lock.
+            if cleared_next_ep >= 0:
+                self._epoch_used[cleared_next_ep] = False
+                self._epoch_ev_slot[cleared_next_ep] = -1
+            self._cur_ep = target_ep
+            self._cur_off = target_off
+            host_dst = self._epochs[self._cur_ep] + self._cur_off
+            ctypes.memmove(host_dst, src_np.ctypes.data, nbytes)
+            self._cur_off += aligned
+
+            base = 2 + slot * 4
+            self._meta_arr[base + 0] = host_dst
+            self._meta_arr[base + 1] = nbytes
+            self._meta_arr[base + 2] = int(dst_byte_off)
+            self._meta_arr[base + 3] = rec_ev_val
+            self._meta_arr[self._done_off + slot] = 0
+            if prev_ep_recorded >= 0:
+                self._epoch_used[prev_ep_recorded] = True
+                self._epoch_ev_slot[prev_ep_recorded] = slot
+
+            dst_flat = dst_var if dst_var.ndim == 1 else dst_var.reshape((-1,))
+            slot_tags = getattr(self, "_slot_tags", None)
+            if slot_tags is None or slot >= len(slot_tags):
+                self._poisoned = True
+                return False
+            try:
+                tok = jt.code(
+                    [(1,)], ["int8"], [dst_flat, slot_tags[slot]],
+                    cuda_header=_ACL_ASYNC_D2H_HDR, cuda_src=_ACL_PINNED_H2D_SRC, backend="acl",
+                )[0]
+                jt.sync([tok], False)
+                self._head += 1
+                self._prev_tok = tok
+                return True
+            except Exception:
+                self._poisoned = True
+                return False
+
+
+import threading as _acl_threading
+_ACL_PINNED_H2D_LOCK = _acl_threading.Lock()
+_ACL_PINNED_H2D_MGRS = {}
+_ACL_PINNED_H2D_FAILED = set()
+
+_JT_DTYPE_TO_NP = {
+    "int32": "int32",
+    "int64": "int64",
+    "int16": "int16",
+    "int8": "int8",
+    "uint8": "uint8",
+    "bool": "bool",
+    "float32": "float32",
+    "float16": "float16",
+}
+
+
+def _get_acl_pinned_h2d_mgr():
+    if os.environ.get("JITTOR_VLLM_ACL_PINNED_H2D", "1") == "0":
+        return None
+    if not _acl_active(jt):
+        return None
+    if int(getattr(jt.flags, "keep_graph", 0) or 0) != 0:
+        return None
+    from .triton_attn import _CAPTURED_SIDE_EFFECTS
+    if _CAPTURED_SIDE_EFFECTS is not None:
+        return None
+    dev_id = _acl_get_current_device_fast()
+    key = (os.getpid(), dev_id)
+    with _ACL_PINNED_H2D_LOCK:
+        if key in _ACL_PINNED_H2D_FAILED:
+            return None
+        mgr = _ACL_PINNED_H2D_MGRS.get(key)
+        if mgr is None:
+            try:
+                mgr = _AclPinnedH2DManager(dev_id)
+                _ACL_PINNED_H2D_MGRS[key] = mgr
+            except Exception:
+                _ACL_PINNED_H2D_FAILED.add(key)
+                return None
+        if mgr._poisoned:
+            _ACL_PINNED_H2D_FAILED.add(key)
+            return None
+        return mgr
+
+
+def acl_copy_prefix_async(dst, src, dst_byte_off: int = 0) -> bool:
+    """Non-blocking pinned-host prefix H2D copy on ACL, with clean fallback to copy_prefix_async."""
+    import numpy as np
+    dst_v = dst._var if hasattr(dst, "_var") else dst
+    if (isinstance(dst_v, jt.Var)
+            and not getattr(dst, "requires_grad", False)
+            and getattr(dst, "is_cuda", True)
+            and dst_v._storage_is_contiguous()
+            and int(dst_v._storage_offset()) == 0):
+        dt_str = str(dst_v.dtype).removeprefix("torch.")
+        np_dt = _JT_DTYPE_TO_NP.get(dt_str)
+        if np_dt is not None:
+            arr = None
+            if isinstance(src, np.ndarray):
+                arr = np.ascontiguousarray(src, dtype=np_dt)
+            elif hasattr(src, "is_cuda") and not src.is_cuda and hasattr(src, "numpy"):
+                arr = np.ascontiguousarray(src.numpy(), dtype=np_dt)
+            if arr is not None:
+                elem_sz = int(arr.dtype.itemsize)
+                dst_total_bytes = int(dst_v.numel()) * elem_sz
+                if 0 <= dst_byte_off and dst_byte_off + int(arr.nbytes) <= dst_total_bytes:
+                    mgr = _get_acl_pinned_h2d_mgr()
+                    if mgr is not None and mgr.copy_bytes(dst_v, arr, dst_byte_off=dst_byte_off):
+                        return True
+    # Fallback to Jittor's copy_prefix_async (only valid at dst_byte_off == 0)
+    if dst_byte_off != 0:
+        return False
+    from jittor.kernels import copy_prefix_async
+    if isinstance(src, np.ndarray):
+        src_v = jt.array(np.ascontiguousarray(src), dtype=dst_v.dtype)
+    else:
+        src_v = src
+    return bool(copy_prefix_async(dst, src_v))
+
+
+_ACL_LIBACL_CACHE = [None]
+
+
+def _acl_get_current_device_fast() -> int:
+    import ctypes
+    lib = _ACL_LIBACL_CACHE[0]
+    if lib is None:
+        try:
+            lib = ctypes.CDLL("libascendcl.so")
+            lib.aclrtGetDevice.argtypes = [ctypes.POINTER(ctypes.c_int32)]
+            lib.aclrtGetDevice.restype = ctypes.c_int
+            _ACL_LIBACL_CACHE[0] = lib
+        except Exception:
+            _ACL_LIBACL_CACHE[0] = False
+            lib = False
+    if lib:
+        d = ctypes.c_int32(0)
+        if lib.aclrtGetDevice(ctypes.byref(d)) == 0:
+            return int(d.value)
+    return int(getattr(jt.flags, "cuda_device", 0) or 0)
+
+
+_ACL_ASYNC_D2H_LOCK = _acl_threading.Lock()
+_ACL_ASYNC_D2H_MGRS = {}
+_ACL_ASYNC_D2H_FAILED = set()
+
+
+def _get_acl_async_d2h_mgr(tensor):
+    if not isinstance(tensor, jt.Var):
+        return None
+    dt = str(tensor.dtype).removeprefix("torch.")
+    if dt not in ("int32", "int64"):
+        return None
+    dev_id = _acl_get_current_device_fast()
+    key = (os.getpid(), dev_id)
+    with _ACL_ASYNC_D2H_LOCK:
+        if key in _ACL_ASYNC_D2H_FAILED:
+            return None
+        mgr = _ACL_ASYNC_D2H_MGRS.get(key)
+        if mgr is None:
+            try:
+                mgr = _AclAsyncD2HManager(dev_id)
+                _ACL_ASYNC_D2H_MGRS[key] = mgr
+            except Exception:
+                _ACL_ASYNC_D2H_FAILED.add(key)
+                return None
+        if getattr(mgr, "_poisoned", False):
+            _ACL_ASYNC_D2H_FAILED.add(key)
+            return None
+        return mgr
+
+
+class _AclDeferredCpuTensor:
+    """Lazy proxy for AsyncGPUModelRunnerOutput.sampled_token_ids_cpu backed by 2-stream D2H."""
+
+    def __init__(self, mgr, handle, shape):
+        self._mgr = mgr
+        self._handle = handle
+        self.shape = shape
+        self._tensor = None
+        self._error = None
+        self._done = False
+        self._lock = _acl_threading.Lock()
+
+    def _ensure(self):
+        if self._done:
+            if self._error is not None:
+                raise self._error
+            return self._tensor
+        with self._lock:
+            if self._done:
+                if self._error is not None:
+                    raise self._error
+                return self._tensor
+            h = self._handle
+            if h is None:
+                err = RuntimeError("ACL async D2H handle already consumed or failed")
+                self._error = err
+                self._done = True
+                raise err
+            self._handle = None
+            try:
+                self._tensor = self._mgr.materialize(h)
+            except Exception as exc:
+                self._error = exc
+                self._done = True
+                raise
+            self._done = True
+            return self._tensor
+
+    def tolist(self):
+        return self._ensure().tolist()
+
+    def numpy(self):
+        arr = self._ensure()
+        return arr if not hasattr(arr, "numpy") else arr.numpy()
+
+    def __getitem__(self, item):
+        return self._ensure()[item]
+
+    def __len__(self):
+        return self.shape[0] if self.shape else 0
+
+    def __del__(self):
+        lock = getattr(self, "_lock", None)
+        if lock is not None:
+            with lock:
+                h = getattr(self, "_handle", None)
+                self._handle = None
+        else:
+            h = getattr(self, "_handle", None)
+            self._handle = None
+        if h is not None:
+            try:
+                self._mgr.release_unused(h)
+            except Exception:
+                pass
+
+
+class _AclDeferredEvent:
+    """Pairs with _AclDeferredCpuTensor so synchronize() completes the 2-stream D2H."""
+
+    def __init__(self, deferred_tensor):
+        self._dt = deferred_tensor
+
+    def synchronize(self):
+        self._dt._ensure()
+
+    def record(self, *args, **kwargs):
+        return None
+
+    def query(self):
+        return self._dt._tensor is not None
+
+
 def patch_gpu_model_runner_replay(module):
     """Keep auto_graph_replay off during variable-length prefill on ACL.
 
@@ -498,9 +1199,17 @@ def patch_gpu_model_runner_replay(module):
             kv_key = id(kv_cache_config)
             prev_entry = _ACL_KV_CFG_PLANS.get(kv_key)
             _ACL_KV_CFG_PLANS[kv_key] = (kv_cache_config, plan, state)
+            stack = getattr(_ACL_ACTIVE_GDN_TLS, "stack", None)
+            if stack is None:
+                stack = []
+                _ACL_ACTIVE_GDN_TLS.stack = stack
+            # GPUModelRunner.initialize_kv_cache deep-copies kv_cache_config
+            # before calling allocate_kv_cache, changing id(kv_cache_config).
+            stack.append((plan, state, int(getattr(kv_cache_config, "num_blocks", -1))))
             try:
                 return orig_init_kv(self, kv_cache_config, *args, **kwargs)
             finally:
+                stack.pop()
                 if prev_entry is None:
                     _ACL_KV_CFG_PLANS.pop(kv_key, None)
                 else:
@@ -508,6 +1217,314 @@ def patch_gpu_model_runner_replay(module):
                 state["plan"] = None
         set_attr(cls, "initialize_kv_cache", acl_initialize_kv_cache)
         set_attr(cls, "_jittor_acl_init_kv_cfg_patched", True)
+    # Fast contiguous M-RoPE positions lookup for C++ _try_fast_cuda_step_replay
+    from .buffers import _cached_prefix_view as _cpv
+
+    orig_get_pos = getattr(cls, "_get_positions", None)
+    if orig_get_pos is not None:
+        def acl_get_positions(self, num_tokens):
+            if isinstance(num_tokens, int):
+                if self.uses_mrope:
+                    act = getattr(self, "_acl_mrope_contig_active", None)
+                    if act is not None and act[0] == num_tokens:
+                        return act[1]
+                elif getattr(self, "uses_xdrope_dim", 0) == 0:
+                    return _cpv(self.positions, num_tokens)
+            return orig_get_pos(self, num_tokens)
+        set_attr(cls, "_get_positions", acl_get_positions)
+
+    orig_preprocess = getattr(cls, "_preprocess", None)
+    if orig_preprocess is not None:
+        def acl_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors=None):
+            res = orig_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors)
+            if self.uses_mrope:
+                act = getattr(self, "_acl_mrope_contig_active", None)
+                if act is not None and act[0] == int(num_input_tokens):
+                    return (res[0], res[1], act[1], res[3], res[4], res[5])
+            return res
+        set_attr(cls, "_preprocess", acl_preprocess)
+
+    # Fast synchronize_input_prep: on ACL fast_prepare, copy_prefix_async retains its own
+    # source storage in C++ PendingStorageCopy, so prepare_inputs_event's blocking sync_all(True)
+    # on default stream 0 is both unnecessary and destroys async scheduling overlap!
+    orig_sync_prep = getattr(cls, "synchronize_input_prep", None)
+    if orig_sync_prep is not None:
+        from contextlib import contextmanager as _cm
+        @_cm
+        def acl_synchronize_input_prep(self):
+            if (os.environ.get("JITTOR_VLLM_ACL_ASYNC_OVERLAP", "1") != "0"
+                    and getattr(self, "_acl_fast_prepare_active", False)):
+                yield
+                return
+            with orig_sync_prep(self):
+                yield
+        set_attr(cls, "synchronize_input_prep", acl_synchronize_input_prep)
+
+    # Fast _get_slot_mappings: skip 6x empty slice [T:T].fill_(-1) + use _cached_prefix_view
+    orig_get_sm = getattr(cls, "_get_slot_mappings", None)
+    if orig_get_sm is not None:
+        _EncSpec = getattr(module, "EncoderOnlyAttentionSpec", None)
+        def acl_get_slot_mappings(self, num_tokens_padded, num_reqs_padded, num_tokens_unpadded, ubatch_slices=None):
+            kv_cfg = getattr(self, "kv_cache_config", None)
+            if kv_cfg is None or len(kv_cfg.kv_cache_groups) == 0:
+                return None, None
+            if ubatch_slices is None and num_tokens_unpadded == num_tokens_padded:
+                groups = kv_cfg.kv_cache_groups
+                bt_list = self.input_batch.block_table
+                by_gid = {}
+                by_layer = {}
+                for gid, grp in enumerate(groups):
+                    spec = grp.kv_cache_spec
+                    if _EncSpec is not None and isinstance(spec, _EncSpec):
+                        import torch
+                        sm = torch.zeros((num_tokens_padded,), dtype=torch.int64, device=self.device)
+                    else:
+                        sm = _cpv(bt_list[gid].slot_mapping.gpu, num_tokens_padded)
+                    by_gid[gid] = sm
+                    for lname in grp.layer_names:
+                        by_layer[lname] = sm
+                return by_gid, by_layer
+            return orig_get_sm(self, num_tokens_padded, num_reqs_padded, num_tokens_unpadded, ubatch_slices)
+        set_attr(cls, "_get_slot_mappings", acl_get_slot_mappings)
+
+    # Fast _build_attention_metadata: eliminate 6x empty block_table[R:R].fill_(0) + use _cached_prefix_view
+    orig_build_am = getattr(cls, "_build_attention_metadata", None)
+    if orig_build_am is not None:
+        _CAM = getattr(module, "CommonAttentionMetadata", None)
+        _UTSpec = getattr(module, "UniformTypeKVCacheSpecs", None)
+        _EncSpec2 = getattr(module, "EncoderOnlyAttentionSpec", None)
+        def acl_build_attention_metadata(
+            self,
+            num_tokens,
+            num_reqs,
+            max_query_len,
+            num_tokens_padded=None,
+            num_reqs_padded=None,
+            ubatch_slices=None,
+            logits_indices=None,
+            max_num_sampled_tokens=None,
+            use_spec_decode=False,
+            for_cudagraph_capture=False,
+            num_scheduled_tokens=None,
+            cascade_attn_prefix_lens=None,
+            slot_mappings=None,
+        ):
+            _nt_pad = num_tokens_padded or num_tokens
+            _nr_pad = num_reqs_padded or num_reqs
+            if (_CAM is not None
+                    and getattr(self, "kv_cache_config", None) is not None
+                    and ubatch_slices is None
+                    and not for_cudagraph_capture
+                    and not use_spec_decode
+                    and not getattr(self, "use_async_spec_decode", False)
+                    and not getattr(self, "routed_experts_initialized", False)
+                    and not getattr(self, "is_mm_prefix_lm", False)
+                    and int(getattr(self, "dcp_world_size", 1) or 1) == 1
+                    and not getattr(getattr(self, "cache_config", None), "kv_sharing_fast_prefill", False)
+                    and _nt_pad == num_tokens
+                    and _nr_pad == num_reqs
+                    and slot_mappings is not None
+                    and not getattr(self, "speculative_config", None)
+                    and not cascade_attn_prefix_lens):
+                kv_cache_groups = self.kv_cache_config.kv_cache_groups
+                if len(kv_cache_groups) == 0:
+                    return {}, None
+                import numpy as np, torch
+                opt_np = self.optimistic_seq_lens_cpu.numpy()
+                max_seq_len = int(opt_np[:num_reqs].max()) if num_reqs > 0 else 0
+                bt_all = self.input_batch.block_table
+
+                def _fast_bt(gid):
+                    spec = kv_cache_groups[gid].kv_cache_spec
+                    if _EncSpec2 is not None and isinstance(spec, _EncSpec2):
+                        return torch.zeros((num_reqs, 1), dtype=torch.int32, device=self.device)
+                    return bt_all[gid].get_device_tensor(num_reqs)
+
+                nct_cpu = self.input_batch.num_computed_tokens_cpu_tensor[:num_reqs]
+                npt_cpu = self.input_batch.num_prompt_tokens_cpu_tensor[:num_reqs]
+                seq_lens_cpu = self.optimistic_seq_lens_cpu[:num_reqs]
+                nct_np = np.asarray(self.input_batch.num_computed_tokens_cpu[:num_reqs])
+                npt_np = np.asarray(npt_cpu.numpy())
+                sl_np = np.asarray(opt_np[:num_reqs], dtype=np.int32).reshape(-1)
+                is_pref_np = (nct_np < npt_np)
+                any_first_pf = bool(np.any(is_pref_np & (sl_np <= 1)))
+                is_pref_cpu = torch.from_numpy(np.ascontiguousarray(is_pref_np))
+                _fast_cpu_meta = (num_reqs, num_tokens, sl_np, nct_np, is_pref_np, any_first_pf)
+
+                bt0 = _fast_bt(0)
+                sm0 = slot_mappings[0]
+                cm_base = _CAM(
+                    query_start_loc=_cpv(self.query_start_loc.gpu, num_reqs + 1),
+                    query_start_loc_cpu=self.query_start_loc.cpu[:num_reqs + 1],
+                    seq_lens=_cpv(self.seq_lens, num_reqs),
+                    _seq_lens_cpu=seq_lens_cpu,
+                    _num_computed_tokens_cpu=nct_cpu,
+                    num_reqs=num_reqs,
+                    num_actual_tokens=num_tokens,
+                    max_query_len=max_query_len,
+                    max_seq_len=max_seq_len,
+                    block_table_tensor=bt0,
+                    slot_mapping=sm0,
+                    causal=True,
+                    logits_indices_padded=None,
+                    num_logits_indices=None,
+                    encoder_seq_lens=None,
+                    encoder_seq_lens_cpu=None,
+                    seq_lens_cpu_upper_bound=seq_lens_cpu,
+                    is_prefilling=is_pref_cpu,
+                    positions=_cpv(self.positions, num_tokens),
+                    mm_req_doc_ranges=None,
+                    rswa_prefix_lens=None,
+                )
+                try:
+                    cm_base._acl_fast_cpu_meta = _fast_cpu_meta
+                except Exception:
+                    pass
+                attn_metadata = {}
+                cached_am = {}
+                for kv_gid in range(len(kv_cache_groups)):
+                    if kv_gid == 0:
+                        cm = cm_base
+                    else:
+                        cm = cm_base.replace(
+                            block_table_tensor=_fast_bt(kv_gid),
+                            slot_mapping=slot_mappings[kv_gid],
+                        )
+                        try:
+                            cm._acl_fast_cpu_meta = _fast_cpu_meta
+                        except Exception:
+                            pass
+                        # Share QSA NumPy view cache across QSA groups on the same step
+                        _qsh = getattr(cm_base, "_acl_qsa_shared_np", None)
+                        if _qsh is not None:
+                            try:
+                                cm._acl_qsa_shared_np = _qsh
+                            except Exception:
+                                pass
+                    for attn_gid in range(len(self.attn_groups[kv_gid])):
+                        ag = self.attn_groups[kv_gid][attn_gid]
+                        builder = ag.get_metadata_builder(0)
+                        spec = kv_cache_groups[kv_gid].kv_cache_spec
+                        if _UTSpec is not None and isinstance(spec, _UTSpec):
+                            spec = spec.kv_cache_specs[ag.layer_names[0]]
+                        ckey = (spec, type(builder))
+                        if ckey in cached_am and builder.supports_update_block_table:
+                            am_i = builder.update_block_table(
+                                cached_am[ckey], cm.block_table_tensor, cm.slot_mapping
+                            )
+                        else:
+                            am_i = builder.build(
+                                common_prefix_len=0,
+                                common_attn_metadata=cm,
+                            )
+                            cached_am[ckey] = am_i
+                            # Propagate shared QSA NumPy cache back onto cm_base for later groups
+                            if kv_gid > 0:
+                                _qsh2 = getattr(cm, "_acl_qsa_shared_np", None)
+                                if _qsh2 is not None and getattr(cm_base, "_acl_qsa_shared_np", None) is None:
+                                    try:
+                                        cm_base._acl_qsa_shared_np = _qsh2
+                                    except Exception:
+                                        pass
+                        for lname in ag.layer_names:
+                            attn_metadata[lname] = am_i
+                return attn_metadata, None
+            return orig_build_am(
+                self,
+                num_tokens=num_tokens,
+                num_reqs=num_reqs,
+                max_query_len=max_query_len,
+                num_tokens_padded=num_tokens_padded,
+                num_reqs_padded=num_reqs_padded,
+                ubatch_slices=ubatch_slices,
+                logits_indices=logits_indices,
+                max_num_sampled_tokens=max_num_sampled_tokens,
+                use_spec_decode=use_spec_decode,
+                for_cudagraph_capture=for_cudagraph_capture,
+                num_scheduled_tokens=num_scheduled_tokens,
+                cascade_attn_prefix_lens=cascade_attn_prefix_lens,
+                slot_mappings=slot_mappings,
+            )
+        set_attr(cls, "_build_attention_metadata", acl_build_attention_metadata)
+
+    # Patch AsyncGPUModelRunnerOutput for true 2-stream ACL async D2H overlap
+    async_out_cls = getattr(module, "AsyncGPUModelRunnerOutput", None)
+    if async_out_cls is not None and not getattr(async_out_cls, "_jittor_acl_async_d2h_patched", False):
+        orig_ao_init = async_out_cls.__init__
+        orig_ao_get = async_out_cls.get_output
+
+        def acl_ao_init(
+            self,
+            model_runner_output,
+            sampled_token_ids,
+            logprobs_tensors,
+            invalid_req_indices,
+            async_output_copy_stream,
+            vocab_size,
+            routed_experts=None,
+            check_ep_fault=False,
+            num_nans=None,
+        ):
+            if (os.environ.get("JITTOR_VLLM_ACL_ASYNC_OVERLAP", "1") != "0"
+                    and logprobs_tensors is None
+                    and routed_experts is None
+                    and num_nans is None
+                    and not check_ep_fault
+                    and getattr(sampled_token_ids, "ndim", 0) >= 1
+                    and int(sampled_token_ids.shape[-1]) == 1):
+                mgr = _get_acl_async_d2h_mgr(sampled_token_ids)
+                if mgr is not None:
+                    handle = mgr.enqueue(sampled_token_ids)
+                    if handle is not None:
+                        self._model_runner_output = model_runner_output
+                        self._invalid_req_indices = invalid_req_indices
+                        # Device tensor ref is held by mgr._slot_refs[slot] and retired on
+                        # the main thread; keeping None here prevents background-thread jt.Var dtor.
+                        self._sampled_token_ids = None
+                        self.vocab_size = vocab_size
+                        self._logprobs_tensors = None
+                        self._logprobs_tensors_cpu = None
+                        self._routed_experts = None
+                        self._routed_experts_cpu = None
+                        self._num_nans = None
+                        self._num_nans_cpu = None
+                        self._has_fault = None
+                        dt = _AclDeferredCpuTensor(mgr, handle, handle[1])
+                        self.sampled_token_ids_cpu = dt
+                        self.async_copy_ready_event = _AclDeferredEvent(dt)
+                        self._acl_deferred_fast = True
+                        return None
+            self._acl_deferred_fast = False
+            return orig_ao_init(
+                self,
+                model_runner_output,
+                sampled_token_ids,
+                logprobs_tensors,
+                invalid_req_indices,
+                async_output_copy_stream,
+                vocab_size,
+                routed_experts=routed_experts,
+                check_ep_fault=check_ep_fault,
+                num_nans=num_nans,
+            )
+
+        def acl_ao_get_output(self):
+            if getattr(self, "_acl_deferred_fast", False):
+                dt = self.sampled_token_ids_cpu
+                arr = dt._ensure() if hasattr(dt, "_ensure") else dt
+                valid_sampled_token_ids = arr.tolist()
+                for i in self._invalid_req_indices:
+                    valid_sampled_token_ids[i].clear()
+                output = self._model_runner_output
+                output.sampled_token_ids = valid_sampled_token_ids
+                output.logprobs = None
+                return output
+            return orig_ao_get(self)
+
+        set_attr(async_out_cls, "__init__", acl_ao_init)
+        set_attr(async_out_cls, "get_output", acl_ao_get_output)
+        set_attr(async_out_cls, "_jittor_acl_async_d2h_patched", True)
+
     set_attr(cls, "_model_forward", acl_model_forward)
     set_attr(cls, "_jittor_acl_prefill_noreplay_patched", True)
     return True
@@ -879,6 +1896,8 @@ _ACL_WORKER_VLLM_CONFIG = [None]
 _ACL_VCFG_GDN_STATE = weakref.WeakKeyDictionary()
 _ACL_VCFG_GDN_STATE_BY_ID = {}
 _ACL_KV_CFG_PLANS = {}
+import threading as _threading
+_ACL_ACTIVE_GDN_TLS = _threading.local()
 
 
 def _acl_get_vcfg_gdn_state(vllm_config):
@@ -904,6 +1923,11 @@ def _acl_lookup_kv_cfg_gdn_plan(kv_cache_config):
     entry = _ACL_KV_CFG_PLANS.get(id(kv_cache_config))
     if entry is not None and entry[0] is kv_cache_config:
         return entry[1], entry[2]
+    stack = getattr(_ACL_ACTIVE_GDN_TLS, "stack", None)
+    if stack and _acl_kv_cfg_has_gdn(kv_cache_config):
+        plan, state, expected_blocks = stack[-1]
+        if int(getattr(kv_cache_config, "num_blocks", -1)) == expected_blocks:
+            return plan, state
     return None, None
 
 
@@ -967,27 +1991,92 @@ def patch_kv_cache_utils_acl(module):
     if orig is None:
         return False
 
+    def _estimate_standalone_kv_bytes(cfg, use_compact, mamba_slots):
+        import math as _math
+        import torch as _torch
+        from vllm.v1.kv_cache_interface import (
+            CircularBufferSpec,
+            FullAttentionSpec,
+            MLAAttentionSpec,
+            MambaSpec,
+            compute_layer_kv_cache_shape_bytes,
+        )
+        tensors = getattr(cfg, "kv_cache_tensors", None) or []
+        if not tensors:
+            return 0
+        layer_to_spec = {}
+        for grp in cfg.kv_cache_groups:
+            gspec = grp.kv_cache_spec
+            spec_map = getattr(gspec, "kv_cache_specs", None)
+            for lname in grp.layer_names:
+                layer_to_spec[lname] = spec_map[lname] if spec_map is not None else gspec
+        num_blocks = int(cfg.num_blocks)
+        eff_mamba = min(num_blocks, int(mamba_slots)) if use_compact else num_blocks
+        total = 0
+        for tensor in tensors:
+            for lname in tensor.layers:
+                spec = layer_to_spec.get(lname)
+                if spec is None:
+                    continue
+                if isinstance(spec, FullAttentionSpec) and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec)):
+                    elem = int(_torch.empty((), dtype=spec.dtype).element_size())
+                    total += 2 * num_blocks * int(spec.block_size) * int(spec.num_kv_heads) * int(spec.head_size) * elem
+                elif isinstance(spec, MambaSpec) or (hasattr(spec, "shapes") and hasattr(spec, "dtypes")):
+                    slots = eff_mamba if len(spec.shapes) == 2 else num_blocks
+                    for sh, dt in zip(spec.shapes, spec.dtypes):
+                        elem = int(_torch.empty((), dtype=dt).element_size())
+                        total += slots * int(_math.prod(sh)) * elem
+                elif hasattr(spec, "dtype"):
+                    shape_bytes = compute_layer_kv_cache_shape_bytes(spec, num_blocks, int(spec.block_size))
+                    total += int(_math.prod(shape_bytes))
+        return total
+
     def acl_get_kv_cache_configs(vllm_config, kv_cache_specs, available_memory):
         _ACL_WORKER_VLLM_CONFIG[0] = vllm_config
-        _ACL_GDN_COMPACT_ENABLED[0] = _acl_gdn_compact_allowed(vllm_config)
-        if not _ACL_GDN_COMPACT_ENABLED[0]:
-            return orig(vllm_config, kv_cache_specs, available_memory)
+        use_compact = _acl_gdn_compact_allowed(vllm_config)
+        _ACL_GDN_COMPACT_ENABLED[0] = use_compact
         mamba_slots = _acl_mamba_slot_budget(vllm_config)
-        adjusted = []
-        for specs_one, avail in zip(kv_cache_specs, available_memory):
-            mamba_bytes = 0
-            has_attn = False
-            for spec in specs_one.values():
-                if hasattr(spec, "shapes") and hasattr(spec, "dtypes") and hasattr(spec, "state_content_size_bytes"):
-                    mamba_bytes += int(mamba_slots) * int(spec.state_content_size_bytes)
-                elif hasattr(spec, "num_kv_heads"):
-                    has_attn = True
-            if has_attn and mamba_bytes > 0:
-                reserve = mamba_bytes + 512 * 1024 * 1024
-                if avail > reserve:
-                    avail = avail - reserve
-            adjusted.append(avail)
-        return orig(vllm_config, kv_cache_specs, adjusted)
+        adjusted = list(available_memory)
+        if use_compact:
+            adjusted = []
+            for specs_one, avail in zip(kv_cache_specs, available_memory):
+                mamba_bytes = 0
+                has_attn = False
+                for spec in specs_one.values():
+                    if hasattr(spec, "shapes") and hasattr(spec, "dtypes") and hasattr(spec, "state_content_size_bytes"):
+                        mamba_bytes += int(mamba_slots) * int(spec.state_content_size_bytes)
+                    elif hasattr(spec, "num_kv_heads"):
+                        has_attn = True
+                if has_attn and mamba_bytes > 0:
+                    reserve = mamba_bytes + 512 * 1024 * 1024
+                    if avail > reserve:
+                        avail = avail - reserve
+                adjusted.append(avail)
+        cfgs = orig(vllm_config, kv_cache_specs, adjusted)
+        # Standalone per-layer ACL KV allocation does not overlay hybrid cache groups
+        # onto a single shared backing buffer. If standalone bytes exceed available
+        # memory, scale down the budget so allocate_kv_cache never OOMs.
+        cur_avail = list(adjusted)
+        for _ in range(2):
+            need_rescale = False
+            next_avail = list(cur_avail)
+            for idx, (cfg, orig_av, cur_av) in enumerate(zip(cfgs, available_memory, cur_avail)):
+                is_hybrid = len(getattr(cfg, "kv_cache_groups", ()) or ()) > 1
+                if not is_hybrid:
+                    continue
+                eff_compact = bool(use_compact and is_hybrid)
+                needed = _estimate_standalone_kv_bytes(cfg, eff_compact, mamba_slots)
+                budget = int(orig_av * 0.96)
+                if needed > budget and needed > 0 and cur_av > 0:
+                    scaled = max(int(cur_av * (budget / float(needed)) * 0.98), 64 * 1024 * 1024)
+                    if scaled < cur_av:
+                        next_avail[idx] = scaled
+                        need_rescale = True
+            if not need_rescale:
+                break
+            cur_avail = next_avail
+            cfgs = orig(vllm_config, kv_cache_specs, cur_avail)
+        return cfgs
 
     set_attr(module, "get_kv_cache_configs", acl_get_kv_cache_configs)
     set_attr(module, "_jittor_acl_kv_budget_patched", True)
@@ -1089,8 +2178,89 @@ def patch_gdn_attn_acl(module):
                 out.append(s)
         return out
 
+    from vllm.v1.attention.backends.gdn_attn import GDNAttentionMetadata
+    from .buffers import _cached_prefix_view as _cpv_gdn
+    _cpa_gdn = acl_copy_prefix_async
+
     def acl_build(self, *args, **kwargs):
         _sync_gdn_pool(self)
+        cm = args[1] if len(args) > 1 else kwargs.get("common_attn_metadata")
+        # Direct pure-decode fast path: skips mamba_attn._compute_common_metadata (~1.3ms/step)
+        if (cm is not None
+                and cm.max_query_len == 1
+                and kwargs.get("num_accepted_tokens", None) is None
+                and kwargs.get("num_decode_draft_tokens_cpu", None) is None
+                and int(getattr(self, "num_spec", 0) or 0) == 0
+                and not getattr(self, "use_full_cuda_graph", False)
+                and not getattr(self, "use_replayssm", False)
+                and getattr(getattr(self, "vllm_config", None), "cache_config", None) is not None
+                and self.vllm_config.cache_config.mamba_cache_mode == "none"):
+            n_req = int(cm.num_reqs)
+            n_tok = int(cm.num_actual_tokens)
+            bt = getattr(cm, "block_table_tensor", None)
+            col0 = getattr(bt, "_jittor_acl_bt_col0", None) if bt is not None else None
+            sl_ub = getattr(cm, "seq_lens_cpu_upper_bound", None)
+            is_pref = getattr(cm, "is_prefilling", None)
+            fmeta = getattr(cm, "_acl_fast_cpu_meta", None)
+            _fmeta_ok = (fmeta is not None and len(fmeta) >= 6 and fmeta[0] == n_req and fmeta[1] == n_tok)
+            if (n_req > 0 and n_tok == n_req
+                    and col0 is not None and len(col0) == n_req
+                    and (_fmeta_ok or (sl_ub is not None and not getattr(sl_ub, "is_cuda", False)
+                                       and is_pref is not None and not getattr(is_pref, "is_cuda", False)))):
+                import numpy as np
+                if _fmeta_ok:
+                    _has_first_pf = bool(fmeta[5])
+                else:
+                    sl_np = np.asarray(sl_ub[:n_req].numpy(), dtype=np.int32).reshape(-1)
+                    ip_np = np.asarray(is_pref[:n_req].numpy(), dtype=np.bool_).reshape(-1)
+                    _has_first_pf = bool(np.any(ip_np & (sl_np <= 1)))
+                if not _has_first_pf:
+                    phys_ids = [int(x) for x in col0.tolist()]
+                    if getattr(self, "_acl_compact_on", False):
+                        vals = _remap_ids(self, phys_ids)
+                    else:
+                        vals = phys_ids
+                    buf = getattr(self, "_acl_remap_buf", None)
+                    if buf is None or int(buf.shape[0]) < n_req:
+                        cap = max(n_req, int(getattr(self, "_acl_mamba_slots", 64)), 64)
+                        buf = torch.zeros((cap,), dtype=torch.int32, device=cm.query_start_loc.device)
+                        jt.sync([buf])
+                        self._acl_remap_buf = buf
+                        self._acl_remap_sig = None
+                    arr = np.asarray(vals, dtype=np.int32)
+                    _sig = (id(buf), getattr(buf, "var_ptr", None), n_req, arr.tobytes()) if arr.nbytes <= 4096 else None
+                    if _sig is not None and getattr(self, "_acl_remap_sig", None) == _sig and buf._storage_is_contiguous():
+                        si_v = _cpv_gdn(buf, n_req)
+                    else:
+                        if buf._storage_is_contiguous() and _cpa_gdn(buf, arr):
+                            self._acl_remap_sig = _sig
+                            si_v = _cpv_gdn(buf, n_req)
+                        else:
+                            self._acl_remap_sig = None
+                            si_v = torch.tensor(vals, dtype=torch.int32, device=cm.query_start_loc.device)
+                    return GDNAttentionMetadata(
+                        num_prefills=0,
+                        num_prefill_tokens=0,
+                        num_decodes=n_req,
+                        num_decode_tokens=n_req,
+                        num_spec_decodes=0,
+                        num_spec_decode_tokens=0,
+                        num_actual_tokens=n_tok,
+                        has_initial_state=None,
+                        spec_query_start_loc=None,
+                        non_spec_query_start_loc=cm.query_start_loc,
+                        spec_state_indices_tensor=None,
+                        non_spec_state_indices_tensor=si_v,
+                        spec_sequence_masks=None,
+                        spec_token_indx=None,
+                        non_spec_token_indx=None,
+                        num_accepted_tokens=None,
+                        chunk_indices=None,
+                        chunk_offsets=None,
+                        prefill_query_start_loc=None,
+                        prefill_state_indices=None,
+                        prefill_has_initial_state=None,
+                    )
         meta = orig_build(self, *args, **kwargs)
         if not getattr(self, "_acl_compact_on", False):
             return meta
@@ -1117,13 +2287,18 @@ def patch_gdn_attn_acl(module):
                 buf = torch.zeros((cap,), dtype=si.dtype, device=si.device)
                 jt.sync([buf])
                 self._acl_remap_buf = buf
+            from .buffers import _cached_prefix_view
             arr = np.asarray(compact, dtype=np.int32)
-            from jittor.kernels import copy_prefix_async
-            src = jt.array(arr, dtype=buf.dtype)
-            if buf._storage_is_contiguous() and copy_prefix_async(buf, src):
-                remapped = buf[:n]
+            _sig = (id(buf), getattr(buf, "var_ptr", None), n, arr.tobytes()) if arr.nbytes <= 4096 else None
+            if _sig is not None and getattr(self, "_acl_remap_sig", None) == _sig and buf._storage_is_contiguous():
+                remapped = _cached_prefix_view(buf, n)
             else:
-                remapped = torch.tensor(compact, dtype=si.dtype, device=si.device)
+                if buf._storage_is_contiguous() and acl_copy_prefix_async(buf, arr):
+                    self._acl_remap_sig = _sig
+                    remapped = _cached_prefix_view(buf, n)
+                else:
+                    self._acl_remap_sig = None
+                    remapped = torch.tensor(compact, dtype=si.dtype, device=si.device)
             meta.non_spec_state_indices_tensor = remapped
             if getattr(meta, "prefill_state_indices", None) is not None:
                 nd = int(getattr(meta, "num_decodes", 0) or 0)
@@ -1151,9 +2326,15 @@ def patch_block_table_acl_col0(module):
     if cls is None:
         return False
     orig_get = cls.get_device_tensor
+    from .buffers import _cached_prefix_view as _cpv_bt
 
     def acl_get_device_tensor(self, num_reqs):
-        t = orig_get(self, num_reqs)
+        gpu_bt = getattr(getattr(self, "block_table", None), "gpu", None)
+        _cached_prefix_view = _cpv_bt
+        if gpu_bt is not None and getattr(gpu_bt, "var_ptr", None) is not None:
+            t = _cached_prefix_view(gpu_bt, int(num_reqs))
+        else:
+            t = orig_get(self, num_reqs)
         try:
             bt_np = self.block_table.np
             if bt_np is not None and bt_np.ndim >= 2:
