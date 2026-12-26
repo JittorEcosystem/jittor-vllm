@@ -119,7 +119,16 @@ def _scope(module, targets):
               and getattr(hf, 'classifier_from_token', None) is None
               and getattr(hf, 'method', None) is None)
     reranker = _qwen_reranker_scope(module, config, Qwen3ForCausalLM)
-    if not (vision or reward or reranker):
+    # Embedding conversion discards only the original causal output head.
+    # Keep classifier and token-derived score loaders on their guarded paths.
+    embedding = (model_config.convert_type == 'embed'
+                 and isinstance(module, Qwen3ForCausalLM)
+                 and getattr(hf, 'model_type', None) == 'qwen3'
+                 and architectures == ['Qwen3ForCausalLM']
+                 and not getattr(hf, 'is_original_qwen3_reranker', False)
+                 and getattr(hf, 'classifier_from_token', None) is None
+                 and getattr(hf, 'method', None) is None)
+    if not (vision or embedding or reward or reranker):
         # This built-in token reward architecture discards the same causal-LM
         # head while retaining its real token embedding and scalar v_head.
         if (getattr(hf, 'model_type', None) != 'internlm2'

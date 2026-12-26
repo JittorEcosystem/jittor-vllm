@@ -509,3 +509,32 @@ def test_rag_discard_releases_unshared_weight_without_touching_checkpoint_loader
         embedding.weight_loader(embedding, payload)
         assert checkpoint_calls == [(embedding, payload)]
         assert HOOKS == []
+
+
+@pytest.mark.parametrize('problem', [None, 'quantized', 'generation', 'classification', 'reranker', 'wrong_owner'])
+def test_embedding_conversion_discards_only_causal_head(monkeypatch, problem):
+    class Causal: pass
+    class Vision: pass
+    hf = SimpleNamespace(architectures=['Qwen3ForCausalLM'], model_type='qwen3',
+                         tie_word_embeddings=True)
+    mc = SimpleNamespace(runner_type='pooling', convert_type='embed', hf_config=hf)
+    cfg = SimpleNamespace(model_config=mc, quant_config=None)
+    owner = Causal()
+    if problem == 'quantized': mc.quantization = 'gptq'
+    if problem == 'generation': mc.runner_type = 'generate'
+    if problem == 'classification': hf.architectures = ['Qwen3ForSequenceClassification']
+    if problem == 'reranker': hf.is_original_qwen3_reranker = True
+    if problem == 'wrong_owner': owner = Module()
+    cap = SimpleNamespace(enabled=True, evidence={'build_backend': 'cuda'})
+    monkeypatch.setattr(product, 'jt', SimpleNamespace(capability=SimpleNamespace(
+        accelerator=lambda name: cap)))
+    for name, module in {
+        'vllm.config': SimpleNamespace(get_current_vllm_config_or_none=lambda: cfg),
+        'vllm.model_executor.layers.logits_processor': SimpleNamespace(LogitsProcessor=Logits),
+        'vllm.model_executor.layers.vocab_parallel_embedding': SimpleNamespace(
+            ParallelLMHead=Head, UnquantizedEmbeddingMethod=Method),
+        'vllm.model_executor.models.qwen3_vl': SimpleNamespace(Qwen3VLForConditionalGeneration=Vision),
+        'vllm.model_executor.models.qwen3': SimpleNamespace(Qwen3ForCausalLM=Causal),
+    }.items():
+        monkeypatch.setitem(sys.modules, name, module)
+    assert product._scope(owner, (Logits, Head)) == ((Logits, Head, Method) if problem is None else None)
