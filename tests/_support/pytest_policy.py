@@ -106,6 +106,8 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_gelu_new_opcheck.py',
+    'tests/test_repetition_penalties_opcheck.py',
     'tests/test_ds_mla_decode_cuda.py',
     'tests/test_pooling_fp8_wire_runtime.py',
     'tests/test_qwen_reranker_pooling_cuda.py',

@@ -39,9 +39,15 @@ from .kimi_context_concat import SCHEMA as _KIMI_CONTEXT_SCHEMA, concat as _kimi
 from .ds_mla_cache import FUSED_NAME as _DS_FUSED_NAME, FUSED_SCHEMA as _DS_FUSED_SCHEMA, fused_insert as _ds_fused_insert
 from .ds_mla_cache import DECODE_NAME as _DS_DECODE_NAME, DECODE_SCHEMA as _DS_DECODE_SCHEMA, decode_insert as _ds_decode_insert
 from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
-from .packed_clamp import SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp
+from .packed_clamp import (
+    SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp,
+    silu_and_mul_with_clamp_meta as _packed_clamp_meta,
+)
 
-from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul
+from .swiglu_oai import (
+    SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul,
+    swigluoai_and_mul_meta as _swigluoai_and_mul_meta,
+)
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
@@ -65,6 +71,9 @@ _OPERATORS = (
 
     ("swigluoai_and_mul", _SWIGLU_OAI_SCHEMA),
     ("gelu_new", "gelu_new(Tensor! out, Tensor input) -> ()"),
+    ("gelu_fast", "gelu_fast(Tensor! out, Tensor input) -> ()"),
+    ("gelu_quick", "gelu_quick(Tensor! out, Tensor input) -> ()"),
+    ("relu_squared", "relu_squared(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
     ("rms_norm",
@@ -130,11 +139,12 @@ def _unsupported_compute(name):
     return reject
 
 
-def _silu_and_mul(out, x):
-    out.assign(jt.nn.silu_and_mul(x))
+def _silu_and_mul(out, input):
+    out.assign(jt.nn.silu_and_mul(input))
 
 
-def _gelu_new(out, x):
+def _gelu_new(out, input):
+    x = input
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
     capability = jt.capability.accelerator('cuda')
     if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
@@ -153,14 +163,55 @@ def _gelu_new(out, x):
     out.copy_(jt.nn.gelu(x, approximate='tanh'))
 
 
-def _gelu_and_mul(out, x):
-    d = int(x.shape[-1]) // 2
-    out.assign(jt.nn.gelu(x[..., :d]) * x[..., d:])
+
+def _activation_float_input(out, x):
+    capability = jt.capability.accelerator('cuda')
+    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
+            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+        raise NotImplementedError('vLLM activation requires native CUDA tensors')
+    if str(x.dtype).removeprefix('torch.') not in ('float32', 'float16', 'bfloat16'):
+        raise NotImplementedError('vLLM activation supports FP32/FP16/BF16')
+    if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
+        raise ValueError('activation output must match input device, dtype and shape')
+    if not x.is_contiguous() or not out.is_contiguous():
+        raise NotImplementedError('vLLM activation requires contiguous input/output')
+    return x.float()
 
 
-def _gelu_tanh_and_mul(out, x):
-    d = int(x.shape[-1]) // 2
-    out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
+def _gelu_fast(out, input):
+    x = input
+    value = _activation_float_input(out, x)
+    result = 0.5 * value * (1.0 + jt.tanh(value * 0.7978845608 *
+                                       (1.0 + 0.044715 * value * value)))
+    out.copy_(result.to(dtype=x.dtype))
+
+
+def _gelu_quick(out, input):
+    x = input
+    value = _activation_float_input(out, x)
+    out.copy_((value / (1.0 + jt.exp(-1.702 * value))).to(dtype=x.dtype))
+
+
+def _relu_squared(out, input):
+    x = input
+    value = _activation_float_input(out, x)
+    positive = jt.maximum(value, 0.0)
+    out.copy_((positive * positive).to(dtype=x.dtype))
+
+
+def _gelu_new_meta(out, input):
+    """Output-buffer activations preserve input/output metadata and storage."""
+    return None
+
+
+def _gelu_and_mul(out, input):
+    d = int(input.shape[-1]) // 2
+    out.assign(jt.nn.gelu(input[..., :d]) * input[..., d:])
+
+
+def _gelu_tanh_and_mul(out, input):
+    d = int(input.shape[-1]) // 2
+    out.assign(jt.nn.gelu(input[..., :d], approximate="tanh") * input[..., d:])
 
 
 def _rms_norm_value(x, weight, epsilon):
@@ -310,6 +361,17 @@ def _apply_repetition_penalties_(logits, prompt_mask, output_mask,
     logits.assign(jt.where(seen, adjusted, logits))
 
 
+
+def _apply_repetition_penalties_meta(logits, prompt_mask, output_mask,
+                                     repetition_penalties):
+    """Describe the no-return mutation without changing tensor metadata.
+
+    The real kernel updates logits values only: shape, strides, dtype, device
+    and alias relationships of every argument remain unchanged.
+    """
+    return None
+
+
 def _weak_ref_tensor(tensor):
     """Experimental strong alias for vLLM V2 CUDA Graph output lifetimes.
 
@@ -342,6 +404,9 @@ _IMPLEMENTATIONS = {
 
     "swigluoai_and_mul": _swigluoai_and_mul,
     "gelu_new": _gelu_new,
+    "gelu_fast": _gelu_fast,
+    "gelu_quick": _gelu_quick,
+    "relu_squared": _relu_squared,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
     "rms_norm": _rms_norm,
@@ -434,6 +499,15 @@ def register(torch_module):
         try:
             fragment.define(schema)
             fragment.impl(name, implementation)
+            if name in ("silu_and_mul", "gelu_and_mul", "gelu_tanh_and_mul",
+                        "gelu_new", "gelu_fast", "gelu_quick", "relu_squared"):
+                fragment.impl(name, _gelu_new_meta, "Meta")
+            if name == "silu_and_mul_with_clamp":
+                fragment.impl(name, _packed_clamp_meta, "Meta")
+            if name == "swigluoai_and_mul":
+                fragment.impl(name, _swigluoai_and_mul_meta, "Meta")
+            if name == "apply_repetition_penalties_":
+                fragment.impl(name, _apply_repetition_penalties_meta, "Meta")
         finally:
             record_operator(name)
     registered = []

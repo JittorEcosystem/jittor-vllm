@@ -75,6 +75,8 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     assert dispatcher._moe_C.topk_softplus_sqrt._implementations['CompositeExplicitAutograd'] is ops.topk_softplus_sqrt
     assert dispatcher._moe_C.moe_lora_align_block_size._schema=='_moe_C::'+ops.LORA_ALIGN_SCHEMA
     assert dispatcher._moe_C.moe_lora_align_block_size._implementations['CompositeExplicitAutograd'] is ops.moe_lora_align_block_size
+    router_bound=dispatcher._moe_C.topk_softplus_sqrt
+    assert router_bound._implementations['CompositeExplicitAutograd'] is ops.topk_softplus_sqrt
     bound=dispatcher._moe_C.shuffle_rows
     assert bound._schema=='_moe_C::'+ops._SCHEMA
     assert bound._implementations['CompositeExplicitAutograd'] is ops.shuffle_rows
@@ -84,6 +86,7 @@ def test_public_registry_ownership_and_rollback(monkeypatch):
     assert dispatcher._moe_C.batched_moe_align_block_size._implementations['CompositeExplicitAutograd'] is ops.batched_moe_align_block_size
     assert dispatcher._moe_C.moe_sum._schema=='_moe_C::'+ops._SUM_SCHEMA
     assert dispatcher._moe_C.moe_sum._implementations['CompositeExplicitAutograd'] is ops.moe_sum
+    assert dispatcher._moe_C.moe_sum._implementations['Meta'] is ops._moe_sum_meta
     assert dispatcher._moe_C.topk_softmax._schema=='_moe_C::'+ops._TOPK_SOFTMAX_SCHEMA
     assert dispatcher._moe_C.topk_softmax._implementations['CompositeExplicitAutograd'] is ops.topk_softmax
     assert dispatcher._moe_C.topk_sigmoid._schema=='_moe_C::'+ops.TOPK_SIGMOID_SCHEMA
