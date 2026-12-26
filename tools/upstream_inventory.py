@@ -114,7 +114,168 @@ def derive(files, commit):
 BACKENDS = ('cpu', 'cuda', 'rocm', 'ascend')
 
 
+
+def adapter_content_manifest():
+    files = {p.relative_to(ROOT).as_posix(): digest(p.read_bytes())
+             for p in (ROOT / 'jittor_vllm').rglob('*')
+             if p.is_file() and '__pycache__' not in p.parts and p.suffix != '.pyc'}
+    pins = {name: digest((ROOT / name).read_bytes()) for name in
+            ('pyproject.toml', 'compatibility.json', 'upstream/lock.json')}
+    return dict(runtime_files=files, pins=pins)
+
+
+def manifest_certificate(manifest):
+    return digest(json.dumps(manifest, sort_keys=True, separators=(',', ':')).encode())
+
+
+def adapter_content_certificate():
+    """Bind explicitly reviewed commit equivalence to current code and pins."""
+    return manifest_certificate(adapter_content_manifest())
+
+
+def adapter_commit_matches(commit, results):
+    certified = results.get('source_equivalence', {}).get('validated_adapter_commits', {})
+    baseline = results['adapter_code_commit']
+    if any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
+           or c not in certified for c in (commit, baseline)):
+        return False
+    current = adapter_content_certificate()
+    return all(certified[c].get('content_sha256') == current for c in (commit, baseline))
+
+
+def adapter_record_matches(case, backend, results):
+    """Keep historical identities distinct; admit only reviewed, measured deltas."""
+    return _adapter_record_matches(case, backend, results, adapter_content_certificate())
+
+
+def _adapter_record_matches(case, backend, results, expected_certificate):
+    registry = results.get('adapter_source_validation')
+    if registry is None:
+        return adapter_commit_matches(case['adapter_commit'], results)
+    target = results['adapter_code_commit']
+    source = case['adapter_commit']
+    identities = registry.get('sources', {})
+    manifests = registry.get('content_manifests', {})
+    if (registry.get('current_commit') != target
+            or any(not isinstance(c, str) or not re.fullmatch(r'[0-9a-f]{40}', c)
+                   or c not in identities for c in (source, target))):
+        return False
+    certificates = [identities[c].get('content_sha256') for c in (source, target)]
+    if any(not isinstance(c, str) or c not in manifests
+           or manifest_certificate(manifests[c]) != c for c in certificates):
+        return False
+    if certificates[1] != expected_certificate:
+        return False
+    if certificates[0] == certificates[1]:
+        return True
+    review = registry.get('reviewed_changes', {}).get(source, {})
+    bounded = review.get('case_reviews', {}).get(case['id'], {})
+    before, after = (manifests[c] for c in certificates)
+    changed = sorted(p for p in set(before['runtime_files']) | set(after['runtime_files'])
+                     if before['runtime_files'].get(p) != after['runtime_files'].get(p))
+    if (review.get('target_commit') != target or before['pins'] != after['pins']
+            or changed != review.get('changed_runtime_files') or not changed
+            or not bounded.get('reason') or not bounded.get('regression_run_ids')):
+        return False
+    recorded_dtype = 'float32'
+    if bounded.get('scope') == 'cuda-fp32':
+        if backend != 'cuda' or case.get('parameters', {}).get('dtype') != 'float32':
+            return False
+    elif bounded.get('scope') == 'cuda-recorded-dtype':
+        recorded_dtype = bounded.get('dtype')
+        if (backend != 'cuda' or recorded_dtype not in {'float16', 'bfloat16'}
+                or case.get('parameters', {}).get('dtype') != recorded_dtype):
+            return False
+    elif bounded.get('scope') == 'historical-only':
+        # Preserve actual passing evidence without certifying the changed path.
+        claim = case.get('backends', {}).get(backend, {})
+        if (backend != 'cuda' or claim.get('status') != 'partial'
+                or claim.get('coverage_complete') is not False):
+            return False
+    elif bounded.get('scope') == 'unchanged-api-contract':
+        if case.get('official_examples') or not case.get('test_nodes'):
+            return False
+    else:
+        return False
+    for run_id in bounded['regression_run_ids']:
+        run = results.get('runs', {}).get(run_id, {})
+        config = run.get('config_identity', {})
+        if (config.get('dtype') != recorded_dtype or config.get('tp') != 1
+                or config.get('attention_backend') != 'TRITON_ATTN'
+                or run.get('source_adapter_commit') != target or run.get('backend') != 'jittor'
+                or run.get('hardware_backend') != 'cuda' or run.get('exit_code') != 0
+                or run.get('failed') != 0 or run.get('skipped') != 0
+                or run.get('fallback_count') != 0 or not run.get('device_execution_verified')):
+            return False
+    return True
+
+
+# These published inputs and the previous runtime travel together. Changing
+# the pending adapter inventory can never certify a new device result.
+_HISTORY = 'e725f9d80599b1938a0621cf6bd35a30e8a2caad9c23c5906eb4ddcdd93c2851'
+
+
+def _published_project_hash(info, current_hash):
+    """Keep the published package and pending ACL entry points independently bound."""
+    import tomllib
+
+    archive = ROOT / 'support/published-pyproject.toml'
+    project = ROOT / 'pyproject.toml'
+    if (archive.is_symlink() or project.is_symlink()
+            or current_hash != info.get('current_pyproject_sha256')):
+        raise ValueError('pending adapter package identity changed')
+    published = archive.read_bytes()
+    # Exact b309ba36 metadata. The historical certificate below also checks it
+    # against the recorded runtime, compatibility matrix and upstream lock.
+    if digest(published) != '1ce56c8d0009a2afc8bd74bf2c4ab44ba9e3f1fa7843ccb57329fdf45084cb0a':
+        raise ValueError('published adapter package identity changed')
+    expected = tomllib.loads(published.decode())
+    fields = expected['project']
+    fields['optional-dependencies']['tensorizer'] = ['tensorizer==2.10.1']
+    fields['scripts']['jittor-vllm-acl'] = 'jittor_vllm.acl_upstream:main'
+    fields['entry-points']['vllm.platform_plugins'] = {
+        'jittor_vllm_acl': 'jittor_vllm:register_acl_platform'}
+    if tomllib.loads(project.read_text(encoding='utf-8')) != expected:
+        raise ValueError('unreviewed pending adapter package metadata')
+    return digest(published)
+
+
+def _published_certificate(payloads):
+    info = json.loads((ROOT / 'support/source-qualification.json').read_bytes())
+    original = info['published_source_sha256']
+    history = [info['base_commit'], info['base_runtime_sha256'], original]
+    if (type(info.get('schema_version')) is not int or info['schema_version'] != 1
+            or info.get('status') != 'pending' or type(info.get('new_device_claims')) is not int
+            or info['new_device_claims'] != 0
+            or digest(json.dumps(history, sort_keys=True).encode()) != _HISTORY):
+        raise ValueError('published adapter identity or pending status changed')
+    for name, sha in original.items():
+        if name == 'compatibility.json':
+            continue  # The candidate adds a separate, opt-in wheel contract.
+        path = ROOT / name
+        data = payloads[name] if name in payloads else path.read_bytes()
+        if path.is_symlink() or digest(data) != sha:
+            raise ValueError('published support input changed: ' + name)
+
+    actual = adapter_content_manifest()
+    pending = {'jittor_vllm/' + p: sha for p, sha in info['current_runtime_sha256'].items()}
+    if (actual['runtime_files'] != pending
+            or actual['pins']['compatibility.json'] != info['current_compatibility_sha256']):
+        raise ValueError('unreviewed change to the pending adapter or wheel contract')
+    files = {'jittor_vllm/' + p: sha for p, sha in info['base_runtime_sha256'].items()}
+    pins = dict(actual['pins'])
+    pins['compatibility.json'] = original['compatibility.json']
+    pins['pyproject.toml'] = _published_project_hash(info, pins['pyproject.toml'])
+    return manifest_certificate(dict(runtime_files=files, pins=pins))
+
+
 def validate_device_claims(scope, results):
+    """Require new evidence to match the working adapter and all of its pins."""
+    _validate_device_claims(scope, results, adapter_content_certificate())
+
+
+def _validate_device_claims(scope, results, expected_certificate):
+    historical_runs = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
     for case in scope['cases']:
         devices = case.get('backends', {})
         if set(devices) != set(BACKENDS):
@@ -122,6 +283,13 @@ def validate_device_claims(scope, results):
         for backend, claim in devices.items():
             if claim.get('status') not in {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}:
                 raise ValueError('invalid backend status')
+            previous = claim.get('previous_baseline')
+            if previous:
+                original = previous['claim'].get('run_id')
+                if original not in historical_runs or original not in results['runs']:
+                    raise ValueError('historical baseline lacks its recorded execution')
+            if claim['status'] in ('supported', 'partial') and claim.get('run_id') in historical_runs:
+                raise ValueError('historical execution cannot establish current-pin acceptance')
             if claim['status'] not in ('supported', 'partial'):
                 continue
             run = results['runs'].get(claim.get('run_id'))
@@ -129,11 +297,54 @@ def validate_device_claims(scope, results):
                 raise ValueError('backend claim does not match execution evidence')
             if run['exit_code'] or not claim.get('hardware') or not set(claim['hardware']).issubset(run.get('hardware', [])):
                 raise ValueError('hardware claim exceeds passing evidence')
-            if not case['test_nodes'] or not set(case['test_nodes']).issubset(run['collected']):
+            nodes = set(case.get('test_nodes', []))
+            examples = set(case.get('official_examples', []))
+            if not (nodes or examples):
+                raise ValueError('support claim has no official test or example')
+            if nodes and not nodes.issubset(run.get('collected', [])):
                 raise ValueError('test nodes exceed recorded execution')
+            if examples:
+                if (run.get('source_adapter_commit') != case['adapter_commit']
+                        or run.get('source_framework_commit') != case['framework_commit']):
+                    raise ValueError('official example run source differs from claimed source')
+                if not examples.issubset(run.get('official_examples', [])):
+                    raise ValueError('official examples exceed recorded execution')
+                hashes = run.get('official_source_sha256', {})
+                if any(hashes.get(source) != digest((SNAPSHOT / source).read_bytes()) for source in examples):
+                    raise ValueError('official example source hash differs from original')
+                if run.get('failed') != 0 or run.get('skipped') != 0 or run.get('fallback_count') != 0 or not run.get('device_execution_verified'):
+                    raise ValueError('official example lacks passing assertions, real device or zero fallback')
+            if claim.get('coverage_complete'):
+                plan = claim.get('selection') or {}
+                if plan.get('target_level') in {'L2', 'L3', 'L4'} and claim.get('l2_audit', {}).get('status') != 'descriptive_complete':
+                    raise ValueError('whole-task numerical claim lacks descriptive L2 audit')
+                required = set(case.get('required_conditions', []))
+                if not required or not required.issubset(run.get('passed_conditions', [])):
+                    raise ValueError('whole-task coverage exceeds recorded conditions')
+            audit = claim.get('l2_audit')
+            if audit is not None:
+                if audit.get('status') not in {'not_applicable', 'not_evaluated', 'descriptive_complete'}:
+                    raise ValueError('invalid L2 audit status')
+                if audit['status'] == 'not_applicable' and not audit.get('reason'):
+                    raise ValueError('L2 not-applicable requires a reason')
+                if audit['status'] == 'descriptive_complete':
+                    measured = run.get('l2_audit', {})
+                    fields = {'reference_run_id', 'raw_artifact', 'raw_sha256', 'outputs', 'discrete', 'nonfinite', 'fallback_count', 'exit_code', 'config_identity', 'scope'}
+                    if not fields.issubset(measured) or not measured['outputs'] or measured['fallback_count'] or measured['exit_code']:
+                        raise ValueError('descriptive L2 requires complete paired evidence')
+                    reference = results['runs'].get(measured['reference_run_id'])
+                    if (not reference or reference.get('backend') != 'torch' or reference.get('exit_code') != 0
+                            or reference.get('hardware_backend') != backend or reference.get('config_identity') != measured['config_identity']
+                            or run.get('config_identity') != measured['config_identity']):
+                        raise ValueError('descriptive L2 reference identity does not match')
+                    if not measured['discrete'] or not measured['nonfinite'] or not measured['scope']:
+                        raise ValueError('descriptive L2 missing discrete, nonfinite or coverage evidence')
+                    for output in measured['outputs'].values():
+                        if not {'dtype', 'max_abs', 'mean_abs', 'p99_abs', 'rmse', 'relative_error', 'nonfinite'}.issubset(output):
+                            raise ValueError('descriptive L2 output metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
-                    or case['adapter_commit'] != results['adapter_code_commit']):
+                    or not _adapter_record_matches(case, backend, results, expected_certificate)):
                 raise ValueError('support source identity differs from evidence')
 
 
@@ -149,7 +360,9 @@ def check():
     if actual != lock['files']:
         raise ValueError('upstream snapshot missing/added/modified files; restore original bytes')
     expected = derive(actual, lock['commit'])
-    if json.loads((UPSTREAM / 'catalog.json').read_text()) != expected:
+    payloads = {name: (ROOT / name).read_bytes() for name in
+                ('upstream/catalog.json', 'support/scope.json', 'support/results.json')}
+    if json.loads(payloads['upstream/catalog.json']) != expected:
         raise ValueError('catalog differs from snapshot')
     ids = {e['id'] for e in expected['entries']}
     suites = json.loads((ROOT / 'support/upstream-suites.json').read_text())
@@ -162,8 +375,10 @@ def check():
             filename = node.split('::', 1)[0]
             if not filename.startswith('tests/') or filename not in lock['files']:
                 raise ValueError('test suite references a missing upstream file')
-    scope = json.loads((ROOT / 'support/scope.json').read_text())
-    validate_device_claims(scope, json.loads((ROOT / 'support/results.json').read_text()))
+    scope = json.loads(payloads['support/scope.json'])
+    results = json.loads(payloads['support/results.json'])
+    if results['framework_source_commit'] != compatibility['framework_source']['commit']:
+        raise ValueError('validation baseline differs from the default framework pin')
     allowed = {'unverified', 'supported', 'partial', 'unsupported', 'blocked', 'not_applicable'}
     seen = set()
     for case in scope['cases']:
@@ -173,12 +388,13 @@ def check():
         if any(ref not in ids for ref in case['catalog_refs']):
             raise ValueError('unknown catalog reference')
         if case['status'] in {'supported', 'partial'}:
-            if not case['evidence'] or not case['test_nodes'] or not case['environment']:
+            if not case['evidence'] or not (case.get('test_nodes') or case.get('official_examples')) or not case['environment']:
                 raise ValueError('support claim missing evidence, tests or environment')
             if case['upstream_commit'] != lock['commit']:
                 raise ValueError('stale support claim after upstream upgrade')
         if case['status'] == 'not_applicable' and not case['limitations']:
             raise ValueError('not-applicable requires explanation')
+    _validate_device_claims(scope, results, _published_certificate(payloads))
     counts = {}
     for entry in expected['entries']:
         counts[entry['kind']] = counts.get(entry['kind'], 0) + 1

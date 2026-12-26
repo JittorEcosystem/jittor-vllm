@@ -8,8 +8,9 @@ be populated before a model is built, not merely when one runs.
 
 The operators registered here are the ones an unquantised model reaches: a
 gated activation, RMS normalisation with and without a residual, and rotary
-embedding, and repetition penalties. Each uses public Jittor primitives, so the
-values are the real thing rather than a placeholder. Capability probes answer
+embedding, and repetition penalties. They use public Jittor primitives; the
+attention-state merge uses pinned vLLM Triton math with Native empty-state behavior.
+These compute real values rather than placeholders. Capability probes answer
 no; unsupported computation symbols remain importable for eager fusion matcher
 discovery, but explicitly reject execution instead of fabricating a result.
 
@@ -19,13 +20,51 @@ detail with it.
 """
 
 import os
+import math
 
 import jittor as jt
+
+from .hadacore import SCHEMA as _HADACORE_SCHEMA, transform as _hadacore_transform
+
+from .vocab_embedding import SCHEMA as _VOCAB_SCHEMA, embedding as _vocab_embedding
+
+from .int8_group_quant import SCHEMA as _INT8_GROUP_SCHEMA, quantize as _int8_group_quant
+
+from . import attention_merge
+from .dsa_prefill_topk import SCHEMA as _DSA_PREFILL_TOPK_SCHEMA, prefill as _dsa_prefill_topk
+from .persistent_topk import SCHEMA as _PERSISTENT_TOPK_SCHEMA, persistent as _persistent_topk
+from .dsa_decode_topk import SCHEMA as _DSA_TOPK_SCHEMA, decode as _dsa_decode_topk
+from .kimi_decode import decode_concat_cache as _kimi_decode
+from .kimi_context_concat import SCHEMA as _KIMI_CONTEXT_SCHEMA, concat as _kimi_context_concat
+from .ds_mla_cache import FUSED_NAME as _DS_FUSED_NAME, FUSED_SCHEMA as _DS_FUSED_SCHEMA, fused_insert as _ds_fused_insert
+from .ds_mla_cache import DECODE_NAME as _DS_DECODE_NAME, DECODE_SCHEMA as _DS_DECODE_SCHEMA, decode_insert as _ds_decode_insert
+from .kimi_prefill import SCHEMA as _KIMI_PREFILL_SCHEMA, prefill as _kimi_prefill
+from .packed_clamp import SCHEMA as _PACKED_CLAMP_SCHEMA, silu_and_mul_with_clamp as _packed_clamp
+
+from .swiglu_oai import SCHEMA as _SWIGLU_OAI_SCHEMA, swigluoai_and_mul as _swigluoai_and_mul
 
 # vLLM's own schema text, kept verbatim so the registered signature says the
 # same thing the compiled extension would have said.
 _OPERATORS = (
+    (_DS_FUSED_NAME, _DS_FUSED_SCHEMA),
+    (_DS_DECODE_NAME, _DS_DECODE_SCHEMA),
+    ("hadacore_transform", _HADACORE_SCHEMA),
+    ("vocab_parallel_embedding", _VOCAB_SCHEMA),
+    ("top_k_per_row_prefill", _DSA_PREFILL_TOPK_SCHEMA),
+    ("persistent_topk", _PERSISTENT_TOPK_SCHEMA),
+    ("top_k_per_row_decode", _DSA_TOPK_SCHEMA),
+    ("fused_kimi_k3_mla_kv_concat", _KIMI_CONTEXT_SCHEMA),
+    ("fused_kimi_k3_mla_key_concat_kv_cache_insert", _KIMI_PREFILL_SCHEMA),
+    ("per_token_group_quant_int8", _INT8_GROUP_SCHEMA),
+    ("fused_kimi_k3_mla_decode_q_concat_kv_cache_insert",
+     "fused_kimi_k3_mla_decode_q_concat_kv_cache_insert(Tensor ql_nope, Tensor q_pe, "
+     "Tensor kv_c_normed, Tensor k_pe, Tensor! mqa_q, Tensor! k_cache, Tensor slot_mapping, "
+     "int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()"),
     ("silu_and_mul", "silu_and_mul(Tensor! out, Tensor input) -> ()"),
+    ("silu_and_mul_with_clamp", _PACKED_CLAMP_SCHEMA),
+
+    ("swigluoai_and_mul", _SWIGLU_OAI_SCHEMA),
+    ("gelu_new", "gelu_new(Tensor! out, Tensor input) -> ()"),
     ("gelu_and_mul", "gelu_and_mul(Tensor! out, Tensor input) -> ()"),
     ("gelu_tanh_and_mul", "gelu_tanh_and_mul(Tensor! out, Tensor input) -> ()"),
     ("rms_norm",
@@ -45,20 +84,18 @@ _OPERATORS = (
     ("weak_ref_tensor", "weak_ref_tensor(Tensor input) -> Tensor"),
 )
 
-# Only explicit ACL mode claims this additional executable operator.
+_CUDA_MERGE_OPERATORS = (
+    ("merge_attn_states",
+     "merge_attn_states(Tensor! output, Tensor!? output_lse, Tensor prefix_output, "
+     "Tensor prefix_lse, Tensor suffix_output, Tensor suffix_lse, "
+     "int? prefill_tokens_with_context, Tensor? output_scale=None) -> ()"),
+)
+
+# Explicit ACL uses the exact optional integer spelling in vLLM 0.29.0.
 _ACL_OPERATORS = (("merge_attn_states",
     "merge_attn_states(Tensor! output, Tensor!? output_lse, Tensor prefix_output, "
     "Tensor prefix_lse, Tensor suffix_output, Tensor suffix_lse, "
     "int!? prefill_tokens_with_context, Tensor? output_scale=None) -> ()"),)
-
-
-def _merge_attn_states(output, output_lse, prefix_output, prefix_lse,
-                       suffix_output, suffix_lse, prefill_tokens_with_context,
-                       output_scale=None):
-    from .acl_attention_merge import merge_attn_states
-    return merge_attn_states(output, output_lse, prefix_output, prefix_lse,
-                             suffix_output, suffix_lse,
-                             prefill_tokens_with_context, output_scale)
 
 
 # Asked once at start-up, before any quantised path is chosen. Stubbing the
@@ -107,6 +144,25 @@ def _silu_and_mul(out, x):
     out.assign(jt.nn.silu_and_mul(x))
 
 
+def _gelu_new(out, x):
+    """vLLM legacy NewGELU: preserve dtype rounding and original output."""
+    capability = jt.capability.accelerator('cuda')
+    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
+            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+        raise NotImplementedError('vLLM gelu_new requires native CUDA tensors')
+    dtype = str(x.dtype).removeprefix('torch.')
+    if dtype not in ('float32', 'float16', 'bfloat16'):
+        raise NotImplementedError('vLLM gelu_new supports FP32/FP16/BF16')
+    if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
+        raise ValueError('gelu_new output must match input device, dtype and shape')
+    if not x.is_contiguous() or not out.is_contiguous():
+        raise NotImplementedError('vLLM gelu_new requires contiguous input/output')
+    # Legacy gelu_new rounds its low-precision intermediates. Unlike the
+    # gated gelu_tanh kernel, it does not promote the whole formula to FP32.
+    # The public primitive retains this order; never rebind the output.
+    out.copy_(jt.nn.gelu(x, approximate='tanh'))
+
+
 def _gelu_and_mul(out, x):
     d = int(x.shape[-1]) // 2
     out.assign(jt.nn.gelu(x[..., :d]) * x[..., d:])
@@ -117,19 +173,98 @@ def _gelu_tanh_and_mul(out, x):
     out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
 
 
-def _rms_norm(out, x, weight, epsilon):
+def _rms_norm_value(x, weight, epsilon):
+    if weight is None:
+        import torch
+        weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
     # The compiled vLLM operator multiplies the affine weight in FP32 before
-    # its final low-precision cast. The public native/HF RMS primitive keeps
-    # its own contract; express this private operator through FP32 operands.
-    # This private CUDA operator writes an existing output and has no
-    # autograd formula. copy_ preserves its allocation and existing aliases.
+    # its final low-precision cast. Preserve the existing one-weight path.
+    from .buffers import _acl_active
+    if _acl_active(jt):
+        return jt.nn.rms_norm(x, weight, epsilon)
+    if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
+        normalized = jt.nn.rms_norm(x.cast("float32"), weight.cast("float32"), epsilon)
+        return normalized.cast(x.dtype)
+    return jt.nn.rms_norm(x, weight, epsilon)
+
+
+def _rms_norm_cuda_supported(out, x, weight, epsilon):
+    """Domain validated for the existing vLLM CUDA reduction, not generic RMS."""
+    if (os.environ.get("VLLM_BATCH_INVARIANT") == "1"
+            or not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
+            or not math.isfinite(epsilon) or epsilon <= 0):
+        return False
+    cap = jt.capability.accelerator("cuda")
+    if not cap.enabled or cap.evidence.get("build_backend") != "cuda":
+        return False
+    if not all(isinstance(t, jt.Var) and t.is_cuda for t in (out, x)):
+        return False
+    dtype = str(x.dtype).removeprefix("torch.")
+    if (dtype not in ("float16", "bfloat16", "float32")
+            or out.dtype != x.dtype or out.device != x.device
+            or tuple(out.shape) != tuple(x.shape) or not 2 <= len(x.shape) <= 4
+            or not x.numel() or not x.is_contiguous() or not out.is_contiguous()):
+        return False
+    size = int(x.shape[-1])
+    if not 4096 < size <= 8192 or size % 8:
+        return False
+    rows = x.numel() // size
+    vector = 4 if dtype == "float32" else 8
+    threads = min(size // vector, 1024 if rows < 256 else 256)
+    partial_tile = (rows < 256 and dtype in ("float16", "bfloat16")
+                    and size in (5120, 7168))
+    if threads not in (256, 1024) and not partial_tile:
+        return False
+    return weight is None or (
+        isinstance(weight, jt.Var) and weight.is_cuda and weight.device == x.device
+        and weight.dtype == x.dtype and tuple(weight.shape) == (size,)
+        and weight.is_contiguous())
+
+
+def _rms_norm(out, x, weight, epsilon):
+    # vLLM's private operator selects weight[i] using the OUTERMOST input
+    # dimension. It is not ordinary trailing-dimension broadcasting. Reusing
+    # the one-weight primitive also retains the row-loop reduction/rounding.
+    # This inference op has no autograd formula; copy_ preserves output aliases.
     with jt.no_grad():
-        if str(x.dtype) in ("float16", "bfloat16", "torch.float16", "torch.bfloat16"):
-            normalized = jt.nn.rms_norm(x.cast("float32"), weight.cast("float32"), epsilon)
-            normalized = normalized.cast(x.dtype)
+        if _rms_norm_cuda_supported(out, x, weight, epsilon):
+            from .cuda_rms_norm import cuda_rms_norm
+            if weight is None:
+                import torch
+                weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
+            # vLLM's compiled op is repeatable for fixed inputs. The general
+            # Framework reduction can drift in the validated large-width cases.
+            # Reuse our existing non-atomic CUDA kernel only in its checked
+            # dense domain, and retain the established storage writeback.
+            out.copy_(cuda_rms_norm(x, weight, epsilon))
+        elif weight is not None and len(weight.shape) == 2:
+            if (len(x.shape) < 2 or tuple(out.shape) != tuple(x.shape)
+                    or int(weight.shape[0]) != int(x.shape[0])
+                    or int(weight.shape[1]) != int(x.shape[-1])):
+                raise RuntimeError("rms_norm batched weight must have shape "
+                                   "(input.shape[0], input.shape[-1]) and "
+                                   "output must match input")
+            if int(x.shape[0]) == 0:
+                return
+            rows = [_rms_norm_value(x[i], weight[i], epsilon).unsqueeze(0)
+                    for i in range(int(x.shape[0]))]
+            out.copy_(jt.concat(rows, dim=0))
         else:
-            normalized = jt.nn.rms_norm(x, weight, epsilon)
-        out.copy_(normalized)
+            out.copy_(_rms_norm_value(x, weight, epsilon))
+
+
+def _unweighted_fused_add_cuda_supported(x, residual, epsilon):
+    if (not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
+            or not math.isfinite(epsilon) or epsilon <= 0):
+        return False
+    capability = jt.capability.accelerator('cuda')
+    return (capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+            and all(isinstance(t, jt.Var) and t.is_cuda for t in (x, residual))
+            and str(x.dtype).removeprefix('torch.') in ('float16', 'bfloat16', 'float32')
+            and residual.dtype == x.dtype and residual.device == x.device
+            and len(x.shape) == 2 and int(x.shape[-1]) > 0 and x.numel() > 0
+            and tuple(x.shape) == tuple(residual.shape)
+            and x.is_contiguous() and residual.is_contiguous())
 
 
 def _acl_fused_add_rms_norm(x, residual, weight, epsilon):
@@ -146,11 +281,23 @@ def _fused_add_rms_norm(x, residual, weight, epsilon):
     from .version_contract import acl_variant_selected
     if acl_variant_selected():
         return _acl_fused_add_rms_norm(x, residual, weight, epsilon)
+    if weight is None and _unweighted_fused_add_cuda_supported(x, residual, epsilon):
+        # The vLLM private ABI accepts no affine weight. The public primitive
+        # requires a Tensor; a unit vector is its exact affine identity.
+        import torch
+        unit_weight = torch.ones(int(x.shape[-1]), dtype=x.dtype, device=x.device)
+        with jt.no_grad():
+            normalised, carried = jt.nn.fused_add_rms_norm(
+                x, residual, unit_weight, epsilon)
+            # Preserve the optional-weight ABI's caller-owned buffers/readers.
+            x.copy_(normalised)
+            residual.copy_(carried)
+        return
     normalised, carried = jt.nn.fused_add_rms_norm(x, residual, weight, epsilon)
     # Both are written back in place: vLLM reads the normalised activations
     # from `input` and hands `residual` on to the next layer.
-    x.assign(normalised)
-    residual.assign(carried)
+    x.copy_(normalised)
+    residual.copy_(carried)
 
 
 def _rotary_embedding(positions, query, key, head_size, cos_sin_cache, is_neox,
@@ -202,7 +349,22 @@ def _weak_ref_tensor(tensor):
 
 
 _IMPLEMENTATIONS = {
+    _DS_FUSED_NAME: _ds_fused_insert,
+    _DS_DECODE_NAME: _ds_decode_insert,
+    "hadacore_transform": _hadacore_transform,
+    "vocab_parallel_embedding": _vocab_embedding,
+    "top_k_per_row_prefill": _dsa_prefill_topk,
+    "persistent_topk": _persistent_topk,
+    "top_k_per_row_decode": _dsa_decode_topk,
+    "fused_kimi_k3_mla_kv_concat": _kimi_context_concat,
+    "fused_kimi_k3_mla_key_concat_kv_cache_insert": _kimi_prefill,
+    "per_token_group_quant_int8": _int8_group_quant,
+    "fused_kimi_k3_mla_decode_q_concat_kv_cache_insert": _kimi_decode,
     "silu_and_mul": _silu_and_mul,
+    "silu_and_mul_with_clamp": _packed_clamp,
+
+    "swigluoai_and_mul": _swigluoai_and_mul,
+    "gelu_new": _gelu_new,
     "gelu_and_mul": _gelu_and_mul,
     "gelu_tanh_and_mul": _gelu_tanh_and_mul,
     "rms_norm": _rms_norm,
@@ -211,7 +373,6 @@ _IMPLEMENTATIONS = {
     "get_cuda_view_from_cpu_tensor": _get_cuda_view_from_cpu_tensor,
     "apply_repetition_penalties_": _apply_repetition_penalties_,
     "weak_ref_tensor": _weak_ref_tensor,
-    "merge_attn_states": _merge_attn_states,
 }
 
 
@@ -222,11 +383,25 @@ def register(torch_module):
     if library is None or not hasattr(library, "Library"):
         return ()
     from .version_contract import acl_variant_selected
-    operators = _OPERATORS + (_ACL_OPERATORS if acl_variant_selected() else ())
+    # Select one schema per name before checking or mutating the registry.
+    operators = _OPERATORS
+    implementations = _IMPLEMENTATIONS
+    if acl_variant_selected():
+        from .acl_attention_merge import merge_attn_states
+        operators += _ACL_OPERATORS
+        implementations = dict(_IMPLEMENTATIONS, merge_attn_states=merge_attn_states)
+    elif attention_merge._cuda_kernel_available():
+        operators += _CUDA_MERGE_OPERATORS
+        implementations = dict(_IMPLEMENTATIONS, merge_attn_states=attention_merge.merge_attn_states)
     from jittor.compat.transaction import current_runtime_hook, TransactionConflict
     hook = current_runtime_hook()
     table = getattr(getattr(torch_module, "ops", None), "__dict__", {}).get("_namespaces")
     namespace_before_creation = table.get("_C") if isinstance(table, dict) else None
+    from .cpu_wheel import requested
+    if requested():
+        from .cpu_attention import SCHEMAS, IMPLEMENTATIONS
+        operators = operators + SCHEMAS
+        implementations = {**implementations, **IMPLEMENTATIONS}
     names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:
@@ -295,7 +470,7 @@ def register(torch_module):
             record_operator(name)
     registered = []
     for name, schema in operators:
-        register_one(name, schema, _IMPLEMENTATIONS[name])
+        register_one(name, schema, implementations[name])
         registered.append(name)
     for probe in _CAPABILITY_PROBES:
         register_one(probe, "%s(int cuda_device_capability) -> bool" % probe,

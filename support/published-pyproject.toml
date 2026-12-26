@@ -1,0 +1,55 @@
+[build-system]
+requires = ["setuptools>=61", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "jittor-vllm"
+version = "2.0.0.dev6"
+description = "Version-pinned vLLM integration, independently maintained from Jittor"
+readme = "README.md"
+requires-python = ">=3.10"
+license = {file = "LICENSE.txt"}
+dependencies = [
+    "jittor @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45",
+    "jittor-compat @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45#subdirectory=compat",
+    "vllm==0.29.0",
+]
+
+[project.urls]
+Repository = "https://github.com/JittorEcosystem/jittor-vllm"
+Issues = "https://github.com/JittorEcosystem/jittor-vllm/issues"
+
+[project.optional-dependencies]
+test = ["pytest==7.4.4; python_version >= '3.10'", "numpy>=1.26,<3; python_version >= '3.10'", "packaging==24.2; python_version >= '3.10'"]
+
+[project.scripts]
+jittor-vllm = "jittor_vllm.cli:main"
+
+[project.entry-points."jittor.module_patches"]
+jittor_vllm = "jittor_vllm:register"
+
+[project.entry-points."vllm.general_plugins"]
+jittor_vllm_runtime_guard = "jittor_vllm.worker:bootstrap"
+
+[tool.setuptools]
+include-package-data = false
+
+[tool.setuptools.packages.find]
+where = ["."]
+include = ["jittor_vllm*"]
+exclude = ["*.tests", "*.tests.*"]
+namespaces = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = [".", "tests"]
+addopts = "--strict-markers --strict-config -p no:cacheprovider"
+xfail_strict = true
+markers = [
+  "integration: explicitly configured real engine or HTTP scenario; never a host fake",
+  "structure: source or packaging contract",
+  "cuda: requires real CUDA execution",
+  "npu: requires real Ascend execution",
+  "mpi: requires distributed runtime",
+  "slow: long running integration",
+]

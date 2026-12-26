@@ -356,6 +356,26 @@ def test_upstream_plugin_needs_no_wrapper_session(child, monkeypatch):
     assert sum(event[0] == "scope" for event in child.events) == 1
 
 
+@pytest.mark.parametrize("process,initial,expected", [
+    ("EngineCore", 0.005, 0.0005),
+    ("EngineCore_DP1", 0.005, 0.0005),
+    ("EngineCore", 0.002, 0.002),
+    ("MainProcess", 0.005, 0.005),
+])
+def test_upstream_plugin_tunes_only_default_engine_thread_interval(
+        child, monkeypatch, process, initial, expected):
+    monkeypatch.delenv("JITTOR_VLLM_SERVE", raising=False)
+    monkeypatch.setenv("JITTOR_VLLM_EXPERIMENTAL_ENGINE", "1")
+    monkeypatch.setattr(worker, "current_process", lambda: SimpleNamespace(name=process))
+    interval = [initial]
+    monkeypatch.setattr(sys, "getswitchinterval", lambda: interval[0])
+    monkeypatch.setattr(sys, "setswitchinterval", lambda value: interval.__setitem__(0, value))
+    worker.bootstrap()
+    assert interval[0] == expected
+    worker._close_scope()
+    assert interval[0] == initial
+
+
 def test_upstream_plugin_rejects_native_torch(child, monkeypatch):
     monkeypatch.delenv("JITTOR_VLLM_SERVE")
     monkeypatch.setenv("JITTOR_VLLM_EXPERIMENTAL_ENGINE", "1")

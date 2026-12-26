@@ -5,7 +5,7 @@ from types import SimpleNamespace as N
 
 import pytest
 
-from jittor_vllm import pooling_serialization as formats
+from jittor_vllm import acl_pooling_serialization as formats
 
 
 class Shape:

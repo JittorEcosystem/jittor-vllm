@@ -1,16 +1,15 @@
 """vLLM's flash-attention bundle, answered from Jittor's paged attention.
 
 vLLM's FlashAttention backend imports ``vllm.vllm_flash_attn`` -- a compiled
-wheel that a source checkout does not carry. What it wants from it is three
-entry points: packed variable-length attention for a prefill, single-token
-attention against a paged cache for a decode, and the cache write between them.
-All three are shapes :mod:`jittor.nn` already implements; the code here is the
-vLLM-shaped signature around them.
+wheel that a source checkout does not carry. It uses packed variable-length
+attention for prefill, single-token attention against a paged cache for
+decode, cache writes, and rotary embedding in the vision encoder. The code
+here provides those vLLM-shaped signatures.
 
-The bundle also carries pieces this backend never reaches -- an FA3 scheduler,
-CUTE kernels, fused rotary layers -- which vLLM imports while deciding what to
-use. Those resolve permissively, so a version that reaches for one more of them
-does not fail at import.
+The bundle also carries pieces this backend never reaches -- an FA3 scheduler
+and CUTE kernels -- which vLLM imports while deciding what to use. Those
+resolve permissively, so a version that reaches for one more of them does not
+fail at import.
 """
 
 import os
@@ -31,6 +30,41 @@ _BUNDLE = "vllm.vllm_flash_attn"
 _INTERFACE = _BUNDLE + ".flash_attn_interface"
 
 
+def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
+                     seqlen_offsets=0, cu_seqlens=None, max_seqlen=None):
+    """FlashAttention rotary's non-mutating dense inference form.
+
+    The vision encoder passes ``[batch, seq, heads, dim]`` with one cosine and
+    sine row per sequence position.  Reject the packed, offset, and in-place
+    forms until they have an implementation; a permissive module used to return
+    an object for this call instead of a tensor.
+    """
+    if (inplace or cu_seqlens is not None or max_seqlen is not None or
+            not isinstance(seqlen_offsets, int) or seqlen_offsets != 0):
+        raise NotImplementedError("unsupported FlashAttention rotary form")
+    if (len(x.shape) != 4 or len(cos.shape) != 2 or cos.shape != sin.shape or
+            x.shape[1] != cos.shape[0] or 2 * cos.shape[1] > x.shape[-1]):
+        raise ValueError("invalid FlashAttention rotary input shapes")
+
+    import torch
+    rotary_dim = 2 * cos.shape[-1]
+    rotated, tail = x[..., :rotary_dim], x[..., rotary_dim:]
+    cos = cos.to(x.dtype).unsqueeze(0).unsqueeze(2)
+    sin = sin.to(x.dtype).unsqueeze(0).unsqueeze(2)
+    if interleaved:
+        first, second = rotated[..., ::2], rotated[..., 1::2]
+        rotated = torch.stack((first * cos - second * sin,
+                               second * cos + first * sin), dim=-1).flatten(-2)
+    else:
+        first, second = rotated.chunk(2, dim=-1)
+        rotated = torch.cat((first * cos - second * sin,
+                             second * cos + first * sin), dim=-1)
+    return torch.cat((rotated, tail), dim=-1) if tail.shape[-1] else rotated
+
+
+_HOST_LENGTHS_CACHE = {}
+
+
 def host_lengths(tensor):
     """Bring a small metadata tensor to the host as plain ints.
 
@@ -38,6 +72,22 @@ def host_lengths(tensor):
     a whole forward pass: the paged-attention entry points take these lists so
     that walking many layers costs one device-to-host sync, not one per layer.
     """
+    if isinstance(tensor, jt.Var):
+        ver = tensor._autograd_version() if hasattr(tensor, "_autograd_version") else -1
+        if ver >= 0:
+            tid = id(tensor)
+            entry = _HOST_LENGTHS_CACHE.get(tid)
+            if entry is not None and entry[0] is tensor and entry[1] == ver and entry[2] == tuple(tensor.shape):
+                return entry[3]
+            try:
+                vals = [int(value) for value in tensor.cpu().numpy().tolist()]
+            except EXPECTED as exc:
+                swallowed("vllm/flash_attn.py host_lengths: return [int(value) for value in tensor.cpu().numpy().to...", exc)
+                vals = [int(value) for value in tensor]
+            if len(_HOST_LENGTHS_CACHE) >= 32:
+                _HOST_LENGTHS_CACHE.clear()
+            _HOST_LENGTHS_CACHE[tid] = (tensor, ver, tuple(tensor.shape), vals)
+            return vals
     try:
         return [int(value) for value in tensor.cpu().numpy().tolist()]
     except EXPECTED as exc:
@@ -45,7 +95,8 @@ def host_lengths(tensor):
         return [int(value) for value in tensor]
 
 
-def flash_attn_varlen_func(query, key, value, cu_seqlens_q, cu_seqlens_k,
+def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
+                           cu_seqlens_k=None,
                            max_seqlen_q=None, max_seqlen_k=None,
                            softmax_scale=None, causal=False, window_size=None,
                            alibi_slopes=None, softcap=0.0, out=None,
@@ -56,10 +107,97 @@ def flash_attn_varlen_func(query, key, value, cu_seqlens_q, cu_seqlens_k,
     say where each sequence starts. Grouped-query attention arrives as fewer
     key/value heads than query heads, repeated to match.
     """
+    # The public vLLM 0.29 entry point uses q/k/v keywords and seqused_k
+    # for paged caches. Keep the older packed positional calls intact.
+    resolved = []
+    for name, tensor in (("q", query), ("k", key), ("v", value)):
+        if name in kwargs:
+            if tensor is not None:
+                raise TypeError("multiple values for " + name)
+            tensor = kwargs.pop(name)
+        if tensor is None:
+            raise TypeError("missing required FlashAttention tensor: " + name)
+        resolved.append(tensor)
+    query, key, value = resolved
+    if block_table is not None:
+        from .flash_attn_paged import attention
+        return attention(
+            query, key, value, cu_seqlens_q, cu_seqlens_k,
+            max_seqlen_q, max_seqlen_k, softmax_scale, causal,
+            window_size, alibi_slopes, softcap, out, block_table, **kwargs)
+
     import torch
     import torch.nn.functional as functional
+    from .buffers import _acl_active
 
     out_dtype = query.dtype
+    query_heads, dim = query.shape[1], query.shape[2]
+    if softmax_scale is None:
+        softmax_scale = dim ** -0.5
+
+    # Native BF16/FP16 ACL fast path: avoid casting to FP32 and repeating KV
+    # heads on Ascend 910B3 where SDPA dispatches directly to fused CANN
+    # FlashAttention / FusedInferAttention with native GQA & BSND support.
+    if (_acl_active(jt)
+            and str(out_dtype).replace("torch.", "") in ("bfloat16", "float16")
+            and key.dtype == out_dtype and value.dtype == out_dtype
+            and (window_size is None or tuple(window_size) == (-1, -1))
+            and alibi_slopes is None and softcap == 0.0):
+        starts_q = host_lengths(cu_seqlens_q)
+        starts_k = host_lengths(cu_seqlens_k)
+        # Single-call zero-copy TND / BSND FusedInferAttentionScoreV2 fast path on Ascend 910B:
+        # collapses multi-segment varlen loop + torch.cat + 4x transpose contiguous copies.
+        if (not causal and getattr(jt.flags, "no_grad", 0)
+                and query.ndim == 3 and key.ndim == 3 and value.ndim == 3
+                and int(dim) in (64, 128, 192)
+                and len(starts_q) >= 2 and len(starts_q) == len(starts_k)
+                and starts_q[0] == 0 and starts_k[0] == 0
+                and starts_q[-1] == int(query.shape[0])
+                and starts_k[-1] == int(key.shape[0])
+                and all(starts_q[i] < starts_q[i + 1] and starts_k[i] < starts_k[i + 1]
+                        for i in range(len(starts_q) - 1))):
+            from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+            if has_acl_fused_infer_attention():
+                q_c = query if query._storage_is_contiguous() else query.contiguous()
+                k_c = key if key._storage_is_contiguous() else key.contiguous()
+                v_c = value if value._storage_is_contiguous() else value.contiguous()
+                kv_heads = int(k_c.shape[1])
+                if len(starts_q) == 2:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="BSND", sparse_mode=0, inner_precise=0,
+                    )(q_c.unsqueeze(0), k_c.unsqueeze(0), v_c.unsqueeze(0)).squeeze(0)
+                else:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="TND", sparse_mode=0, inner_precise=0,
+                        actual_seq_lengths=starts_q[1:],
+                        actual_seq_lengths_kv=starts_k[1:],
+                    )(q_c, k_c, v_c)
+                if out is not None:
+                    out.copy_(combined)
+                    return out
+                return combined
+        results = []
+        for index in range(len(starts_q) - 1):
+            sq0, sq1 = starts_q[index], starts_q[index + 1]
+            sk0, sk1 = starts_k[index], starts_k[index + 1]
+            q_i = query if (sq0 == 0 and sq1 == int(query.shape[0])) else query[sq0:sq1]
+            k_i = key if (sk0 == 0 and sk1 == int(key.shape[0])) else key[sk0:sk1]
+            v_i = value if (sk0 == 0 and sk1 == int(value.shape[0])) else value[sk0:sk1]
+            attended = functional.scaled_dot_product_attention(
+                q_i.unsqueeze(0).transpose(1, 2),
+                k_i.unsqueeze(0).transpose(1, 2),
+                v_i.unsqueeze(0).transpose(1, 2),
+                is_causal=bool(causal), scale=float(softmax_scale),
+                enable_gqa=(query_heads != int(k_i.shape[1])))
+            results.append(attended.transpose(1, 2).squeeze(0))
+        combined = torch.cat(results, dim=0) if len(results) > 1 else results[0]
+        if out is not None:
+            out.copy_(combined)
+            return out
+        return combined
+
     # In fp32 throughout: query arrives fresh while key/value come back from a
     # cache, so the two can differ in dtype, and the attention itself loses
     # accuracy in fp16.
@@ -197,10 +335,13 @@ def _no_scheduler_metadata(*args, **kwargs):
 @owned_runtime_hook("vllm.flash_attention")
 def install():
     """Publish ``vllm.vllm_flash_attn`` and return the module names it owns."""
+    from types import ModuleType
+    layers_name = _BUNDLE + ".layers"
+    rotary_name = layers_name + ".rotary"
 
     if all(runtime_owns_module("vllm.flash_attention", sys.modules, name)
-           for name in (_BUNDLE, _INTERFACE)):
-        return (_BUNDLE, _INTERFACE)
+           for name in (_BUNDLE, _INTERFACE, layers_name, rotary_name)):
+        return (_BUNDLE, _INTERFACE, layers_name, rotary_name)
     published = []
     bundle = PermissiveModule(_BUNDLE)
     bundle.flash_attn_varlen_func = flash_attn_varlen_func
@@ -216,14 +357,24 @@ def install():
     interface.get_scheduler_metadata = _no_scheduler_metadata
     active_transaction().replace_module(sys.modules, _INTERFACE, interface)
     published.append(_INTERFACE)
+    layers = PermissiveModule(layers_name)
+    layers.__path__ = []
+    rotary = ModuleType(rotary_name)
+    rotary.apply_rotary_emb = apply_rotary_emb
+    rotary.apply_rotary_emb_func = apply_rotary_emb
+    active_transaction().replace_module(sys.modules, layers_name, layers)
+    active_transaction().replace_module(sys.modules, rotary_name, rotary)
+    set_attr(bundle, "layers", layers)
+    set_attr(layers, "rotary", rotary)
+    published.extend((layers_name, rotary_name))
     # The whole subtree, unlike torch.fx's named list: `vllm.vllm_flash_attn`
     # is a compiled wheel a source checkout does not carry, so absence is the
     # expected state for every name under it and there is no real analysis
-    # underneath that a stub could silently stand in for. The three entry
-    # points this module implements are published above and keep their real
-    # implementation -- the import machinery consults the module table before
-    # any finder. Without this the pieces the docstring calls permissive (the
-    # FA3 scheduler, the CUTE kernels, the fused rotary layers) raise
+    # underneath that a stub could silently stand in for. The implemented
+    # entry points are published above and keep their real implementation --
+    # the import machinery consults the module table before any finder.
+    # Without this the pieces the docstring calls permissive (the FA3
+    # scheduler and CUTE kernels) raise
     # ImportError at vLLM's module scope, which is what the allowlist added in
     # 36c88b7a did to this caller.
     install_permissive_package(_BUNDLE, sys.meta_path, allow=(_BUNDLE + ".*",),

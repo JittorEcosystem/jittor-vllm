@@ -2,7 +2,7 @@
 
 [English](README.en.md) · [人可读支持表](../docs/support.md)
 
-普通使用者查看文档即可，不需要编辑 JSON。本目录只维护当前状态；旧版本通过 Git 查看。
+已发布场景和执行记录按原始源码冻结。`source-qualification.json` 将旧报告绑定到已发布适配器，并另列待验运行文件。更新这份清单不增加设备通过项。新结果应先对照当前适配器和固定依赖核验，再更新报告。
 
 | 文件 | 回答什么问题 | 如何更新 |
 |---|---|---|
@@ -11,9 +11,11 @@
 | `case.template.json` | 新增一个场景要填什么？ | 复制为 scope 的一个场景，再补充条件与证据 |
 | `upstream-suites.json` | 常用测试命令选哪些官方节点？ | 更新节点选择清单 |
 
-场景的 `catalog_refs` 连接官方测试/可运行示例，`test_nodes` 是确切 pytest 节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。CI 校验版本、测试节点和硬件与结果一致。
+场景的 `catalog_refs` 连接官方测试/可运行示例，`test_nodes` 是确切 pytest 节点，`official_examples` 是实际执行的官方脚本或文档工作流；两者分别用原件证据核验，不得虚构节点。`backends` 分别列 CPU、CUDA、ROCm、Ascend；通过记录必须带具体 `hardware` 与结果中的 `run_id`。CI 校验版本、测试节点和硬件与结果一致。
 
 `results.json` 的 `runs` 保存各组实际节点和结果，`installation` 保存安装版本、源码提交及文件摘要；`raw_artifact`/`raw_sha256` 标识仓外原始证据。
+
+描述性 L2 使用 `backends.<device>.l2_audit.status` 记录 `not_evaluated`、有理由的 `not_applicable` 或 `descriptive_complete`。最后一种状态仅表示该字段注明的输出、位置和配置已审计；对应 `results.runs[run_id].l2_audit` 必须含独立 Native run_id、匹配配置身份、原始产物哈希、各输出的 Max/Mean/P99/RMSE 与相对误差、离散输出和非有限值、fallback 与退出码。未收集的输出和位置在 `scope`/`limitations` 中保留，不能把局部 L2 审计当成整组 PASS。
 
 修改后运行 `python tools/support_matrix.py --update` 和 `python tools/upstream_inventory.py`。一项功能可能要按芯片、模型、精度分别建多个场景；未列出的组合始终为未验证。
 
@@ -22,6 +24,10 @@
 支持表按单测与示例任务分组，配置明细和设备证据见验证记录。
 
 <a id="validation-template"></a>
+
+源码树等价复用必须保留每个 run 的实际提交。`source_equivalence` 保留历史同源证明；当前的 `adapter_source_validation` 登记各版本的完整实现文件、依赖和上游锁文件内容摘要，并重新核对当前源码。不同摘要不得称为源码树相同。复用已改变源码的旧证据时，必须逐场景登记精确文件差异、影响说明、适用范围及真实当前版本回归 run_id；`cuda-fp32` 仅接受 FP32 CUDA 回归；`cuda-recorded-dtype` 必须显式记录 `float16` 或 `bfloat16`，且场景与真实当前版本回归的 dtype 完全相同。两者均须匹配 CUDA、TP1、TRITON_ATTN、零 fallback、成功退出及精确源码变更；不能跨 dtype 外推。未受影响的 API 契约仍单独审查。未知提交、未审查场景、dtype 不符、失败回归、摘要变更或运行与场景提交不符均拒绝。历史原始证据不会被改写成新版本运行。 对源码已变而尚无受影响路径回归的旧成功配置，可使用 `historical-only` 保留原始证据；它必须为 `partial` 且 `coverage_complete=false`，不能贡献当前版本整组 PASS，仍须通过来源摘要和当前回归身份校验。
+
+升级核心依赖后，旧版本已执行配置的原结论保存在 `backends.<device>.previous_baseline.claim`。历史运行 ID 与两个合并父版本的原始清单在 `baseline_transition` 中。新版本的通过状态必须使用新运行 ID；在验证页可查看旧结果及其对应版本。
 
 ## 验证模板约定
 
@@ -33,7 +39,7 @@
 |---|---|
 | 选定范围 | `official_examples` / `test_nodes`：只列实际选择的代表配置 |
 | 配置 | `models`、`parameters`：checkpoint 身份、dtype、输入规模和相关参数 |
-| 对照 | `oracle`、`tolerances`、`device_execution`：独立参考、目标验收等级、误差阈值和实际设备放置 |
+| 对照 | `oracle`、`tolerances`、`device_execution`：独立参考、目标验收等级、描述性误差统计（定量阈值须经维护者批准）和实际设备放置 |
 | 证据 | 匹配 backend 的 `run_id`、芯片和源码提交；原始结果与仓外产物摘要 |
 | 未覆盖范围 | `limitations`：只写具体未覆盖配置或实际限制，不重复通用免责声明 |
 

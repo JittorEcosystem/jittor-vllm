@@ -150,5 +150,3 @@ class CPUCausalAttentionBackend(CPUAttentionBackend):
     def supports_sliding_window(cls):return False
     @classmethod
     def supports_attn_type(cls,attn_type):return attn_type==AttentionType.DECODER
-
-

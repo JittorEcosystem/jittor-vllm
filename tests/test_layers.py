@@ -267,7 +267,7 @@ class TestFusedQkNormRope(unittest.TestCase):
             self.assertIsNone(self._call(is_neox=False))
             self.assertIsNone(self._call(head_dim=6, rotary_dim=6))
             self.assertIsNone(self._call(head_dim=8, rotary_dim=4))
-            self.assertIsNone(self._call(dtype=np.float16))
+            self.assertIsNone(self._call(dtype=np.int32))
         finally:
             if orig is not None:
                 os.environ["JITTOR_VLLM_QK_FUSED"] = orig
@@ -300,7 +300,7 @@ class TestFusedQkvNormRope(unittest.TestCase):
         try:
             self.assertIsNone(self._call(is_neox=False))
             self.assertIsNone(self._call(head_dim=6))
-            self.assertIsNone(self._call(dtype=np.float16))
+            self.assertIsNone(self._call(dtype=np.int32))
             self.assertIsNone(self._call(head_dim=8, width=40))
         finally:
             if orig is not None:
@@ -317,3 +317,80 @@ class TestQkvSourceShapesAreRuntime(unittest.TestCase):
     def test_token_count_comes_from_the_input(self):
         self.assertNotIn("__TOKENS__", layers._QKV_SRC)
         self.assertIn("in0_shape0 *", layers._QKV_SRC)
+
+
+class TestHalfPrecisionQkv(unittest.TestCase):
+    """The packed-qkv kernel casts in and out of the model dtype."""
+
+    def test_packed_qkv_accepts_bfloat16(self):
+        if not jt.flags.use_cuda:
+            self.skipTest("the kernel is CUDA only")
+        heads, kv_heads, head_dim = 4, 2, 8
+        tokens = 2
+        rng = np.random.default_rng(4)
+        qkv = rng.standard_normal(
+            (tokens, (heads + 2 * kv_heads) * head_dim)).astype(np.float32)
+        qw = rng.standard_normal(head_dim).astype(np.float32)
+        kw = rng.standard_normal(head_dim).astype(np.float32)
+        cache = rng.standard_normal((32, head_dim)).astype(np.float32)
+
+        def bf(array):
+            return jt.array(array).cast("bfloat16")
+        q1, k1, v1 = layers._qkv_norm_rope(
+            bf(qkv), bf(qw), bf(kw), jt.array(np.arange(tokens, dtype="int64")),
+            bf(cache), head_dim, heads, kv_heads, head_dim, True, 1e-6)
+        self.assertEqual(str(q1.dtype), "bfloat16")
+        packed = bf(qkv)
+        q2, k2, v2 = packed.split(
+            [heads * head_dim, kv_heads * head_dim, kv_heads * head_dim],
+            dim=-1)
+        q2, k2 = layers._qk_norm_rope(
+            jt.array(np.arange(tokens, dtype="int64")), q2, k2, bf(qw), bf(kw),
+            bf(cache), head_dim, head_dim, True, 1e-6)
+        np.testing.assert_array_equal(v1.numpy(), v2.numpy())
+        np.testing.assert_allclose(
+            q1.numpy().astype(np.float32), q2.numpy().astype(np.float32),
+            atol=0.08, rtol=0.08)
+        np.testing.assert_allclose(
+            k1.numpy().astype(np.float32), k2.numpy().astype(np.float32),
+            atol=0.08, rtol=0.08)
+
+
+class _FakeSampler:
+    class _Temperature:
+        def __init__(self, values):
+            self.np = np.asarray(values, dtype=np.float32)
+
+    def __init__(self, temperatures, processing):
+        self.sampling_states = type(
+            "States", (), {"temperature": self._Temperature(temperatures)})()
+        self.needs_logits_processing = np.asarray(processing, dtype=bool)
+
+
+class TestGreedySamplerFastPath(unittest.TestCase):
+    """Plain greedy decode samples with one argmax, not the gumbel launch."""
+
+    def test_all_greedy_and_unprocessed_is_plain(self):
+        sampler = _FakeSampler([0.0, 0.0, 0.0], [False, False, False])
+        self.assertTrue(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_any_processing_declines(self):
+        sampler = _FakeSampler([0.0, 0.0], [False, True])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_random_temperature_declines(self):
+        sampler = _FakeSampler([0.0, 0.7], [False, False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0, 1]), False))
+
+    def test_logprobs_decline(self):
+        sampler = _FakeSampler([0.0], [False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([0]), True))
+
+    def test_no_active_requests_declines(self):
+        sampler = _FakeSampler([0.0], [False])
+        self.assertFalse(layers._sampling_is_plain_greedy(
+            sampler, np.array([], dtype=np.int64), False))

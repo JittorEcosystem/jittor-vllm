@@ -470,6 +470,34 @@ def test_failed_import_removes_module_without_creating_framework_shims(
     assert optional.find_spec(optional.LOGITS_MODULE, [str(tmp_path)]) is None
 
 
+GDN_FIXTURE = b"""class QwenGatedDeltaNetAttention:
+    @torch.compile(fullgraph=True)
+    def prepare_gdn_attention_core_inputs(self, packed, gates, rows):
+        return packed[:rows], gates[:rows]
+"""
+
+
+def test_qwen_gdn_keeps_original_layout_helper(monkeypatch):
+    monkeypatch.setattr(optional, "GDN_SOURCE_SHA256", hashlib.sha256(GDN_FIXTURE).hexdigest())
+    namespace = {}
+    exec(optional._compile_gdn_source(GDN_FIXTURE, "gdn.py", "0.29.0"), namespace)
+    layer = namespace["QwenGatedDeltaNetAttention"]()
+    assert layer.prepare_gdn_attention_core_inputs([7, 9], [1, 2], 1) == ([7], [1])
+    with pytest.raises(optional.UnsupportedOptionalImport, match="SHA256"):
+        optional._compile_gdn_source(GDN_FIXTURE + b"\n", "gdn.py", "0.29.0")
+    with pytest.raises(optional.UnsupportedOptionalImport, match="requires vLLM"):
+        optional._compile_gdn_source(GDN_FIXTURE, "gdn.py", "0.29.1")
+
+
+def test_qwen_gdn_rejects_other_compile_contracts(monkeypatch):
+    changed = GDN_FIXTURE.replace(b"fullgraph=True", b"dynamic=True")
+    monkeypatch.setattr(optional, "GDN_SOURCE_SHA256", hashlib.sha256(changed).hexdigest())
+    with pytest.raises(optional.UnsupportedOptionalImport, match="decorator changed"):
+        optional._compile_gdn_source(changed, "gdn.py", "0.29.0")
+    monkeypatch.delenv(optional.OPT_IN, raising=False)
+    assert optional.find_spec(optional.GDN_MODULE, []) is None
+
+
 _CPU_V1_ENV = {
     optional.OPT_IN: "1", "JITTOR_VLLM_PLATFORM": "cpu", "JT_BACKEND": "cpu",
     "VLLM_USE_V2_MODEL_RUNNER": "0",

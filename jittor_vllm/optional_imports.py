@@ -22,6 +22,11 @@ not looked up during that import. This one __annotations__ value becomes a
 string; evaluating it still requires the real optional allocator types. No
 allocation function body or other annotation is changed.
 
+The Qwen GDN input layout helper is decorated with a PyTorch-only fullgraph
+assertion at import time. The experimental Jittor engine runs the original
+tensor operations directly with Jittor's JIT, including the non-interleaved
+Qwen3.5 split and reshape. Only that pinned method loses its decorator.
+
 These loaders are selected by the existing owned bootstrap finder. Successful
 imports have normal Python module lifetime; removing that finder affects future
 imports and does not reload an already running vLLM engine. Import machinery
@@ -33,6 +38,7 @@ import ast
 import copy
 import hashlib
 import importlib.abc
+import importlib.util
 import importlib.machinery
 import os
 import sys
@@ -48,6 +54,7 @@ from .version_contract import (acl_variant_selected, cpu_variant_selected,
 
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
+GDN_MODULE = "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
 SPARSE_WARMUP_MODULE = "vllm.model_executor.warmup.flashinfer_sparse_mla_warmup"
 SPARSE_WARMUP_SOURCE_SHA256 = "b95e6865be25c2cad3c8d7e5a7c1c88f1cdcb72ff9e7e81dfe7a618ab56faa7b"
@@ -57,6 +64,7 @@ UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
 LOGITS_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
+GDN_SOURCE_SHA256 = "cb819264c1e791177d866f484ca0579a7d57141926705a1f75dd4a79de4d0125"
 CUMEM_SOURCE_SHA256 = "97bfcc8d344d2b99b421ab61ddb2bc34c4a05a6a196e86e9765106eaa13094d4"
 OPT_IN = "JITTOR_VLLM_EXPERIMENTAL_ENGINE"
 _IMPORT_MODULE = "vllm.compilation.caching"
@@ -114,7 +122,14 @@ def _compile_logits_source(source, filename, version, *, preserve_import=False):
             or imports[0].names[0].asname is not None):
         raise UnsupportedOptionalImport("Logits libdevice import shape changed")
     # The original functions and their source locations remain unchanged.
-    if not preserve_import:
+    # On backends without a working triton package (e.g. Ascend ACL), keep the
+    # torch._inductor.runtime.triton_helpers import only when jittor.compat has
+    # already installed it into sys.modules.
+    try:
+        has_triton_extra = importlib.util.find_spec("triton.language.extra") is not None
+    except (ImportError, ModuleNotFoundError, ValueError):
+        has_triton_extra = False
+    if not preserve_import and (has_triton_extra or "torch._inductor.runtime.triton_helpers" not in sys.modules):
         imports[0].module = "triton.language.extra"
     return compile(tree, filename, "exec")
 
@@ -170,6 +185,24 @@ def _compile_cumem_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+def _compile_gdn_source(source, filename, version):
+    if version != UPSTREAM_VERSION:
+        raise UnsupportedOptionalImport("Qwen GDN adaptation requires vLLM 0.29.0")
+    if hashlib.sha256(source).hexdigest() != GDN_SOURCE_SHA256:
+        raise UnsupportedOptionalImport("Qwen GDN source SHA256 changed")
+    tree = ast.parse(source, filename=filename)
+    methods = [method for owner in tree.body if isinstance(owner, ast.ClassDef)
+               and owner.name == "QwenGatedDeltaNetAttention"
+               for method in owner.body if isinstance(method, ast.FunctionDef)
+               and method.name == "prepare_gdn_attention_core_inputs"]
+    expected = ast.parse("torch.compile(fullgraph=True)", mode="eval").body
+    if (len(methods) != 1 or len(methods[0].decorator_list) != 1
+            or ast.dump(methods[0].decorator_list[0]) != ast.dump(expected)):
+        raise UnsupportedOptionalImport("Qwen GDN input helper decorator changed")
+    methods[0].decorator_list.clear()
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 def _compile_gpu_worker_source(source, filename, version):
     """Keep V2 kernel warmup's dependency inside its original V2 branch."""
     if version != UPSTREAM_VERSION:
@@ -215,15 +248,21 @@ class _LazyCompilationImport(importlib.abc.Loader):
             distribution_version = metadata.version("vllm")
         except metadata.PackageNotFoundError as error:
             raise UnsupportedOptionalImport("vLLM distribution metadata is required") from error
-        if not supported_version_pair(distribution_version, version,
-                                      acl_mode=acl_variant_selected(),
-                                      cpu_mode=cpu_variant_selected()):
+        from .cpu_wheel import requested, verified_cpu_wheel
+        if requested():
+            valid = version == UPSTREAM_VERSION and verified_cpu_wheel(distribution_version)
+        else:
+            valid = supported_version_pair(distribution_version, version,
+                                           acl_mode=acl_variant_selected(),
+                                           cpu_mode=_cpu_v1_selected())
+        if not valid:
             raise UnsupportedOptionalImport("Unsupported exact vLLM module/distribution pair")
         source = self.delegate.get_data(self.filename)
         if self.fullname == LOGITS_MODULE and _acl_greedy_selected():
             code = _compile_logits_source(source, self.filename, version, preserve_import=True)
         else:
-            compiler = {LOGITS_MODULE: _compile_logits_source,
+            compiler = {GDN_MODULE: _compile_gdn_source,
+                        LOGITS_MODULE: _compile_logits_source,
                         SPARSE_WARMUP_MODULE: _compile_sparse_warmup_source,
                         GPU_WORKER_MODULE: _compile_gpu_worker_source,
                         CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
@@ -251,12 +290,14 @@ def _cpu_v1_selected():
 
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
+    if fullname == GDN_MODULE and os.environ.get(OPT_IN) != "1":
+        return None
     acl_greedy = _acl_greedy_selected()
     if fullname in (SPARSE_WARMUP_MODULE, GPU_WORKER_MODULE):
         if not (acl_greedy or _cpu_v1_selected()):
             return None
     elif fullname != CUMEM_MODULE and (
-            fullname not in (TARGET_MODULE, LOGITS_MODULE)
+            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE)
             or not (os.environ.get(OPT_IN) == "1" or acl_greedy)):
         return None
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)

@@ -45,6 +45,10 @@ def make_tasks(scope, catalog, names, group_examples):
 
 def status(cases, device):
     states = {c.get('backends', {}).get(device, {}).get('status', 'unverified') for c in cases}
+    if (cases and states == {'supported'}
+            and not all(c.get('id', '').startswith('official:tests/') for c in cases)
+            and all(c.get('backends', {}).get(device, {}).get('coverage_complete') is True for c in cases)):
+        return 'supported'
     if states & {'supported', 'partial'}:
         return 'partial'
     if len(states) == 1 and next(iter(states)) in {'blocked', 'unsupported', 'not_applicable'}:
@@ -93,9 +97,9 @@ def validate_records(tasks, results):
 
 
 def status_label(state, english):
-    return ({'partial': 'Partially verified', 'unverified': 'Unverified',
+    return ({'supported': 'Verified', 'partial': 'Partially verified', 'unverified': 'Unverified',
              'blocked': 'Blocked', 'unsupported': 'Unsupported', 'not_applicable': 'Not applicable'} if english else
-            {'partial': '部分验证', 'unverified': '未验证', 'blocked': '阻塞', 'unsupported': '未支持', 'not_applicable': '不适用'})[state]
+            {'supported': '通过', 'partial': '部分验证', 'unverified': '未验证', 'blocked': '阻塞', 'unsupported': '未支持', 'not_applicable': '不适用'})[state]
 
 
 def cell(task, device, english):
@@ -146,18 +150,40 @@ def execution_sections(results, english):
         ('adapter_code_commit','vLLM 集成','vLLM integration','JittorEcosystem/jittor-vllm')):
         commit = results.get(key)
         if commit:lines.append('- '+(en if english else zh)+': [`'+commit[:7]+'`](https://github.com/'+repo+'/commit/'+commit+')')
+    snapshots = results.get('baseline_transition', {}).get('previous_snapshots', {})
+    if snapshots:
+        lines += ['Previous dependency baselines:' if english else '上一个依赖版本的原始验收记录：', '']
+        for label, snapshot in snapshots.items():
+            page = 'validation.en.md' if english else 'validation.md'
+            lines.append(f"- [{label} ({snapshot['commit'][:7]})]"
+                         f"(https://github.com/JittorEcosystem/jittor-vllm/blob/{snapshot['commit']}/docs/{page})")
+        lines.append('')
     ids = ['execution-'+anchor(run_id) for run_id in results['runs']]
     if len(ids) != len(set(ids)):raise ValueError('execution anchors collide')
     for run_id, run in results['runs'].items():
         lines += ['<a id="execution-'+anchor(run_id)+'"></a>', '', '### '+run_title(run_id, run, english), '',
                   '| '+('Passed | Failed | Skipped | Exit code' if english else '通过 | 失败 | 跳过 | 退出码')+' |', '|---|---|---|---|',
                   '| '+' | '.join(str(run.get(key, missing)) for key in ('passed','failed','skipped','exit_code'))+' |', '']
+        if run_id in results.get('baseline_transition', {}).get('historical_run_ids', ()):
+            lines += [('Historical execution at the recorded versions.' if english else
+                       '历史执行，仅适用于记录的版本。'), '']
         hardware = ', '.join(run.get('hardware', [])) or missing
         backend = run.get('hardware_backend', missing)
         lines += [('Device record: ' if english else '设备记录：')+hardware+'; '+backend+'.', '',
                   ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version',missing))+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version',missing))+'.', '']
         if run.get('placement_scope') and run['placement_scope'] != 'Probe and parent-process fallback counters only; inspect each test and workers separately.':
             lines += [inline(run['placement_scope'], missing), '']
+        audit = run.get('l2_audit')
+        if audit:
+            lines += [('Descriptive L2 audit (no numerical PASS threshold)' if english else '描述性 L2 审计（未设数值 PASS 阈值）'), '',
+                      inline(audit['scope'], missing), '',
+                      '| ' + ('Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99' if english else '输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99') + ' |',
+                      '|---|---:|---:|---:|---:|---:|']
+            for name, output in audit['outputs'].items():
+                rel = output.get('relative_error', {})
+                lines.append('| ' + inline(name + ' (' + output['dtype'] + ')', missing) + ' | ' + ' | '.join(str(output[key]) for key in ('max_abs', 'mean_abs', 'p99_abs', 'rmse')) + ' | ' + str(rel.get('p99', missing)) + ' |')
+            lines += ['', ('Discrete: ' if english else '离散输出：') + inline(audit['discrete'], missing),
+                      ('Nonfinite: ' if english else '非有限值：') + inline(audit['nonfinite'], missing), '']
         if run_id in ('jittor_outputs', 'torch_outputs'):
             lines += [('Scope: CPU data structures and CUDA operations.' if english else '范围：CPU 数据结构与 CUDA 运算。'), '']
         files = Counter(node.split('::',1)[0] for node in set(run.get('collected', [])))
@@ -172,17 +198,38 @@ def execution_sections(results, english):
     return lines
 
 
+def publication_note(english):
+    link = '../support/README.en.md' if english else '../support/README.md'
+    if english:
+        return ('> Historical results for the [published sources](' + link + '). '
+                'The current adapter and CPU wheel integration await independent qualification.')
+    return ('> 本页保留[已发布源码](' + link + ')的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。')
+
+
 def render(tasks, results, english):
     validate_records(tasks, results)
     suffix = '.en' if english else ''
     lines = ['# ' + ('Validation records' if english else '验证记录'), '',
-             '[中文](validation.md) · [English](validation.en.md)', '',
+             '[中文](validation.md) · [English](validation.en.md)', '', publication_note(english), '',
              ('Ordered by recommended implementation priority, matching the support matrix.' if english else '按建议实施优先级排列，与支持表顺序一致。'), '',
              ('[Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)' if english else '[测试说明](testing.md) · [维护约定](../support/README.md#validation-template)'), '']
     for task in tasks:
         lines += ['<a id="' + anchor(task['id']) + '"></a>', '', '## ' + task['title']['en' if english else 'zh'], '']
         if task['url']:
             lines += ['[' + ('Official examples' if english else '官方示例') + '](' + task['url'] + ')', '']
+        if task['id'] == 'examples/basic/offline_inference':
+            experiment = results.get('maintenance_regressions', {}).get('qwen35_text_generation', {})
+            pr = experiment.get('pending_framework_pr')
+            if pr is not None:
+                revision = experiment['benchmark']['source']['core_commit']
+                if type(pr) is not int or pr <= 0 or not re.fullmatch(r'[0-9a-f]{40}', revision):
+                    raise ValueError('Expected a Jittor pull request number and tested commit')
+                link = f'[Jittor #{pr}](https://github.com/Jittor/jittor/pull/{pr})'
+                lines += [(f'The [Qwen3.5-4B BF16 experiment](benchmarks.en.md) used `{revision[:9]}` '
+                           f'from {link}, unmerged at validation time. It is disabled by default and '
+                           'outside the declared pin’s coverage.' if english else
+                           f'[Qwen3.5-4B BF16 实验](benchmarks.md)使用 {link} 的实测提交 `{revision[:9]}`。'
+                           '验证时该 PR 尚未合入。实验路径默认关闭，不计入当前依赖的验收范围。'), '']
         lines += ['| ' + ('Device | Selected scope | Result | Evidence | Not covered' if english else '设备 | 选定范围 | 结果 | 证据 | 未覆盖范围') + ' |', '|---|---|---|---|---|']
         for device, label in zip(DEVICES, DEVICE_LABELS):
             chosen = registered(task['cases'], device)
@@ -224,11 +271,15 @@ def render(tasks, results, english):
             if detail_rows:
                 lines += ['', '| ' + ('Configuration / device | Selection and commands | State / limitation' if english else '配置 / 设备 | 选择依据与命令 | 状态 / 限制') + ' |', '|---|---|---|']
                 for case, device, claim in detail_rows:
-                    plan = claim.get('selection', {})
+                    plan = claim.get('selection') or {}
                     plan_text = '; '.join(key + ': ' + inline(value, '—') for key, value in plan.items()) or '—'
-                    state = status_label('partial' if claim['status'] == 'supported' else claim['status'], english)
+                    state = status_label(claim['status'], english)
+                    previous = claim.get('previous_baseline')
+                    if previous:
+                        prior = status_label(previous['claim']['status'], english)
+                        state += (' (previous baseline: ' if english else '（旧基线：') + prior + (')' if english else '）')
                     run = results['runs'].get(claim.get('run_id'), {})
-                    if run.get('exit_code', 0) != 0:
+                    if run.get('exit_code', 0) != 0 and claim['status'] != 'blocked' and not previous:
                         state = 'Failed run' if english else '运行失败'
                     reasons = [inline(case.get('limitations'), ''), inline(claim.get('scope'), '')]
                     reason = '; '.join(dict.fromkeys(r for r in reasons if r)) or '—'

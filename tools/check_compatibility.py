@@ -31,15 +31,9 @@ def validate_framework_source(matrix, project):
     acceptance from the selected commit.
     """
     source = matrix['framework_source']
+    if source.get('repository') != 'https://github.com/Jittor/jittor':
+        raise ValueError('framework source must use the official Jittor repository')
     commit = source.get('commit')
-    repository = source.get('repository')
-    # One reviewed unmerged RMS inference cohort; no arbitrary fork admission.
-    rms_fork = (repository == 'https://github.com/chk0410/jittor'
-                and commit == '955e57ffac13514a4523bb3ee8df35029fc0f1ac'
-                and source.get('upstream_repository') == 'https://github.com/Jittor/jittor'
-                and source.get('upstream_merged') is False)
-    if repository != 'https://github.com/Jittor/jittor' and not rms_fork:
-        raise ValueError('framework source must use official Jittor or the exact reviewed RMS fork')
     if not isinstance(commit, str) or not re.fullmatch(r'[0-9a-f]{40}', commit):
         raise ValueError('framework source commit must be a full immutable SHA')
     version = source.get('version')
@@ -59,7 +53,7 @@ def validate_framework_source(matrix, project):
             or prerequisites.get('core_version') != version
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
-    archive = repository + '/archive/' + commit + '.tar.gz'
+    archive = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
     expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
     dependencies = {}
     for value in project.get('dependencies', []):
@@ -147,9 +141,10 @@ def validate(root=ROOT):
     validate_version_pairs(root, matrix["adapters"][0]["version_guard"])
     acl = matrix.get("acl_candidate", {})
     profile = acl.get("framework_profile", {})
+    # The isolated ACL candidate is not the package's Framework dependency.
     if (acl.get("api_device_type") != "cuda" or acl.get("physical_backend") != "acl"
-            or profile.get("kind") != ("pinned_inference_functionalization" if matrix["framework_source"]["commit"] == "955e57ffac13514a4523bb3ee8df35029fc0f1ac" else "unmodified_official_pin")
-            or profile.get("commit") != matrix["framework_source"]["commit"]
+            or profile.get("kind") != "pinned_inference_functionalization"
+            or profile.get("commit") != "955e57ffac13514a4523bb3ee8df35029fc0f1ac"
             or profile.get("source_override_allowed") is not False
             or profile.get("companion_required") is not False
             or profile.get("core_version") != matrix["framework_source"]["version"]

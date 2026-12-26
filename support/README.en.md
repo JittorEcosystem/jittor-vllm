@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Readable support table](../docs/support.en.md)
 
-Users need not edit JSON. This directory stores current state; Git retains previous versions.
+The published scope and executions are frozen at their original source identity. `source-qualification.json` binds those records to the published adapter and lists the pending runtime separately. Changing that inventory does not qualify a new device. Validate new claims against the live adapter and pins before updating the report.
 
 | File | Purpose | Updating |
 |---|---|---|
@@ -11,9 +11,11 @@ Users need not edit JSON. This directory stores current state; Git retains previ
 | `case.template.json` | Which fields does a new scenario require? | Copy into scope and add conditions/evidence |
 | `upstream-suites.json` | Which official nodes do common commands select? | Update selected nodes |
 
-`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes. `backends` separates CPU, CUDA, ROCm and Ascend. Accepted claims require concrete hardware and a matching result run_id. CI checks that versions, nodes and hardware match the results.
+`catalog_refs` links upstream discovery entries; `test_nodes` lists exact pytest nodes, while `official_examples` lists actually executed official scripts or documented workflows. Validate each against original-source evidence; never invent pytest nodes. `backends` separates CPU, CUDA, ROCm and Ascend. Accepted claims require concrete hardware and a matching result run_id. CI checks that versions, nodes and hardware match the results.
 
 `results.json` stores executed groups in `runs`, and installation versions/source commits/hashes in `installation`. `raw_artifact`/`raw_sha256` identify external raw evidence.
+
+For descriptive L2, `backends.<device>.l2_audit.status` is `not_evaluated`, `not_applicable` with a reason, or `descriptive_complete`. The last state applies only to the stated outputs, positions, and configuration. Its `results.runs[run_id].l2_audit` must include an independent Native run ID, matching configuration identity, raw-artifact hash, Max/Mean/P99/RMSE and relative error per output, discrete and nonfinite results, fallback, and exit code. Preserve uncollected outputs and positions in `scope`/`limitations`; a partial L2 audit cannot certify the whole task.
 
 After edits, run `python tools/support_matrix.py --update` and `python tools/upstream_inventory.py`. Split scenarios by chip/model/precision as needed; unlisted combinations remain unverified.
 
@@ -22,6 +24,10 @@ After edits, run `python tools/support_matrix.py --update` and `python tools/ups
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
 
 <a id="validation-template"></a>
+
+Source-equivalent reuse preserves every run's actual commit. `source_equivalence` retains historical equality proofs; `adapter_source_validation` records complete implementation, dependency and upstream-lock content manifests for each version and rechecks the current source. Different certificates are never called tree-equivalent. Reusing evidence across changed source requires an explicit per-case exact delta, impact rationale, bounded scope and real current-version regression run IDs. `cuda-fp32` accepts only FP32 CUDA regressions. `cuda-recorded-dtype` must explicitly name `float16` or `bfloat16`, with exactly the same dtype in the recorded case and the real current-source regression. Both require CUDA, TP1, TRITON_ATTN, zero fallback, successful exit and the exact reviewed source delta; cross-dtype extrapolation is rejected. Unchanged API contracts remain separately reviewed. Unknown commits, unreviewed cases, wrong dtype, failed regressions, changed manifests and run/case source mismatches are rejected. Historical runs are never relabeled as new executions. An old successful configuration whose affected path has not been regressed may retain its original evidence with `historical-only`; it must remain `partial` with `coverage_complete=false`, cannot contribute a current-version whole-task PASS, and still requires valid source manifests and current-regression identities.
+
+After a core pin change, the original device result is retained under `backends.<device>.previous_baseline.claim`. The historical run IDs and immutable ledgers of both merge parents are referenced in `baseline_transition`. A passing claim on the new pin requires a new execution ID; the validation pages retain the historical results and versions.
 
 ## Validation template contract
 
@@ -33,7 +39,7 @@ The existing `scope.json` and `results.json` are the single source for both gene
 |---|---|
 | Selected scope | `official_examples` / `test_nodes`; only the representative configurations actually chosen |
 | Configuration | `models`, `parameters`: checkpoint identity, dtype, input size and relevant options |
-| Comparison | `oracle`, `tolerances`, `device_execution`: independent reference, expected acceptance level, error bounds and actual placement |
+| Comparison | `oracle`, `tolerances`, `device_execution`: independent reference, expected acceptance level, descriptive error statistics (quantitative tolerances require maintainer approval) and actual placement |
 | Evidence | Matching backend `run_id`, hardware and source commits; original result and external artifact digest |
 | Remaining scope | `limitations`: only concrete uncovered configurations or observed restrictions, no repeated generic disclaimers |
 

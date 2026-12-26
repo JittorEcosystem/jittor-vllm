@@ -182,7 +182,7 @@ def _private_provider_source(jt, relative, digest):
     compat = relative.startswith("compat/")
     name = "jittor-compat" if compat else "jittor"
     installed = _private_wheel_source(name, "jittor/" + relative, digest)
-    package = Path(jt.__file__).resolve(strict=True).parent
+    package = Path(inspect.getfile(jt)).resolve(strict=True).parent
     if (package / relative).resolve() == installed:
         return installed
     if compat:
@@ -220,7 +220,7 @@ def _private_getter_source(jt, distribution):
         raise RuntimeError("NPU private doctor source metadata is not jittor-compat")
     installed = _private_wheel_getter()
     relative = "torch/installers/tensor/method_api.py"
-    package = Path(jt.__file__).resolve(strict=True).parent
+    package = Path(inspect.getfile(jt)).resolve(strict=True).parent
     compat = (package / "compat").resolve(strict=True)
     source = (compat / relative).resolve(strict=True)
     if source == installed:
@@ -340,18 +340,28 @@ def _require_vllm_parameter_type(torch, tensor):
 
 def _require_parameter_type(jt, torch, tensor):
     """Accept the owned Parameter or source-qualified original vLLM weight subclass."""
-    from jittor.compat.torch.nn_frontend import NNFrontendOwner
-    from jittor.compat.torch.context import get_install_context
+    from jittor.compat.torch import InstallContext
     from .acl_installation import META_SOURCE_SHA256
     module_type = torch.nn.Module
     owner = inspect.getattr_static(module_type, "_nn_frontend_owner", None)
     parameter_type = torch.nn.Parameter
-    context = get_install_context(torch)
-    if (context.native_backend is not jt or context.target_namespace is not torch
+    # Inspect only the already installed context. for_module() could create
+    # missing state or change the strictness of an existing installation.
+    context = vars(torch).get(InstallContext.CONTEXT_ATTR)
+    provider = inspect.getmodule(type(owner))
+    if (type(context) is not InstallContext or context.native_backend is not jt or context.target_namespace is not torch
             or context.state.get("Parameter") is not parameter_type
             or context.state.get("Module") is not module_type
             or context.state.get("Var") is not torch.Tensor
-            or type(owner) is not NNFrontendOwner or owner.backend is not jt
+            or owner is None or context.state.get("nn_frontend_owner") is not owner
+            or provider is None or provider.__name__ != "jittor.compat.torch.nn_frontend"
+            or vars(provider).get("NNFrontendOwner") is not type(owner)
+            or type(context.state.get("nn_class_adapter")) is not types.MethodType
+            or context.state["nn_class_adapter"].__self__ is not owner
+            or context.state["nn_class_adapter"].__func__ is not inspect.getattr_static(
+                type(owner), "adapt_class", None)
+            or context.state.get("nn_layer_adapters") is not owner.adapters
+            or owner.backend is not jt
             or owner.tensor_type is not torch.Tensor or owner.Module is not module_type
             or owner.Parameter is not parameter_type or torch.nn.Parameter is not parameter_type
             or torch.nn.parameter.Parameter is not parameter_type

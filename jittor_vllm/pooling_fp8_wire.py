@@ -1,28 +1,31 @@
-"""FP8 *wire bytes* for original pooling HTTP, not FP8 Tensor support.
+"""CPU FP8 pooling wire representation, not FP8 Tensor or model computation.
 
-Inference outputs are already staged on CPU by vLLM. Convert their actual
-float32 values to the pinned Native Torch 2.13 CPU wire format using IEEE
-round-to-nearest-even. No FP8 Tensor/dtype/provider or numerical kernel is
-created, no model calculation is replaced, and the default encoder remains
-responsible for every other wire dtype.
+The NumPy encoder is reused unchanged from PR #230, edc152ce, which owns the
+separate CPU/ACL profile. CUDA uses only this private vLLM serialization
+boundary; the existing shape and scalar serialization owners are unchanged.
 """
 from functools import wraps
+import ast
+import base64
+import csv
 import hashlib
 from importlib import metadata
 import inspect
+import io
 from pathlib import Path
 import sys
 
-from .pooling_serialization import selected
-
 TARGET_MODULE = "vllm.utils.serial_utils"
 SOURCE_SHA256 = "f41af4faeb71229109a1909b9ef4f6f24e6e9d2f30e3e8cd83b741f60546043e"
-TORCH_VERSION = "2.13.0+cpu"
-REFERENCE_HEADERS = {
+_FUNCTION_SHA256 = "04d1a462f9571863de087a4d20fc9a9d84c59cdc7ec8d2834520a95f41b85a5b"
+_NATIVE_DISTRIBUTION_VERSION = "2.13.0"
+_NATIVE_BUILD_VERSION = "2.13.0+cu130"
+REFERENCE_FILES = {
+    "torch/version.py": "d7662da37d4b8b037c81e7ae20381a43893b379facf17988a6d4f17a93265140",
     "torch/include/torch/headeronly/util/Float8_e4m3fn.h": "7570fe37c23b679eaa20eec895e20fa81fc482946d18a6bcd55e7fce450908b7",
-    "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3"
+    "torch/include/torch/headeronly/util/Float8_e5m2.h": "602101d6f81fe6b478daa61073a5685f3e3ac1e701b657c697945b5d246b05e3",
 }
-_MARKER = "_jittor_pooling_fp8_wire"
+_MARKER = "_jittor_cuda_pooling_fp8_wire"
 
 
 def fp8_wire_bytes(values, embed_dtype):
@@ -65,92 +68,138 @@ def fp8_wire_bytes(values, embed_dtype):
     result[normal] = encoded.astype(np.uint8)
     return (result | sign).tobytes()
 
+def _vllm_distribution():
+    distribution = metadata.distribution("vllm")
+    if distribution.version != "0.29.0":
+        raise RuntimeError("FP8 wire requires the pinned vLLM distribution")
+    return distribution
+
 
 def _native_torch_distribution():
-    """Read the physical reference wheel, not the active Torch facade."""
-    import sysconfig
-    roots = {str(Path(sysconfig.get_path(kind)).resolve(strict=True))
-             for kind in ("purelib", "platlib")}
-    # The public shim metadata finder correctly answers default queries with
-    # compat's version. An explicit standard-site scan describes the separately
-    # installed Native Torch reference without importing or changing it.
-    matches = [dist for dist in metadata.distributions(path=sorted(roots))
+    # The active Torch metadata finder describes compat. Read only physical
+    # distributions next to the already matched vLLM installation instead.
+    root = Path(_vllm_distribution().locate_file("")).resolve(strict=True)
+    matches = [dist for dist in metadata.distributions(path=[str(root)])
                if dist.metadata.get("Name", "").lower().replace("_", "-") == "torch"]
     if len(matches) != 1:
         raise RuntimeError("FP8 wire requires one physical Native Torch reference wheel")
-    return matches[0]
+    distribution = matches[0]
+    if Path(distribution.locate_file("")).resolve(strict=True) != root:
+        raise RuntimeError("FP8 wire Native reference owner changed")
+    return distribution
 
 
 def verify_reference():
-    import base64
-    import csv
-    import io
+    """Validate the real reference package without importing Native Torch."""
     distribution = _native_torch_distribution()
-    if distribution.version != TORCH_VERSION:
-        raise RuntimeError("FP8 wire encoding requires the exact reviewed Torch distribution")
-    record = {row[0]: row[1:] for row in csv.reader(io.StringIO(
-        distribution.read_text("RECORD") or ""))}
-    for relative, digest in REFERENCE_HEADERS.items():
+    if distribution.version != _NATIVE_DISTRIBUTION_VERSION:
+        raise RuntimeError("FP8 wire requires the exact reviewed Native distribution")
+    root = Path(distribution.locate_file("")).resolve(strict=True)
+    rows = list(csv.reader(io.StringIO(distribution.read_text("RECORD") or "")))
+    if len({row[0] for row in rows}) != len(rows):
+        raise RuntimeError("FP8 wire reference RECORD has duplicate entries")
+    record = {row[0]: row[1:] for row in rows}
+    for relative, digest in REFERENCE_FILES.items():
         path = Path(distribution.locate_file(relative)).resolve(strict=True)
+        if not path.is_relative_to(root):
+            raise RuntimeError("FP8 wire reference file owner changed")
         data = path.read_bytes()
         if hashlib.sha256(data).hexdigest() != digest:
-            raise RuntimeError("FP8 wire reference header changed: " + relative)
+            raise RuntimeError("FP8 wire reference file changed: " + relative)
         encoded = "sha256=" + base64.urlsafe_b64encode(bytes.fromhex(digest)).rstrip(b"=").decode()
         if record.get(relative) != [encoded, str(len(data))]:
-            raise RuntimeError("FP8 wire reference header RECORD mismatch: " + relative)
-    return {"native_version": distribution.version,
-            "reference_root": str(Path(distribution.locate_file("")).resolve()),
-            "logical_frontend_version": metadata.version("torch"),
-            "reference_headers_checked": len(REFERENCE_HEADERS)}
+            raise RuntimeError("FP8 wire reference RECORD mismatch: " + relative)
+    version_file = Path(distribution.locate_file("torch/version.py")).read_text()
+    version = next((ast.literal_eval(node.value)
+                    for node in ast.parse(version_file).body
+                    if isinstance(node, ast.Assign)
+                    and any(isinstance(target, ast.Name) and target.id == "__version__"
+                            for target in node.targets)), None)
+    if version != _NATIVE_BUILD_VERSION:
+        raise RuntimeError("FP8 wire Native build version changed")
+    return {"native_distribution_version": distribution.version,
+            "native_build_version": version, "reference_root": str(root),
+            "reference_files_checked": len(REFERENCE_FILES)}
+
+
+def selected():
+    import jittor as jt
+    capability = jt.capability.accelerator("cuda")
+    return capability.enabled and capability.evidence.get("build_backend") == "cuda"
+
+
+def _cpu_tensor_wire_bytes(tensor, embed_dtype, endianness):
+    """Encode genuine inference CPU staging; also exercised by CPU controls."""
+    import jittor as jt
+    import torch
+    from jittor.compat.torch import namespace_owner
+    assert isinstance(tensor, torch.Tensor)
+    assert embed_dtype in ("fp8_e4m3", "fp8_e5m2")
+    assert endianness in ("native", "big", "little")
+    if namespace_owner(torch) is not jt or not isinstance(tensor, jt.Var):
+        raise RuntimeError("FP8 wire Tensor/frontend owner changed")
+    if str(tensor.device) != "cpu" or tensor.requires_grad:
+        raise RuntimeError("FP8 wire requires original inference CPU staging")
+    if tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32):
+        raise TypeError("FP8 wire CPU staging requires FP32, FP16 or BF16")
+    verify_reference()
+    import numpy as np
+    actual = tensor.contiguous().reshape(-1)
+    if tensor.dtype == torch.float32:
+        values = actual.numpy()
+    else:
+        # Read the original CPU representation. A generic FP16->FP32 cast
+        # may canonicalize negative NaNs before the wire encoder sees them.
+        raw = actual.view(torch.uint16).numpy()
+        if tensor.dtype == torch.float16:
+            values = raw.view(np.float16).astype(np.float32)
+        else:
+            values = (raw.astype(np.uint32) << 16).view(np.float32)
+    if actual.location() != "cpu":
+        raise RuntimeError("FP8 wire input was not materialized on CPU")
+    # FP8 is one byte per element; all three endianness requests coincide.
+    return fp8_wire_bytes(values, embed_dtype)
 
 
 def patch_fp8_wire(module):
-    if not selected() or getattr(module, _MARKER, False):
+    if not selected():
         return False
     import jittor as jt
     import torch
     from jittor.compat.torch import namespace_owner
     from jittor.compat.transaction import set_attr
-    from .acl_single_rank import _verify_function
-    from .version_contract import cpu_variant_selected
     if namespace_owner(torch) is not jt:
         raise RuntimeError("FP8 wire requires Jittor-owned Torch")
-    if cpu_variant_selected() and jt.compiler.build_config.backend != "cpu":
-        raise RuntimeError("CPU FP8 wire requires the actual CPU Core")
-    verify_reference()
-    path = Path(metadata.distribution("vllm").locate_file(
-        "vllm/utils/serial_utils.py")).resolve(strict=True)
+    original = module.tensor2binary
+    owner = getattr(module, _MARKER, None)
+    if owner is not None and owner is original:
+        return False
+    if owner is not None:
+        raise RuntimeError("FP8 wire patch owner changed")
+    path = Path(_vllm_distribution().locate_file("vllm/utils/serial_utils.py")).resolve(strict=True)
     if (module.__name__ != TARGET_MODULE or sys.modules.get(TARGET_MODULE) is not module
             or Path(inspect.getfile(module)).resolve(strict=True) != path):
         raise RuntimeError("FP8 wire module owner changed")
-    source = path.read_bytes()
-    if hashlib.sha256(source).hexdigest() != SOURCE_SHA256:
+    if hashlib.sha256(path.read_bytes()).hexdigest() != SOURCE_SHA256:
         raise RuntimeError("FP8 wire original source changed")
-    original = module.tensor2binary
-    _verify_function(module, "tensor2binary", source, path, fn=original)
+    if (tuple(inspect.signature(original).parameters) != ("tensor", "embed_dtype", "endianness")
+            or original.__module__ != TARGET_MODULE
+            or original.__globals__ is not module.__dict__
+            or Path(original.__code__.co_filename).resolve(strict=True) != path
+            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != _FUNCTION_SHA256):
+        raise RuntimeError("FP8 wire function source/signature/owner changed")
 
     @wraps(original)
     def tensor2binary(tensor, embed_dtype, endianness):
         if not selected() or embed_dtype not in ("fp8_e4m3", "fp8_e5m2"):
             return original(tensor, embed_dtype, endianness)
-        if endianness not in module.ENDIANNESS:
-            raise ValueError("Unsupported wire byte order")
-        if (namespace_owner(torch) is not jt or not isinstance(tensor, torch.Tensor)
-                or not isinstance(tensor, jt.Var)):
-            raise RuntimeError("FP8 wire Tensor/frontend owner changed")
-        if str(tensor.device) != "cpu" or tensor.requires_grad:
-            raise RuntimeError("FP8 wire requires original inference CPU staging")
-        if tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32):
+        if (not isinstance(tensor, torch.Tensor)
+                or tensor.dtype not in (torch.float16, torch.bfloat16, torch.float32)):
             return original(tensor, embed_dtype, endianness)
-        actual = tensor.to(torch.float32).flatten().contiguous()
-        values = actual.numpy()
-        if actual.location() != "cpu":
-            raise RuntimeError("FP8 wire input was not materialized on CPU")
-        # Every FP8 element is one byte, so the three byte orders coincide.
-        return fp8_wire_bytes(values, embed_dtype)
+        return _cpu_tensor_wire_bytes(tensor, embed_dtype, endianness)
 
     set_attr(module, "tensor2binary", tensor2binary)
-    set_attr(module, _MARKER, True)
+    set_attr(module, _MARKER, tensor2binary)
     return True
 
 

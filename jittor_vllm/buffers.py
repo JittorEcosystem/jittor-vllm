@@ -12,6 +12,7 @@ from jittor.compat.transaction import set_attr
 _READONLY_SAMPLE_META = '_jittor_readonly_sample_meta'
 _SAMPLE_META_SNAPSHOT = '_jittor_sample_meta_snapshot'
 _H2D_SYNC_BATCH = local()
+_FUSED_BLOCK_METADATA_SCOPE = local()
 
 
 class _PendingHostCopy:
@@ -127,7 +128,77 @@ def _acl_active(jt):
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
         enabled = bool(compiler is not None and getattr(compiler, 'has_acl', 0))
-    return bool(enabled and getattr(jt.flags, 'use_acl', 0))
+    flags = getattr(jt, 'flags', None)
+    return bool(enabled and flags is not None and getattr(flags, 'use_acl', 0))
+
+
+def _apply_indexed_staged_write(staged):
+    """Apply independent staged rows through one ordered device update."""
+    import numpy as np
+    import torch
+
+    rows = staged._staged_write_indices
+    if not rows:
+        return True
+    target = staged.gpu
+    if target.ndim not in (1, 2) or not target.is_contiguous() or target.device.type != 'cuda':
+        return False
+
+    import jittor as jt
+    row_width = int(target.shape[1]) if target.ndim == 2 else 1
+    positions = []
+    previous = 0
+    seen_rows = set()
+    rows_distinct = True
+    for row, start, end in zip(rows, staged._staged_write_starts, staged._staged_write_cu_lens):
+        count = end - previous
+        if row < 0 or row >= target.shape[0] or start < 0 or start + count > row_width:
+            return False
+        if rows_distinct:
+            if row in seen_rows:
+                rows_distinct = False
+            else:
+                seen_rows.add(row)
+        first = row * row_width + start
+        positions.append(np.arange(first, first + count, dtype=np.int64))
+        previous = end
+    offsets = positions[0] if len(positions) == 1 else np.concatenate(positions)
+    if not rows_distinct and np.unique(offsets).size != offsets.size:
+        # Retain the upstream scheduling semantics for overlapping updates.
+        return False
+    if offsets.size == 0:
+        staged.clear_staged_writes()
+        return True
+    values = torch.tensor(staged._staged_write_contents, dtype=staged.dtype, device=staged.device)
+    indices = torch.tensor(offsets, dtype=torch.long, device=staged.device)
+    var_cls = getattr(jt, 'Var', None)
+    if (var_cls is not None and isinstance(target, var_cls)
+            and isinstance(values, var_cls) and isinstance(indices, var_cls)
+            and target.dtype == values.dtype
+            and getattr(target, 'is_contiguous', lambda: False)()
+            and getattr(target, 'storage_offset', lambda: -1)() == 0
+            and os.environ.get('JITTOR_VLLM_NATIVE_STAGED_SCATTER', '1') != '0'):
+        cuda_src = r'''
+        __global__ static void staged_scatter_native(
+                const in0_type* __restrict__ idx,
+                const in1_type* __restrict__ val,
+                out0_type* __restrict__ dst,
+                int64_t n) {
+            int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+            if (i < n) dst[idx[i]] = val[i];
+        }
+        int64_t n = in0->num;
+        if (n > 0) {
+            int blocks = (int)((n + 255) / 256);
+            staged_scatter_native<<<blocks, 256>>>(in0_p, in1_p, out0_p, n);
+            CHECK(0 == cudaGetLastError());
+        }
+        '''
+        jt.code(inputs=[indices, values], outputs=[target], cuda_src=cuda_src)
+    else:
+        target.view(-1).index_copy_(0, indices, values)
+    staged.clear_staged_writes()
+    return True
 
 
 def patch_buffer_pool(module):
@@ -202,18 +273,29 @@ def patch_buffer_pool(module):
             if result is x:
                 result = result.clone()
         else:
+            import jittor as jt
+            import numpy as np
             pending = getattr(_H2D_SYNC_BATCH, 'sources', None)
             if pending is not None:
-                import numpy as np
                 # The original NumPy array may be mutated by the next
                 # scheduler step before Jittor submits the deferred H2D.
                 source = np.array(x, copy=True)
                 result = torch.tensor(source, device='cuda', dtype=self.dtype)
                 pending.append(source)
             else:
-                result = torch.tensor(x, device='cuda', dtype=self.dtype)
-            if pending is None and os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0':
-                torch.cuda.synchronize()
+                var_cls = getattr(jt, 'Var', None)
+                async_uva = (var_cls is not None
+                             and os.environ.get('JITTOR_VLLM_ASYNC_UVA_COPY', '1') != '0')
+                source = np.array(x, copy=True) if async_uva else x
+                result = torch.tensor(source, device='cuda', dtype=self.dtype)
+                if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0':
+                    if async_uva and isinstance(result, var_cls):
+                        # Async H2D submission on the CUDA stream: `source` is
+                        # an owned private pageable copy so CUDA stages its
+                        # bytes before returning without stalling on prior GPU work.
+                        jt.sync([result], False)
+                    else:
+                        torch.cuda.synchronize()
         return result
 
     set_attr(cls, 'copy_to_uva', copy_to_uva)
@@ -240,6 +322,8 @@ def patch_buffer_pool(module):
         @wraps(original_apply_write)
         def apply_staged_write(self):
             import jittor as jt
+            if _native_cuda_active(jt) and _apply_indexed_staged_write(self):
+                return None
             if not _acl_active(jt):
                 return original_apply_write(self)
             import numpy as np
@@ -314,7 +398,7 @@ def patch_model_runner_h2d_batch(module):
     preparation boundary. No cross-thread call into Jittor is permitted.
     """
     if (os.environ.get('JITTOR_VLLM_EXPERIMENTAL_BATCH_H2D_SYNC') != '1'
-            or os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') != '1'):
+            or os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH', '1') == '0'):
         return False
     cls = module.GPUModelRunner
     if getattr(cls, '_jittor_batch_h2d_sync', False):
@@ -433,14 +517,26 @@ def _native_cuda_active(jt):
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
         enabled = bool(compiler is not None and getattr(compiler, 'has_cuda', 0))
-    return bool(jt.flags.use_cuda and enabled and not _acl_active(jt))
+    flags = getattr(jt, 'flags', None)
+    return bool(flags is not None and getattr(flags, 'use_cuda', 0) and enabled and not _acl_active(jt))
 
 
 def _native_metadata_batch_eligible(num_reqs):
-    """Keep the newly widened batch-4 decode kernels experimental."""
+    """Which decode batch sizes may use the native metadata kernels.
+
+    Enabled for every positive decode batch size by default
+    (``JITTOR_VLLM_NATIVE_METADATA_ANY=0`` restores the narrow ``n=1`` /
+    opt-in ``n=4`` policy). Each unseen batch size compiles once and is cached
+    on disk.
+    """
+    if num_reqs <= 0:
+        return False
+    if os.environ.get('JITTOR_VLLM_NATIVE_METADATA_ANY', '1') != '0':
+        return True
+    from .qwen35 import active
     return (num_reqs == 1 or
             (num_reqs == 4 and
-             os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1'))
+             (os.environ.get('JITTOR_VLLM_NATIVE_METADATA_BATCH4') == '1' or active())))
 
 
 def _pop_pending_combine(idx_mapping):
@@ -494,17 +590,26 @@ def patch_async_copy_to_np(module):
                 and parameter.default is inspect.Parameter.empty
                 for parameter in constructor_parameters))
     direct_readback = os.environ.get('JITTOR_VLLM_DIRECT_D2H', '1') != '0'
-    async_fetch = (direct_readback and
-        os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH') == '1')
-    if async_fetch:
-        if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') == '0':
-            raise RuntimeError(
-                'experimental asynchronous token fetch requires synchronized '
-                'temporary H2D source copies')
+    raw_async_fetch = os.environ.get('JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH')
+    if raw_async_fetch == '1':
+        async_fetch = direct_readback
+        if async_fetch:
+            if os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') == '0':
+                raise RuntimeError(
+                    'experimental asynchronous token fetch requires synchronized '
+                    'temporary H2D source copies')
+            import jittor as jt
+            if _acl_active(jt):
+                raise NotImplementedError(
+                    'experimental asynchronous vLLM token fetch is CUDA-only')
+    elif raw_async_fetch == '0' or not direct_readback:
+        async_fetch = False
+    else:
         import jittor as jt
-        if _acl_active(jt):
-            raise NotImplementedError(
-                'experimental asynchronous vLLM token fetch is CUDA-only')
+        async_fetch = (
+            _native_cuda_active(jt)
+            and os.environ.get('JITTOR_VLLM_UVA_COPY_SYNC', '1') != '0'
+        )
 
     class AsyncFetchedNumpy(_PendingHostCopy):
         """Receive Jittor's side-stream fetch on a Python callback."""
@@ -517,8 +622,16 @@ def patch_async_copy_to_np(module):
     def async_copy_to_np(*args, **kwargs):
         # Keep the original single-argument keyword spelling (upstream uses
         # `x`, older consumers also expose `value`) and its binding errors.
-        bound = copy_signature.bind(*args, **kwargs)
-        value = bound.arguments[copy_parameters[0].name]
+        # ``Signature.bind`` builds a BoundArguments with a fresh ordered
+        # mapping and runs twice per decode step; the engine's own call is a
+        # single positional operand, which the signature check above already
+        # proved is the only accepted shape. Take it directly and leave the
+        # general binding to the spellings that need it.
+        if len(args) == 1 and not kwargs:
+            value = args[0]
+        else:
+            bound = copy_signature.bind(*args, **kwargs)
+            value = bound.arguments[copy_parameters[0].name]
         snapshot = getattr(value, _STATIC_NUMPY, None)
         if snapshot is not None:
             return snapshot
@@ -541,9 +654,10 @@ def patch_async_copy_to_np(module):
                 num_sampled_tokens, main_stream, copy_stream)
 
         # The default ``numpy()`` path already waits; a compatibility Event
-        # would perform a second ``sync_all(True)``. The opt-in fetch path
-        # instead signals its own host callback. Keep prompt-logprob copies
-        # on the known synchronous path until their lifetime is tested.
+        # would perform a second ``sync_all(True)``. The async fetch path
+        # (enabled by default on native CUDA; ``JITTOR_VLLM_EXPERIMENTAL_ASYNC_FETCH=0``
+        # disables it) instead signals its own host callback. Keep prompt-logprob
+        # copies on the known synchronous path until their lifetime is tested.
         self.model_runner_output = model_runner_output
         self.sampler_output = sampler_output
         self.num_sampled_tokens = num_sampled_tokens
@@ -596,6 +710,57 @@ def patch_decode_metadata(module):
                                num_computed_tokens):
         import jittor as jt
         if not _acl_active(jt):
+            tensors = (input_ids, next_prefill_tokens, idx_mapping,
+                       query_start_loc, all_token_ids, prefill_len,
+                       num_computed_tokens)
+            num_reqs = int(idx_mapping.shape[0])
+            if (os.environ.get('JITTOR_VLLM_NATIVE_PREFILL_INPUTS', '1') != '0'
+                    and _native_cuda_active(jt)
+                    and num_reqs > 0
+                    and all(isinstance(v, jt.Var) and v.is_contiguous()
+                            and getattr(v, 'storage_offset', lambda: -1)() == 0 for v in tensors)
+                    and input_ids.ndim == 1
+                    and next_prefill_tokens.ndim == 2
+                    and all_token_ids.ndim == 2):
+                cuda_src = r'''
+                __global__ static void prepare_prefill_inputs_native(
+                        const in0_type* __restrict__ idx_mapping,
+                        const in1_type* __restrict__ query_start_loc,
+                        const in2_type* __restrict__ all_token_ids,
+                        const in3_type* __restrict__ prefill_lens,
+                        const in4_type* __restrict__ num_computed_tokens,
+                        out0_type* __restrict__ input_ids,
+                        out1_type* __restrict__ next_prefill_tokens,
+                        int64_t all_stride, int num_lookahead, int64_t next_stride) {
+                    int batch_idx = blockIdx.x;
+                    int req_state_idx = int(idx_mapping[batch_idx]);
+                    int pl = int(prefill_lens[req_state_idx]);
+                    int num_computed = int(num_computed_tokens[req_state_idx]);
+                    if (num_computed >= pl) return;
+                    int q_start = int(query_start_loc[batch_idx]);
+                    int q_end = int(query_start_loc[batch_idx + 1]);
+                    int q_len = q_end - q_start;
+                    const in2_type* req_ptr = all_token_ids + (int64_t)req_state_idx * all_stride;
+                    for (int i = threadIdx.x; i < q_len; i += blockDim.x) {
+                        input_ids[q_start + i] = out0_type(req_ptr[num_computed + i]);
+                    }
+                    for (int la = threadIdx.x; la < num_lookahead; la += blockDim.x) {
+                        int pos = num_computed + q_len + la;
+                        out1_type tok = (pos < pl) ? out1_type(req_ptr[pos]) : out1_type(0);
+                        next_prefill_tokens[(int64_t)la * next_stride + req_state_idx] = tok;
+                    }
+                }
+                prepare_prefill_inputs_native<<<(int)in0_shape0, 256>>>(
+                    in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p,
+                    (int64_t)in2_shape1, (int)out1_shape0, (int64_t)out1_shape1);
+                CHECK(0 == cudaGetLastError());
+                '''
+                jt.code(
+                    inputs=[idx_mapping, query_start_loc, all_token_ids,
+                            prefill_len, num_computed_tokens],
+                    outputs=[input_ids, next_prefill_tokens],
+                    cuda_src=cuda_src)
+                return None
             return original_prefill(
                 input_ids, next_prefill_tokens, idx_mapping, query_start_loc,
                 all_token_ids, prefill_len, num_computed_tokens)
@@ -979,14 +1144,17 @@ def _acl_compute_slot_mappings(mirrors, counts, request_ids, starts,
         if block_size <= 0:
             raise ValueError('KV block size must be positive')
         for batch, state in enumerate(request_ids):
+            s0 = int(starts[batch])
+            s1 = int(starts[batch + 1])
+            if s1 <= s0:
+                continue
             count = int(counts[group, state])
-            for token in range(int(starts[batch]), int(starts[batch + 1])):
-                position = int(positions[token])
-                block = position // block_size
-                if position < 0 or block >= count:
-                    raise IndexError('token position is outside allocated KV blocks')
-                physical = int(source[state, block])
-                slots[group, token] = physical * block_size + position % block_size
+            pos = positions[s0:s1]
+            blocks = pos // block_size
+            if int(pos.min()) < 0 or int(blocks.max()) >= count:
+                raise IndexError('token position is outside allocated KV blocks')
+            physical = np.asarray(source[state, blocks], dtype=np.int64)
+            slots[group, s0:s1] = physical * block_size + (pos - blocks * block_size)
     return slots
 
 
@@ -1029,14 +1197,41 @@ def patch_v1_block_table_metadata(module):
         if self.pcp_world_size != 1 or self.dcp_world_size != 1:
             raise NotImplementedError(
                 'Jittor ACL V1 slot mapping does not support context parallelism')
-        from .acl_slot_warmup import stage_slots
-        stage_slots(
+        import numpy as np
+        runner = getattr(self, '_jittor_acl_runner', None)
+        use_host_fast = (
+            runner is not None
+            and not (getattr(runner, 'use_async_spec_decode', False)
+                     and getattr(runner, 'valid_sampled_token_count_gpu', None) is not None
+                     and getattr(runner.input_batch, 'prev_req_id_to_index', None))
+        )
+        qsl_np = None
+        pos_np = None
+        if use_host_fast:
+            cand_qsl = runner.query_start_loc.np[:num_reqs + 1]
+            cand_tok = int(cand_qsl[num_reqs]) if num_reqs > 0 else 0
+            if positions.ndim == 1 and int(positions.shape[0]) == cand_tok:
+                qsl_np = cand_qsl
+                if cand_tok > 0:
+                    req_idx = runner.req_indices.np[:cand_tok]
+                    nct = runner.input_batch.num_computed_tokens_cpu
+                    pos_np = nct[req_idx].astype(np.int64) + runner.query_pos.np[:cand_tok]
+                else:
+                    pos_np = np.empty(0, dtype=np.int64)
+        if qsl_np is None or pos_np is None:
+            qsl_np = query_start_loc.numpy() if not getattr(query_start_loc, "is_cuda", False) else query_start_loc.cpu().numpy()
+            pos_np = positions.numpy() if not getattr(positions, "is_cuda", False) else positions.cpu().numpy()
+        host = _acl_compute_v1_slot_mapping(
             self.block_table.np[:num_reqs],
             self.num_blocks_per_row[:num_reqs],
-            query_start_loc.cpu().numpy()[:num_reqs + 1],
-            positions.cpu().numpy(),
+            qsl_np[:num_reqs + 1],
+            pos_np,
             int(self.block_size), int(self.max_num_batched_tokens),
-            int(module.PAD_SLOT_ID), self.slot_mapping.gpu, self.device)
+            int(module.PAD_SLOT_ID))
+        n_tok = int(qsl_np[num_reqs]) if num_reqs > 0 else 0
+        if n_tok > 0:
+            self.slot_mapping.np[:n_tok] = host[:n_tok]
+            self.slot_mapping.copy_to_gpu(n_tok)
 
     set_attr(cls, 'compute_slot_mapping', compute_slot_mapping)
     from .acl_slot_warmup import patch_slot_warmup
@@ -1049,13 +1244,13 @@ def patch_block_table_metadata(module):
     """Fuse the steady decode block-table and slot-mapping submission.
 
     ``gather_block_tables`` and ``compute_slot_mappings`` are consecutive tiny
-    Triton launches.  On the compatibility runtime, their Python/argument
-    bridge costs more than their GPU work.  Defer the gather until slot mapping
-    is requested and publish both persistent outputs with one native Jittor op.
+    Triton launches in ``GPUModelRunner.prepare_attn``. Defer the gather only
+    within that paired call; standalone gather must publish its output before
+    returning, as required by the persistent block-table contract.
 
-    Keep the optimization deliberately narrow: a single KV-cache group,
-    context parallelism disabled, and an unpadded request bucket.  All other
-    layouts retain vLLM's original kernels.
+    Fuse unpadded CUDA requests without context parallelism. Persistent
+    destinations belong to each KV-cache group; groups can have different
+    block sizes and disabled slot mappings.
     """
     cls = module.BlockTables
     marker = '_jittor_fused_decode_metadata'
@@ -1066,15 +1261,52 @@ def patch_block_table_metadata(module):
     enabled = os.environ.get('JITTOR_VLLM_FUSED_BLOCK_METADATA', '1') != '0'
     pending = WeakKeyDictionary()
 
-    def flush_gather(self):
+    def finish_gather(self, deferred):
+        idx_mapping, num_reqs_padded, reuse_rows = deferred
+        _flush_pending_combine(idx_mapping)
+        if not reuse_rows:
+            original_gather(self, idx_mapping, num_reqs_padded)
+
+    def defer_gather(self, idx_mapping, num_reqs_padded, reuse_rows=False):
+        import jittor as jt
+
+        if (not enabled
+                or getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None) is not self
+                or not isinstance(idx_mapping, jt.Var)
+                or not 1 <= self.num_kv_cache_groups <= 8 or self.cp_size != 1
+                or not _native_cuda_active(jt)):
+            return False
+        if self.num_kv_cache_groups > 1:
+            from jittor import kernels
+
+            # Bound outputs were published with CUDA CodeOp storage ordering.
+            # Earlier framework pins keep the original metadata launch path.
+            if not hasattr(kernels, "BoundOutput"):
+                return False
+        num_reqs = int(idx_mapping.shape[0])
+        # The wider metadata switch extends the existing batch 1 and 4 path.
+        if (int(num_reqs_padded) != num_reqs
+                or not (num_reqs in (1, 4) or _native_metadata_batch_eligible(num_reqs))):
+            return False
+        pending[self] = (idx_mapping, num_reqs, reuse_rows)
+        return True
+
+    def defer_cached_rows(self, idx_mapping, num_reqs_padded):
         deferred = pending.pop(self, None)
         if deferred is not None:
-            _flush_pending_combine(deferred[0])
-            original_gather(self, deferred[0], deferred[1])
+            finish_gather(self, deferred)
+        defer_gather(self, idx_mapping, num_reqs_padded, reuse_rows=True)
 
     @wraps(original_gather)
-    def gather_block_tables(self, idx_mapping, num_reqs_padded):
+    def gather_block_tables(self, idx_mapping, num_reqs_padded, out=None, out_ptrs=None):
         import jittor as jt
+
+        if out is not None or out_ptrs is not None:
+            deferred = pending.pop(self, None)
+            if deferred is not None:
+                finish_gather(self, deferred)
+            _flush_pending_combine(idx_mapping)
+            return original_gather(self, idx_mapping, num_reqs_padded, out=out, out_ptrs=out_ptrs)
 
         if _acl_active(jt):
             import torch
@@ -1094,28 +1326,26 @@ def patch_block_table_metadata(module):
             return tuple(bt[:num_reqs_padded]
                          for bt in self.input_block_tables)
 
-        flush_gather(self)
-        num_reqs = int(idx_mapping.shape[0])
-        eligible = (
-            enabled
-            and _native_cuda_active(jt)
-            and isinstance(idx_mapping, jt.Var)
-            and self.num_kv_cache_groups == 1
-            and self.cp_size == 1
-            # These are the fixed, real-engine-validated decode buckets.
-            and num_reqs in (1, 4)
-            and int(num_reqs_padded) == num_reqs
-        )
-        if not eligible:
+        deferred = pending.pop(self, None)
+        if deferred is not None:
+            finish_gather(self, deferred)
+        if not defer_gather(self, idx_mapping, num_reqs_padded):
             _flush_pending_combine(idx_mapping)
             return original_gather(self, idx_mapping, num_reqs_padded)
-        pending[self] = (idx_mapping, int(num_reqs_padded))
         return tuple(bt[:num_reqs_padded] for bt in self.input_block_tables)
 
     @wraps(original_slots)
     def compute_slot_mappings(self, idx_mapping, query_start_loc, positions,
-                              num_tokens_padded):
+                              num_tokens_padded, out=None):
         import jittor as jt
+
+        if out is not None:
+            deferred = pending.pop(self, None)
+            if deferred is not None:
+                finish_gather(self, deferred)
+            _flush_pending_combine(idx_mapping)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded, out=out)
 
         if _acl_active(jt):
             import torch
@@ -1139,28 +1369,36 @@ def patch_block_table_metadata(module):
             return self.slot_mappings[:, :num_tokens_padded]
 
         deferred = pending.pop(self, None)
-        tensors = (idx_mapping, query_start_loc, positions,
-                   self.block_tables[0].gpu, self.num_blocks.gpu,
-                   self.input_block_tables[0], self.slot_mappings)
-        if (deferred is None or deferred[0] is not idx_mapping
-                or not _native_cuda_active(jt)
-                or not all(isinstance(value, jt.Var) for value in tensors)):
+        # The unfused upstream path also owns zero-KV pooling models. Do not
+        # inspect single-group fusion operands before a gather was deferred.
+        if deferred is None or deferred[0] is not idx_mapping or not _native_cuda_active(jt):
             if deferred is not None:
-                _flush_pending_combine(deferred[0])
-                original_gather(self, deferred[0], deferred[1])
+                finish_gather(self, deferred)
             else:
                 _flush_pending_combine(idx_mapping)
             return original_slots(
                 self, idx_mapping, query_start_loc, positions,
                 num_tokens_padded)
 
-        num_reqs = int(idx_mapping.shape[0])
+        if self.num_kv_cache_groups > 1:
+            from .grouped_block_metadata import submit_grouped_metadata
+
+            _flush_pending_combine(idx_mapping)
+            if submit_grouped_metadata(self, idx_mapping, query_start_loc, positions,
+                                       module.PAD_SLOT_ID, deferred[2]):
+                return self.slot_mappings[:, :num_tokens_padded]
+            finish_gather(self, deferred)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded)
+
         src = self.block_tables[0].gpu
         dst = self.input_block_tables[0]
         slots = self.slot_mappings
-        src_stride = int(src.shape[1])
-        dst_stride = int(dst.shape[1])
-        max_num_tokens = int(self.max_num_batched_tokens)
+        if not all(isinstance(value, jt.Var) for value in
+                   (idx_mapping, query_start_loc, positions, src, self.num_blocks.gpu, dst, slots)):
+            finish_gather(self, deferred)
+            return original_slots(self, idx_mapping, query_start_loc, positions,
+                                  num_tokens_padded)
         block_size = int(self.kernel_block_sizes[0])
         pad_id = int(module.PAD_SLOT_ID)
         cuda_src = r'''
@@ -1171,24 +1409,28 @@ def patch_block_table_metadata(module):
                 const in3_type* src_block_table,
                 const in4_type* num_blocks,
                 out0_type* dst_block_table,
-                out1_type* slot_mappings) {
+                out1_type* slot_mappings,
+                int num_reqs, int max_num_tokens, int src_stride,
+                int dst_stride, bool reuse_rows) {
             int req = blockIdx.x;
-            if (req == %(num_reqs)d) {
-                int actual_tokens = int(query_start_loc[%(num_reqs)d]);
+            if (req == num_reqs) {
+                int actual_tokens = int(query_start_loc[num_reqs]);
                 for (int i = actual_tokens + threadIdx.x;
-                     i < %(max_num_tokens)d; i += blockDim.x)
+                     i < max_num_tokens; i += blockDim.x)
                     slot_mappings[i] = out1_type(%(pad_id)d);
                 return;
             }
 
             int state = int(idx_mapping[req]);
-            int count = int(num_blocks[state]);
             const in3_type* src =
-                src_block_table + (int64_t)state * %(src_stride)d;
-            out0_type* dst =
-                dst_block_table + (int64_t)req * %(dst_stride)d;
-            for (int i = threadIdx.x; i < count; i += blockDim.x)
-                dst[i] = out0_type(src[i]);
+                src_block_table + (int64_t)state * src_stride;
+            if (!reuse_rows) {
+                int count = int(num_blocks[state]);
+                out0_type* dst =
+                    dst_block_table + (int64_t)req * dst_stride;
+                for (int i = threadIdx.x; i < count; i += blockDim.x)
+                    dst[i] = out0_type(src[i]);
+            }
 
             int start = int(query_start_loc[req]);
             int end = int(query_start_loc[req + 1]);
@@ -1201,30 +1443,29 @@ def patch_block_table_metadata(module):
                     (int64_t)block_number * %(block_size)d + block_offset);
             }
         }
-        fused_block_metadata_native<<<%(blocks)d, 256>>>(
-            in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p);
+        fused_block_metadata_native<<<in0_shape0 + 1, 256>>>(
+            in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p,
+            in0_shape0, out1_shape1, in3_shape1, out0_shape1,
+            bool(data["reuse_rows"]));
         CHECK(0 == cudaGetLastError());
         ''' % {
-            'num_reqs': num_reqs,
-            'max_num_tokens': max_num_tokens,
             'pad_id': pad_id,
-            'src_stride': src_stride,
-            'dst_stride': dst_stride,
             'block_size': block_size,
-            'blocks': num_reqs + 1,
         }
         combine = _pop_pending_combine(idx_mapping)
         dependencies = [] if combine is None else [combine[2]]
         jt.code(
             inputs=[idx_mapping, query_start_loc, positions, src,
                     self.num_blocks.gpu] + dependencies,
-            outputs=[dst, slots], cuda_src=cuda_src)
+            outputs=[dst, slots], cuda_src=cuda_src,
+            data={"reuse_rows": float(deferred[2])})
         # CUDA graph replay consumes both persistent buffers by raw address,
         # which is invisible to the lazy dependency graph. Publish the op now;
         # False submits work without a host-side device wait.
         jt.sync([dst, slots], False)
         return slots[:, :num_tokens_padded]
 
+    gather_block_tables._jittor_defer_cached_rows = defer_cached_rows
     set_attr(cls, 'gather_block_tables', gather_block_tables)
     set_attr(cls, 'compute_slot_mappings', compute_slot_mappings)
     set_attr(cls, marker, True)
@@ -1472,6 +1713,46 @@ def patch_model_runner_host_lengths(module):
     def initialize(self, *args, **kwargs):
         original_init(self, *args, **kwargs)
         self.optimistic_seq_lens_cpu = self.optimistic_seq_lens_cpu.to(device='cpu')
+        # Plain decoding and N-gram share the V1 runner. NumPy-written metadata
+        # must be real ndarrays for NumPy ufunc out= arguments. Under the Torch
+        # facade, Var.data is a Tensor. Do not mirror input_ids or is_token_ids: vLLM
+        # writes those buffers through their CPU Tensors directly.
+        speculative_config = getattr(self, 'speculative_config', None)
+        if (speculative_config is None
+                or getattr(speculative_config, 'method', None) == 'ngram'):
+            import numpy as np
+            from vllm.v1.utils import CpuGpuBuffer
+            numpy_written = (
+                'query_pos', 'query_start_loc', 'prev_num_draft_tokens',
+                'req_indices', 'prev_positions', 'num_scheduled_tokens',
+                'encoder_seq_lens', 'discard_request_mask',
+                'num_decode_draft_tokens', 'num_accepted_tokens',
+            )
+            for name in numpy_written:
+                buffer = getattr(self, name, None)
+                if isinstance(buffer, CpuGpuBuffer) and getattr(
+                        buffer, '_jittor_has_numpy', False):
+                    buffer._jittor_numpy_mirror = np.array(
+                        buffer.cpu.numpy(), copy=True)
+
+    original_prepare = getattr(cls, '_prepare_inputs', None)
+    if original_prepare is not None:
+        @wraps(original_prepare)
+        def _prepare_inputs_acl(self, *args, **kwargs):
+            import jittor as jt
+            if _acl_active(jt):
+                bt = getattr(getattr(self, 'input_batch', None), 'block_table', None)
+                if bt is not None:
+                    bts = getattr(bt, 'block_tables', None) or (bt,)
+                    for t in bts:
+                        t._jittor_acl_runner = self
+                    try:
+                        return original_prepare(self, *args, **kwargs)
+                    finally:
+                        for t in bts:
+                            t._jittor_acl_runner = None
+            return original_prepare(self, *args, **kwargs)
+        set_attr(cls, '_prepare_inputs', _prepare_inputs_acl)
 
     set_attr(cls, '__init__', initialize)
     set_attr(cls, '_jittor_host_lengths', True)
@@ -1679,15 +1960,101 @@ def patch_cpu_gpu_buffer(module):
     def get_numpy(self):
         if not getattr(self, '_jittor_has_numpy', False):
             raise AttributeError('CpuGpuBuffer was created with with_numpy=False')
-        return _host_storage_array(self.cpu)
+        mirror = getattr(self, '_jittor_numpy_mirror', None)
+        if mirror is not None:
+            return mirror
+        return self.cpu.data
 
     def enable_numpy(self, value):
         # The upstream constructor assigns cpu.numpy() once, after rejecting
         # unsupported NumPy dtypes. Keep that opt-in, not its detached copy.
         self._jittor_has_numpy = True
 
+    original_copy_to_gpu = cls.copy_to_gpu
+
+    @wraps(original_copy_to_gpu)
+    def copy_to_gpu(self, n=None):
+        mirror = getattr(self, '_jittor_numpy_mirror', None)
+        if mirror is not None:
+            import numpy as np
+            import torch
+            count = len(mirror) if n is None else n
+            arr = np.ascontiguousarray(mirror[:count])
+            if _acl_active(jt):
+                # Direct async host->device prefix copy on compute stream (zero host sync).
+                from jittor.kernels import copy_prefix_async
+                if self.gpu._storage_is_contiguous():
+                    src = jt.array(arr, dtype=self.gpu.dtype)
+                    if copy_prefix_async(self.gpu, src):
+                        return self.gpu[:count]
+                src = jt.array(arr, dtype=self.gpu.dtype)
+                dst = self.gpu[:count]
+                dst.copy_(src, non_blocking=True)
+                return dst
+            # Own the bytes before handing them to Jittor's lazy copy graph.
+            source = torch.from_numpy(np.array(arr, copy=True))
+            self.cpu[:count].copy_(source)
+        return original_copy_to_gpu(self, n)
+
     set_attr(cls, 'np', property(get_numpy, enable_numpy))
+    set_attr(cls, 'copy_to_gpu', copy_to_gpu)
     set_attr(cls, '_jittor_numpy_view', True)
+    return True
+
+
+def patch_compile_only_triton_warmup(module):
+    """Let Triton compile vLLM's pointer descriptors without a CUDA launch."""
+    from triton.runtime.jit import JITFunction
+
+    current = JITFunction.run
+    original = getattr(current, '_jittor_orig', None)
+    if original is None or getattr(current, '_jittor_compile_only_warmup', False):
+        return False
+    descriptor = module.TritonWarmupTensor
+
+    @wraps(current)
+    def run(self, *args, grid=None, warmup=False, **kwargs):
+        values = (*args, *kwargs.values())
+        if warmup and any(isinstance(value, descriptor) for value in values):
+            import jittor as jt
+            if any(isinstance(value, jt.Var) for value in values):
+                raise TypeError('compile-only warmup cannot mix real Jittor tensors')
+            return original(self, *args, grid=grid, warmup=True, **kwargs)
+        return current(self, *args, grid=grid, warmup=warmup, **kwargs)
+
+    # The marker belongs to the installed function: a later patch call reads
+    # JITFunction.run, and transaction rollback restores its prior identity.
+    run._jittor_compile_only_warmup = True
+    set_attr(JITFunction, 'run', run)
+    return True
+
+
+def patch_ngram_numpy_inputs(module):
+    """Give Numba fresh CPU arrays from Jittor's Torch-compatible tensors."""
+    cls = module.NgramProposer
+    if getattr(cls, '_jittor_numpy_inputs', False):
+        return False
+    original = cls.propose
+
+    @wraps(original)
+    def propose(self, num_speculative_tokens, sampled_token_ids,
+                num_tokens_no_spec, token_ids_cpu, slot_mappings=None):
+        import numpy as np
+
+        def as_numpy(value):
+            if isinstance(value, np.ndarray):
+                return value
+            if not getattr(value, 'is_cpu', False):
+                raise TypeError('N-gram proposal inputs must reside on CPU')
+            return np.asarray(value.numpy())
+
+        return original(
+            self, num_speculative_tokens, sampled_token_ids,
+            as_numpy(num_tokens_no_spec), as_numpy(token_ids_cpu),
+            slot_mappings)
+
+    set_attr(cls, 'propose', propose)
+    set_attr(cls, '_jittor_numpy_inputs', True)
     return True
 
 
@@ -1707,16 +2074,44 @@ _INPUT_BATCH_HOST_ARRAYS = {
 }
 
 
-def _host_array_property(tensor_name):
-    import jittor as jt
+def _host_array_property(array_name, tensor_name):
+    import numpy as np
 
-    def read(self):
-        return _host_storage_array(getattr(self, tensor_name))
+    slot_np = '_jt_np_' + array_name
+    slot_t = '_jt_tensor_' + tensor_name
 
-    def write(self, value):
-        read(self)[...] = value
+    def read_np(self):
+        arr = self.__dict__.get(slot_np)
+        if arr is None:
+            t = self.__dict__.get(slot_t)
+            if t is None:
+                raise AttributeError(array_name)
+            arr = np.array(t.numpy(), copy=True)
+            self.__dict__[slot_np] = arr
+        return arr
 
-    return property(read, write)
+    def write_np(self, value):
+        if isinstance(value, np.ndarray):
+            self.__dict__[slot_np] = value
+        else:
+            arr = read_np(self)
+            arr[...] = value
+
+    def read_tensor(self):
+        arr = self.__dict__.get(slot_np)
+        if arr is not None:
+            import torch
+            return torch.from_numpy(arr)
+        t = self.__dict__.get(slot_t)
+        if t is None:
+            raise AttributeError(tensor_name)
+        return t
+
+    def write_tensor(self, value):
+        self.__dict__[slot_t] = value
+        self.__dict__.pop(slot_np, None)
+
+    return property(read_np, write_np), property(read_tensor, write_tensor)
 
 
 def patch_input_batch_host_arrays(module):
@@ -1725,7 +2120,9 @@ def patch_input_batch_host_arrays(module):
     if getattr(cls, '_jittor_host_arrays', False):
         return False
     for array_name, tensor_name in _INPUT_BATCH_HOST_ARRAYS.items():
-        set_attr(cls, array_name, _host_array_property(tensor_name))
+        np_prop, tensor_prop = _host_array_property(array_name, tensor_name)
+        set_attr(cls, array_name, np_prop)
+        set_attr(cls, tensor_name, tensor_prop)
 
     def make_prompt_token_ids_cpu_tensor(self):
         import jittor as jt
@@ -1766,11 +2163,14 @@ def patch_v2_model_runner_graph_teardown(module):
 
     @wraps(original_shutdown)
     def shutdown(self, *args, **kwargs):
+        import sys
+        synced = False
         manager = getattr(self, 'cudagraph_manager', None)
         graphs_by_shape = getattr(manager, 'graphs', None)
         if graphs_by_shape:
             import jittor as jt
             jt.sync_all(True)
+            synced = True
             # Different shape descriptors may refer to the same executable.
             graphs = {id(graph): graph for graph in graphs_by_shape.values()}
             for graph in graphs.values():
@@ -1779,6 +2179,25 @@ def patch_v2_model_runner_graph_teardown(module):
             keepalive = getattr(manager, '_jittor_capture_keepalive', None)
             if keepalive is not None:
                 keepalive.clear()
+        ta = sys.modules.get('jittor_vllm.triton_attn')
+        if ta is not None and hasattr(ta, 'release_runtime_caches'):
+            model = getattr(self, 'model', None)
+            caches = []
+            kv_caches = getattr(self, 'kv_caches', None)
+            if kv_caches is not None:
+                caches.append(kv_caches)
+            vllm_config = getattr(self, 'vllm_config', None)
+            comp = getattr(vllm_config, 'compilation_config', None)
+            sfc = getattr(comp, 'static_forward_context', None)
+            if isinstance(sfc, dict):
+                caches.append(sfc)
+            if model is not None or caches:
+                ta.release_runtime_caches(
+                    model=model,
+                    kv_caches=caches or None,
+                    clear_all_mirrors=bool(not caches and isinstance(model, ta._ReplayModel)),
+                    synced=synced,
+                )
         return original_shutdown(self, *args, **kwargs)
 
     set_attr(cls, 'shutdown', shutdown)
@@ -1786,13 +2205,75 @@ def patch_v2_model_runner_graph_teardown(module):
     return True
 
 
+def patch_v2_model_runner_block_metadata_scope(module):
+    """Limit deferred block metadata writes to the paired runner operation."""
+    cls = module.GPUModelRunner
+    marker = '_jittor_block_metadata_scope'
+    if getattr(cls, marker, False):
+        return False
+    original = cls.prepare_attn
+
+    @wraps(original)
+    def prepare_attn(self, *args, **kwargs):
+        if self.pcp_manager is not None:
+            return original(self, *args, **kwargs)
+        previous = getattr(_FUSED_BLOCK_METADATA_SCOPE, 'block_tables', None)
+        _FUSED_BLOCK_METADATA_SCOPE.block_tables = self.block_tables
+        try:
+            return original(self, *args, **kwargs)
+        finally:
+            _FUSED_BLOCK_METADATA_SCOPE.block_tables = previous
+
+    set_attr(cls, 'prepare_attn', prepare_attn)
+    set_attr(cls, marker, True)
+    return True
+
+
+def patch_v2_model_runner_no_auto_replay(module):
+    """Keep Jittor implicit auto_graph_replay off during vLLM model steps.
+
+    vLLM keeps per-step attention metadata in its forward context rather than
+    in module call arguments, so implicit auto_graph_replay would freeze stale
+    block tables and slot mappings. Using ``jt.flag_scope`` restores the flag
+    on exit without mutating framework state globally.
+    """
+    cls = getattr(module, 'GPUModelRunner', None)
+    marker = '_jittor_no_auto_replay'
+    if cls is None or getattr(cls, marker, False):
+        return False
+    original = getattr(cls, 'execute_model', None)
+    if original is None:
+        return False
+
+    @wraps(original)
+    def execute_model(self, *args, **kwargs):
+        import jittor as jt
+        flag_scope = getattr(jt, 'flag_scope', None)
+        if flag_scope is not None:
+            with flag_scope(auto_graph_replay=0):
+                return original(self, *args, **kwargs)
+        return original(self, *args, **kwargs)
+
+    set_attr(cls, 'execute_model', execute_model)
+    set_attr(cls, marker, True)
+    return True
+
+
 def patch_v2_model_runner(module):
+    from .qwen35 import install_runner
+    hybrid = install_runner(module)
     teardown = patch_v2_model_runner_graph_teardown(module)
     h2d_batch = patch_model_runner_h2d_batch(module)
-    return teardown or h2d_batch
+    metadata_scope = patch_v2_model_runner_block_metadata_scope(module)
+    no_auto_replay = patch_v2_model_runner_no_auto_replay(module)
+    from .triton_attn import _patch_model_runner_kv_helpers
+    kv_helpers = _patch_model_runner_kv_helpers(module)
+    return hybrid or teardown or h2d_batch or metadata_scope or no_auto_replay or kv_helpers
 
 
 PATCHES = {
+    'vllm.model_executor.warmup.jit_warmup_triton_helper': patch_compile_only_triton_warmup,
+    'vllm.v1.spec_decode.ngram_proposer': patch_ngram_numpy_inputs,
     'vllm.v1.worker.block_table': patch_v1_block_table_metadata,
     'vllm.v1.worker.gpu.buffer_utils': patch_buffer_pool,
     'vllm.v1.worker.gpu.async_utils': patch_async_copy_to_np,

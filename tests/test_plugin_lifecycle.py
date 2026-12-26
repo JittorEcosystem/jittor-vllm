@@ -11,7 +11,7 @@ from _support.child_process import run_python_child
 from jittor.compat import module_patcher as patcher
 from jittor.compat import transaction
 from jittor_vllm import bootstrap, register
-from jittor_vllm import backend, custom_ops, flash_attn, layers
+from jittor_vllm import backend, cache_ops, cuda_utils_ops, custom_ops, flash_attn, layers, moe_ops
 
 
 class EntryPoint:
@@ -123,6 +123,9 @@ def test_before_import_extensions_after_import_patch_and_rollback(tmp_path, monk
     torch.events = events
     monkeypatch.setitem(sys.modules, "torch", torch)
     monkeypatch.setattr(custom_ops, "register", lambda target: events.append("before"))
+    monkeypatch.setattr(cache_ops, "register", lambda target: events.append("cache"))
+    monkeypatch.setattr(moe_ops, "register", lambda target: events.append("moe"))
+    monkeypatch.setattr(cuda_utils_ops, "register", lambda target: None)
     monkeypatch.setattr(flash_attn, "install", lambda: None)
     def after(module):
         assert module.body_finished
@@ -144,7 +147,7 @@ def test_before_import_extensions_after_import_patch_and_rollback(tmp_path, monk
         assert report.ok
         assert "vllm" not in sys.modules
         module = importlib.import_module("vllm")
-        assert events == ["before", "body", "after"]
+        assert events == ["before", "cache", "moe", "body", "after"]
         assert module.patched
         assert builtins.__import__ is original_import
         tx.rollback()
@@ -207,3 +210,17 @@ def test_entrypoint_callback_contract_returns_none(monkeypatch):
     finally:
         tx.release()
     assert calls[0]["register_callback"] is callback
+
+
+def test_arming_disables_the_triton_bounce_guard(monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_TRITON_GUARD", raising=False)
+    monkeypatch.setenv("JITTOR_TRITON_GUARD_ENABLE", "1")
+    bootstrap.arm()
+    assert os.environ["JITTOR_TRITON_GUARD_ENABLE"] == "0"
+
+
+def test_the_triton_bounce_guard_can_be_kept(monkeypatch):
+    monkeypatch.setenv("JITTOR_VLLM_TRITON_GUARD", "1")
+    monkeypatch.setenv("JITTOR_TRITON_GUARD_ENABLE", "1")
+    bootstrap.arm()
+    assert os.environ["JITTOR_TRITON_GUARD_ENABLE"] == "1"

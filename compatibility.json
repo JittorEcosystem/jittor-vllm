@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-11-02",
+  "recorded_date": "2026-12-17",
   "package": {
     "name": "jittor-vllm",
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz",
-      "jittor-compat": " @ https://github.com/chk0410/jittor/archive/955e57ffac13514a4523bb3ee8df35029fc0f1ac.tar.gz#subdirectory=compat",
+      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45",
+      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0",
@@ -39,6 +39,15 @@
         ],
         "normalization": "none",
         "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+        "private_cpu_wheel": {
+          "distribution": "0.29.0+cpu",
+          "module": "0.29.0",
+          "opt_in": "JITTOR_VLLM_CPU_WHEEL=1",
+          "backend": "cpu",
+          "source_contract": "jittor_vllm/cpu_wheel.py",
+          "framework_commit": "a7d525c77e8f0d3b89ffca8cef20142647792ada",
+          "recipe": "tools/materialize_cpu_recipe.py"
+        },
         "accepted_distribution_module_pairs": [
           {
             "distribution": "0.29.0",
@@ -111,6 +120,14 @@
       "constants": {
         "ENGINE_API_VERSION": "0.29.0",
         "FRAMEWORK_VERSION": "2.0.2"
+      }
+    },
+    {
+      "module": "jittor_vllm/cpu_wheel.py",
+      "constants": {
+        "CPU_VERSION": "0.29.0+cpu",
+        "CPU_WHEEL_SHA256": "4d22dac8259e7e24dbc615531c73cbd1a6d4b4214a3329ccddb7854f26c9dac8",
+        "CPU_PYTHON_SHA256": "87d9495a1ba892060f5ef9335cac8af3491e70a1e46d1bd69e0b9c7849be8b96"
       }
     },
     {
@@ -207,14 +224,14 @@
       }
     },
     {
-      "module": "jittor_vllm/pooling_serialization.py",
+      "module": "jittor_vllm/acl_pooling_serialization.py",
       "constants": {
         "TARGET_MODULE": "vllm.entrypoints.pooling.utils",
         "SOURCE_SHA256": "2f4b8a8600b7d0f3aee28a7a5f76fa63f6f6938630b7d49f7b69682df0b276b3"
       }
     },
     {
-      "module": "jittor_vllm/pooling_fp8_wire.py",
+      "module": "jittor_vllm/acl_pooling_fp8_wire.py",
       "constants": {
         "TARGET_MODULE": "vllm.utils.serial_utils",
         "SOURCE_SHA256": "f41af4faeb71229109a1909b9ef4f6f24e6e9d2f30e3e8cd83b741f60546043e",
@@ -466,19 +483,16 @@
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "source_commit": "855ffe5c36df7d6063613deb0787871221728b45",
     "core_version": "2.0.2",
     "frontend_version": "2.0.2",
-    "upstream_merged": false
+    "upstream_merged": true
   },
   "framework_source": {
-    "repository": "https://github.com/chk0410/jittor",
-    "commit": "955e57ffac13514a4523bb3ee8df35029fc0f1ac",
+    "repository": "https://github.com/Jittor/jittor",
+    "commit": "855ffe5c36df7d6063613deb0787871221728b45",
     "version": "2.0.2",
-    "integration_branch": "feat/mutable-op-functionalization-20261203-astra",
-    "upstream_merged": false,
-    "review": "https://github.com/Jittor/jittor/pull/18483",
-    "upstream_repository": "https://github.com/Jittor/jittor"
+    "integration_branch": "2.0-refactor"
   },
   "acl_candidate": {
     "status": "QKV_RMS_SOURCE_COHORT_DEVICE_NOT_RUN",

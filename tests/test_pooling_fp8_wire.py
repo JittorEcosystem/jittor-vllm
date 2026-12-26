@@ -1,7 +1,7 @@
 """Actual NumPy wire quantization; no FP8 Tensor/provider is fabricated."""
 import numpy as np
 import pytest
-from jittor_vllm import pooling_fp8_wire as wire
+from jittor_vllm import acl_pooling_fp8_wire as wire
 
 
 @pytest.mark.parametrize("name,values,expected", [

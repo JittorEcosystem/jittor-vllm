@@ -31,4 +31,3 @@ def test_original_vllm_gather_logprobs_real_tensors(batch,topk):
     assert x._dynamo_unbacked_indices=={0}
     assert x._has_dynamo_dim_marking
     assert int(jt.core.backend_fallback_count())==0
-

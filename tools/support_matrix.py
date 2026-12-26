@@ -69,7 +69,7 @@ def render(scope, catalog, english):
             if ref not in entries:
                 raise ValueError('stale catalog reference: ' + ref)
     lines = ['# ' + ('Feature and hardware support' if english else '功能与芯片支持'), '',
-             '[中文](support.md) · [English](support.en.md)', '']
+             '[中文](support.md) · [English](support.en.md)', '', validation_report.publication_note(english), '']
 
     labels = {'supported':'通过', 'partial':'部分', 'unverified':'未验证', 'unsupported':'未支持', 'blocked':'阻塞', 'not_applicable':'不适用'}
     test_cases = [c for c in scope['cases'] if c['catalog_refs']
@@ -105,7 +105,7 @@ def main():
     catalog = json.loads((ROOT / 'upstream/catalog.json').read_text())
     template = json.loads((ROOT / 'support/case.template.json').read_text())
     updated = refresh(scope, catalog, template)
-    if args.update:
+    if args.update and updated != scope:
         scope_path.write_text(json.dumps(updated, ensure_ascii=False, indent=2) + '\n')
     elif updated != scope:
         raise ValueError('new upstream tests/examples need review rows; run --update')
