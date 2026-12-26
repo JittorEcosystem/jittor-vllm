@@ -10,6 +10,7 @@ _MC2_HDR = r'''
 #include <string>
 #include <unordered_map>
 #include <aclnnop/aclnn_weight_quant_matmul_all_reduce.h>
+#include <aclnnop/aclnn_matmul_all_reduce.h>
 #include <hccl/hccl.h>
 #include "acl_jittor.h"
 #include "acl_runtime.h"
@@ -102,9 +103,7 @@ def acl_w8a16_nz_matmul_all_reduce(
     M = 1
     for d in orig_shape[:-1]:
         M *= d
-    x2d = x.reshape((M, K))
-    if not x2d._storage_is_contiguous():
-        x2d = x2d.contiguous()
+    x2d = x.reshape((M, K)).contiguous()
     out2d = jt.code(
         (M, int(out_features)),
         "bfloat16",
@@ -115,4 +114,75 @@ def acl_w8a16_nz_matmul_all_reduce(
     )
     if len(orig_shape) != 2:
         return out2d.reshape(orig_shape[:-1] + (int(out_features),))
+    return out2d
+
+
+_MC2_BF16_ND_TMPL = r'''
+// acl_mc2_bf16_nd_g{gid}
+const char* comm_name = jt_hccl_comm_name_for_group({gid});
+int64_t M = in0->shape[0], K = in0->shape[1], N = out0->shape[1];
+int64_t s1[2] = {{M, K}}, st1[2] = {{K, 1}};
+int64_t s2[2] = {{K, N}}, st2[2] = {{1, K}}, s2_nd[2] = {{N, K}};
+int64_t so[2] = {{M, N}}, sto[2] = {{N, 1}};
+aclTensor* t1 = aclCreateTensor(s1, 2, ACL_BF16, st1, 0, ACL_FORMAT_ND, s1, 2, in0_p);
+aclTensor* t2 = aclCreateTensor(s2, 2, ACL_BF16, st2, 0, ACL_FORMAT_ND, s2_nd, 2, in1_p);
+aclTensor* to = aclCreateTensor(so, 2, ACL_BF16, sto, 0, ACL_FORMAT_ND, so, 2, out0_p);
+uint64_t ws_size = 0;
+aclOpExecutor* exec = nullptr;
+auto st = aclnnMatmulAllReduceGetWorkspaceSize(
+    t1, t2, nullptr, comm_name, "sum", 0, 1, to, &ws_size, &exec);
+CHECK(st == ACL_SUCCESS) << "aclnnMatmulAllReduceGetWorkspaceSize failed: " << st;
+void* ws = ws_size ? mallocWorkSpace(ws_size) : nullptr;
+st = aclnnMatmulAllReduce(ws, ws_size, exec, acl_current_stream());
+CHECK(st == ACL_SUCCESS) << "aclnnMatmulAllReduce failed: " << st;
+aclDestroyTensor(t1);
+aclDestroyTensor(t2);
+aclDestroyTensor(to);
+'''
+
+_BF16_SRC_CACHE: dict[int, str] = {}
+
+
+def acl_bf16_matmul_all_reduce(
+    x: jt.Var,
+    w_nd: jt.Var,
+    out_features: int,
+    group_id: int = 0,
+) -> jt.Var:
+    """Lossless BF16 Matmul + HCCL AllReduce via CANN 8.5 aclnnMatmulAllReduce (ACLGraph-capturable)."""
+    gid = int(group_id)
+    if gid < 0:
+        raise ValueError(f"acl_bf16_matmul_all_reduce requires non-negative group_id, got {gid}")
+    out_n = int(out_features)
+    if str(x.dtype).removeprefix("torch.") != "bfloat16":
+        raise TypeError(f"BF16 MC2 x must be bfloat16, got {x.dtype}")
+    if str(w_nd.dtype).removeprefix("torch.") != "bfloat16" or len(w_nd.shape) != 2:
+        raise TypeError(f"BF16 MC2 weight must be 2D bfloat16 [N, K], got {w_nd.dtype} {tuple(w_nd.shape)}")
+    orig_shape = tuple(int(d) for d in x.shape)
+    K = orig_shape[-1]
+    if int(w_nd.shape[0]) != out_n or int(w_nd.shape[1]) != K:
+        raise ValueError(f"BF16 MC2 weight shape mismatch: expected ({out_n}, {K}), got {tuple(w_nd.shape)}")
+    if K % 16 != 0 or out_n % 32 != 0:
+        raise ValueError(f"BF16 MC2 requires K%16==0 and N%32==0, got K={K}, N={out_n}")
+    M = 1
+    for d in orig_shape[:-1]:
+        M *= d
+    if M == 0:
+        return jt.empty(orig_shape[:-1] + (out_n,), dtype="bfloat16")
+    src = _BF16_SRC_CACHE.get(gid)
+    if src is None:
+        src = _MC2_BF16_ND_TMPL.format(gid=gid)
+        _BF16_SRC_CACHE[gid] = src
+    x2d = x.reshape((M, K)).contiguous()
+    w_nd = w_nd.contiguous()
+    out2d = jt.code(
+        (M, out_n),
+        "bfloat16",
+        [x2d, w_nd],
+        cuda_header=_MC2_HDR,
+        cuda_src=src,
+        backend="acl",
+    )
+    if len(orig_shape) != 2:
+        return out2d.reshape(orig_shape[:-1] + (out_n,))
     return out2d

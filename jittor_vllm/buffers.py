@@ -122,6 +122,30 @@ def _accelerator_enabled(jt, name):
     return cached[1]
 
 
+def _cached_prefix_view(buf, n: int):
+    """Return buf[:n] reusing a cached view while buf.var_ptr is unchanged."""
+    n = int(n)
+    vptr = getattr(buf, "var_ptr", None)
+    if vptr is None:
+        return buf[:n]
+    cache = getattr(buf, "_acl_prefix_view_cache", None)
+    if cache is None:
+        cache = {}
+        try:
+            buf._acl_prefix_view_cache = cache
+        except Exception:
+            return buf[:n]
+    key = (vptr, n)
+    view = cache.get(key)
+    if view is not None:
+        return view
+    view = buf[:n]
+    if len(cache) >= 8:
+        cache.clear()
+    cache[key] = view
+    return view
+
+
 def _acl_active(jt):
     """The Torch CUDA facade also names ACL, but CUDA kernels cannot run there."""
     enabled = _accelerator_enabled(jt, 'acl')
@@ -1172,6 +1196,24 @@ def _acl_compute_v1_slot_mapping(table, counts, starts, positions,
     num_reqs = len(counts)
     if block_size <= 0 or table.shape[0] < num_reqs:
         raise ValueError('invalid V1 block table shape or block size')
+    # Fast vectorized path for pure decode (1 token per request)
+    starts_arr = np.asarray(starts, dtype=np.int64)
+    pos_arr = np.asarray(positions, dtype=np.int64)
+    if (num_reqs > 0 and len(starts_arr) == num_reqs + 1
+            and starts_arr[0] == 0 and int(starts_arr[-1]) == num_reqs
+            and len(pos_arr) >= num_reqs and num_reqs <= max_tokens
+            and np.all(np.diff(starts_arr) == 1)):
+        p = pos_arr[:num_reqs]
+        blks = p // int(block_size)
+        if int(p.min()) < 0 or np.any(blks >= counts):
+            raise IndexError('token position is outside allocated KV blocks')
+        phys = np.asarray(table[np.arange(num_reqs), blks], dtype=np.int64)
+        vals = phys * int(block_size) + (p - blks * int(block_size))
+        if max_tokens == num_reqs:
+            return vals
+        out = np.full(max_tokens, pad_id, dtype=np.int64)
+        out[:num_reqs] = vals
+        return out
     return _acl_compute_slot_mappings(
         [table], counts.reshape(1, -1), np.arange(num_reqs),
         starts, positions, [block_size], max_tokens, pad_id)[0]
@@ -1213,6 +1255,35 @@ def patch_v1_block_table_metadata(module):
             cand_qsl = runner.query_start_loc.np[:num_reqs + 1]
             cand_tok = int(cand_qsl[num_reqs]) if num_reqs > 0 else 0
             if positions.ndim == 1 and int(positions.shape[0]) == cand_tok:
+                # Ultra-fast pure-decode path (1 token/req, query_pos == 0): ~5us!
+                if (cand_tok > 0 and cand_tok == num_reqs
+                        and int(cand_qsl[0]) == 0
+                        and np.all(np.diff(cand_qsl) == 1)
+                        and not np.any(runner.query_pos.np[:cand_tok])
+                        and np.array_equal(runner.req_indices.np[:num_reqs], np.arange(num_reqs))):
+                    nct = np.asarray(runner.input_batch.num_computed_tokens_cpu[:num_reqs], dtype=np.int64)
+                    bs = int(self.block_size)
+                    _bt_raw = self.block_table.np
+                    if isinstance(_bt_raw, np.ndarray):
+                        bt = _bt_raw[:num_reqs]
+                    else:
+                        bt = np.asarray(_bt_raw.numpy() if hasattr(_bt_raw, "numpy") else _bt_raw)[:num_reqs]
+                    nbpr = np.asarray(self.num_blocks_per_row[:num_reqs], dtype=np.int64)
+                    bt_cols = int(bt.shape[1]) if bt.ndim >= 2 else 0
+                    if bs > 0 and bt_cols > 0:
+                        blk_idx = nct // bs
+                        valid = (nct >= 0) & (blk_idx < nbpr) & (blk_idx < bt_cols)
+                        if bool(np.all(valid)):
+                            phys = np.asarray(bt[np.arange(num_reqs), blk_idx], dtype=np.int64)
+                            slots = (phys * bs + (nct % bs)).astype(np.int64, copy=False)
+                            self.slot_mapping.np[:num_reqs] = slots
+                            from .acl_platform import acl_copy_prefix_async
+                            gpu_sm = self.slot_mapping.gpu
+                            if gpu_sm._storage_is_contiguous():
+                                if acl_copy_prefix_async(gpu_sm, np.ascontiguousarray(slots)):
+                                    return None
+                            self.slot_mapping.copy_to_gpu(num_reqs)
+                            return None
                 qsl_np = cand_qsl
                 if cand_tok > 0:
                     req_idx = runner.req_indices.np[:cand_tok]
@@ -1828,15 +1899,18 @@ def patch_model_runner_host_lengths(module):
                     and getattr(self, 'num_accepted_tokens_event', None) is None
                 )
                 if not fast_ok:
+                    self._acl_fast_prepare_active = False
+                    self._acl_mrope_contig_active = None
                     self._acl_num_accepted_filled = False
                     self._acl_prev_seq_lens_n = int(self.seq_lens.shape[0])
                     _h2d_c = getattr(self, '_acl_h2d_cache', None)
                     if _h2d_c is not None:
                         _h2d_c.clear()
                     return original_prepare(self, scheduler_output, num_scheduled_tokens, *args, **kwargs)
+                self._acl_fast_prepare_active = True
 
                 import numpy as np
-                from jittor.kernels import copy_prefix_async
+                from .acl_platform import acl_copy_prefix_async as copy_prefix_async
 
                 total_num_scheduled_tokens = scheduler_output.total_num_scheduled_tokens
                 assert total_num_scheduled_tokens > 0
@@ -1855,8 +1929,30 @@ def patch_model_runner_host_lengths(module):
                     + self.query_pos.np[:cu_num_tokens[-1]]
                 )
 
+                _acl_mrope_fast_vals = None
                 if self.uses_mrope:
-                    self._calc_mrope_positions(scheduler_output)
+                    # Vectorized pure-completion decode fast path (zero Python _torch_setitem loop!)
+                    _reqs_dict = self.requests
+                    _req_ids = self.input_batch.req_ids
+                    _all_comp = True
+                    _deltas = np.empty(num_reqs, dtype=np.int64)
+                    for _ri in range(num_reqs):
+                        _rq = _reqs_dict[_req_ids[_ri]]
+                        _delta = getattr(_rq, "mrope_position_delta", None)
+                        _plen = len(_rq.prompt_token_ids) if _rq.prompt_token_ids is not None else (
+                            int(_rq.prompt_embeds.shape[0]) if getattr(_rq, "prompt_embeds", None) is not None else -1
+                        )
+                        if _delta is None or _plen < 0 or int(nct_cpu[_ri]) < _plen:
+                            _all_comp = False
+                            break
+                        _deltas[_ri] = int(_delta)
+                    if _all_comp:
+                        _acl_mrope_fast_vals = np.ascontiguousarray(
+                            positions_np.astype(np.int64, copy=False) + _deltas[req_indices],
+                            dtype=np.int64,
+                        )
+                    else:
+                        self._calc_mrope_positions(scheduler_output)
 
                 # Fill input_ids.cpu directly via NumPy (no torch.index_select overhead)
                 token_indices = (
@@ -1912,9 +2008,9 @@ def patch_model_runner_host_lengths(module):
                     self._acl_num_accepted_filled = True
 
                 # Direct async H2D copies replacing SetItemOp / Gather / Add / Fill kernels
-                _nct_src = jt.array(np.ascontiguousarray(nct_cpu[:num_reqs]), dtype=self.num_computed_tokens.dtype)
-                if not copy_prefix_async(self.num_computed_tokens, _nct_src):
-                    self.num_computed_tokens[:num_reqs].copy_(_nct_src)
+                _nct_arr = np.ascontiguousarray(nct_cpu[:num_reqs])
+                if not copy_prefix_async(self.num_computed_tokens, _nct_arr):
+                    self.num_computed_tokens[:num_reqs].copy_(jt.array(_nct_arr, dtype=self.num_computed_tokens.dtype))
                 self.req_indices.np[:total_num_scheduled_tokens] = req_indices
                 if _need_h2d('req_idx', self.req_indices.gpu, self.req_indices.np[:total_num_scheduled_tokens]):
                     self.req_indices.copy_to_gpu(total_num_scheduled_tokens)
@@ -1926,9 +2022,8 @@ def patch_model_runner_host_lengths(module):
 
                 # positions directly from CPU positions_np (eliminates Gather+Cast+Add+SetItem!)
                 pos_arr = np.ascontiguousarray(positions_np, dtype=np.int64)
-                _pos_src = jt.array(pos_arr, dtype=self.positions.dtype)
-                if not copy_prefix_async(self.positions, _pos_src):
-                    self.positions[:len(pos_arr)].copy_(_pos_src)
+                if not copy_prefix_async(self.positions, pos_arr):
+                    self.positions[:len(pos_arr)].copy_(jt.array(pos_arr, dtype=self.positions.dtype))
 
                 # seq_lens directly from CPU sl_np + zeroing shrunk tail (eliminates Add+SetItem+Fill!)
                 prev_sl = getattr(self, '_acl_prev_seq_lens_n', int(self.seq_lens.shape[0]))
@@ -1938,15 +2033,14 @@ def patch_model_runner_host_lengths(module):
                 else:
                     sl_upload = np.zeros(copy_n, dtype=np.int32)
                     sl_upload[:num_reqs] = sl_np
-                _sl_src = jt.array(sl_upload, dtype=self.seq_lens.dtype)
-                if not copy_prefix_async(self.seq_lens, _sl_src):
-                    self.seq_lens[:copy_n].copy_(_sl_src)
+                if not copy_prefix_async(self.seq_lens, sl_upload):
+                    self.seq_lens[:copy_n].copy_(jt.array(sl_upload, dtype=self.seq_lens.dtype))
                 self._acl_prev_seq_lens_n = num_reqs
 
                 self.input_batch.block_table.compute_slot_mapping(
                     num_reqs,
-                    self.query_start_loc.gpu[:num_reqs + 1],
-                    self.positions[:total_num_scheduled_tokens],
+                    _cached_prefix_view(self.query_start_loc.gpu, num_reqs + 1),
+                    _cached_prefix_view(self.positions, total_num_scheduled_tokens),
                 )
 
                 self._prepare_input_ids(
@@ -1956,22 +2050,49 @@ def patch_model_runner_host_lengths(module):
                     cu_num_tokens,
                 )
 
+                self._acl_mrope_contig_active = None
                 if self.uses_mrope:
-                    # Cache contiguous row views once so copy_prefix_async writes each row directly!
-                    row_views = getattr(self, '_acl_mrope_row_views', None)
-                    if row_views is None or row_views[0] is not self.mrope_positions.gpu:
-                        jt.sync([self.mrope_positions.gpu])
-                        views = [self.mrope_positions.gpu[r] for r in range(self.mrope_positions.gpu.shape[0])]
-                        jt.sync(views)
-                        row_views = (self.mrope_positions.gpu, views)
-                        self._acl_mrope_row_views = row_views
-                    mrope_np = self.mrope_positions.np
+                    mrope_rows = int(self.mrope_positions.gpu.shape[0])
                     mrope_dtype = self.mrope_positions.gpu.dtype
-                    for row, rview in enumerate(row_views[1]):
-                        row_arr = np.ascontiguousarray(mrope_np[row, :total_num_scheduled_tokens])
-                        _rsrc = jt.array(row_arr, dtype=mrope_dtype)
-                        if not copy_prefix_async(rview, _rsrc):
-                            rview[:len(row_arr)].copy_(_rsrc)
+                    # For decode/small batches (T <= 64), upload into an exact contiguous (3, T) buffer:
+                    # 1 H2D copy instead of 3 AND contiguous input unlocks C++ _try_fast_cuda_step_replay!
+                    if total_num_scheduled_tokens <= 64:
+                        import torch
+                        cbufs = getattr(self, '_acl_mrope_contig_bufs', None)
+                        if cbufs is None:
+                            cbufs = {}
+                            self._acl_mrope_contig_bufs = cbufs
+                        ckey = (mrope_rows, int(total_num_scheduled_tokens))
+                        cbuf = cbufs.get(ckey)
+                        if cbuf is None:
+                            if len(cbufs) >= 16:
+                                cbufs.clear()
+                            cbuf = torch.zeros(ckey, dtype=mrope_dtype, device=self.device)
+                            jt.sync([cbuf])
+                            cbufs[ckey] = cbuf
+                        if _acl_mrope_fast_vals is not None:
+                            mat = np.ascontiguousarray(np.broadcast_to(_acl_mrope_fast_vals, ckey))
+                        else:
+                            mat = np.ascontiguousarray(self.mrope_positions.np[:, :total_num_scheduled_tokens])
+                        if cbuf._storage_is_contiguous() and copy_prefix_async(cbuf, mat):
+                            self._acl_mrope_contig_active = (int(total_num_scheduled_tokens), cbuf)
+                        else:
+                            cbuf.copy_(torch.Tensor(jt.array(mat, dtype=mrope_dtype)))
+                            self._acl_mrope_contig_active = (int(total_num_scheduled_tokens), cbuf)
+                    else:
+                        mrope_gpu = self.mrope_positions.gpu
+                        mrope_cols = int(mrope_gpu.shape[1])
+                        mrope_esz = 8 if str(mrope_dtype).removeprefix('torch.') == 'int64' else 4
+                        if _acl_mrope_fast_vals is not None:
+                            for row in range(mrope_rows):
+                                if not copy_prefix_async(mrope_gpu, _acl_mrope_fast_vals, dst_byte_off=row * mrope_cols * mrope_esz):
+                                    mrope_gpu[row, :len(_acl_mrope_fast_vals)].copy_(jt.array(_acl_mrope_fast_vals, dtype=mrope_dtype))
+                        else:
+                            mrope_np = self.mrope_positions.np
+                            for row in range(mrope_rows):
+                                row_arr = np.ascontiguousarray(mrope_np[row, :total_num_scheduled_tokens])
+                                if not copy_prefix_async(mrope_gpu, row_arr, dst_byte_off=row * mrope_cols * mrope_esz):
+                                    mrope_gpu[row, :len(row_arr)].copy_(jt.array(row_arr, dtype=mrope_dtype))
 
                 # logits_indices directly from CPU (cu_num_tokens - 1) without NPU Sub kernel!
                 import torch
@@ -1984,15 +2105,14 @@ def patch_model_runner_host_lengths(module):
                 li_arr = np.ascontiguousarray(cu_num_tokens - 1, dtype=np.int32)
                 _li_sig = (id(li_buf), None, li_arr.shape, li_arr.tobytes()) if (dedup_h2d and li_arr.nbytes <= 4096) else None
                 if _li_sig is None or h2d_cache.get('logits_idx') != _li_sig:
-                    _li_src = jt.array(li_arr, dtype=li_buf.dtype)
-                    if copy_prefix_async(li_buf, _li_src):
+                    if copy_prefix_async(li_buf, li_arr):
                         if _li_sig is not None:
                             h2d_cache['logits_idx'] = _li_sig
                         else:
                             h2d_cache.pop('logits_idx', None)
                     else:
                         h2d_cache.pop('logits_idx', None)
-                        li_buf[:len(li_arr)].copy_(_li_src)
+                        li_buf[:len(li_arr)].copy_(jt.array(li_arr, dtype=li_buf.dtype))
                 logits_indices = li_buf[:num_reqs]
 
                 return logits_indices, None, 1
@@ -2244,11 +2364,10 @@ def patch_cpu_gpu_buffer(module):
                 except Exception:
                     self.cpu[:count].copy_(torch.from_numpy(np.array(arr, copy=True)))
                 # Direct async host->device prefix copy on compute stream (zero host sync).
-                from jittor.kernels import copy_prefix_async
+                from .acl_platform import acl_copy_prefix_async
                 if self.gpu._storage_is_contiguous():
-                    src = jt.array(arr, dtype=self.gpu.dtype)
-                    if copy_prefix_async(self.gpu, src):
-                        return self.gpu[:count]
+                    if acl_copy_prefix_async(self.gpu, arr):
+                        return _cached_prefix_view(self.gpu, count)
                 src = jt.array(arr, dtype=self.gpu.dtype)
                 dst = self.gpu[:count]
                 dst.copy_(src, non_blocking=True)
@@ -2258,14 +2377,13 @@ def patch_cpu_gpu_buffer(module):
             self.cpu[:count].copy_(source)
         elif _acl_active(jt) and getattr(self, '_jittor_has_numpy', False):
             import numpy as np
-            from jittor.kernels import copy_prefix_async
+            from .acl_platform import acl_copy_prefix_async
             if self.gpu._storage_is_contiguous():
                 cpu_arr = self.cpu.data
                 count = len(cpu_arr) if n is None else n
                 arr = np.ascontiguousarray(cpu_arr[:count])
-                src = jt.array(arr, dtype=self.gpu.dtype)
-                if copy_prefix_async(self.gpu, src):
-                    return self.gpu[:count]
+                if acl_copy_prefix_async(self.gpu, arr):
+                    return _cached_prefix_view(self.gpu, count)
         return original_copy_to_gpu(self, n)
 
     set_attr(cls, 'np', property(get_numpy, enable_numpy))

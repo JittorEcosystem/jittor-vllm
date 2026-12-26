@@ -75,6 +75,10 @@ def install():
     _require_supported_version()
     if _installed:
         return False
+    # On multi-NPU Ascend 910B3, ACL_MEM_MALLOC_HUGE_FIRST_P2P cuts Cube GEMM
+    # throughput ~4.8x vs ordinary HBM (ACL_MEM_MALLOC_HUGE_FIRST) while HCCL
+    # and peer copies work on ordinary HBM. Default off unless explicitly set.
+    os.environ.setdefault("JT_ACL_DISABLE_P2P", "1")
     import torch
     from . import aten_ops, cache_ops, cuda_utils_ops, custom_ops, flash_attn, moe_ops
 

@@ -157,22 +157,25 @@ extern "C" __global__ __aicore__ void acl_gdn_decode_mega_kernel(
     uint32_t num_slots
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
+    uint32_t total_tasks = B * H_v;
+    uint32_t bid = GetBlockIdx();
+    uint32_t bnum = GetBlockNum();
+    if (bid >= total_tasks) return;
+    uint32_t n_my = (total_tasks - bid + bnum - 1) / bnum;
+
+    // UB layout: S[2] (128 KB) + acc16 (8 KB) + vec (5 KB) + bf[2] (2.5 KB) + misc (0.75 KB) = 144.25 KB < 192 KB
     TPipe pipe;
-    TBuf<TPosition::VECCALC> buf_S;
-    TBuf<TPosition::VECCALC> buf_tmp;
-    TBuf<TPosition::VECCALC> buf_bc;
-    TBuf<TPosition::VECCALC> buf_vec;
-    TBuf<TPosition::VECCALC> buf_bf;
+    TBuf<TPosition::VECCALC> buf_S0, buf_S1, buf_acc, buf_vec, buf_bf0, buf_bf1, buf_misc;
+    pipe.InitBuffer(buf_S0,   FULL_S * sizeof(float));
+    pipe.InitBuffer(buf_S1,   FULL_S * sizeof(float));
+    pipe.InitBuffer(buf_acc,  16 * HD * sizeof(float));
+    pipe.InitBuffer(buf_vec,  HD * sizeof(float) * 10);
+    pipe.InitBuffer(buf_bf0,  HD * sizeof(bfloat16_t) * 5);
+    pipe.InitBuffer(buf_bf1,  HD * sizeof(bfloat16_t) * 5);
+    pipe.InitBuffer(buf_misc, HD * sizeof(bfloat16_t) * 3);
 
-    pipe.InitBuffer(buf_S,   FULL_S * sizeof(float));
-    pipe.InitBuffer(buf_tmp, HALF_S * sizeof(float));
-    pipe.InitBuffer(buf_bc,  HALF_S * sizeof(float));
-    pipe.InitBuffer(buf_vec, HD * sizeof(float) * 10);
-    pipe.InitBuffer(buf_bf,  HD * sizeof(bfloat16_t) * 6);
-
-    LocalTensor<float> S   = buf_S.Get<float>();
-    LocalTensor<float> tmp = buf_tmp.Get<float>();
-    LocalTensor<float> bc  = buf_bc.Get<float>();
+    LocalTensor<float> S_buf[2] = {buf_S0.Get<float>(), buf_S1.Get<float>()};
+    LocalTensor<float> acc = buf_acc.Get<float>();
 
     LocalTensor<float> vec    = buf_vec.Get<float>();
     LocalTensor<float> q_f    = vec[0];
@@ -186,13 +189,11 @@ extern "C" __global__ __aicore__ void acl_gdn_decode_mega_kernel(
     LocalTensor<float> work_f = vec[HD * 8];
     LocalTensor<float> red_f  = vec[HD * 9];
 
-    LocalTensor<bfloat16_t> bf = buf_bf.Get<bfloat16_t>();
-    LocalTensor<bfloat16_t> q_b  = bf[0];
-    LocalTensor<bfloat16_t> k_b  = bf[HD * 1];
-    LocalTensor<bfloat16_t> v_b  = bf[HD * 2];
-    LocalTensor<bfloat16_t> z_b  = bf[HD * 3];
-    LocalTensor<bfloat16_t> nw_b = bf[HD * 4];
-    LocalTensor<bfloat16_t> o_b  = bf[HD * 5];
+    LocalTensor<bfloat16_t> bf_buf[2] = {buf_bf0.Get<bfloat16_t>(), buf_bf1.Get<bfloat16_t>()};
+    LocalTensor<bfloat16_t> misc_b = buf_misc.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> nw_b   = misc_b[0];
+    LocalTensor<bfloat16_t> zero_b = misc_b[HD * 1];
+    LocalTensor<bfloat16_t> sc_b   = misc_b[HD * 2];
 
     const uint32_t k_dim = H_k * HD;
     const uint32_t v_dim = H_v * HD;
@@ -216,213 +217,255 @@ extern "C" __global__ __aicore__ void acl_gdn_decode_mega_kernel(
     outGm.SetGlobalBuffer((__gm__ bfloat16_t*)out_addr);
 
     DataCopy(nw_b, nwGm[0], HD);
+    Duplicate<float>(o_f, 0.0f, HD);
     PipeBarrier<PIPE_ALL>();
     Cast(nw_f, nw_b, RoundMode::CAST_NONE, HD);
-    PipeBarrier<PIPE_V>();
+    Cast(zero_b, o_f, RoundMode::CAST_RINT, HD);
+    PipeBarrier<PIPE_ALL>();
 
-    uint32_t total_tasks = B * H_v;
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
+    const event_t ev_in[2]   = {EVENT_ID0, EVENT_ID1};
+    const event_t ev_out[2]  = {EVENT_ID2, EVENT_ID3};
+    const event_t ev_free[2] = {EVENT_ID4, EVENT_ID5};
 
-    for (uint32_t task = bid; task < total_tasks; task += bnum) {
-        uint32_t bi = task / H_v;
-        uint32_t hv = task - bi * H_v;
-        uint32_t hk = hv / heads_per_k;
+    uint32_t t_bi[2], t_hv[2];
+    int32_t  t_slot[2];
+    bool     t_valid[2];
+    uint64_t t_st_off[2], t_out_off[2];
 
-        int32_t slot = idxGm.GetValue(bi);
-        if (slot < 0 || static_cast<uint32_t>(slot) >= num_slots) {
-            Duplicate<float>(o_f, 0.0f, HD);
-            PipeBarrier<PIPE_V>();
-            Cast(o_b, o_f, RoundMode::CAST_RINT, HD);
-            PipeBarrier<PIPE_ALL>();
-            DataCopy(outGm[((uint64_t)bi * H_v + hv) * HD], o_b, HD);
-            PipeBarrier<PIPE_ALL>();
-            continue;
-        }
+    #define GDN_LOAD_TASK(TI, BUF) do { \
+        uint32_t _task = bid + (TI) * bnum; \
+        uint32_t _bi = _task / H_v; \
+        uint32_t _hv = _task - _bi * H_v; \
+        uint32_t _hk = _hv / heads_per_k; \
+        int32_t _sl = idxGm.GetValue(_bi); \
+        bool _ok = (_sl >= 0 && static_cast<uint32_t>(_sl) < num_slots); \
+        t_bi[BUF] = _bi; \
+        t_hv[BUF] = _hv; \
+        t_slot[BUF] = _sl; \
+        t_valid[BUF] = _ok; \
+        t_out_off[BUF] = ((uint64_t)_bi * H_v + _hv) * HD; \
+        if (_ok) { \
+            uint64_t _qkv_base = (uint64_t)_bi * qkv_dim; \
+            uint64_t _z_off = (uint64_t)_bi * qkvz_stride + qkv_dim + (uint64_t)_hv * HD; \
+            uint64_t _st_off = ((uint64_t)_sl * H_v + _hv) * FULL_S; \
+            t_st_off[BUF] = _st_off; \
+            DataCopy(bf_buf[BUF][0],      qkvGm[_qkv_base + (uint64_t)_hk * HD], HD); \
+            DataCopy(bf_buf[BUF][HD * 1], qkvGm[_qkv_base + k_dim + (uint64_t)_hk * HD], HD); \
+            DataCopy(bf_buf[BUF][HD * 2], qkvGm[_qkv_base + 2 * k_dim + (uint64_t)_hv * HD], HD); \
+            DataCopy(bf_buf[BUF][HD * 3], qkvzGm[_z_off], HD); \
+            DataCopy(S_buf[BUF],          stGm[_st_off], FULL_S); \
+        } \
+        SetFlag<HardEvent::MTE2_V>(ev_in[BUF]); \
+    } while (0)
 
-        uint64_t qkv_base = (uint64_t)bi * qkv_dim;
-        uint64_t z_off = (uint64_t)bi * qkvz_stride + qkv_dim + (uint64_t)hv * HD;
-        uint64_t st_off = ((uint64_t)slot * H_v + hv) * FULL_S;
+    // Prime double-buffered pipeline
+    GDN_LOAD_TASK(0u, 0);
+    if (n_my >= 2u) {
+        GDN_LOAD_TASK(1u, 1);
+    }
 
-        DataCopy(q_b, qkvGm[qkv_base + (uint64_t)hk * HD], HD);
-        DataCopy(k_b, qkvGm[qkv_base + k_dim + (uint64_t)hk * HD], HD);
-        DataCopy(v_b, qkvGm[qkv_base + 2 * k_dim + (uint64_t)hv * HD], HD);
-        DataCopy(z_b, qkvzGm[z_off], HD);
-        DataCopy(S, stGm[st_off], FULL_S);
+    float k_arr[HD];
+    float q_arr[HD];
 
-        // Load scalar b, a from baGm[bi, 2*H_v], dt_bias[hv] (bfloat16 -> float via 16-elem UB cast)
-        uint64_t ba_base = (uint64_t)bi * (2 * H_v);
-        bfloat16_t b_raw = baGm.GetValue(ba_base + hv);
-        bfloat16_t a_raw = baGm.GetValue(ba_base + H_v + hv);
-        bfloat16_t dt_raw = dtGm.GetValue(hv);
-        float alog_val = alogGm.GetValue(hv);
+    for (uint32_t ti = 0; ti < n_my; ++ti) {
+        int cur = static_cast<int>(ti & 1u);
+        WaitFlag<HardEvent::MTE2_V>(ev_in[cur]);
 
-        PipeBarrier<PIPE_ALL>();
-        Cast(q_f, q_b, RoundMode::CAST_NONE, HD);
-        Cast(k_f, k_b, RoundMode::CAST_NONE, HD);
-        Cast(v_f, v_b, RoundMode::CAST_NONE, HD);
-        Cast(z_f, z_b, RoundMode::CAST_NONE, HD);
+        if (!t_valid[cur]) {
+            SetFlag<HardEvent::V_MTE3>(ev_out[cur]);
+            WaitFlag<HardEvent::V_MTE3>(ev_out[cur]);
+            DataCopy(outGm[t_out_off[cur]], zero_b, HD);
+            SetFlag<HardEvent::MTE3_MTE2>(ev_free[cur]);
+        } else {
+            uint32_t bi = t_bi[cur];
+            uint32_t hv = t_hv[cur];
+            LocalTensor<float> S_cur = S_buf[cur];
+            LocalTensor<bfloat16_t> q_b = bf_buf[cur][0];
+            LocalTensor<bfloat16_t> k_b = bf_buf[cur][HD * 1];
+            LocalTensor<bfloat16_t> v_b = bf_buf[cur][HD * 2];
+            LocalTensor<bfloat16_t> z_b = bf_buf[cur][HD * 3];
+            LocalTensor<bfloat16_t> o_b = bf_buf[cur][HD * 4];
 
-        // Convert scalars via UB
-        o_b.SetValue(0, b_raw);
-        o_b.SetValue(1, a_raw);
-        o_b.SetValue(2, dt_raw);
-        PipeBarrier<PIPE_ALL>();
-        Cast(tmp128, o_b, RoundMode::CAST_NONE, 16);
-        PipeBarrier<PIPE_ALL>();
-        float b_val = tmp128.GetValue(0);
-        float a_val = tmp128.GetValue(1);
-        float dt_val = tmp128.GetValue(2);
+            // Scalar loads from small metadata tensors
+            uint64_t ba_base = (uint64_t)bi * (2 * H_v);
+            bfloat16_t b_raw  = baGm.GetValue(ba_base + hv);
+            bfloat16_t a_raw  = baGm.GetValue(ba_base + H_v + hv);
+            bfloat16_t dt_raw = dtGm.GetValue(hv);
+            float alog_val    = alogGm.GetValue(hv);
 
-        // beta = sigmoid(b_val); g_exp = exp(-exp(alog_val) * softplus(a_val + dt_val))
-        float x_sp = a_val + dt_val;
-        red_f.SetValue(0, -b_val);
-        red_f.SetValue(1, alog_val);
-        red_f.SetValue(2, (x_sp > 20.0f) ? 0.0f : x_sp);
-        PipeBarrier<PIPE_ALL>();
-        Exp(red_f, red_f, 8);
-        PipeBarrier<PIPE_ALL>();
-        float beta = 1.0f / (1.0f + red_f.GetValue(0));
-        float exp_alog = red_f.GetValue(1);
-        float sp = x_sp;
-        if (x_sp <= 20.0f) {
-            red_f.SetValue(3, 1.0f + red_f.GetValue(2));
-            PipeBarrier<PIPE_ALL>();
-            Ln(red_f, red_f, 8);
-            PipeBarrier<PIPE_ALL>();
-            sp = red_f.GetValue(3);
-        }
-        red_f.SetValue(0, -exp_alog * sp);
-        PipeBarrier<PIPE_ALL>();
-        Exp(red_f, red_f, 8);
-        PipeBarrier<PIPE_ALL>();
-        float g_exp = red_f.GetValue(0);
+            sc_b.SetValue(0, b_raw);
+            sc_b.SetValue(1, a_raw);
+            sc_b.SetValue(2, dt_raw);
+            SetFlag<HardEvent::S_V>(EVENT_ID6);
+            WaitFlag<HardEvent::S_V>(EVENT_ID6);
 
-        // L2 norm on q_f (with q_scale) and k_f
-        Mul(tmp128, q_f, q_f, HD);
-        ReduceSum(red_f, tmp128, work_f, HD);
-        PipeBarrier<PIPE_ALL>();
-        red_f.SetValue(0, red_f.GetValue(0) + 1e-6f);
-        PipeBarrier<PIPE_ALL>();
-        Rsqrt(red_f, red_f, 8);
-        PipeBarrier<PIPE_ALL>();
-        Muls(q_f, q_f, red_f.GetValue(0) * q_scale, HD);
+            Cast(q_f, q_b, RoundMode::CAST_NONE, HD);
+            Cast(k_f, k_b, RoundMode::CAST_NONE, HD);
+            Cast(v_f, v_b, RoundMode::CAST_NONE, HD);
+            Cast(z_f, z_b, RoundMode::CAST_NONE, HD);
+            Cast(tmp128, sc_b, RoundMode::CAST_NONE, 16);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
 
-        Mul(tmp128, k_f, k_f, HD);
-        ReduceSum(red_f, tmp128, work_f, HD);
-        PipeBarrier<PIPE_ALL>();
-        red_f.SetValue(0, red_f.GetValue(0) + 1e-6f);
-        PipeBarrier<PIPE_ALL>();
-        Rsqrt(red_f, red_f, 8);
-        PipeBarrier<PIPE_ALL>();
-        Muls(k_f, k_f, red_f.GetValue(0), HD);
+            float b_val  = tmp128.GetValue(0);
+            float a_val  = tmp128.GetValue(1);
+            float dt_val = tmp128.GetValue(2);
 
-        // Decay state S *= g_exp
-        Muls(S, S, g_exp, FULL_S);
-        PipeBarrier<PIPE_V>();
-
-        // v_hat = k^T @ S
-        for (int h = 0; h < 2; ++h) {
-            uint32_t k_base = h * HALF_K;
-            for (uint32_t r = 0; r < HALF_K; ++r) {
-                Duplicate<float>(bc[r * HD], k_f.GetValue(k_base + r), HD);
+            // beta = sigmoid(b_val); g_exp = exp(-exp(alog_val) * softplus(a_val + dt_val))
+            float x_sp = a_val + dt_val;
+            red_f.SetValue(0, -b_val);
+            red_f.SetValue(1, alog_val);
+            red_f.SetValue(2, (x_sp > 20.0f) ? 0.0f : x_sp);
+            SetFlag<HardEvent::S_V>(EVENT_ID6);
+            WaitFlag<HardEvent::S_V>(EVENT_ID6);
+            Exp(red_f, red_f, 8);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            float beta = 1.0f / (1.0f + red_f.GetValue(0));
+            float exp_alog = red_f.GetValue(1);
+            float sp = x_sp;
+            if (x_sp <= 20.0f) {
+                red_f.SetValue(3, 1.0f + red_f.GetValue(2));
+                SetFlag<HardEvent::S_V>(EVENT_ID6);
+                WaitFlag<HardEvent::S_V>(EVENT_ID6);
+                Ln(red_f, red_f, 8);
+                SetFlag<HardEvent::V_S>(EVENT_ID6);
+                WaitFlag<HardEvent::V_S>(EVENT_ID6);
+                sp = red_f.GetValue(3);
             }
+            red_f.SetValue(0, -exp_alog * sp);
+            SetFlag<HardEvent::S_V>(EVENT_ID6);
+            WaitFlag<HardEvent::S_V>(EVENT_ID6);
+            Exp(red_f, red_f, 8);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            float g_exp = red_f.GetValue(0);
+
+            // L2 norm on q_f (with q_scale) and k_f in parallel
+            Mul(tmp128, q_f, q_f, HD);
             PipeBarrier<PIPE_V>();
-            Mul(tmp, S[h * HALF_S], bc, HALF_S);
+            ReduceSum(red_f, tmp128, work_f, HD);
             PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[32 * HD], 32 * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[16 * HD], 16 * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[8  * HD], 8  * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[4  * HD], 4  * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[2  * HD], 2  * HD); PipeBarrier<PIPE_V>();
-            if (h == 0) {
-                Add(vhat_f, tmp[0], tmp[HD], HD);
-            } else {
-                Add(tmp128, tmp[0], tmp[HD], HD);
-                PipeBarrier<PIPE_V>();
-                Add(vhat_f, vhat_f, tmp128, HD);
+            Mul(tmp128, k_f, k_f, HD);
+            PipeBarrier<PIPE_V>();
+            ReduceSum(red_f[8], tmp128, work_f, HD);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            red_f.SetValue(0, red_f.GetValue(0) + 1e-6f);
+            red_f.SetValue(1, red_f.GetValue(8) + 1e-6f);
+            SetFlag<HardEvent::S_V>(EVENT_ID6);
+            WaitFlag<HardEvent::S_V>(EVENT_ID6);
+            Rsqrt(red_f, red_f, 8);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            float q_inv = red_f.GetValue(0) * q_scale;
+            float k_inv = red_f.GetValue(1);
+            Muls(q_f, q_f, q_inv, HD);
+            Muls(k_f, k_f, k_inv, HD);
+            // Decay state S *= g_exp while scalar pipe waits for q_f/k_f
+            Muls(S_cur, S_cur, g_exp, FULL_S);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+
+            #pragma unroll 8
+            for (uint32_t r = 0; r < HD; ++r) {
+                k_arr[r] = k_f.GetValue(r);
+                q_arr[r] = q_f.GetValue(r);
             }
+
+            // 1. v_hat = k^T @ S (16 independent accumulators -> only 8 PIPE_V barriers!)
+            Duplicate<float>(acc, 0.0f, 16 * HD);
             PipeBarrier<PIPE_V>();
-        }
-
-        // v_delta = (v - v_hat) * beta
-        Sub(v_f, v_f, vhat_f, HD);
-        PipeBarrier<PIPE_V>();
-        Muls(v_f, v_f, beta, HD);
-        PipeBarrier<PIPE_V>();
-
-        // State rank-1 update + output o = q^T @ S (reuse bc for h=1 first!)
-        for (int h = 1; h >= 0; --h) {
-            uint32_t k_base = h * HALF_K;
-            if (h == 0) {
-                for (uint32_t r = 0; r < HALF_K; ++r) {
-                    Duplicate<float>(bc[r * HD], k_f.GetValue(k_base + r), HD);
+            for (uint32_t r = 0; r < HD; r += 16) {
+                #pragma unroll
+                for (uint32_t j = 0; j < 16; ++j) {
+                    Axpy<float, float>(acc[j * HD], S_cur[(r + j) * HD], k_arr[r + j], HD);
                 }
                 PipeBarrier<PIPE_V>();
             }
-            for (uint32_t r = 0; r < HALF_K; ++r) {
-                Mul(tmp[r * HD], bc[r * HD], v_f, HD);
-            }
+            Add(acc[0], acc[0], acc[8 * HD], 8 * HD); PipeBarrier<PIPE_V>();
+            Add(acc[0], acc[0], acc[4 * HD], 4 * HD); PipeBarrier<PIPE_V>();
+            Add(acc[0], acc[0], acc[2 * HD], 2 * HD); PipeBarrier<PIPE_V>();
+            Add(vhat_f, acc[0], acc[HD], HD);         PipeBarrier<PIPE_V>();
+
+            // 2. v_delta = (v - v_hat) * beta
+            Sub(v_f, v_f, vhat_f, HD);
             PipeBarrier<PIPE_V>();
-            Add(S[h * HALF_S], S[h * HALF_S], tmp, HALF_S);
+            Muls(v_f, v_f, beta, HD);
             PipeBarrier<PIPE_V>();
 
-            for (uint32_t r = 0; r < HALF_K; ++r) {
-                Duplicate<float>(bc[r * HD], q_f.GetValue(k_base + r), HD);
+            // 3. Rank-1 update S += outer(k, v_delta) (all 128 rows disjoint -> ZERO inner barriers!)
+            for (uint32_t r = 0; r < HD; ++r) {
+                Axpy<float, float>(S_cur[r * HD], v_f, k_arr[r], HD);
             }
             PipeBarrier<PIPE_V>();
-            Mul(tmp, S[h * HALF_S], bc, HALF_S);
+
+            // 4. o = q^T @ S (16 independent accumulators)
+            Duplicate<float>(acc, 0.0f, 16 * HD);
             PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[32 * HD], 32 * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[16 * HD], 16 * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[8  * HD], 8  * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[4  * HD], 4  * HD); PipeBarrier<PIPE_V>();
-            Add(tmp[0], tmp[0], tmp[2  * HD], 2  * HD); PipeBarrier<PIPE_V>();
-            if (h == 1) {
-                Add(o_f, tmp[0], tmp[HD], HD);
-            } else {
-                Add(tmp128, tmp[0], tmp[HD], HD);
+            for (uint32_t r = 0; r < HD; r += 16) {
+                #pragma unroll
+                for (uint32_t j = 0; j < 16; ++j) {
+                    Axpy<float, float>(acc[j * HD], S_cur[(r + j) * HD], q_arr[r + j], HD);
+                }
                 PipeBarrier<PIPE_V>();
-                Add(o_f, o_f, tmp128, HD);
+            }
+            Add(acc[0], acc[0], acc[8 * HD], 8 * HD); PipeBarrier<PIPE_V>();
+            Add(acc[0], acc[0], acc[4 * HD], 4 * HD); PipeBarrier<PIPE_V>();
+            Add(acc[0], acc[0], acc[2 * HD], 2 * HD); PipeBarrier<PIPE_V>();
+            Add(o_f, acc[0], acc[HD], HD);            PipeBarrier<PIPE_V>();
+
+            // 5. Gated RMSNorm
+            Mul(tmp128, o_f, o_f, HD);
+            PipeBarrier<PIPE_V>();
+            ReduceSum(red_f, tmp128, work_f, HD);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            red_f.SetValue(0, red_f.GetValue(0) * (1.0f / 128.0f) + eps);
+            SetFlag<HardEvent::S_V>(EVENT_ID6);
+            WaitFlag<HardEvent::S_V>(EVENT_ID6);
+            Rsqrt(red_f, red_f, 8);
+            SetFlag<HardEvent::V_S>(EVENT_ID6);
+            WaitFlag<HardEvent::V_S>(EVENT_ID6);
+            float o_inv = red_f.GetValue(0);
+            Muls(o_f, o_f, o_inv, HD);
+            PipeBarrier<PIPE_V>();
+            Mul(o_f, o_f, nw_f, HD);
+            Muls(tmp128, z_f, -1.0f, HD);
+            PipeBarrier<PIPE_V>();
+            Exp(tmp128, tmp128, HD);
+            PipeBarrier<PIPE_V>();
+            Adds(tmp128, tmp128, 1.0f, HD);
+            PipeBarrier<PIPE_V>();
+            if (gate_sigmoid) {
+                Div(o_f, o_f, tmp128, HD);
+            } else {
+                Div(z_f, z_f, tmp128, HD);
+                PipeBarrier<PIPE_V>();
+                Mul(o_f, o_f, z_f, HD);
             }
             PipeBarrier<PIPE_V>();
+            Cast(o_b, o_f, RoundMode::CAST_RINT, HD);
+
+            SetFlag<HardEvent::V_MTE3>(ev_out[cur]);
+            WaitFlag<HardEvent::V_MTE3>(ev_out[cur]);
+            DataCopy(stGm[t_st_off[cur]], S_cur, FULL_S);
+            DataCopy(outGm[t_out_off[cur]], o_b, HD);
+            SetFlag<HardEvent::MTE3_MTE2>(ev_free[cur]);
         }
 
-        PipeBarrier<PIPE_ALL>();
-        DataCopy(stGm[st_off], S, FULL_S);
-
-        // Gated RMSNorm
-        Mul(tmp128, o_f, o_f, HD);
-        ReduceSum(red_f, tmp128, work_f, HD);
-        PipeBarrier<PIPE_ALL>();
-        red_f.SetValue(0, red_f.GetValue(0) * (1.0f / 128.0f) + eps);
-        PipeBarrier<PIPE_ALL>();
-        Rsqrt(red_f, red_f, 8);
-        PipeBarrier<PIPE_ALL>();
-        Muls(o_f, o_f, red_f.GetValue(0), HD);
-        PipeBarrier<PIPE_V>();
-        Mul(o_f, o_f, nw_f, HD);
-        PipeBarrier<PIPE_V>();
-
-        Muls(tmp128, z_f, -1.0f, HD);
-        PipeBarrier<PIPE_V>();
-        Exp(tmp128, tmp128, HD);
-        PipeBarrier<PIPE_V>();
-        Adds(tmp128, tmp128, 1.0f, HD);
-        PipeBarrier<PIPE_V>();
-        if (gate_sigmoid) {
-            Div(o_f, o_f, tmp128, HD);
-        } else {
-            Div(z_f, z_f, tmp128, HD);
-            PipeBarrier<PIPE_V>();
-            Mul(o_f, o_f, z_f, HD);
+        if (ti + 2u < n_my) {
+            WaitFlag<HardEvent::MTE3_MTE2>(ev_free[cur]);
+            GDN_LOAD_TASK(ti + 2u, cur);
         }
-        PipeBarrier<PIPE_V>();
-        Cast(o_b, o_f, RoundMode::CAST_RINT, HD);
-        PipeBarrier<PIPE_ALL>();
-        DataCopy(outGm[((uint64_t)bi * H_v + hv) * HD], o_b, HD);
-        PipeBarrier<PIPE_ALL>();
     }
+
+    WaitFlag<HardEvent::MTE3_MTE2>(ev_free[(n_my - 1u) & 1u]);
+    if (n_my >= 2u) {
+        WaitFlag<HardEvent::MTE3_MTE2>(ev_free[(n_my - 2u) & 1u]);
+    }
+    #undef GDN_LOAD_TASK
+    PipeBarrier<PIPE_ALL>();
 }
 
 // ---------------------------------------------------------------------------
@@ -1004,32 +1047,32 @@ static const string& jt_gdn_ascendc_src() {
 
 static GdnConvDecFn jt_gdn_conv_dec_fn() {
     static GdnConvDecFn fn = reinterpret_cast<GdnConvDecFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_conv1d_update_silu_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_conv1d_update_silu_launch"));
     return fn;
 }
 static GdnDecMegaFn jt_gdn_dec_mega_fn() {
     static GdnDecMegaFn fn = reinterpret_cast<GdnDecMegaFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_decode_mega_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_decode_mega_launch"));
     return fn;
 }
 static GdnConvPreFn jt_gdn_conv_pre_fn() {
     static GdnConvPreFn fn = reinterpret_cast<GdnConvPreFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_conv1d_prefill_silu_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_conv1d_prefill_silu_launch"));
     return fn;
 }
 static GdnSolve64Fn jt_gdn_solve64_fn() {
     static GdnSolve64Fn fn = reinterpret_cast<GdnSolve64Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_solve_tril_64_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_solve_tril_64_launch"));
     return fn;
 }
 static GdnChunkHFn jt_gdn_chunk_h_fn() {
     static GdnChunkHFn fn = reinterpret_cast<GdnChunkHFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_prefill_chunk_h_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_prefill_chunk_h_launch"));
     return fn;
 }
 static GdnNormFn jt_gdn_norm_fn() {
     static GdnNormFn fn = reinterpret_cast<GdnNormFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v4", jt_gdn_ascendc_src(), "acl_gdn_gated_rmsnorm_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_gated_rmsnorm_launch"));
     return fn;
 }
 
@@ -1249,6 +1292,30 @@ def _get_mix_ws():
         jt.sync([ws])
         _MIX_WS[0] = ws
     return _MIX_WS[0]
+
+
+class _GdnPrefillPlan(tuple):
+    """10-tuple prefill plan carrying host-side max_slot to avoid per-layer D2H syncs."""
+
+    def __new__(cls, items, max_slot: int):
+        obj = super().__new__(cls, items)
+        obj.max_slot = int(max_slot)
+        return obj
+
+
+def _check_gdn_prefill_max_slot(max_slot: int, conv_state, ssm_state):
+    limits = []
+    if conv_state is not None:
+        limits.append(int(conv_state.shape[0]))
+    if ssm_state is not None:
+        limits.append(int(ssm_state.shape[0]))
+    if not limits:
+        return
+    max_slots = min(limits)
+    if int(max_slot) >= max_slots:
+        raise IndexError(
+            f"GDN prefill state slot {int(max_slot)} out of bounds for pool size {max_slots}"
+        )
 
 
 def _check_gdn_prefill_slots(state_idx_list, conv_state, ssm_state):
@@ -2804,7 +2871,8 @@ def _build_prefill_plan(cu_seqlens, state_idx_list, has_init_list):
             tc_pos.append(s0 + ti * TW)
             tc_len.append(min(TW, l - ti * TW))
     TotalNC = seq_chunk_cu[-1]
-    return (
+    max_slot = max((int(s) for s in state_idx_list), default=-1)
+    return _GdnPrefillPlan((
         jt.array(np.asarray(cu_seqlens, dtype=np.int32)),
         jt.array(np.asarray(state_idx_list, dtype=np.int32)),
         jt.array(np.asarray(has_init_list, dtype=np.int32)),
@@ -2815,7 +2883,7 @@ def _build_prefill_plan(cu_seqlens, state_idx_list, has_init_list):
         jt.array(np.asarray(tc_pos, dtype=np.int32)),
         jt.array(np.asarray(tc_len, dtype=np.int32)),
         TotalNC,
-    )
+    ), max_slot=max_slot)
 
 
 def _solve_tril_64_fast(A_strict):
@@ -2873,9 +2941,11 @@ def gdn_prefill_chunked_v2(
         _check_gdn_prefill_slots(state_idx_list, conv_state, ssm_state)
         plan = _build_prefill_plan(cu_seqlens, state_idx_list, has_init_list)
     else:
-        # Cached plans are the authoritative device-side metadata.  Mixed and
-        # pure-prefill callers intentionally omit the host lists on replay.
-        _check_gdn_prefill_slots(plan[1], conv_state, ssm_state)
+        # Cached plans carry host-side max_slot to avoid 48x/30x per-layer D2H syncs.
+        if isinstance(plan, _GdnPrefillPlan):
+            _check_gdn_prefill_max_slot(plan.max_slot, conv_state, ssm_state)
+        else:
+            _check_gdn_prefill_slots(plan[1], conv_state, ssm_state)
     cu_v, idx_v, init_v, cs_v, cl_v, seq_cu_v, tcs_v, tcp_v, tcl_v, TotalNC = plan
     M = num_v_heads * TotalNC
 
@@ -2901,7 +2971,7 @@ def gdn_prefill_chunked_v2(
 
     # 3. Cube kkt + adaptive Cube-Neumann: block16 (4 BMMs, exact & fast) for M<=1024, block8 (6 BMMs) for M>1024
     kkt_bf = jt.matmul(k_beta_bf, k_bf.transpose(-2, -1))
-    if M <= 1024:
+    if M <= 256:
         D_inv, A_off = jt.code(
             [(M, BT, BT), (M, BT, BT)], ["bfloat16", "bfloat16"], [kkt_bf, dec_s],
             cuda_header=_GDN_V2_HEADER, cuda_src=_SOLVE16_SPLIT_SRC, backend="acl",
@@ -3077,7 +3147,9 @@ def patch_qwen_gdn_acl(module):
             ).reshape((int(qkvz_d.shape[0]), H_v * 128))
             if int(core_out.shape[0]) < num_tokens:
                 core_out = jt.concat([core_out, jt.zeros((num_tokens - int(core_out.shape[0]), H_v * 128), dtype=core_out.dtype)], dim=0)
-            _record_gdn_state_side_effect(conv_state, ssm_state)
+            # conv1d_update_silu -> gdn_decode_mega -> core_out -> out_proj is already on
+            # the live logits DAG, so ACLGraph always retains both state-mutating kernels
+            # without emitting 180 extra ReduceSum/Cast side-effect ops per step.
             out, _ = self.out_proj(core_out)
             return out
 
@@ -3086,9 +3158,35 @@ def patch_qwen_gdn_acl(module):
         ba_act = ba[:num_actual] if num_actual < num_tokens else ba
 
         def _get_pf_plan(is_mixed):
-            cached_plan = getattr(attn_metadata, "_jittor_acl_pf_plan", None)
-            cached_sig = getattr(attn_metadata, "_jittor_acl_pf_plan_sig", None)
             qsl = attn_metadata.prefill_query_start_loc
+            qsl_src = qsl if qsl is not None else attn_metadata.non_spec_query_start_loc
+            pf_idx = attn_metadata.prefill_state_indices
+            idx_src = pf_idx if pf_idx is not None else state_indices
+            pf_init = attn_metadata.prefill_has_initial_state
+            init_src = pf_init if pf_init is not None else attn_metadata.has_initial_state
+
+            # Within a single forward step (same ForwardContext and tensor objects),
+            # layers 1..N share the exact prefill plan built by layer 0 with zero
+            # D2H .numpy() syncs. Re-entering the same layer recomputes to guard
+            # against in-place metadata mutation across steps/tests.
+            fast_key = (
+                id(forward_context),
+                bool(is_mixed),
+                id(qsl_src),
+                id(idx_src),
+                id(init_src),
+                int(num_prefills),
+                int(num_decodes),
+            )
+            cached_plan = getattr(attn_metadata, "_jittor_acl_pf_plan", None)
+            if (cached_plan is not None
+                    and getattr(attn_metadata, "_jittor_acl_pf_fast_key", None) == fast_key):
+                seen = getattr(attn_metadata, "_jittor_acl_pf_seen_layers", None)
+                if seen is not None and id(self) not in seen:
+                    seen.add(id(self))
+                    return cached_plan
+
+            cached_sig = getattr(attn_metadata, "_jittor_acl_pf_plan_sig", None)
             if qsl is not None:
                 cu_list = [int(v) for v in qsl.numpy().reshape(-1).tolist()][:num_prefills + 1]
             elif is_mixed:
@@ -3098,7 +3196,6 @@ def patch_qwen_gdn_acl(module):
             else:
                 cu_list = [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()][:num_prefills + 1]
 
-            pf_idx = attn_metadata.prefill_state_indices
             if pf_idx is not None:
                 idx_list = [int(v) for v in pf_idx.numpy().reshape(-1).tolist()][:num_prefills]
             elif is_mixed:
@@ -3106,7 +3203,6 @@ def patch_qwen_gdn_acl(module):
             else:
                 idx_list = [int(v) for v in state_indices[:num_prefills].numpy().reshape(-1).tolist()]
 
-            pf_init = attn_metadata.prefill_has_initial_state
             if pf_init is not None:
                 init_list = [1 if bool(v) else 0 for v in pf_init.numpy().reshape(-1).tolist()][:num_prefills]
             elif attn_metadata.has_initial_state is not None:
@@ -3117,6 +3213,8 @@ def patch_qwen_gdn_acl(module):
 
             plan_sig = (bool(is_mixed), tuple(cu_list), tuple(idx_list), tuple(init_list))
             if cached_plan is not None and cached_sig == plan_sig:
+                attn_metadata._jittor_acl_pf_fast_key = fast_key
+                attn_metadata._jittor_acl_pf_seen_layers = {id(self)}
                 return cached_plan
             # Replay can reuse the same metadata object with new requests.  The
             # state slot map is part of the plan and must be rebuilt whenever
@@ -3124,13 +3222,15 @@ def patch_qwen_gdn_acl(module):
             plan = _build_prefill_plan(cu_list, idx_list, init_list)
             attn_metadata._jittor_acl_pf_plan = plan
             attn_metadata._jittor_acl_pf_plan_sig = plan_sig
+            attn_metadata._jittor_acl_pf_fast_key = fast_key
+            attn_metadata._jittor_acl_pf_seen_layers = {id(self)}
             return plan
 
         # Case 2: Pure Prefill (V2 fused Ascend C + MIX Cube + cached step plan!)
         if num_prefills > 0 and num_decodes == 0:
             plan = _get_pf_plan(False)
             core_out = gdn_prefill_chunked_v2(
-                (qkvz_act if qkvz_act._storage_is_contiguous() else qkvz_act.contiguous()), (ba_act if ba_act._storage_is_contiguous() else ba_act.contiguous()),
+                qkvz_act.contiguous(), ba_act.contiguous(),
                 conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state,
                 None, None, None, H_k, H_v, eps=eps, plan=plan, gate_sigmoid=gate_sigmoid,
             ).reshape((num_actual, H_v * 128))
