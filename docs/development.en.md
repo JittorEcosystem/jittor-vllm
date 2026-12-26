@@ -75,3 +75,7 @@ Wheels contain runtime implementation only; sdists retain tests, documentation a
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
 
 [Ascend ACL single-repository candidate](ascend.en.md) describes stock-framework operator scope and model blockers.
+
+## Explicit-head RoPE layouts on ACL
+
+In an explicit ACL profile with an actual ACL backend, or an explicit CPU development profile, inputs shaped `[position axes, heads, head_size]` combine their final two logical dimensions before calling public `jt.nn.rotary_embedding`, then restore the original result shape. Query/key head counts may differ; sliced inputs and the unrotated tail retain their semantics. Already-packed inputs keep their original route. Default, CUDA, ROCm and mismatched backend profiles do not use this normalization. The existing functional output contract, mathematics and numerical tolerances are unchanged; CPU results do not establish ACL acceptance.
