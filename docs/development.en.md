@@ -2,11 +2,9 @@
 
 [中文](development.md) · [Documentation](index.en.md)
 
-### Discarded output heads for the fixed Qwen3 sequence reward
+### Qwen3 reward and reranking
 
-The nonquantized Qwen3 sequence reward uses the discarded-head CPU metadata boundary only on CUDA, FP32, pooling and `convert=classify`, with one label, hidden size 1024, 28 layers and vocabulary 151936. Only references in the LM output head discarded by `StageMissingLayer` are replaced. Real embeddings, Transformer weights and the trained score head retain their loading path. Other models, dtypes, quantization and classification heads derived online from LM tokens keep the original implementation. This does not implement global meta tensors. Complete official offline and online acceptance is recorded separately from construction.
-
-The fixed Qwen3-Reranker-0.6B additionally uses this initial discarded-head metadata boundary only on CUDA, FP32, TP1/PP1, unquantized pooling with the original `no/yes` two-token classification conversion. Model dimensions, vocabulary, tied configuration, and original construction/loading helper sources and signatures are guarded. Subsequent reconstruction of the real LM head, shared embeddings, checkpoint loading, `yes-no` weight derivation and deletion of the temporary head remain upstream operations outside this context. CPU metadata is never used for scoring. This local construction adaptation does not establish complete Score support.
+The selected FP32 Qwen3 reward and two-token reranker workflows use the same unquantized CUDA pooling contract as other models. The original vLLM placeholder retains non-executable metadata for discarded output parameters. The input embedding, classifier and checkpoint loaders remain in their original paths. The reranker reconstructs the real LM head outside the placeholder context and derives its classifier from the original yes/no weights. These workflows still require independent end-to-end qualification.
 
 ## Code ownership
 

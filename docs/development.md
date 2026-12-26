@@ -2,11 +2,9 @@
 
 [English](development.en.md) · [文档首页](index.md)
 
-### 固定Qwen3序列Reward的丢弃输出头
+### Qwen3 奖励模型与重排
 
-非量化Qwen3序列Reward在CUDA、FP32、pooling与`convert=classify`下复用丢弃输出头的CPU元数据边界，限定单标签、1024隐藏维、28层和151936词表的配置。仅替换被`StageMissingLayer`丢弃的LM输出头引用；真实Embedding、Transformer与训练好的score头保持原权重和加载路径。其他模型、dtype、量化和从LM token在线构造分类头均沿原实现。该适配不实现全局meta Tensor。完整官方离线与在线验收另行记录，不能由构造成功推定。
-
-固定Qwen3-Reranker-0.6B另在CUDA、FP32、TP1/PP1、未量化与原始`no/yes`两Token分类转换配置下复用同一初始输出头元数据边界。模型维度、词表、tied配置及原始构造/加载helper源码和签名严格核验。上下文结束后的真实LM Head重建、Embedding共享、检查点加载、`yes-no`权重差及删除临时Head均保留上游路径；不将CPU元数据用于评分计算。此局部构造适配不等于完整Score功能通过。
+选定的 FP32 Qwen3 奖励模型和双 token 重排流程沿用通用的未量化 CUDA pooling 契约。vLLM 原始占位对象保留丢弃输出头的不可执行参数元数据，输入嵌入、分类头和检查点加载器保持原路径。重排模型在占位上下文外重新创建真实 LM Head，并由原始 yes/no 权重构造分类头。这些流程仍需独立的端到端验收。
 
 ## 代码边界
 
