@@ -422,3 +422,15 @@ Host同输入字节对照只证明CPU响应表示；完整原始客户端、模�
 ## LoRA PDL拒绝边界
 
 固定vLLM LoRA expand/shrink私有Kernel的`launch_pdl=True`在Jittor原生CUDA后端明确拒绝。补丁核验原模块/Kernel源码与签名，通过公开事务安装并支持回滚。`False`、省略参数与其他后端原样交给当前Core，不改参数绑定、不将元数据搬到CPU、不加入同步；它不声明PDL加速或完整LoRA模型验收。
+
+### Pooling丢弃输出头的公共语义
+
+CUDA上未量化的pooling模型使用vLLM原始`no_init_weights`与明确的`LogitsProcessor/ParallelLMHead`目标契约处理丢弃输出头；不按模型名称、revision或层数选择修复。仅丢弃头的参数引用替换为不可执行的CPU元数据，真实Embedding、分类/评分头、共享权重及原检查点加载路径保持原行为。原helper源码和签名、参数dtype/形状/无梯度要求、未知元数据及子模块/缓冲区拒绝、失败回滚与事务所有权均保留。生成任务、量化、其他后端和非目标上下文保持原实现。Host契约不代表完整模型、默认编译或设备图通过；新增模型范围须独立真实CUDA验证。
+
+### 从 PR #68 保留的 RAG Embedding 待办
+
+PR #238 承接旧 Qwen3 专用 `DiscardedOutput` 方案（#68）的有效 RAG 要求。公共契约保留原占位模块和仅 CPU 的丢弃头元数据，不删除整个模块或将 `tie_weights` 改为空操作；须释放未共享设备权重引用，保留共享输入 Embedding 的参数、存储和检查点 loader，并保留真实分类/评分头及其 loader。Host 契约覆盖引用释放、重复绑权、loader 身份和失败回滚，不能证明 Engine 生命周期安全。
+
+当前明确的真机回归项是原 LangChain 首次 42 文档 Embedding 请求：#68 独立审查记录 EngineCore 在 `Node::release_both_liveness` / `recycle_batch_state` / `Executor::run_sync` 中 SIGSEGV。后续客户端连接失败不是独立崩溃；当前源码重新执行证明修复前，原失败仍未解决。
+
+执行 `upstream/vllm/examples/applications/rag/` 中未修改的 LangChain、LlamaIndex 两个原例，各覆盖单问题和交互模式。保留原文档和提示词，选定 Qwen3-0.6B revision `c1899de289a04d12100db370d81485cdf75e47ca`、FP32/TP1/eager/TRITON_ATTN、原 seed 7，作为明确的选定配置比较。检查真实 Milvus 写入/检索（历史行数 42/42/10/10）、六次回答、有限 Embedding（历史共 112 向量）、fallback 计数及服务和 EngineCore 双方退出。记录新安装 Adapter/Core/Compat 身份及同硬件 Native 对照；RC1 Core 候选不能算作 Core855 证据。旧成功向量、描述性误差和旧失败均保留原身份；该配置不覆盖默认模型/编译、图重放或已批准数值容差。当前复验：NOT_RUN。
