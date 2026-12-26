@@ -75,3 +75,17 @@ Wheels contain runtime implementation only; sdists retain tests, documentation a
 The support table groups unit tests and example tasks. Configuration details and device evidence are in the validation records.
 
 [Ascend ACL single-repository candidate](ascend.en.md) describes stock-framework operator scope and model blockers.
+
+## Device allocation for V2 prompt histograms
+
+The explicit V2 provider allocates integer counts on its validated input Tensor device and computes frequencies through real public scatter-add. An empty generated-token suffix also retains explicit placement. It does not rely on the generic bincount native global allocation or migrate a wrong-device result after calculation. Strict frontend, same-device, ACL SDK and actual Tensor identity checks remain; device rejection records dtype, shape, backend, ordinal and residency. Host numerical validation is separate from ACL warmup or full trace workflow acceptance.
+
+V2 prompt bitmasks allocate the 32 exact constant integer weights on the input device, without an unregistered ACL LeftShift. Request-dependent histograms, bitpacking and strict device identity checks remain; this does not add general shift operator support.
+
+V2 slot mapping derives block offsets from the validated integer quotient as pos - block_index * kernel_size, avoiding the missing ACL Mod. Nonnegative positions, positive block sizes and all bounds checks remain; no floating division is used.
+
+Formal V2 warmup tests bit membership through exact masks; Philox fixed shifts use equivalent integer division/multiplication, preserving counter/key bits and the original random sequence without global RNG or floating approximations.
+
+For single-rank unquantized ACL vocabularies, loading assembles the original loader’s valid shard rows and zero padding, then writes the complete owning weight once through public `Parameter.copy_`. The tied embedding/LM head keeps the same Parameter identity, avoiding writes to detached `.data` copies of materialized ACL slices. Quantized, packed, multi-rank and other layer types retain the original loader. General Framework view semantics are unchanged. Host numerical regression is separate from ACL and full workflow acceptance.
+
+The complete vocabulary loader selects the formal Trace branch through the original `trace_acl_engine.require_environment()` gate; Trace requires `JITTOR_VLLM_ACL_GREEDY_ENGINE=0`. V1 greedy selection remains separate, and the original gate still rejects mixed profiles. Genuine CPU installation tests cover the actual Trace environment, the callback bound to the Parameter and the full checkpoint without replacing the selection predicate.

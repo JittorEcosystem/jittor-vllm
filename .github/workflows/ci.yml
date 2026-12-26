@@ -24,7 +24,12 @@ jobs:
           git -C "$source_dir" checkout --detach "$source_sha"
           python -m build --no-isolation --wheel --outdir "$RUNNER_TEMP/frontend-wheels" "$source_dir/compat"
           python -m pip install --no-deps "$RUNNER_TEMP"/frontend-wheels/*.whl
-          # Host contracts read the installed frontend's public mechanism code.
+          # Source guards need the pinned native files as well as the frontend.
+          echo "JITTOR_COMPAT_SOURCE=$source_dir/compat" >> "$GITHUB_ENV"
+          echo "JITTOR_VLLM_TEST_META_SOURCE=$source_dir" >> "$GITHUB_ENV"
+          # Trace tests locate exact Python sources through distribution metadata.
+          python -m pip install --no-deps --only-binary=:all: "vllm==0.29.0"
+          python -m pip install "huggingface-hub==2.4.0"
           # Native core and downstream libraries are intentionally not initialized.
       - name: Check version and source guard matrix
         run: python tools/check_compatibility.py

@@ -75,7 +75,7 @@ def _providers(module, original):
         raise RuntimeError("ACL pooling contextmanager owner changed")
     _verify_function(module, "no_init_weights", *sources[module.__name__], fn=wrapped)
     # Verify the real public reference-release and registration implementations.
-    root = Path(jt.__file__).resolve().parent
+    root = Path(inspect.getfile(jt)).resolve().parent
     for fn, relative in (
         (torch.nn.Module.register_parameter, "compat/torch/installers/nn/module_methods.py"),
         (module.register_module_module_registration_hook, "compat/torch/nn_modules.py"),

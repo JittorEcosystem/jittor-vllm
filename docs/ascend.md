@@ -315,3 +315,88 @@ CPU FP16/BF16/FP32 Tensor。算法与固定 Native Torch 2.13.0+cpu 的舍入、
 实际 Native Torch 客户端使用原始解码器读取 FP8 字节。框架通用
 Tensor.to(FP8) 仍明确不支持；服务端线格式编码不代表 FP8 计算能力。
 真实模型服务、Matryoshka 和相应完整 Support 合同仍须分别取得证据。
+
+
+### 实验性 V2 trace 组件
+
+显式设置 `JITTOR_VLLM_TRACE_REPLAY_COMPONENT=1` 后，在已激活的 CPU 或明确
+选择 ACL 的前端接入固定 vLLM 0.29 的请求状态、采样元数据、greedy 采样、
+trace token 覆盖、选中 token 的 logprob/rank 及采样/拒绝计数。检查发行与
+模块版本、原件 SHA、已加载调用对象、前端所有权及当前 Core。ACL 操作数还
+必须通过已有 SDK 认证的 Tensor 驻留检查。默认及 CUDA 路径不变。
+
+Host 元数据持有真实可写 DataView allocation；发布后是明确同步的独立后端
+快照，不宣称 UVA 或 CPU/设备零拷贝别名。分行暂存写入保留其他设备已更新的行。
+原始 RequestState 与 Sampler 方法保留请求映射、分块 prefill 计数及先覆盖
+trace token、再计算其真实 logprob 的顺序。
+
+真实 CPU 回归将小模型实际生成的 token 经原始 Msgpack 编码器保存并读回，
+在原 V2 Sampler 中强制重放；另一条指定 trace 会改变后续真实模型输入。
+logits、logprob 和 rank 对照 Native Torch。这是组件回归，不能代替原 OPT
+模型、完整 V2 Engine 或第58组官方验收。
+
+组件新增非零 temperature 的 FP32 Gumbel，使用真实后端 Tensor 运算实现
+Philox-4x32-10。请求seed/position确定无状态随机流，词表ID确定draw；十轮
+计数、unsigned word乘法、signed-fold uniform映射及draft位置盐遵循
+[Triton3.5.0原始算法](https://github.com/triton-lang/triton/blob/v3.5.0/python/triton/language/random.py)
+和固定vLLM Gumbel源码。没有实现私有Generator、全局RNG reservation或猜测offset/discard。
+
+unsigned乘法使用实际int64 Tensor的有界16位部分积，避免signed溢出。已知
+Random123向量与独立Native Torch FP32对照覆盖计数、转换、温度、请求映射与
+draft盐。非零温度FP64及draft/logits-cache协议仍明确拒绝。正式warmup不跳过，
+单独启用采样组件不开放V2 Engine；完整model-runner与正式warmup接入
+不能由本采样组件代替。原第58组示例仍待完整NPU验收，不宣称异步UVA、图或设备能力。
+
+### V2 BlockTable显式发布组件
+
+显式trace组件增加单KV组、无context parallel的原BlockTables构造及发布。保留原append、kernel block拆分、dummy/warmup辅助方法；用真实后端Tensor执行gather/slot映射，保留真实行尾、padding、显式输出及错误身份拒绝。Host存储是原生DataView，设备快照在发布后独立，不声称UVA或异步/图捕获。多KV组和CP仍明确不支持；单独组件不开放V2 Engine，真实ACL/完整第58组待独立验收。
+
+### V2输入与请求更新组件
+
+同一显式trace profile保留原InputBatch/RequestState及调用顺序，适配原prefill/lookahead、position/seq_len padding、采样与draft输入拼接、logits行映射和post-update提交。真实后端Tensor承载token、计数及重复token频次；在写入前检查请求、容量、边界及来源，负请求行按原post-update语义跳过。CPU定向回归包括分块prefill到decode、请求slot复用和原dummy context辅助流程。同步标量路由与显式发布不提供UVA、异步或图能力；这些组件通过不等于原OPT正式warmup或完整V2 Engine通过，现有准入门禁保留。
+
+
+该profile还提供原正式warmup实际使用的prompt/output直方图、repetition/frequency/presence penalty、grammar bitmask、allowed-token/logit-bias/min-token恢复、bad-word后缀及draft匹配、temperature/min-p与shifted prompt-logprob目标。保留原Sampler、top-k/top-p、logprob、请求更新和warmup配置；不替换随机结果。原类的独立globals快照在绑定真实运算provider后创建。
+
+CPU Host集成通过公开vLLM attention registry选择真实张量causal attention，KV采用该provider一致读写的`[blocks, heads, tokens, K||V]`布局，保留strided allocation；同步输出持有独立真实Tensor快照并使用原get_output转换。CPU不伪装ATen AMX/oneDNN或CUDA流，ACL/CUDA流代码不改。只支持未量化decoder、无CP/spec/EP；不提供异步或图捕获保证。
+
+原OPT的V2 Runner类构造、权重加载、KV初始化及未经删减的原warmup函数可以在匹配CPU Core上单独验证。这种组件入口使用基础VllmConfig，不能冒充公开LLM/V2 Engine或原第58组工作流；单独组件不更改原Triton准入，真实ACL完整执行仍待独立完成；下述CPU profile另行接入真实Worker/provider。
+
+### 显式 CPU V2 Engine Host 验证
+
+`JITTOR_VLLM_TRACE_CPU_ENGINE=1` 在同一 trace profile 下提供真实 `WorkerBase` 实现。必须显式选择 `worker_cls="jittor_vllm.trace_cpu_worker.TraceCPUWorker"`、CPU、FP32 OPT、单 rank uni、同步 eager、关闭 prefix caching，并设置 `JT_AUTO_GRAPH_REPLAY=0`。不导入原 CPU Worker 的 placeholder shim，不修改 Torch 命名空间或 `HAS_TRITON`；只在精确 vLLM 源码与真实 CPU provider 合同成立时提供独立的准入条件，原不支持特性校验保留。模型执行始终使用原 V2 Runner，保留原 profile、完整 warmup、调度器、请求状态更新与 shutdown。
+
+forward context 中的动态 KV 元数据不能进入 Jittor 自动图重放；未显式禁用时在缓存写入前拒绝。读取引用的 KV block 时建立独立快照，固定 compat 的单输入 cat 返回原对象，因此该分支显式 clone，避免把快照保留成可写缓存的别名。不复制整份多层 cache。
+
+实际公开 `LLM` Host 检查使用本地原 OPT-125m 权重、FP32、context 32、并发上限 2、64 MiB KV 预算，完成原完整 warmup、8 Token 正常生成、真实 Msgpack trace 写入/读取及原示例函数的 8 Token replay。两次输出 Token、logprob、rank 一致，原 EngineCore shutdown 返回，进程自然退出 0、fallback 0，复用匹配 CPU Core。该有界 CPU 配置与原始完整 NPU Support58 验收分开记录。
+
+原先严格对照 Native FP32 log_softmax 的两个失败保留。对同一真实 logits，Native FP32 归约与其 FP64 结果存在约 6.7e-5 差异；Adapter 输出匹配稳定 FP64 对照，16 项逐 Token 检查通过。没有为匹配该舍入差异修改算法或放宽原断言。ACL V2 Worker/完整模型路径的新增候选见下节，真机尚未验收，不能据此宣布 NPU trace replay 或完整 Support58 PASS。
+
+
+### ACL V2 Engine 候选
+
+在 trace 组件之外显式选择 `JITTOR_VLLM_TRACE_ACL_ENGINE=1`，由
+`jittor_vllm.trace_acl_worker.TraceACLWorker` 接入原始 V2 Runner、Scheduler、
+RequestState、Sampler 和完整原 warmup。初始范围为单卡、单 rank、uni、Eager、
+FP32 原始 OPT-125m；拒绝 CP、speculation、LoRA、量化、异步调度、图及 prefix caching。
+固定 Framework `3b97c9c6` 尚不含独立的 BF16 标量升型修复，本配置的自动 dtype
+明确选择 FP32，不隐式转换模型中间结果。CUDA 与 ACL V1 默认路径不变。
+
+设备初始化验证真实 SDK user/logical/physical 双向映射和显式分配；内存预算由
+实际 ACL driver free/total、SFRL 及原始 profiling 结果计算。CUSTOM attention
+直接调用公开 Jittor paged attention，并复用原始 head-major KV 分配及现有 ACL
+逐槽写入、引用块紧凑读取；不执行 Host attention。自动图重放必须关闭。
+输出在真实同步后显式复制到 CPU，保留原始 V2 get_output 的计数、logprob/rank
+和错误处理；不宣称独立物理流或异步 Event 能力。
+
+`python -m jittor_vllm.trace_acl_entry` 接收原始 `trace_replay_offline.py` 及其
+CLI 参数，调用未修改的 build_llm、正常八 Token 生成和 replay 函数；将真实
+生成序列用原始 Msgpack 编码器写文件、读回后重放，最后显式调用原始 shutdown。
+`--host-check-only` 检查正式依赖来源、原文件 SHA、原参数及已有固定模型资产，
+不加载 Core、不查询设备。完整命令及必要环境由交接文件提供。
+
+本轮仅完成 Host 接入与拒绝合同，ACL profiling/warmup、Tensor/KV 真实计算、
+Token/logprob、trace 往返及自然退出仍须 B2 真机验收。Python-only 修改不要求
+重建相同 Framework 的 ACL Core；B 必须独立核验现有 Core source-current。
+历史两项 Native FP32 严格对照 FAIL 保留；相同 logits 的 FP32/FP64 参考及误差
+须分别记录，不能为了参考舍入修改算法或放宽原始阈值。Support58 尚未 PASS。

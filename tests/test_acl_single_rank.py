@@ -19,7 +19,7 @@ from test_acl_doctor import provider_wheel  # noqa: F401
 
 
 @pytest.fixture(params=['qwen', 'basic'])
-def control(tmp_path, monkeypatch, request):
+def control(tmp_path, monkeypatch, request, provider_wheel):
     import jittor as jt
     import torch
     from jittor.compat import torch as domain
@@ -36,7 +36,11 @@ def control(tmp_path, monkeypatch, request):
                  'WORLD_SIZE', 'RANK', 'LOCAL_RANK', 'LOCAL_WORLD_SIZE', 'JT_HCCL_LOCAL_RANK'):
         monkeypatch.delenv(name, raising=False)
     root = compat_source().parent
-    runtime_root = tmp_path / 'jittor'
+    # Supply wheel provenance for the same pinned provider exercised below.
+    rel = 'compat/torch/installers/distributed.py'
+    site, _ = provider_wheel('jittor-compat', {'jittor/' + rel: (root / rel).read_bytes()})
+    runtime_root = site / 'jittor'
+    (runtime_root / '__init__.py').touch()
     for rel in single.FRAMEWORK_SOURCES:
         source = root / ('python/jittor/' + rel if not rel.startswith('compat/') else rel)
         dest = runtime_root / rel

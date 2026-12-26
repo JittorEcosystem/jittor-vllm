@@ -1,0 +1,74 @@
+{
+  "status": "ACTUAL_NATIVE_TORCH_CPU_BLOCK_METADATA_REFERENCE",
+  "torch_version": "2.13.0+cpu",
+  "gather": [
+    [
+      6,
+      7,
+      99,
+      99,
+      99,
+      99,
+      99,
+      99
+    ],
+    [
+      10,
+      11,
+      16,
+      17,
+      99,
+      99,
+      99,
+      99
+    ],
+    [
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0,
+      0
+    ]
+  ],
+  "slots": [
+    [
+      13,
+      14,
+      20,
+      23,
+      33,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1,
+      -1
+    ]
+  ],
+  "mapping": [
+    2,
+    0
+  ],
+  "starts": [
+    0,
+    2,
+    5
+  ],
+  "positions": [
+    1,
+    2,
+    0,
+    3,
+    5
+  ],
+  "original_kernel_source_sha256": "61c004315d5af7e7eae4e2a9e6be92ea82c520327690a7f55a73bb9ce95f520a",
+  "scope": "independent actual Torch math following original two Triton kernel formulas; not Triton kernel execution"
+}

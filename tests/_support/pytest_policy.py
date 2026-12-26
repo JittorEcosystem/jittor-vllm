@@ -15,6 +15,12 @@ import pytest
 from .paths import ROOT, compat_source
 
 HOST_FILES = frozenset((
+    'tests/test_acl_vocab_load.py',
+    'tests/test_trace_replay_contract.py',
+    'tests/test_trace_acl_worker_contract.py',
+    'tests/test_trace_philox_contract.py',
+    'tests/test_trace_block_table_contract.py',
+    'tests/test_trace_input_contract.py',
     'tests/test_upstream_inventory.py',
     'tests/test_benchmark_http.py',
     'tests/test_serve.py',
@@ -62,6 +68,19 @@ HOST_FILES = frozenset((
 ))
 
 RUNTIME_FILES = frozenset((
+    'tests/test_acl_vocab_load_runtime.py',
+    'tests/test_trace_replay_runtime.py',
+    'tests/test_trace_philox_runtime.py',
+    'tests/test_trace_block_table_runtime.py',
+    'tests/test_trace_input_runtime.py',
+    'tests/test_trace_cpu_output_runtime.py',
+    'tests/test_trace_cpu_engine_runtime.py',
+    'tests/test_trace_acl_provider_runtime.py',
+    'tests/test_trace_filters_runtime.py',
+    'tests/test_trace_grammar_runtime.py',
+    'tests/test_trace_penalties_runtime.py',
+    'tests/test_trace_attention_runtime.py',
+    'tests/test_trace_input_integration_runtime.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',

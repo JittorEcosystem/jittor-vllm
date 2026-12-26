@@ -41,9 +41,31 @@ def test_compatibility_rejects_declaration_drift(tmp_path):
     for file in ("pyproject.toml", "compatibility.json"):
         shutil.copyfile(root / file, tmp_path / file)
     shutil.copytree(root / "jittor_vllm", tmp_path / "jittor_vllm")
-    assert checker.validate(tmp_path) == (1, 12)
     p = tmp_path / "compatibility.json"
     matrix = json.loads(p.read_text())
+    # Include the pooling and V2 contracts added since the original twelve.
+    expected = {
+        "jittor_vllm/transformers_imports.py",
+        "jittor_vllm/optional_imports.py",
+        "jittor_vllm/runtime.py",
+        "jittor_vllm/version_contract.py",
+        "jittor_vllm/acl_scope.py",
+        "jittor_vllm/acl_model_memory.py",
+        "jittor_vllm/acl_host_storage.py",
+        "jittor_vllm/acl_single_rank.py",
+        "jittor_vllm/acl_doctor.py",
+        "jittor_vllm/acl_basic.py",
+        "jittor_vllm/acl_pooling.py",
+        "jittor_vllm/acl_private_generator.py",
+        "jittor_vllm/pooling_serialization.py",
+        "jittor_vllm/pooling_fp8_wire.py",
+        "jittor_vllm/trace_replay.py",
+        "jittor_vllm/trace_block_table.py",
+        "jittor_vllm/trace_cpu_engine.py",
+        "jittor_vllm/trace_acl_engine.py",
+    }
+    assert {entry["module"] for entry in matrix["source_contracts"]} == expected
+    assert checker.validate(tmp_path) == (1, 18)
     matrix["adapters"][0]["version_guard"]["accepted_distribution_module_pairs"][1]["distribution"] = "0.29.0+cuda"
     p.write_text(json.dumps(matrix))
     with pytest.raises(ValueError, match="contract drift"):
