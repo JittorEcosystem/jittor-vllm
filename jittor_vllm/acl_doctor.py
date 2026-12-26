@@ -43,14 +43,14 @@ def _private_wheel_source(name, relative, digest):
     expected = base64.urlsafe_b64encode(bytes.fromhex(digest)).decode().rstrip("=")
     if (len(entries) != 1 or entries[0].hash is None
             or entries[0].hash.mode != "sha256" or entries[0].hash.value != expected):
-        raise RuntimeError("NPU private doctor compat wheel RECORD differs from f09 getter")
+        raise RuntimeError("NPU private doctor wheel RECORD differs from the pinned source")
     source = Path(dist.locate_file(entries[0])).resolve(strict=True)
     if source not in {root / relative for root in roots}:
         raise RuntimeError("NPU private doctor compat wheel source escaped its installation")
     raw = source.read_bytes()
     if (entries[0].size != len(raw)
             or hashlib.sha256(raw).hexdigest() != digest):
-        raise RuntimeError("NPU private doctor compat wheel getter SHA256/size changed")
+        raise RuntimeError("NPU private doctor wheel source changed (SHA256/size): " + relative)
     return source
 
 
@@ -60,7 +60,7 @@ def _private_provider_source(jt, relative, digest):
     compat = relative.startswith("compat/")
     name = "jittor-compat" if compat else "jittor"
     installed = _private_wheel_source(name, "jittor/" + relative, digest)
-    package = Path(jt.__file__).resolve(strict=True).parent
+    package = Path(inspect.getfile(jt)).resolve(strict=True).parent
     if (package / relative).resolve() == installed:
         return installed
     if compat:
@@ -98,7 +98,7 @@ def _private_getter_source(jt, distribution):
         raise RuntimeError("NPU private doctor source metadata is not jittor-compat")
     installed = _private_wheel_getter()
     relative = "torch/installers/tensor/method_api.py"
-    package = Path(jt.__file__).resolve(strict=True).parent
+    package = Path(inspect.getfile(jt)).resolve(strict=True).parent
     compat = (package / "compat").resolve(strict=True)
     source = (compat / relative).resolve(strict=True)
     if source == installed:

@@ -6,6 +6,7 @@ and arithmetic stage results are explicit test inputs; no NPU is initialized.
 import hashlib
 import base64
 from importlib import metadata
+from pathlib import Path
 import sys
 import types
 from types import SimpleNamespace as NS
@@ -18,10 +19,17 @@ from test_acl_platform import platform, acl_env, fake_runtime  # noqa: F401
 
 
 @pytest.fixture
-def tensors(platform, acl_env, monkeypatch):
+def tensors(platform, acl_env, monkeypatch, provider_wheel):
     torch = sys.modules["torch"]
     source = compat_source() / "torch/installers/tensor/method_api.py"
     assert hashlib.sha256(source.read_bytes()).hexdigest() == acl_doctor.DEVICE_GETTER_SHA256
+    # The pinned ACL profile authenticates both the source and the wheel RECORD.
+    relative = "jittor/compat/torch/installers/tensor/method_api.py"
+    site, info = provider_wheel("jittor-compat", {relative: source.read_bytes()})
+    source = site / relative
+    package_init = site / "jittor/__init__.py"
+    package_init.touch()
+    monkeypatch.setattr(platform.jt, "__file__", str(package_init), raising=False)
     compiled = compile(source.read_bytes(), str(source), "exec", dont_inherit=True)
     code = next(c for c in compiled.co_consts if isinstance(c, types.CodeType) and c.co_name == "_device")
     module = types.ModuleType(acl_doctor.DEVICE_GETTER_MODULE)
@@ -66,8 +74,7 @@ def tensors(platform, acl_env, monkeypatch):
         events.append(("factory", values, dtype, device))
         return Tensor()
     monkeypatch.setattr(torch, "tensor", factory, raising=False)
-    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: NS(
-        version="2.0.2", locate_file=lambda relative: source))
+    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: metadata.PathDistribution(info))
     monkeypatch.setattr(sys.modules["jittor.compat.torch"], "namespace_owner", lambda module: platform.jt, raising=False)
     monkeypatch.setenv("JITTOR_VLLM_ACL_PHYSICAL_DEVICES", "3")
     monkeypatch.setenv("ASCEND_RT_VISIBLE_DEVICES", "3")
@@ -93,10 +100,11 @@ def checked(fixture, tensor=None, user=0):
 @pytest.fixture
 def provider_wheel(tmp_path, monkeypatch):
     """Real metadata/RECORD fixture bytes, not native execution evidence."""
-    site = tmp_path / "provider-site"
-    site.mkdir()
-    monkeypatch.setattr(acl_doctor.sysconfig, "get_path", lambda name: str(site))
     def create(name, files):
+        # One independent installation per witness, including the source-layout case.
+        import tempfile
+        site = Path(tempfile.mkdtemp(dir=tmp_path, prefix="provider-"))
+        monkeypatch.setattr(acl_doctor.sysconfig, "get_path", lambda name: str(site))
         info = site / (name.replace("-", "_") + "-2.0.2.dist-info")
         info.mkdir()
         (info / "METADATA").write_text("Name: %s\nVersion: 2.0.2\n" % name)
@@ -380,15 +388,15 @@ def test_wrong_loaded_source_path_is_rejected(tensors, monkeypatch, tmp_path):
 
 
 def test_changed_source_hash_is_rejected(tensors, monkeypatch, tmp_path):
-    copy = tmp_path / "method_api.py"
-    copy.write_bytes(tensors.source.read_bytes() + b"\n")
+    # Corrupt the fixture wheel in place; keep RECORD and package identity intact.
+    copy = tensors.source
+    copy.write_bytes(copy.read_bytes() + b"\n")
     compiled = compile(copy.read_bytes(), str(copy), "exec", dont_inherit=True)
     code = next(c for c in compiled.co_consts if isinstance(c, types.CodeType) and c.co_name == "_device")
     getter = types.FunctionType(code, vars(tensors.module), "_device")
     monkeypatch.setattr(tensors.module, "__file__", str(copy))
     monkeypatch.setattr(tensors.module, "_device", getter)
     monkeypatch.setattr(tensors.Tensor, "device", property(getter))
-    monkeypatch.setattr(acl_doctor.metadata, "distribution", lambda name: NS(version="2.0.2", locate_file=lambda relative: copy))
     with pytest.raises(RuntimeError, match="SHA256"):
         checked(tensors)
 
