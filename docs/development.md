@@ -2,9 +2,11 @@
 
 [English](development.en.md) · [文档首页](index.md)
 
-### Qwen3 奖励模型与重排
+### 固定Qwen3序列Reward的丢弃输出头
 
-选定的 FP32 Qwen3 奖励模型和双 token 重排流程沿用通用的未量化 CUDA pooling 契约。vLLM 原始占位对象保留丢弃输出头的不可执行参数元数据，输入嵌入、分类头和检查点加载器保持原路径。重排模型在占位上下文外重新创建真实 LM Head，并由原始 yes/no 权重构造分类头。这些流程仍需独立的端到端验收。
+非量化Qwen3序列Reward在CUDA、FP32、pooling与`convert=classify`下复用丢弃输出头的CPU元数据边界，限定单标签、1024隐藏维、28层和151936词表的配置。仅替换被`StageMissingLayer`丢弃的LM输出头引用；真实Embedding、Transformer与训练好的score头保持原权重和加载路径。其他模型、dtype、量化和从LM token在线构造分类头均沿原实现。该适配不实现全局meta Tensor。完整官方离线与在线验收另行记录，不能由构造成功推定。
+
+固定Qwen3-Reranker-0.6B另在CUDA、FP32、TP1/PP1、未量化与原始`no/yes`两Token分类转换配置下复用同一初始输出头元数据边界。模型维度、词表、tied配置及原始构造/加载helper源码和签名严格核验。上下文结束后的真实LM Head重建、Embedding共享、检查点加载、`yes-no`权重差及删除临时Head均保留上游路径；不将CPU元数据用于评分计算。此局部构造适配不等于完整Score功能通过。
 
 ## 代码边界
 
@@ -423,7 +425,7 @@ Host同输入字节对照只证明CPU响应表示；完整原始客户端、模�
 
 ### Pooling丢弃输出头的公共语义
 
-CUDA上未量化的pooling模型使用vLLM原始`no_init_weights`与明确的`LogitsProcessor/ParallelLMHead`目标契约处理丢弃输出头；不按模型名称、revision或层数选择修复。仅丢弃头的参数引用替换为不可执行的CPU元数据，真实Embedding、分类/评分头、共享权重及原检查点加载路径保持原行为。原helper源码和签名、参数dtype/形状/无梯度要求、未知元数据及子模块/缓冲区拒绝、失败回滚与事务所有权均保留。生成任务、量化、其他后端和非目标上下文保持原实现。Host契约不代表完整模型、默认编译或设备图通过；新增模型范围须独立真实CUDA验证。
+现有 Qwen3、Qwen3-VL 和 InternLM2 路径保留原始配置、加载器和源码检查。其他未量化 CUDA pooling 模型在明确指定原始 LogitsProcessor 和 ParallelLMHead 时可使用丢弃头元数据。生成、量化和其他后端仍执行原始路径。仅替换丢弃的参数引用，保留输入嵌入与真实评分头。新增范围尚未进行设备验收。
 
 ### 从 PR #68 保留的 RAG Embedding 待办
 

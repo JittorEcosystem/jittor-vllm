@@ -2,9 +2,11 @@
 
 [中文](development.md) · [Documentation](index.en.md)
 
-### Qwen3 reward and reranking
+### Discarded output heads for the fixed Qwen3 sequence reward
 
-The selected FP32 Qwen3 reward and two-token reranker workflows use the same unquantized CUDA pooling contract as other models. The original vLLM placeholder retains non-executable metadata for discarded output parameters. The input embedding, classifier and checkpoint loaders remain in their original paths. The reranker reconstructs the real LM head outside the placeholder context and derives its classifier from the original yes/no weights. These workflows still require independent end-to-end qualification.
+The nonquantized Qwen3 sequence reward uses the discarded-head CPU metadata boundary only on CUDA, FP32, pooling and `convert=classify`, with one label, hidden size 1024, 28 layers and vocabulary 151936. Only references in the LM output head discarded by `StageMissingLayer` are replaced. Real embeddings, Transformer weights and the trained score head retain their loading path. Other models, dtypes, quantization and classification heads derived online from LM tokens keep the original implementation. This does not implement global meta tensors. Complete official offline and online acceptance is recorded separately from construction.
+
+The fixed Qwen3-Reranker-0.6B additionally uses this initial discarded-head metadata boundary only on CUDA, FP32, TP1/PP1, unquantized pooling with the original `no/yes` two-token classification conversion. Model dimensions, vocabulary, tied configuration, and original construction/loading helper sources and signatures are guarded. Subsequent reconstruction of the real LM head, shared embeddings, checkpoint loading, `yes-no` weight derivation and deletion of the temporary head remain upstream operations outside this context. CPU metadata is never used for scoring. This local construction adaptation does not establish complete Score support.
 
 ## Code ownership
 
@@ -463,7 +465,7 @@ The two pinned private vLLM LoRA expand/shrink kernels explicitly reject `launch
 
 ### Public semantics for discarded pooling output heads
 
-Unquantized CUDA pooling models use the pinned vLLM `no_init_weights` contract with explicit `LogitsProcessor/ParallelLMHead` targets, without selecting repairs by model name, revision or layer count. Only the discarded head parameter references receive non-executable CPU metadata; real embeddings, classifier/score heads, tied weights and original checkpoint loaders retain their behavior. Helper source/signature guards, dtype/shape/no-gradient requirements, unknown-metadata and child/buffer rejection, failure rollback and transaction ownership remain enforced. Generation, quantization, other backends and non-target contexts keep the original implementation. Host contracts do not establish full-model, default-compile or device-graph support; newly admitted model scopes require independent real CUDA qualification.
+Existing Qwen3, Qwen3-VL and InternLM2 paths retain their original configuration, loader and source checks. Other unquantized CUDA pooling models can use discarded-head metadata when the original LogitsProcessor and ParallelLMHead targets are explicit. Generation, quantized models and other backends keep the original path. Only discarded parameter references change. Input embeddings and real score heads remain intact. Device qualification for the added scope is pending.
 
 ### RAG embedding follow-up retained from PR #68
 
