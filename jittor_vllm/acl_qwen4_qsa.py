@@ -22,13 +22,6 @@ from .buffers import _acl_active, _cached_prefix_view
 _ASCENDC_SRC = r"""
 using namespace AscendC;
 
-static __aicore__ inline void jt_dcci_out(GM_ADDR ptr) {
-    GlobalTensor<uint8_t> g;
-    g.SetGlobalBuffer((__gm__ uint8_t*)ptr);
-    DataCacheCleanAndInvalid<uint8_t, CacheLine::ENTIRE_DATA_CACHE, DcciDst::CACHELINE_OUT>(g);
-}
-
-
 // 1. QSA partial NeoX M-RoPE: x [T, H, D] (D=128, ROT=64, HALF=32) -> out [T, H, D]
 extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     GM_ADDR x_gm,
@@ -1095,8 +1088,6 @@ extern "C" __global__ __aicore__ void acl_qsa_score_reduce_mask_kernel(
             PipeBarrier<PIPE_ALL>();
         }
     }
-    #undef JT_LOAD_CS
-    #undef JT_NORM_ROPE
 }
 
 // 8. Build [T, block_topk + 1] block indices for CANN SparseFlashAttention(sblk=compress_ratio, sm=3)
@@ -1887,6 +1878,8 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
             PipeBarrier<PIPE_ALL>();
         }
     }
+    #undef JT_LOAD_CS
+    #undef JT_NORM_ROPE
 }
 
 extern "C" void acl_qsa_pre_indexer_decode_launch(
@@ -1911,14 +1904,21 @@ extern "C" void acl_qsa_pre_indexer_decode_launch(
 }
 """
 
-_HOST_HEADER = (r"""
+_ACLNN_ONLY_HEADER = r"""
 #include <climits>
 #include <vector>
 #include <aclnnop/aclnn_lightning_indexer.h>
 #include <aclnnop/aclnn_fused_infer_attention_score_v2.h>
 #include <aclnnop/aclnn_sparse_flash_attention.h>
-#include "acl_fused_ascendc.h"
 #include "aclnn/aclnn.h"
+#include "acl_jittor.h"
+#include "acl_runtime.h"
+#include "acl_workspace.h"
+"""
+
+_HOST_HEADER = (r"""
+#include <climits>
+#include "acl_fused_ascendc.h"
 #include "acl_jittor.h"
 #include "acl_runtime.h"
 #include "acl_workspace.h"
@@ -2170,7 +2170,9 @@ def acl_qsa_store_cache_rows(cache, slot_mapping, rows) -> None:
     st_c_tok = int(cache.stride(1))
     st_r_row = width
     is_i64 = ("int64" in str(_as_jt(cache).dtype))
-    key = ("store", is_i64, num_blocks, page_size, width, st_c_blk, st_c_tok, st_r_row, byte_off)
+    nb_dyn = (int(cv.shape[0]) == num_blocks)
+    nb_expr = "static_cast<int32_t>(in0->shape[0])" if nb_dyn else str(num_blocks)
+    key = ("store", is_i64, -1 if nb_dyn else num_blocks, page_size, width, st_c_blk, st_c_tok, st_r_row, byte_off)
     src = _SRC_CACHE.get(key)
     if src is None:
         if is_i64:
@@ -2178,7 +2180,8 @@ def acl_qsa_store_cache_rows(cache, slot_mapping, rows) -> None:
                 auto fn = jt_qsa_store_i64_fn();
                 CHECK(fn != nullptr);
                 int32_t T = static_cast<int32_t>(in2->shape[0]);
-                fn(in0_p, in1_p, in2_p, T, {num_blocks}, {page_size},
+                int32_t num_blocks = {nb_expr};
+                fn(in0_p, in1_p, in2_p, T, num_blocks, {page_size},
                    {st_c_blk}LL, {st_c_tok}LL, {st_r_row}LL, {byte_off}LL,
                    jt_qsa_nblk(T), acl_current_stream());
                 acl_ascendc_maybe_sync();
@@ -2188,7 +2191,8 @@ def acl_qsa_store_cache_rows(cache, slot_mapping, rows) -> None:
                 auto fn = jt_qsa_store_bf_fn();
                 CHECK(fn != nullptr);
                 int32_t T = static_cast<int32_t>(in2->shape[0]);
-                fn(in0_p, in1_p, in2_p, T, {num_blocks}, {page_size}, {width},
+                int32_t num_blocks = {nb_expr};
+                fn(in0_p, in1_p, in2_p, T, num_blocks, {page_size}, {width},
                    {st_c_blk}LL, {st_c_tok}LL, {st_r_row}LL, {byte_off}LL,
                    jt_qsa_nblk(T), acl_current_stream());
                 acl_ascendc_maybe_sync();
@@ -2266,9 +2270,11 @@ def acl_qsa_compress_groups_with_ratio(
     csl = _contig(_as_jt(compressed_slots).int64())
     st_bt_req = int(compressor_state_block_table.shape[1])
 
+    nsb_dyn = (int(sc.shape[0]) == num_sb)
+    nsb_expr = "static_cast<int32_t>(in2->shape[0])" if nsb_dyn else str(num_sb)
     key = (
-        "comp", num_sb, ring_size, compress_ratio, D, load_rope,
-        st_sc_blk, st_sc_tok, st_rc_blk, st_rc_tok, st_bt_req, sc_byte_off, rc_byte_off,
+        "comp", -1 if nsb_dyn else num_sb, ring_size, compress_ratio, D, load_rope,
+        st_sc_blk, st_sc_tok, st_rc_blk, st_rc_tok, sc_byte_off, rc_byte_off,
     )
     src = _SRC_CACHE.get(key)
     if src is None:
@@ -2277,9 +2283,11 @@ def acl_qsa_compress_groups_with_ratio(
             CHECK(fn != nullptr);
             int32_t T = static_cast<int32_t>(in5->shape[0]);
             int32_t num_reqs = static_cast<int32_t>(in4->shape[0]);
+            int32_t num_sb = {nsb_expr};
+            int64_t st_bt_req = static_cast<int64_t>(in4->shape[1]);
             fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p, in7_p, in8_p, out0_p, out1_p,
-               T, {num_sb}, num_reqs, {ring_size}, {int(compress_ratio)}, {D}, {load_rope},
-               {st_sc_blk}LL, {st_sc_tok}LL, {st_rc_blk}LL, {st_rc_tok}LL, {st_bt_req}LL,
+               T, num_sb, num_reqs, {ring_size}, {int(compress_ratio)}, {D}, {load_rope},
+               {st_sc_blk}LL, {st_sc_tok}LL, {st_rc_blk}LL, {st_rc_tok}LL, st_bt_req,
                {sc_byte_off}LL, {rc_byte_off}LL,
                jt_qsa_nblk(T), acl_current_stream());
             acl_ascendc_maybe_sync();
@@ -2304,12 +2312,47 @@ def acl_qsa_compress_groups_with_ratio(
     return torch.Tensor(pooled), torch.Tensor(first_pos)
 
 
+_QSA_DEC_CONST_CACHE: dict[tuple, jt.Var] = {}
+
+
+def _get_qsa_ones_bf16(T: int, H: int) -> jt.Var:
+    dev_id = int(getattr(getattr(jt, "flags", None), "cuda_device", 0) or 0)
+    k = ("ones", dev_id, T, H)
+    v = _QSA_DEC_CONST_CACHE.get(k)
+    if v is not None:
+        return v
+    v = jt.ones((T, H), dtype="bfloat16")
+    if isinstance(v, jt.Var) and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 0:
+        v = v.stop_grad()
+        jt.sync([v])
+        if len(_QSA_DEC_CONST_CACHE) > 64:
+            _QSA_DEC_CONST_CACHE.clear()
+        _QSA_DEC_CONST_CACHE[k] = v
+    return v
+
+
+def _get_qsa_arange1_i32(B: int) -> jt.Var:
+    dev_id = int(getattr(getattr(jt, "flags", None), "cuda_device", 0) or 0)
+    k = ("arange1", dev_id, B)
+    v = _QSA_DEC_CONST_CACHE.get(k)
+    if v is not None:
+        return v
+    v = jt.arange(1, B + 1, dtype="int32")
+    if isinstance(v, jt.Var) and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 0:
+        v = v.stop_grad()
+        jt.sync([v])
+        if len(_QSA_DEC_CONST_CACHE) > 64:
+            _QSA_DEC_CONST_CACHE.clear()
+        _QSA_DEC_CONST_CACHE[k] = v
+    return v
+
+
 def acl_qsa_lightning_indexer_decode(q_bf16: jt.Var, k_cache_bf16: jt.Var, block_table_i32: jt.Var, seq_lens_comp_i32: jt.Var, block_topk: int, dep_tok: jt.Var | None = None) -> jt.Var:
     """CANN 8.5 hardware aclnnLightningIndexer for decode (1 query token per req, 13.3 us/layer!)."""
     T, H, D = int(q_bf16.shape[0]), int(q_bf16.shape[1]), int(q_bf16.shape[2])
     B = int(block_table_i32.shape[0])
-    w_ones = jt.ones((T, H), dtype="bfloat16")
-    aq = jt.arange(1, B + 1, dtype="int32")
+    w_ones = _get_qsa_ones_bf16(T, H)
+    aq = _get_qsa_arange1_i32(B)
     key = ("li_dec", H, D, int(block_topk), dep_tok is not None)
     src = _SRC_CACHE.get(key)
     if src is None:
@@ -2348,7 +2391,7 @@ def acl_qsa_lightning_indexer_decode(q_bf16: jt.Var, k_cache_bf16: jt.Var, block
         [(T, 1, int(block_topk)), (T, 1, int(block_topk))], ["int32", "bfloat16"],
         ([_contig(q_bf16), _contig(k_cache_bf16), w_ones, aq, _contig(seq_lens_comp_i32), _contig(block_table_i32)]
          + ([dep_tok] if dep_tok is not None else [])),
-        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
     )
     return oi.reshape(T, int(block_topk))
 
@@ -2410,14 +2453,15 @@ def _get_sfa_bt_id(B: int, MB: int) -> jt.Var:
 
 def acl_qsa_score_reduce_mask(s_all: jt.Var, vis_i32: jt.Var, H: int, K: int) -> jt.Var:
     N = int(vis_i32.shape[0])
-    key = ("score_red", int(H), int(K))
+    key = ("score_red_dyn", int(H))
     src = _SRC_CACHE.get(key)
     if src is None:
         src = f"""
             auto fn = jt_qsa_score_reduce_fn();
             CHECK(fn != nullptr);
             int32_t N = static_cast<int32_t>(in1->shape[0]);
-            fn(in0_p, in1_p, out0_p, N, {int(H)}, {int(K)},
+            int32_t K = static_cast<int32_t>(out0->shape[1]);
+            fn(in0_p, in1_p, out0_p, N, {int(H)}, K,
                jt_qsa_nblk(N), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
@@ -2541,7 +2585,7 @@ def _acl_fa_v2_masked_bsnd(
         [(1, HQ, T, 8), (1, HQ, T, 8), (T, HQ, D)],
         ["float32", "float32", "bfloat16"],
         [q_c, k_c, v_c, mask_u8],
-        cuda_header=_HOST_HEADER, cuda_src=csrc, backend="acl",
+        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=csrc, backend="acl",
     )
     return out
 
@@ -2582,17 +2626,18 @@ def acl_qsa_pack_kv512_paged(key_cache: jt.Var, value_cache: jt.Var, block_table
     if MB < MB_full:
         block_table = block_table[:, :MB]
     has_dep = dep_tok is not None
-    key = ("pack_kv512_dyn", NB, BS, has_dep)
+    key = ("pack_kv512_dyn2", BS, has_dep)
     src = _SRC_CACHE.get(key)
     if src is None:
         ch_per_blk = (BS + 31) // 32
         src = f"""
             auto fn = jt_qsa_pack_kv512_fn();
             CHECK(fn != nullptr);
+            int32_t NB = static_cast<int32_t>(in0->shape[0]);
             int32_t B = static_cast<int32_t>(in2->shape[0]);
             int32_t MB = static_cast<int32_t>(in2->shape[1]);
             fn(in0_p, in1_p, in2_p, in3_p, out0_p,
-               B, MB, {NB}, {BS},
+               B, MB, NB, {BS},
                jt_qsa_nblk(B * MB * {ch_per_blk}), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
@@ -2629,14 +2674,15 @@ def acl_qsa_scatter_kv512(
         return (kv512_cache, None) if emit_token else kv512_cache
     NB = int(kv_v.shape[0])
     BS = int(kv_v.shape[1])
-    kkey = ("scatter_kv512", NB, BS)
+    kkey = ("scatter_kv512_dyn", BS)
     src = _SRC_CACHE.get(kkey)
     if src is None:
         src = f"""
             auto fn = jt_qsa_scatter_kv512_fn();
             CHECK(fn != nullptr);
+            int32_t NB = static_cast<int32_t>(in0->shape[0]);
             int32_t T = static_cast<int32_t>(in1->shape[0]);
-            fn(in0_p, in1_p, in2_p, in3_p, T, {NB}, {BS}, jt_qsa_nblk(T), acl_current_stream());
+            fn(in0_p, in1_p, in2_p, in3_p, T, NB, {BS}, jt_qsa_nblk(T), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
         _SRC_CACHE[kkey] = src
@@ -2862,10 +2908,12 @@ def acl_qsa_pre_indexer_decode(
             or int(lpos_v.numel()) < B or int(rsl_v.numel()) < B or int(csl_v.numel()) < B):
         raise ValueError("acl_qsa_pre_indexer_decode invalid metadata shapes")
 
+    nbr_dyn = (int(rkv.shape[0]) == NB_r)
+    nbr_expr = "static_cast<int32_t>(in5->shape[0])" if nbr_dyn else str(NB_r)
     kkey = (
-        "pre_idx_dec", int(H_idx), NB_r, NB_c, PS_c, cs_rows, pos_ndim, S1, S2, inter,
+        "pre_idx_dec_dyn", int(H_idx), -1 if nbr_dyn else NB_r, pos_ndim, S1, S2, inter,
         cs_is_bf16, int(has_rc), nq_i, float(eps),
-        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, st_ck_blk, st_ck_tok, st_bt_req,
+        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, st_ck_blk, st_ck_tok,
         rp_in_rk_byte_off,
     )
     src = _SRC_CACHE.get(kkey)
@@ -2874,13 +2922,18 @@ def acl_qsa_pre_indexer_decode(
             auto fn = jt_qsa_pre_idx_decode_fn();
             CHECK(fn != nullptr);
             int32_t B = static_cast<int32_t>(in0->shape[0]);
+            int32_t cs_rows = static_cast<int32_t>(in1->shape[0]);
+            int32_t NB_r = {nbr_expr};
+            int32_t NB_c = static_cast<int32_t>(in7->shape[0]);
+            int32_t PS_c = static_cast<int32_t>(in7->shape[1]);
+            int64_t st_bt_req = static_cast<int64_t>(in8->shape[1]);
             fn(in0_p, in1_p, in2_p, in3_p, in4_p,
                in5_p, in6_p, in7_p,
                in8_p, in9_p, in10_p, in11_p, out0_p,
-               B, {int(H_idx)}, {NB_r}, {NB_c}, {PS_c}, {cs_rows},
+               B, {int(H_idx)}, NB_r, NB_c, PS_c, cs_rows,
                {pos_ndim}, {S1}, {S2}, {inter}, {cs_is_bf16}, {int(has_rc)}, {nq_i}, {float(eps):.9g}f,
                {st_rk_blk}LL, {st_rk_tok}LL, {st_rp_blk}LL, {st_rp_tok}LL,
-               {st_ck_blk}LL, {st_ck_tok}LL, {st_bt_req}LL, {rp_in_rk_byte_off}LL,
+               {st_ck_blk}LL, {st_ck_tok}LL, st_bt_req, {rp_in_rk_byte_off}LL,
                jt_qsa_nblk(B), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
@@ -2997,7 +3050,7 @@ def acl_qsa_sfa_kv512(
     o512, _, _ = jt.code(
         [(T, HQ, 512), (T, HQ, 1), (T, HQ, 1)], ["bfloat16", "float32", "float32"],
         ins,
-        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
     )
     return o512[:, :, 256:512]
 
@@ -3080,7 +3133,7 @@ def acl_qsa_select_paged_tokens(
         blk_idx = acl_qsa_lightning_indexer_decode(qv, kv, pt, sl_comp, block_topk, dep_tok=_CACHE_DEP_TOKENS.get(id(k_cache)))
     else:
         if hm_valid:
-            _, t2r_np, qpos_np, sl_np, pt_np, _, _, _ = hm
+            t2r_np, qpos_np, sl_np, pt_np = hm[1:5]
         else:
             t2r_np = t2r.numpy()
             sl_np = sl.numpy()
@@ -3268,7 +3321,7 @@ def _fia_batched_sparse(q_c: jt.Var, k_sel: jt.Var, v_sel: jt.Var, drop_mask: jt
     return jt.code(
         [(C, HQ, D)], ["bfloat16"],
         [_contig(q_c), _contig(k_sel), _contig(v_sel), _contig(drop_mask)],
-        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
     )[0]
 
 
@@ -3300,16 +3353,18 @@ def acl_qsa_sparse_paged_attention(
 
     CHUNK = min(2048, max(512, 2048 // max(1, HKV))) if T > 256 else 256
     has_dep = dep_tok is not None
-    key = ("gather", K_sel, BS, NB, MB, HKV, D, has_dep)
+    key = ("gather_dyn", K_sel, BS, HKV, D, has_dep)
     src_g = _SRC_CACHE.get(key)
     if src_g is None:
         src_g = f"""
             auto fn = jt_qsa_gather_kv_fn();
             CHECK(fn != nullptr);
+            int32_t NB = static_cast<int32_t>(in0->shape[0]);
             int32_t C = static_cast<int32_t>(in2->shape[0]);
             int32_t num_reqs = static_cast<int32_t>(in3->shape[0]);
+            int32_t MB = static_cast<int32_t>(in3->shape[1]);
             fn(in0_p, in1_p, in2_p, in3_p, in4_p, out0_p, out1_p, out2_p,
-               C, {K_sel}, {BS}, {NB}, {MB}, num_reqs, {HKV}, {D},
+               C, {K_sel}, {BS}, NB, MB, num_reqs, {HKV}, {D},
                jt_qsa_nblk(C * {(K_sel + 3) // 4}), acl_current_stream());
             acl_ascendc_maybe_sync();
         """

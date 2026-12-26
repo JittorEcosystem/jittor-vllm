@@ -1364,7 +1364,7 @@ def acl_hc_gate_mix(x, gate, hc_count: int):
     gv = _to_jt_contig(gate)
     N, DIM = int(xv.shape[0]), int(xv.shape[1])
     H = _validate_hc_dims(DIM, hc_count, "acl_hc_gate_mix")
-    if int(gv.shape[0]) != N or int(gv.shape[1]) != DIM:
+    if len(gv.shape) != 2 or int(gv.shape[0]) != N or int(gv.shape[1]) != DIM:
         raise ValueError(f"acl_hc_gate_mix: gate shape {tuple(gv.shape)} != ({N}, {DIM})")
     if N == 0:
         return x.new_empty((0, H)) if hasattr(x, "new_empty") else jt.empty((0, H), dtype=xv.dtype)
@@ -1489,13 +1489,7 @@ def patch_qwen4_hc_ops(module):
     # Zero-split strided fusion on GatedResidual: avoids 160 .split().contiguous() copies/step!
     gr_cls = getattr(module, "GatedResidual", None)
     if gr_cls is not None and not getattr(gr_cls, "_jittor_acl_zero_split_patched", False):
-        def acl_gr_mix(self, hidden_states):
-            xn = acl_grouped_gemma_rmsnorm(
-                hidden_states,
-                self.hc_norm.weight,
-                self.config.rms_norm_eps,
-                self.hc_count,
-            )
+        def _hc_project_and_mix(self, xn):
             if self.use_combine:
                 down_and_injection = self.input_mix_weight_down_block_inject(xn)
                 lora = acl_hc_silu(down_and_injection, self.hc_count, out_dim=self.lora_rank)
@@ -1506,6 +1500,16 @@ def patch_qwen4_hc_ops(module):
                 injection = None
             gate = self.input_mix_weight_up(lora)
             block_input = acl_hc_gate_mix(xn, gate, self.hc_count)
+            return block_input, injection
+
+        def acl_gr_mix(self, hidden_states):
+            xn = acl_grouped_gemma_rmsnorm(
+                hidden_states,
+                self.hc_norm.weight,
+                self.config.rms_norm_eps,
+                self.hc_count,
+            )
+            block_input, injection = _hc_project_and_mix(self, xn)
             return hidden_states, block_input, injection
 
         def acl_gr_combine_and_mix(self, hidden_states, prev_block_output, prev_injection):
@@ -1517,16 +1521,7 @@ def patch_qwen4_hc_ops(module):
                 self.config.rms_norm_eps,
                 self.hc_count,
             )
-            if self.use_combine:
-                down_and_injection = self.input_mix_weight_down_block_inject(xn)
-                lora = acl_hc_silu(down_and_injection, self.hc_count, out_dim=self.lora_rank)
-                down_and_injection._acl_hc_inj_offset = self.lora_rank
-                injection = down_and_injection
-            else:
-                lora = acl_hc_silu(self.input_mix_weight_down(xn), self.hc_count)
-                injection = None
-            gate = self.input_mix_weight_up(lora)
-            block_input = acl_hc_gate_mix(xn, gate, self.hc_count)
+            block_input, injection = _hc_project_and_mix(self, xn)
             return hidden_states, block_input, injection
 
         def acl_gr_combine(self, hidden_states, block_output, injection):

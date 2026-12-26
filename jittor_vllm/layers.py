@@ -40,119 +40,60 @@ _ACL_RMSNORM_HDR = """
 #include "acl_workspace.h"
 """
 
-_ACL_RMSNORM_SRC_CACHE: dict[tuple[str, float, bool, bool], str] = {}
+_ACL_RMSNORM_SRC_CACHE: dict[tuple[str, float, bool], str] = {}
 
 
-def _acl_rmsnorm_src(dt: str, eps: float, has_res: bool, add_one: bool) -> str:
-    key = (dt, float(eps), bool(has_res), bool(add_one))
+def _acl_rmsnorm_src(dt: str, eps: float, has_res: bool) -> str:
+    key = (dt, float(eps), bool(has_res))
     src = _ACL_RMSNORM_SRC_CACHE.get(key)
     if src is not None:
         return src
     acl_dt = "ACL_BF16" if dt == "bfloat16" else "ACL_FLOAT16"
     eps_lit = f"{float(eps):.12g}"
     if not has_res:
-        if add_one:
-            src = f"""
-                int64_t T = in0->shape[0], D = in0->shape[1];
-                int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
-                int64_t sw[1] = {{D}}, stw[1] = {{1}};
-                int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
-                auto stream = acl_current_stream();
-                aclTensor* tw_in = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in1_p);
-                aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, out2_p);
-                float one_v = 1.0f;
-                aclScalar* s_one = aclCreateScalar(&one_v, ACL_FLOAT);
-                uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-                auto st = aclnnAddsGetWorkspaceSize(tw_in, s_one, s_one, tw, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddsGetWorkspaceSize failed: " << st;
-                st = aclnnAdds(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnAdds failed: " << st;
-                aclDestroyScalar(s_one); aclDestroyTensor(tw_in);
-                aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
-                aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
-                aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out1_p);
-                ws = 0; ex = nullptr;
-                st = aclnnRmsNormGetWorkspaceSize(tx, tw, {eps_lit}, ty, trs, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnRmsNormGetWorkspaceSize failed: " << st;
-                st = aclnnRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnRmsNorm failed: " << st;
-                aclDestroyTensor(tx); aclDestroyTensor(tw); aclDestroyTensor(ty); aclDestroyTensor(trs);
-            """
-        else:
-            src = f"""
-                int64_t T = in0->shape[0], D = in0->shape[1];
-                int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
-                int64_t sw[1] = {{D}}, stw[1] = {{1}};
-                int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
-                auto stream = acl_current_stream();
-                aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
-                aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in1_p);
-                aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
-                aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out1_p);
-                uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-                auto st = aclnnRmsNormGetWorkspaceSize(tx, tw, {eps_lit}, ty, trs, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnRmsNormGetWorkspaceSize failed: " << st;
-                st = aclnnRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnRmsNorm failed: " << st;
-                aclDestroyTensor(tx); aclDestroyTensor(tw); aclDestroyTensor(ty); aclDestroyTensor(trs);
-            """
+        src = f"""
+            int64_t T = in0->shape[0], D = in0->shape[1];
+            int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
+            int64_t sw[1] = {{D}}, stw[1] = {{1}};
+            int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
+            auto stream = acl_current_stream();
+            aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
+            aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in1_p);
+            aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
+            aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out1_p);
+            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
+            auto st = aclnnRmsNormGetWorkspaceSize(tx, tw, {eps_lit}, ty, trs, &ws, &ex);
+            CHECK(st == ACL_SUCCESS) << "aclnnRmsNormGetWorkspaceSize failed: " << st;
+            st = aclnnRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
+            CHECK(st == ACL_SUCCESS) << "aclnnRmsNorm failed: " << st;
+            aclDestroyTensor(tx); aclDestroyTensor(tw); aclDestroyTensor(ty); aclDestroyTensor(trs);
+        """
     else:
-        if add_one:
-            src = f"""
-                int64_t T = in0->shape[0], D = in0->shape[1];
-                int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
-                int64_t sw[1] = {{D}}, stw[1] = {{1}};
-                int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
-                auto stream = acl_current_stream();
-                aclTensor* tw_in = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in2_p);
-                aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, out3_p);
-                float one_v = 1.0f;
-                aclScalar* s_one = aclCreateScalar(&one_v, ACL_FLOAT);
-                uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-                auto st = aclnnAddsGetWorkspaceSize(tw_in, s_one, s_one, tw, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddsGetWorkspaceSize failed: " << st;
-                st = aclnnAdds(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnAdds failed: " << st;
-                aclDestroyScalar(s_one); aclDestroyTensor(tw_in);
-                aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
-                aclTensor* tr = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in1_p);
-                aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
-                aclTensor* txo = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out1_p);
-                aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out2_p);
-                ws = 0; ex = nullptr;
-                st = aclnnAddRmsNormGetWorkspaceSize(tx, tr, tw, {eps_lit}, ty, trs, txo, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNormGetWorkspaceSize failed: " << st;
-                st = aclnnAddRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNorm failed: " << st;
-                aclDestroyTensor(tx); aclDestroyTensor(tr); aclDestroyTensor(tw);
-                aclDestroyTensor(ty); aclDestroyTensor(txo); aclDestroyTensor(trs);
-            """
-        else:
-            src = f"""
-                int64_t T = in0->shape[0], D = in0->shape[1];
-                int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
-                int64_t sw[1] = {{D}}, stw[1] = {{1}};
-                int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
-                auto stream = acl_current_stream();
-                aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
-                aclTensor* tr = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in1_p);
-                aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in2_p);
-                aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
-                aclTensor* txo = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out1_p);
-                aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out2_p);
-                uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-                auto st = aclnnAddRmsNormGetWorkspaceSize(tx, tr, tw, {eps_lit}, ty, trs, txo, &ws, &ex);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNormGetWorkspaceSize failed: " << st;
-                st = aclnnAddRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
-                CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNorm failed: " << st;
-                aclDestroyTensor(tx); aclDestroyTensor(tr); aclDestroyTensor(tw);
-                aclDestroyTensor(ty); aclDestroyTensor(txo); aclDestroyTensor(trs);
-            """
+        src = f"""
+            int64_t T = in0->shape[0], D = in0->shape[1];
+            int64_t sx[2] = {{T, D}}, stx[2] = {{D, 1}};
+            int64_t sw[1] = {{D}}, stw[1] = {{1}};
+            int64_t sr[2] = {{T, 1}}, str[2] = {{1, 1}};
+            auto stream = acl_current_stream();
+            aclTensor* tx = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in0_p);
+            aclTensor* tr = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, in1_p);
+            aclTensor* tw = aclCreateTensor(sw, 1, {acl_dt}, stw, 0, ACL_FORMAT_ND, sw, 1, in2_p);
+            aclTensor* ty = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out0_p);
+            aclTensor* txo = aclCreateTensor(sx, 2, {acl_dt}, stx, 0, ACL_FORMAT_ND, sx, 2, out1_p);
+            aclTensor* trs = aclCreateTensor(sr, 2, ACL_FLOAT, str, 0, ACL_FORMAT_ND, sr, 2, out2_p);
+            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
+            auto st = aclnnAddRmsNormGetWorkspaceSize(tx, tr, tw, {eps_lit}, ty, trs, txo, &ws, &ex);
+            CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNormGetWorkspaceSize failed: " << st;
+            st = aclnnAddRmsNorm(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, stream);
+            CHECK(st == ACL_SUCCESS) << "aclnnAddRmsNorm failed: " << st;
+            aclDestroyTensor(tx); aclDestroyTensor(tr); aclDestroyTensor(tw);
+            aclDestroyTensor(ty); aclDestroyTensor(txo); aclDestroyTensor(trs);
+        """
     _ACL_RMSNORM_SRC_CACHE[key] = src
     return src
 
 
-def _acl_native_rms_norm(x, weight, eps: float, residual=None, add_one: bool = False):
+def _acl_native_rms_norm(x, weight, eps: float, residual=None):
     """Run CANN 8.5 native aclnnRmsNorm / aclnnAddRmsNorm on ACL for BF16/FP16 inference."""
     from .buffers import _acl_active
     try:
@@ -189,34 +130,20 @@ def _acl_native_rms_norm(x, weight, eps: float, residual=None, add_one: bool = F
         empty = jt.empty(orig_shape, dtype=dt)
         return (empty, jt.empty(orig_shape, dtype=dt)) if residual is not None else empty
     x2d = x.reshape((T, D)).contiguous()
-    src = _acl_rmsnorm_src(dt, float(eps), residual is not None, add_one)
+    src = _acl_rmsnorm_src(dt, float(eps), residual is not None)
     if residual is None:
-        if add_one:
-            y2d, _, _ = jt.code(
-                [(T, D), (T, 1), (D,)], [dt, "float32", dt],
-                [x2d, w_in],
-                cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
-            )
-        else:
-            y2d, _ = jt.code(
-                [(T, D), (T, 1)], [dt, "float32"],
-                [x2d, w_in],
-                cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
-            )
+        y2d, _ = jt.code(
+            [(T, D), (T, 1)], [dt, "float32"],
+            [x2d, w_in],
+            cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
+        )
         return y2d if len(orig_shape) == 2 else y2d.reshape(orig_shape)
     r2d = residual.reshape((T, D)).contiguous()
-    if add_one:
-        y2d, xo2d, _, _ = jt.code(
-            [(T, D), (T, D), (T, 1), (D,)], [dt, dt, "float32", dt],
-            [x2d, r2d, w_in],
-            cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
-        )
-    else:
-        y2d, xo2d, _ = jt.code(
-            [(T, D), (T, D), (T, 1)], [dt, dt, "float32"],
-            [x2d, r2d, w_in],
-            cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
-        )
+    y2d, xo2d, _ = jt.code(
+        [(T, D), (T, D), (T, 1)], [dt, dt, "float32"],
+        [x2d, r2d, w_in],
+        cuda_header=_ACL_RMSNORM_HDR, cuda_src=src, backend="acl",
+    )
     if len(orig_shape) != 2:
         return y2d.reshape(orig_shape), xo2d.reshape(orig_shape)
     return y2d, xo2d
@@ -269,7 +196,7 @@ def patch_rms_norm(module):
                     x, residual, weight, self.variance_epsilon,
                     round_before_weight=False)
             acl_out = _acl_native_rms_norm(
-                x, weight, self.variance_epsilon, residual=residual, add_one=False,
+                x, weight, self.variance_epsilon, residual=residual,
             )
             if acl_out is not None:
                 return acl_out

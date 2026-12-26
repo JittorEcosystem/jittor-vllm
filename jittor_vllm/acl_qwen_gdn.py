@@ -468,460 +468,6 @@ extern "C" __global__ __aicore__ void acl_gdn_decode_mega_kernel(
     PipeBarrier<PIPE_ALL>();
 }
 
-// ---------------------------------------------------------------------------
-// 3. Prefill: variable-length causal_conv1d_prefill + SiLU (in-place conv_state update)
-// ---------------------------------------------------------------------------
-extern "C" __global__ __aicore__ void acl_gdn_conv1d_prefill_silu_kernel(
-    GM_ADDR x_addr,          // [T, x_stride] bf16
-    GM_ADDR state_addr,      // [num_slots, 3, D] bf16 (in-place update)
-    GM_ADDR weight_addr,     // [4, D] bf16
-    GM_ADDR cu_addr,         // [N+1] int32
-    GM_ADDR idx_addr,        // [N] int32
-    GM_ADDR has_init_addr,   // [N] int32 (0 or 1)
-    GM_ADDR out_addr,        // [T, D] bf16
-    uint32_t N,
-    uint32_t D,
-    uint32_t x_stride,
-    uint32_t num_slots
-) {
-    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
-    TPipe pipe;
-    TBuf<TPosition::VECCALC> buf_bf16;
-    TBuf<TPosition::VECCALC> buf_f32;
-    pipe.InitBuffer(buf_bf16, CONV_TILE * sizeof(bfloat16_t) * 9);
-    pipe.InitBuffer(buf_f32,  CONV_TILE * sizeof(float) * 8);
-
-    LocalTensor<bfloat16_t> b_all = buf_bf16.Get<bfloat16_t>();
-    LocalTensor<bfloat16_t> s0_b = b_all[0];
-    LocalTensor<bfloat16_t> s1_b = b_all[CONV_TILE * 1];
-    LocalTensor<bfloat16_t> s2_b = b_all[CONV_TILE * 2];
-    LocalTensor<bfloat16_t> x_b  = b_all[CONV_TILE * 3];
-    LocalTensor<bfloat16_t> w0_b = b_all[CONV_TILE * 4];
-    LocalTensor<bfloat16_t> w1_b = b_all[CONV_TILE * 5];
-    LocalTensor<bfloat16_t> w2_b = b_all[CONV_TILE * 6];
-    LocalTensor<bfloat16_t> w3_b = b_all[CONV_TILE * 7];
-    LocalTensor<bfloat16_t> o_b  = b_all[CONV_TILE * 8];
-
-    LocalTensor<float> f_all = buf_f32.Get<float>();
-    LocalTensor<float> w0_f  = f_all[0];
-    LocalTensor<float> w1_f  = f_all[CONV_TILE * 1];
-    LocalTensor<float> w2_f  = f_all[CONV_TILE * 2];
-    LocalTensor<float> w3_f  = f_all[CONV_TILE * 3];
-    LocalTensor<float> acc_f = f_all[CONV_TILE * 4];
-    LocalTensor<float> tmp_f = f_all[CONV_TILE * 5];
-    LocalTensor<float> sig_f = f_all[CONV_TILE * 6];
-    LocalTensor<float> x_f   = f_all[CONV_TILE * 7];
-
-    GlobalTensor<bfloat16_t> xGm, stGm, wGm, oGm;
-    GlobalTensor<int32_t> cuGm, idxGm, initGm;
-    xGm.SetGlobalBuffer((__gm__ bfloat16_t*)x_addr);
-    stGm.SetGlobalBuffer((__gm__ bfloat16_t*)state_addr);
-    wGm.SetGlobalBuffer((__gm__ bfloat16_t*)weight_addr, (uint64_t)4 * D);
-    cuGm.SetGlobalBuffer((__gm__ int32_t*)cu_addr, N + 1);
-    idxGm.SetGlobalBuffer((__gm__ int32_t*)idx_addr, N);
-    initGm.SetGlobalBuffer((__gm__ int32_t*)has_init_addr, N);
-    oGm.SetGlobalBuffer((__gm__ bfloat16_t*)out_addr);
-
-    uint32_t n_tiles = (D + CONV_TILE - 1) / CONV_TILE;
-    uint32_t total_tasks = N * n_tiles;
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
-
-    for (uint32_t task = bid; task < total_tasks; task += bnum) {
-        uint32_t r = task / n_tiles;
-        uint32_t t = task - r * n_tiles;
-        uint32_t off = t * CONV_TILE;
-        uint32_t len = (D - off < CONV_TILE) ? (D - off) : CONV_TILE;
-        uint32_t len_pad = ((len + 15) / 16) * 16;
-
-        int32_t start = cuGm.GetValue(r);
-        int32_t end = cuGm.GetValue(r + 1);
-        int32_t slot = idxGm.GetValue(r);
-        int32_t has_init = initGm.GetValue(r);
-        if (end <= start) continue;
-
-        DataCopy(w0_b, wGm[off], len_pad);
-        DataCopy(w1_b, wGm[(uint64_t)D + off], len_pad);
-        DataCopy(w2_b, wGm[(uint64_t)2 * D + off], len_pad);
-        DataCopy(w3_b, wGm[(uint64_t)3 * D + off], len_pad);
-        if (has_init && slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
-            uint64_t s_base = (uint64_t)slot * 3 * D + off;
-            DataCopy(s0_b, stGm[s_base], len_pad);
-            DataCopy(s1_b, stGm[s_base + D], len_pad);
-            DataCopy(s2_b, stGm[s_base + 2 * D], len_pad);
-        } else {
-            Duplicate<float>(acc_f, 0.0f, len_pad);
-            PipeBarrier<PIPE_V>();
-            Cast(s0_b, acc_f, RoundMode::CAST_RINT, len_pad);
-            Cast(s1_b, acc_f, RoundMode::CAST_RINT, len_pad);
-            Cast(s2_b, acc_f, RoundMode::CAST_RINT, len_pad);
-        }
-        PipeBarrier<PIPE_ALL>();
-        Cast(w0_f, w0_b, RoundMode::CAST_NONE, len_pad);
-        Cast(w1_f, w1_b, RoundMode::CAST_NONE, len_pad);
-        Cast(w2_f, w2_b, RoundMode::CAST_NONE, len_pad);
-        Cast(w3_f, w3_b, RoundMode::CAST_NONE, len_pad);
-        PipeBarrier<PIPE_V>();
-
-        for (int32_t pos = start; pos < end; ++pos) {
-            DataCopy(x_b, xGm[(uint64_t)pos * x_stride + off], len_pad);
-            PipeBarrier<PIPE_ALL>();
-
-            Cast(acc_f, s0_b, RoundMode::CAST_NONE, len_pad);
-            Mul(acc_f, acc_f, w0_f, len_pad);
-            Cast(tmp_f, s1_b, RoundMode::CAST_NONE, len_pad);
-            Mul(tmp_f, tmp_f, w1_f, len_pad);
-            Add(acc_f, acc_f, tmp_f, len_pad);
-            Cast(tmp_f, s2_b, RoundMode::CAST_NONE, len_pad);
-            Mul(tmp_f, tmp_f, w2_f, len_pad);
-            Add(acc_f, acc_f, tmp_f, len_pad);
-            Cast(x_f, x_b, RoundMode::CAST_NONE, len_pad);
-            Mul(tmp_f, x_f, w3_f, len_pad);
-            Add(acc_f, acc_f, tmp_f, len_pad);
-
-            // Shift rolling history in UB: s0 <- s1, s1 <- s2, s2 <- x
-            LocalTensor<int16_t> u0 = s0_b.ReinterpretCast<int16_t>();
-            LocalTensor<int16_t> u1 = s1_b.ReinterpretCast<int16_t>();
-            LocalTensor<int16_t> u2 = s2_b.ReinterpretCast<int16_t>();
-            LocalTensor<int16_t> ux = x_b.ReinterpretCast<int16_t>();
-            Adds(u0, u1, (int16_t)0, len_pad);
-            PipeBarrier<PIPE_V>();
-            Adds(u1, u2, (int16_t)0, len_pad);
-            PipeBarrier<PIPE_V>();
-            Adds(u2, ux, (int16_t)0, len_pad);
-            PipeBarrier<PIPE_V>();
-
-            // SiLU
-            Muls(sig_f, acc_f, -1.0f, len_pad);
-            Exp(sig_f, sig_f, len_pad);
-            Adds(sig_f, sig_f, 1.0f, len_pad);
-            Div(acc_f, acc_f, sig_f, len_pad);
-            Cast(o_b, acc_f, RoundMode::CAST_RINT, len_pad);
-            PipeBarrier<PIPE_ALL>();
-            DataCopy(oGm[(uint64_t)pos * D + off], o_b, len_pad);
-            PipeBarrier<PIPE_ALL>();
-        }
-
-        if (slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
-            uint64_t s_base = (uint64_t)slot * 3 * D + off;
-            DataCopy(stGm[s_base],         s0_b, len_pad);
-            DataCopy(stGm[s_base + D],     s1_b, len_pad);
-            DataCopy(stGm[s_base + 2 * D], s2_b, len_pad);
-            PipeBarrier<PIPE_ALL>();
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 4. Prefill: exact 64x64 unit-lower-triangular solve T = (I + strictly_lower(A))^{-1}
-//    Input A: [M_chunks, 64, 64] fp32 (already contains strictly lower entries, diag/upper ignored)
-//    Output T: [M_chunks, 64, 64] bf16
-// ---------------------------------------------------------------------------
-extern "C" __global__ __aicore__ void acl_gdn_solve_tril_64_kernel(
-    GM_ADDR a_addr,          // [M_chunks, 64, 64] fp32
-    GM_ADDR t_addr,          // [M_chunks, 64, 64] bf16
-    uint32_t M_chunks
-) {
-    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
-    TPipe pipe;
-    TBuf<TPosition::VECCALC> buf_a;
-    TBuf<TPosition::VECCALC> buf_t;
-    TBuf<TPosition::VECCALC> buf_tb;
-    pipe.InitBuffer(buf_a,  CHUNK_BT * CHUNK_BT * sizeof(float));
-    pipe.InitBuffer(buf_t,  CHUNK_BT * CHUNK_BT * sizeof(float));
-    pipe.InitBuffer(buf_tb, CHUNK_BT * CHUNK_BT * sizeof(bfloat16_t));
-
-    LocalTensor<float> A = buf_a.Get<float>();
-    LocalTensor<float> T = buf_t.Get<float>();
-    LocalTensor<bfloat16_t> Tb = buf_tb.Get<bfloat16_t>();
-
-    GlobalTensor<float> aGm;
-    GlobalTensor<bfloat16_t> tGm;
-    aGm.SetGlobalBuffer((__gm__ float*)a_addr);
-    tGm.SetGlobalBuffer((__gm__ bfloat16_t*)t_addr);
-
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
-
-    for (uint32_t c = bid; c < M_chunks; c += bnum) {
-        uint64_t off = (uint64_t)c * CHUNK_BT * CHUNK_BT;
-        DataCopy(A, aGm[off], CHUNK_BT * CHUNK_BT);
-        Duplicate<float>(T, 0.0f, CHUNK_BT * CHUNK_BT);
-        PipeBarrier<PIPE_ALL>();
-
-        // Row 0: T[0, 0] = 1
-        T.SetValue(0, 1.0f);
-        for (int i = 1; i < CHUNK_BT; ++i) {
-            int row_off = i * CHUNK_BT;
-            // T[i, :] = - sum_{j=0..i-1} A[i, j] * T[j, :]
-            for (int j = 0; j < i; ++j) {
-                float a_ij = A.GetValue(row_off + j);
-                if (a_ij != 0.0f) {
-                    Axpy<float, float>(T[row_off], T[j * CHUNK_BT], -a_ij, CHUNK_BT);
-                    PipeBarrier<PIPE_V>();
-                }
-            }
-            T.SetValue(row_off + i, 1.0f);
-            PipeBarrier<PIPE_ALL>();
-        }
-        Cast(Tb, T, RoundMode::CAST_RINT, CHUNK_BT * CHUNK_BT);
-        PipeBarrier<PIPE_ALL>();
-        DataCopy(tGm[off], Tb, CHUNK_BT * CHUNK_BT);
-        PipeBarrier<PIPE_ALL>();
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 5. Prefill: inter-chunk recurrence chunk_h (keeps full 128x128 FP32 h in 64 KB UB!)
-//    Each task handles (seq r, head hv) across chunks [chunk_start[r], chunk_start[r+1]).
-//    Inputs:
-//      W:       [Hv, TotalNC, 64, 128] bf16
-//      U:       [Hv, TotalNC, 64, 128] bf16
-//      K_decay: [Hv, TotalNC, 64, 128] bf16  (K * exp(g_last - g))
-//      g_last:  [Hv, TotalNC] fp32           (exp(g_cumsum[:, -1]))
-//      seq_chunk_cu: [N+1] int32
-//      slot_idx:     [N] int32
-//      has_init:     [N] int32
-//    Outputs:
-//      h_all:   [Hv, TotalNC, 128, 128] bf16 (pre-chunk state for chunk_o)
-//      v_new:   [Hv, TotalNC, 64, 128] bf16
-//      state:   [num_slots, Hv, 128, 128] fp32 (in-place updated final state)
-// ---------------------------------------------------------------------------
-extern "C" __global__ __aicore__ void acl_gdn_prefill_chunk_h_kernel(
-    GM_ADDR w_addr,
-    GM_ADDR u_addr,
-    GM_ADDR kd_addr,
-    GM_ADDR glast_addr,
-    GM_ADDR seq_cu_addr,
-    GM_ADDR slot_addr,
-    GM_ADDR init_addr,
-    GM_ADDR hall_addr,
-    GM_ADDR vnew_addr,
-    GM_ADDR state_addr,
-    uint32_t N,
-    uint32_t H_v,
-    uint32_t TotalNC,
-    uint32_t num_slots
-) {
-    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
-    TPipe pipe;
-    // UB budget:
-    // H: 128*128*4 = 64 KB
-    // H_bf: 128*128*2 = 32 KB (shared? keep separate for simplicity: 64+32=96 KB)
-    // W_f: 64*128*4 = 32 KB
-    // V_f: 64*128*4 = 32 KB (holds U then v_new!)
-    // tmp_bf: 64*128*2 = 16 KB (reused to load W, U, Kd, store v_new)
-    // Total = 176 KB <= 192 KB!
-    TBuf<TPosition::VECCALC> buf_H;
-    TBuf<TPosition::VECCALC> buf_Hbf;
-    TBuf<TPosition::VECCALC> buf_W;
-    TBuf<TPosition::VECCALC> buf_V;
-    TBuf<TPosition::VECCALC> buf_io;
-
-    pipe.InitBuffer(buf_H,   FULL_S * sizeof(float));          // 64 KB
-    pipe.InitBuffer(buf_Hbf, FULL_S * sizeof(bfloat16_t));     // 32 KB
-    pipe.InitBuffer(buf_W,   CHUNK_BT * HD * sizeof(float));         // 32 KB
-    pipe.InitBuffer(buf_V,   CHUNK_BT * HD * sizeof(float));         // 32 KB
-    pipe.InitBuffer(buf_io,  CHUNK_BT * HD * sizeof(bfloat16_t));    // 16 KB
-
-    LocalTensor<float> H = buf_H.Get<float>();
-    LocalTensor<bfloat16_t> Hbf = buf_Hbf.Get<bfloat16_t>();
-    LocalTensor<float> W = buf_W.Get<float>();
-    LocalTensor<float> V = buf_V.Get<float>();
-    LocalTensor<bfloat16_t> io = buf_io.Get<bfloat16_t>();
-
-    GlobalTensor<bfloat16_t> wGm, uGm, kdGm, hallGm, vnewGm;
-    GlobalTensor<float> glastGm, stGm;
-    GlobalTensor<int32_t> cuGm, slotGm, initGm;
-
-    wGm.SetGlobalBuffer((__gm__ bfloat16_t*)w_addr);
-    uGm.SetGlobalBuffer((__gm__ bfloat16_t*)u_addr);
-    kdGm.SetGlobalBuffer((__gm__ bfloat16_t*)kd_addr);
-    glastGm.SetGlobalBuffer((__gm__ float*)glast_addr);
-    cuGm.SetGlobalBuffer((__gm__ int32_t*)seq_cu_addr, N + 1);
-    slotGm.SetGlobalBuffer((__gm__ int32_t*)slot_addr, N);
-    initGm.SetGlobalBuffer((__gm__ int32_t*)init_addr, N);
-    hallGm.SetGlobalBuffer((__gm__ bfloat16_t*)hall_addr);
-    vnewGm.SetGlobalBuffer((__gm__ bfloat16_t*)vnew_addr);
-    stGm.SetGlobalBuffer((__gm__ float*)state_addr);
-
-    uint32_t total_tasks = N * H_v;
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
-
-    for (uint32_t task = bid; task < total_tasks; task += bnum) {
-        uint32_t r = task / H_v;
-        uint32_t hv = task - r * H_v;
-        int32_t c0 = cuGm.GetValue(r);
-        int32_t c1 = cuGm.GetValue(r + 1);
-        int32_t slot = slotGm.GetValue(r);
-        int32_t has_init = initGm.GetValue(r);
-        if (c1 <= c0) continue;
-
-        if (has_init && slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
-            DataCopy(H, stGm[((uint64_t)slot * H_v + hv) * FULL_S], FULL_S);
-        } else {
-            Duplicate<float>(H, 0.0f, FULL_S);
-        }
-        PipeBarrier<PIPE_ALL>();
-
-        for (int32_t c = c0; c < c1; ++c) {
-            uint64_t chunk_id = (uint64_t)hv * TotalNC + (uint64_t)c;
-            uint64_t mat_off = chunk_id * (CHUNK_BT * HD);
-            uint64_t h_off = chunk_id * FULL_S;
-
-            // 1. Save pre-chunk H to h_all (bf16)
-            Cast(Hbf, H, RoundMode::CAST_RINT, FULL_S);
-            PipeBarrier<PIPE_ALL>();
-            DataCopy(hallGm[h_off], Hbf, FULL_S);
-
-            // 2. Load U -> V and W -> W
-            DataCopy(io, uGm[mat_off], CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-            Cast(V, io, RoundMode::CAST_NONE, CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-            DataCopy(io, wGm[mat_off], CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-            Cast(W, io, RoundMode::CAST_NONE, CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-
-            // 3. v_new = U - W @ H  (64x128 = 64x128 - [64x128] @ [128x128])
-            for (int i = 0; i < CHUNK_BT; ++i) {
-                int v_row = i * HD;
-                for (int k = 0; k < HD; ++k) {
-                    float w_ik = W.GetValue(v_row + k);
-                    Axpy<float, float>(V[v_row], H[k * HD], -w_ik, HD);
-                }
-                PipeBarrier<PIPE_V>();
-            }
-
-            // 4. Write v_new (bf16)
-            Cast(io, V, RoundMode::CAST_RINT, CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-            DataCopy(vnewGm[mat_off], io, CHUNK_BT * HD);
-
-            // 5. Load K_decay -> W, decay H *= g_last
-            float decay = glastGm.GetValue(chunk_id);
-            Muls(H, H, decay, FULL_S);
-            DataCopy(io, kdGm[mat_off], CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-            Cast(W, io, RoundMode::CAST_NONE, CHUNK_BT * HD);
-            PipeBarrier<PIPE_ALL>();
-
-            // 6. H += K_decay^T @ v_new  ([128x64] @ [64x128])
-            for (int i = 0; i < CHUNK_BT; ++i) {
-                int v_row = i * HD;
-                for (int k = 0; k < HD; ++k) {
-                    float kd_ik = W.GetValue(v_row + k);
-                    Axpy<float, float>(H[k * HD], V[v_row], kd_ik, HD);
-                }
-                PipeBarrier<PIPE_V>();
-            }
-            PipeBarrier<PIPE_ALL>();
-        }
-
-        if (slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {
-            DataCopy(stGm[((uint64_t)slot * H_v + hv) * FULL_S], H, FULL_S);
-            PipeBarrier<PIPE_ALL>();
-        }
-    }
-}
-
-// ---------------------------------------------------------------------------
-// 6. Fused Gated RMSNorm for Prefill: out = RMSNorm(o, norm_w, eps) * silu(z)
-//    Reads z directly from strided mixed_qkvz[:, qkv_dim:]!
-// ---------------------------------------------------------------------------
-extern "C" __global__ __aicore__ void acl_gdn_gated_rmsnorm_kernel(
-    GM_ADDR o_addr,          // [T, H_v, 128] bf16
-    GM_ADDR qkvz_addr,       // [T, qkv_dim + H_v*128] bf16
-    GM_ADDR norm_w_addr,     // [128] bf16
-    GM_ADDR out_addr,        // [T, H_v, 128] bf16
-    uint32_t T,
-    uint32_t H_v,
-    uint32_t qkv_dim,
-    float eps,
-    uint32_t gate_sigmoid
-) {
-    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
-    TPipe pipe;
-    TBuf<TPosition::VECCALC> buf_f;
-    TBuf<TPosition::VECCALC> buf_b;
-    pipe.InitBuffer(buf_f, HD * sizeof(float) * 6);
-    pipe.InitBuffer(buf_b, HD * sizeof(bfloat16_t) * 4);
-
-    LocalTensor<float> f = buf_f.Get<float>();
-    LocalTensor<float> o_f = f[0];
-    LocalTensor<float> z_f = f[HD * 1];
-    LocalTensor<float> nw_f = f[HD * 2];
-    LocalTensor<float> tmp = f[HD * 3];
-    LocalTensor<float> work = f[HD * 4];
-    LocalTensor<float> red = f[HD * 5];
-
-    LocalTensor<bfloat16_t> b = buf_b.Get<bfloat16_t>();
-    LocalTensor<bfloat16_t> o_b = b[0];
-    LocalTensor<bfloat16_t> z_b = b[HD * 1];
-    LocalTensor<bfloat16_t> nw_b = b[HD * 2];
-    LocalTensor<bfloat16_t> out_b = b[HD * 3];
-
-    GlobalTensor<bfloat16_t> oGm, qkvzGm, nwGm, outGm;
-    oGm.SetGlobalBuffer((__gm__ bfloat16_t*)o_addr);
-    qkvzGm.SetGlobalBuffer((__gm__ bfloat16_t*)qkvz_addr);
-    nwGm.SetGlobalBuffer((__gm__ bfloat16_t*)norm_w_addr, HD);
-    outGm.SetGlobalBuffer((__gm__ bfloat16_t*)out_addr);
-
-    DataCopy(nw_b, nwGm[0], HD);
-    PipeBarrier<PIPE_ALL>();
-    Cast(nw_f, nw_b, RoundMode::CAST_NONE, HD);
-    PipeBarrier<PIPE_V>();
-
-    uint32_t qkvz_stride = qkv_dim + H_v * HD;
-    uint32_t total = T * H_v;
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
-
-    for (uint32_t idx = bid; idx < total; idx += bnum) {
-        uint32_t t = idx / H_v;
-        uint32_t hv = idx - t * H_v;
-        DataCopy(o_b, oGm[(uint64_t)idx * HD], HD);
-        DataCopy(z_b, qkvzGm[(uint64_t)t * qkvz_stride + qkv_dim + (uint64_t)hv * HD], HD);
-        PipeBarrier<PIPE_ALL>();
-        Cast(o_f, o_b, RoundMode::CAST_NONE, HD);
-        Cast(z_f, z_b, RoundMode::CAST_NONE, HD);
-        PipeBarrier<PIPE_V>();
-
-        Mul(tmp, o_f, o_f, HD);
-        ReduceSum(red, tmp, work, HD);
-        PipeBarrier<PIPE_ALL>();
-        red.SetValue(0, red.GetValue(0) * (1.0f / 128.0f) + eps);
-        PipeBarrier<PIPE_ALL>();
-        Rsqrt(red, red, 8);
-        PipeBarrier<PIPE_ALL>();
-        Muls(o_f, o_f, red.GetValue(0), HD);
-        PipeBarrier<PIPE_V>();
-        Mul(o_f, o_f, nw_f, HD);
-        PipeBarrier<PIPE_V>();
-
-        Muls(tmp, z_f, -1.0f, HD);
-        PipeBarrier<PIPE_V>();
-        Exp(tmp, tmp, HD);
-        PipeBarrier<PIPE_V>();
-        Adds(tmp, tmp, 1.0f, HD);
-        PipeBarrier<PIPE_V>();
-        if (gate_sigmoid) {
-            Div(o_f, o_f, tmp, HD);
-        } else {
-            Div(z_f, z_f, tmp, HD);
-            PipeBarrier<PIPE_V>();
-            Mul(o_f, o_f, z_f, HD);
-        }
-        PipeBarrier<PIPE_V>();
-        Cast(out_b, o_f, RoundMode::CAST_RINT, HD);
-        PipeBarrier<PIPE_ALL>();
-        DataCopy(outGm[(uint64_t)idx * HD], out_b, HD);
-        PipeBarrier<PIPE_ALL>();
-    }
-}
-
 extern "C" void acl_gdn_conv1d_update_silu_launch(
     void* x, void* state, void* weight, void* idx, void* out,
     uint32_t B, uint32_t D, uint32_t x_stride, uint32_t num_slots, uint32_t cores, void* stream
@@ -951,59 +497,6 @@ extern "C" void acl_gdn_decode_mega_launch(
     );
 }
 
-extern "C" void acl_gdn_conv1d_prefill_silu_launch(
-    void* x, void* state, void* weight, void* cu, void* idx, void* has_init, void* out,
-    uint32_t N, uint32_t D, uint32_t x_stride, uint32_t num_slots, uint32_t cores, void* stream
-) {
-    uint32_t n_tiles = (D + CONV_TILE - 1) / CONV_TILE;
-    uint32_t grid = N * n_tiles;
-    if (grid > cores) grid = cores;
-    if (grid == 0) return;
-    acl_gdn_conv1d_prefill_silu_kernel<<<grid, nullptr, stream>>>(
-        (uint8_t*)x, (uint8_t*)state, (uint8_t*)weight, (uint8_t*)cu,
-        (uint8_t*)idx, (uint8_t*)has_init, (uint8_t*)out, N, D, x_stride, num_slots
-    );
-}
-
-extern "C" void acl_gdn_solve_tril_64_launch(
-    void* a, void* t, uint32_t M_chunks, uint32_t cores, void* stream
-) {
-    uint32_t grid = M_chunks;
-    if (grid > cores) grid = cores;
-    if (grid == 0) return;
-    acl_gdn_solve_tril_64_kernel<<<grid, nullptr, stream>>>(
-        (uint8_t*)a, (uint8_t*)t, M_chunks
-    );
-}
-
-extern "C" void acl_gdn_prefill_chunk_h_launch(
-    void* w, void* u, void* kd, void* glast, void* seq_cu, void* slot, void* init,
-    void* hall, void* vnew, void* state,
-    uint32_t N, uint32_t H_v, uint32_t TotalNC, uint32_t num_slots, uint32_t cores, void* stream
-) {
-    uint32_t grid = N * H_v;
-    if (grid > cores) grid = cores;
-    if (grid == 0) return;
-    acl_gdn_prefill_chunk_h_kernel<<<grid, nullptr, stream>>>(
-        (uint8_t*)w, (uint8_t*)u, (uint8_t*)kd, (uint8_t*)glast,
-        (uint8_t*)seq_cu, (uint8_t*)slot, (uint8_t*)init,
-        (uint8_t*)hall, (uint8_t*)vnew, (uint8_t*)state,
-        N, H_v, TotalNC, num_slots
-    );
-}
-
-extern "C" void acl_gdn_gated_rmsnorm_launch(
-    void* o, void* qkvz, void* norm_w, void* out,
-    uint32_t T, uint32_t H_v, uint32_t qkv_dim, float eps, uint32_t gate_sigmoid, uint32_t cores, void* stream
-) {
-    uint32_t grid = T * H_v;
-    if (grid > cores) grid = cores;
-    if (grid == 0) return;
-    acl_gdn_gated_rmsnorm_kernel<<<grid, nullptr, stream>>>(
-        (uint8_t*)o, (uint8_t*)qkvz, (uint8_t*)norm_w, (uint8_t*)out,
-        T, H_v, qkv_dim, eps, gate_sigmoid
-    );
-}
 '''
 
 _GDN_HEADER = (r'''
@@ -1018,10 +511,7 @@ namespace {
 
 using GdnConvDecFn = void (*)(void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void*);
 using GdnDecMegaFn = void (*)(void*, void*, void*, void*, void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, float, uint32_t, uint32_t, uint32_t, void*);
-using GdnConvPreFn = void (*)(void*, void*, void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void*);
-using GdnSolve64Fn = void (*)(void*, void*, uint32_t, uint32_t, void*);
-using GdnChunkHFn  = void (*)(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, uint32_t, void*);
-using GdnChunkHMixFn = void (*)(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, void*);
+using GdnChunkHMixFn = void (*)(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, uint32_t, void*);
 
 static GdnChunkHMixFn jt_gdn_chunk_h_mix_fn() {
     static GdnChunkHMixFn fn = nullptr;
@@ -1030,11 +520,9 @@ static GdnChunkHMixFn jt_gdn_chunk_h_mix_fn() {
     if (!so_path || !so_path[0]) return nullptr;
     void* h = dlopen(so_path, RTLD_NOW | RTLD_LOCAL);
     if (!h) return nullptr;
-    fn = reinterpret_cast<GdnChunkHMixFn>(dlsym(h, "acl_gdn_chunk_h_mix_launch"));
+    fn = reinterpret_cast<GdnChunkHMixFn>(dlsym(h, "acl_gdn_chunk_h_mix_v3_launch"));
     return fn;
 }
-
-using GdnNormFn    = void (*)(void*, void*, void*, void*, uint32_t, uint32_t, uint32_t, float, uint32_t, uint32_t, void*);
 
 static const string& jt_gdn_ascendc_src() {
     static const string src =
@@ -1047,32 +535,12 @@ static const string& jt_gdn_ascendc_src() {
 
 static GdnConvDecFn jt_gdn_conv_dec_fn() {
     static GdnConvDecFn fn = reinterpret_cast<GdnConvDecFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_conv1d_update_silu_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5c", jt_gdn_ascendc_src(), "acl_gdn_conv1d_update_silu_launch"));
     return fn;
 }
 static GdnDecMegaFn jt_gdn_dec_mega_fn() {
     static GdnDecMegaFn fn = reinterpret_cast<GdnDecMegaFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_decode_mega_launch"));
-    return fn;
-}
-static GdnConvPreFn jt_gdn_conv_pre_fn() {
-    static GdnConvPreFn fn = reinterpret_cast<GdnConvPreFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_conv1d_prefill_silu_launch"));
-    return fn;
-}
-static GdnSolve64Fn jt_gdn_solve64_fn() {
-    static GdnSolve64Fn fn = reinterpret_cast<GdnSolve64Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_solve_tril_64_launch"));
-    return fn;
-}
-static GdnChunkHFn jt_gdn_chunk_h_fn() {
-    static GdnChunkHFn fn = reinterpret_cast<GdnChunkHFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_prefill_chunk_h_launch"));
-    return fn;
-}
-static GdnNormFn jt_gdn_norm_fn() {
-    static GdnNormFn fn = reinterpret_cast<GdnNormFn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v5b", jt_gdn_ascendc_src(), "acl_gdn_gated_rmsnorm_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v5c", jt_gdn_ascendc_src(), "acl_gdn_decode_mega_launch"));
     return fn;
 }
 
@@ -1109,64 +577,15 @@ _DEC_MEGA_SRC_TMPL = '''
     acl_ascendc_maybe_sync();
 '''
 
-_CONV_PRE_SRC = '''
-    auto fn = jt_gdn_conv_pre_fn();
-    CHECK(fn != nullptr) << "AscendC gdn conv1d_prefill_silu compile failed";
-    uint32_t N = static_cast<uint32_t>(in4->shape[0]);
-    uint32_t x_stride = static_cast<uint32_t>(in0->shape[1]);
-    uint32_t D = static_cast<uint32_t>(out0->shape[1]);
-    uint32_t num_slots = static_cast<uint32_t>(in1->shape[0]);
-    uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
-    if (cores < 1u) cores = 1u;
-    fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, out0_p, N, D, x_stride, num_slots, cores, acl_current_stream());
-    acl_ascendc_maybe_sync();
-'''
-
-_SOLVE64_SRC = '''
-    auto fn = jt_gdn_solve64_fn();
-    CHECK(fn != nullptr) << "AscendC gdn solve_tril_64 compile failed";
-    uint32_t M_chunks = static_cast<uint32_t>(in0->shape[0]);
-    uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
-    if (cores < 1u) cores = 1u;
-    fn(in0_p, out0_p, M_chunks, cores, acl_current_stream());
-    acl_ascendc_maybe_sync();
-'''
-
-_CHUNK_H_SRC = '''
-    auto fn = jt_gdn_chunk_h_fn();
-    CHECK(fn != nullptr) << "AscendC gdn prefill_chunk_h compile failed";
-    uint32_t H_v = static_cast<uint32_t>(in0->shape[0]);
-    uint32_t TotalNC = static_cast<uint32_t>(in0->shape[1]);
-    uint32_t N = static_cast<uint32_t>(in5->shape[0]);
-    uint32_t num_slots = static_cast<uint32_t>(in7->shape[0]);
-    uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
-    if (cores < 1u) cores = 1u;
-    fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
-       out0_p, out1_p, in7_p, N, H_v, TotalNC, num_slots, cores, acl_current_stream());
-    acl_ascendc_maybe_sync();
-'''
-
-_NORM_SRC_TMPL = '''
-    auto fn = jt_gdn_norm_fn();
-    CHECK(fn != nullptr) << "AscendC gdn gated_rmsnorm compile failed";
-    uint32_t T = static_cast<uint32_t>(in0->shape[0]);
-    uint32_t H_v = static_cast<uint32_t>(in0->shape[1]);
-    uint32_t qkv_dim = {qkv_dim}u;
-    uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
-    if (cores < 1u) cores = 1u;
-    fn(in0_p, in1_p, in2_p, out0_p, T, H_v, qkv_dim, {eps_lit}f, {gate_sigmoid}u, cores, acl_current_stream());
-    acl_ascendc_maybe_sync();
-'''
-
-
 _CHUNK_H_MIX_SRC = """
     auto fn = jt_gdn_chunk_h_mix_fn();
     CHECK(fn != nullptr) << "AscendC MIX Cube chunk_h dlopen failed";
     uint32_t H_v = static_cast<uint32_t>(in0->shape[0]);
     uint32_t TotalNC = static_cast<uint32_t>(in0->shape[1]);
     uint32_t N = static_cast<uint32_t>(in5->shape[0]);
+    uint32_t num_slots = static_cast<uint32_t>(in7->shape[0]);
     fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
-       out0_p, out1_p, in7_p, in8_p, N, H_v, TotalNC, acl_current_stream());
+       out0_p, out1_p, in7_p, in8_p, N, H_v, TotalNC, num_slots, acl_current_stream());
     acl_ascendc_maybe_sync();
 """
 
@@ -1174,7 +593,7 @@ _MIX_WS = [None]
 
 
 
-_GDN_CHUNK_H_MIX_SRC = '#include <cstdint>\n#include "kernel_operator.h"\n#include "acl/acl.h"\nusing namespace AscendC;\n\nstatic constexpr uint32_t HD = 128;\nstatic constexpr uint32_t CHUNK_BT = 64;\nstatic constexpr uint32_t FULL_S = HD * HD;          // 16384\nstatic constexpr uint32_t HALF_S = 64 * HD;          // 8192\nstatic constexpr uint32_t CHUNK_MAT = CHUNK_BT * HD; // 8192\nstatic constexpr uint32_t HALF_MAT = 32 * HD;        // 4096\n\n// Per-AIC workspace stride in bytes (aligned to 64 KB):\n//   0      ..  32 KB: ws_H_bf  [128, 128] bf16\n//   32 KB  ..  64 KB: ws_WH_f  [64, 128]  fp32\n//   64 KB  ..  80 KB: ws_Vn_bf [64, 128]  bf16\n//   80 KB  .. 144 KB: ws_dH_f  [128, 128] fp32\n// Total = 144 KB -> round up to 192 KB per AIC core (20 * 192 KB = 3.84 MB, 100% L2 resident!)\nstatic constexpr uint64_t WS_STRIDE_BYTES = 192ULL * 1024ULL;\nstatic constexpr uint64_t OFF_H_BF  = 0ULL;\nstatic constexpr uint64_t OFF_WH_F  = 32ULL * 1024ULL;\nstatic constexpr uint64_t OFF_VN_BF = 64ULL * 1024ULL;\nstatic constexpr uint64_t OFF_DH_F  = 80ULL * 1024ULL;\n\n// Helper for AIC: load 2D ND matrix [M, K] bf16 from GM into L1 NZ [K/16, M, 16]\n__aicore__ inline void aic_load_nd_to_l1_nz(\n    LocalTensor<bfloat16_t>& l1,\n    GlobalTensor<bfloat16_t>& gm,\n    uint64_t gm_off,\n    uint16_t M,\n    uint16_t K\n) {\n    Nd2NzParams p;\n    p.ndNum = 1;\n    p.nValue = M;\n    p.dValue = K;\n    p.srcNdMatrixStride = 0;\n    p.srcDValue = K;\n    p.dstNzC0Stride = M;\n    p.dstNzNStride = 1;\n    p.dstNzMatrixStride = 0;\n    DataCopy(l1, gm[gm_off], p);\n}\n\n// Helper for AIC: LoadData L1 NZ [K/16, M, 16] -> L0A [M/16, K/16, 16, 16] (row-major tile order)\n__aicore__ inline void aic_l1_to_l0a(\n    LocalTensor<bfloat16_t>& l0a,\n    LocalTensor<bfloat16_t>& l1,\n    uint32_t m_tiles,\n    uint32_t k_tiles\n) {\n    // L1 NZ has k_tiles blocks of size (m_tiles * 256) elements (m_tiles fractals per k-col).\n    // L0A needs for each m_t in [0..m_tiles-1], k_t in [0..k_tiles-1]: fractal (m_t, k_t).\n    for (uint32_t mt = 0; mt < m_tiles; ++mt) {\n        LoadData2DParams ld(mt, (uint8_t)k_tiles, (uint16_t)m_tiles, 0, 0, false, 0);\n        LoadData(l0a[mt * k_tiles * 256], l1, ld);\n    }\n}\n\n// Helper for AIC: LoadData L1 NZ [N/16, K, 16] -> L0B [K/16, N/16, 16, 16] (with transpose of 16x16 fractals!)\n// Wait: B in ND is [K, N]. Nd2Nz puts B in L1 NZ as [N/16, K, 16], i.e. n_tiles columns of k_tiles fractals.\n// For Mmad C[M, N] = A[M, K] @ B[K, N], L0B requires Zn format: [k_tiles, n_tiles, 16(N), 16(K)] -> each 16x16 fractal transposed!\n__aicore__ inline void aic_l1_to_l0b(\n    LocalTensor<bfloat16_t>& l0b,\n    LocalTensor<bfloat16_t>& l1,\n    uint32_t k_tiles,\n    uint32_t n_tiles\n) {\n    for (uint32_t kt = 0; kt < k_tiles; ++kt) {\n        LoadData2DParams ld(kt, (uint8_t)n_tiles, (uint16_t)k_tiles, 0, 0, true, 0);\n        LoadData(l0b[kt * n_tiles * 256], l1, ld);\n    }\n}\n\nextern "C" __global__ __aicore__ void acl_gdn_chunk_h_mix_kernel(\n    GM_ADDR w_addr,        // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR u_addr,        // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR kdt_addr,      // [Hv, TotalNC, 128, 64] bf16 (K_decay transposed!)\n    GM_ADDR glast_addr,    // [Hv, TotalNC] fp32\n    GM_ADDR seq_cu_addr,   // [N+1] int32\n    GM_ADDR slot_addr,     // [N] int32\n    GM_ADDR init_addr,     // [N] int32\n    GM_ADDR hall_addr,     // [Hv, TotalNC, 128, 128] bf16\n    GM_ADDR vnew_addr,     // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR state_addr,    // [num_slots, Hv, 128, 128] fp32 (in-place!)\n    GM_ADDR ws_addr,       // [20 * WS_STRIDE_BYTES] uint8\n    uint32_t N,\n    uint32_t H_v,\n    uint32_t TotalNC\n) {\n    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);\n    uint32_t total_tasks = N * H_v;\n\n    if ASCEND_IS_AIV {\n        TPipe pipe;\n        TBuf<TPosition::VECCALC> buf_H;\n        TBuf<TPosition::VECCALC> buf_Hbf;\n        TBuf<TPosition::VECCALC> buf_V;\n        TBuf<TPosition::VECCALC> buf_WH;\n        TBuf<TPosition::VECCALC> buf_io;\n\n        pipe.InitBuffer(buf_H,   HALF_S * sizeof(float));        // 32 KB\n        pipe.InitBuffer(buf_Hbf, HALF_S * sizeof(bfloat16_t));   // 16 KB\n        pipe.InitBuffer(buf_V,   HALF_MAT * sizeof(float));      // 16 KB\n        pipe.InitBuffer(buf_WH,  HALF_MAT * sizeof(float));      // 16 KB\n        pipe.InitBuffer(buf_io,  HALF_MAT * sizeof(bfloat16_t)); //  8 KB\n        // Total UB = 88 KB << 192 KB!\n\n        LocalTensor<float> H = buf_H.Get<float>();\n        LocalTensor<bfloat16_t> Hbf = buf_Hbf.Get<bfloat16_t>();\n        LocalTensor<float> V = buf_V.Get<float>();\n        LocalTensor<float> WH = buf_WH.Get<float>();\n        LocalTensor<bfloat16_t> io = buf_io.Get<bfloat16_t>();\n\n        uint32_t v_idx = GetBlockIdx();\n        uint32_t aic_id = v_idx >> 1;\n        uint32_t sub_id = v_idx & 1;\n        uint32_t aic_num = GetBlockNum();\n\n        __gm__ uint8_t* my_ws = (__gm__ uint8_t*)ws_addr + (uint64_t)aic_id * WS_STRIDE_BYTES;\n        GlobalTensor<bfloat16_t> uGm, hallGm, vnewGm, wsHbfGm, wsVnGm;\n        GlobalTensor<float> glastGm, stGm, wsWHGm, wsDHGm;\n        GlobalTensor<int32_t> cuGm, slotGm, initGm;\n\n        uGm.SetGlobalBuffer((__gm__ bfloat16_t*)u_addr);\n        hallGm.SetGlobalBuffer((__gm__ bfloat16_t*)hall_addr);\n        vnewGm.SetGlobalBuffer((__gm__ bfloat16_t*)vnew_addr);\n        glastGm.SetGlobalBuffer((__gm__ float*)glast_addr);\n        stGm.SetGlobalBuffer((__gm__ float*)state_addr);\n        cuGm.SetGlobalBuffer((__gm__ int32_t*)seq_cu_addr, N + 1);\n        slotGm.SetGlobalBuffer((__gm__ int32_t*)slot_addr, N);\n        initGm.SetGlobalBuffer((__gm__ int32_t*)init_addr, N);\n\n        wsHbfGm.SetGlobalBuffer((__gm__ bfloat16_t*)(my_ws + OFF_H_BF));\n        wsWHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_WH_F));\n        wsVnGm.SetGlobalBuffer((__gm__ bfloat16_t*)(my_ws + OFF_VN_BF));\n        wsDHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_DH_F));\n\n        uint64_t h_half_off = (uint64_t)sub_id * HALF_S;\n        uint64_t m_half_off = (uint64_t)sub_id * HALF_MAT;\n\n        for (uint32_t task = aic_id; task < total_tasks; task += aic_num) {\n            uint32_t r = task / H_v;\n            uint32_t hv = task - r * H_v;\n            int32_t c0 = cuGm.GetValue(r);\n            int32_t c1 = cuGm.GetValue(r + 1);\n            int32_t slot = slotGm.GetValue(r);\n            int32_t has_init = initGm.GetValue(r);\n            if (c1 <= c0) continue;\n\n            if (has_init && slot >= 0) {\n                DataCopy(H, stGm[((uint64_t)slot * H_v + hv) * FULL_S + h_half_off], HALF_S);\n            } else {\n                Duplicate<float>(H, 0.0f, HALF_S);\n            }\n            PipeBarrier<PIPE_ALL>();\n\n            for (int32_t c = c0; c < c1; ++c) {\n                uint64_t chunk_id = (uint64_t)hv * TotalNC + (uint64_t)c;\n                uint64_t mat_off = chunk_id * CHUNK_MAT + m_half_off;\n                uint64_t h_off = chunk_id * FULL_S + h_half_off;\n\n                // Step 1: Write H_bf to h_all AND ws_H_bf, signal AIC (Flag 0)\n                Cast(Hbf, H, RoundMode::CAST_RINT, HALF_S);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(hallGm[h_off], Hbf, HALF_S);\n                DataCopy(wsHbfGm[h_half_off], Hbf, HALF_S);\n                CrossCoreSetFlag<0x2, PIPE_MTE3>(0);\n\n                // Overlap: preload U[c] while AIC computes W @ H!\n                DataCopy(io, uGm[mat_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Cast(V, io, RoundMode::CAST_NONE, HALF_MAT);\n\n                // Step 3: Wait for AIC WH (Flag 1), compute v_new = U - WH, write to v_new & ws_Vn_bf, signal AIC (Flag 2)\n                CrossCoreWaitFlag(1);\n                DataCopy(WH, wsWHGm[m_half_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Sub(V, V, WH, HALF_MAT);\n                PipeBarrier<PIPE_V>();\n                Cast(io, V, RoundMode::CAST_RINT, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(vnewGm[mat_off], io, HALF_MAT);\n                DataCopy(wsVnGm[m_half_off], io, HALF_MAT);\n                CrossCoreSetFlag<0x2, PIPE_MTE3>(2);\n\n                // Overlap: decay H *= decay while AIC computes K_decay^T @ v_new!\n                float decay = glastGm.GetValue(chunk_id * 8);\n                Muls(H, H, decay, HALF_S);\n                PipeBarrier<PIPE_V>();\n\n                // Step 5: Wait for AIC dH (Flag 3), H += dH (use Hbf buffer? No, load in 2 halves of 4096 floats into WH!)\n                CrossCoreWaitFlag(3);\n                DataCopy(WH, wsDHGm[h_half_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Add(H[0], H[0], WH, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(WH, wsDHGm[h_half_off + HALF_MAT], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Add(H[HALF_MAT], H[HALF_MAT], WH, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n            }\n\n            if (slot >= 0) {\n                DataCopy(stGm[((uint64_t)slot * H_v + hv) * FULL_S + h_half_off], H, HALF_S);\n                PipeBarrier<PIPE_ALL>();\n            }\n        }\n    }\n\n    if ASCEND_IS_AIC {\n        TPipe pipe;\n        TQue<QuePosition::A1, 1> qA1;\n        TQue<QuePosition::B1, 1> qB1;\n        TQue<QuePosition::A2, 1> qA2;\n        TQue<QuePosition::B2, 1> qB2;\n        TQue<QuePosition::CO1, 1> qCO1;\n\n        pipe.InitBuffer(qA1, 1, CHUNK_MAT * sizeof(bfloat16_t)); // 16 KB\n        pipe.InitBuffer(qB1, 1, FULL_S * sizeof(bfloat16_t));    // 32 KB\n        pipe.InitBuffer(qA2, 1, CHUNK_MAT * sizeof(bfloat16_t)); // 16 KB\n        pipe.InitBuffer(qB2, 1, FULL_S * sizeof(bfloat16_t));    // 32 KB\n        pipe.InitBuffer(qCO1, 1, FULL_S * sizeof(float));        // 64 KB\n\n        uint32_t aic_id = GetBlockIdx();\n        uint32_t aic_num = GetBlockNum();\n        __gm__ uint8_t* my_ws = (__gm__ uint8_t*)ws_addr + (uint64_t)aic_id * WS_STRIDE_BYTES;\n\n        GlobalTensor<bfloat16_t> wGm, kdtGm, wsHbfGm, wsVnGm;\n        GlobalTensor<float> wsWHGm, wsDHGm;\n        GlobalTensor<int32_t> cuGm;\n\n        wGm.SetGlobalBuffer((__gm__ bfloat16_t*)w_addr);\n        kdtGm.SetGlobalBuffer((__gm__ bfloat16_t*)kdt_addr);\n        cuGm.SetGlobalBuffer((__gm__ int32_t*)seq_cu_addr, N + 1);\n\n        wsHbfGm.SetGlobalBuffer((__gm__ bfloat16_t*)(my_ws + OFF_H_BF));\n        wsWHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_WH_F));\n        wsVnGm.SetGlobalBuffer((__gm__ bfloat16_t*)(my_ws + OFF_VN_BF));\n        wsDHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_DH_F));\n\n        for (uint32_t task = aic_id; task < total_tasks; task += aic_num) {\n            uint32_t r = task / H_v;\n            uint32_t hv = task - r * H_v;\n            int32_t c0 = cuGm.GetValue(r);\n            int32_t c1 = cuGm.GetValue(r + 1);\n            if (c1 <= c0) continue;\n\n            for (int32_t c = c0; c < c1; ++c) {\n                uint64_t chunk_id = (uint64_t)hv * TotalNC + (uint64_t)c;\n                uint64_t mat_off = chunk_id * CHUNK_MAT;\n\n                // Step 2: WH [64, 128] = W [64, 128] @ H_bf [128, 128]\n                LocalTensor<bfloat16_t> l1a = qA1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1a, wGm, mat_off, CHUNK_BT, HD);\n                qA1.EnQue(l1a);\n\n                CrossCoreWaitFlag(0);\n                LocalTensor<bfloat16_t> l1b = qB1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1b, wsHbfGm, 0, HD, HD);\n                qB1.EnQue(l1b);\n\n                l1a = qA1.DeQue<bfloat16_t>();\n                l1b = qB1.DeQue<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0a = qA2.AllocTensor<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0b = qB2.AllocTensor<bfloat16_t>();\n                aic_l1_to_l0a(l0a, l1a, CHUNK_BT / 16, HD / 16); // 4 x 8\n                aic_l1_to_l0b(l0b, l1b, HD / 16, HD / 16);       // 8 x 8\n                qA2.EnQue(l0a); qB2.EnQue(l0b);\n                qA1.FreeTensor(l1a); qB1.FreeTensor(l1b);\n\n                l0a = qA2.DeQue<bfloat16_t>();\n                l0b = qB2.DeQue<bfloat16_t>();\n                LocalTensor<float> l0c = qCO1.AllocTensor<float>();\n                MmadParams mm1;\n                mm1.m = CHUNK_BT; mm1.n = HD; mm1.k = HD; mm1.cmatrixInitVal = true;\n                Mmad(l0c, l0a, l0b, mm1);\n                qCO1.EnQue(l0c);\n                qA2.FreeTensor(l0a); qB2.FreeTensor(l0b);\n\n                l0c = qCO1.DeQue<float>();\n                FixpipeParamsV220 fp1; fp1.nSize = HD; fp1.mSize = CHUNK_BT; fp1.srcStride = CHUNK_BT; fp1.dstStride = HD; fp1.ndNum = 1; fp1.srcNdStride = 0; fp1.dstNdStride = 0; fp1.quantPre = QuantMode_t::NoQuant;\n                Fixpipe(wsWHGm[0], l0c, fp1);\n                qCO1.FreeTensor(l0c);\n                CrossCoreSetFlag<0x2, PIPE_FIX>(1);\n\n                // Step 4: dH [128, 128] = K_decay^T [128, 64] @ v_new [64, 128]\n                LocalTensor<bfloat16_t> l1a2 = qA1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1a2, kdtGm, mat_off, CHUNK_BT, HD);\n                qA1.EnQue(l1a2);\n\n                CrossCoreWaitFlag(2);\n                LocalTensor<bfloat16_t> l1b2 = qB1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1b2, wsVnGm, 0, CHUNK_BT, HD);\n                qB1.EnQue(l1b2);\n\n                l1a2 = qA1.DeQue<bfloat16_t>();\n                l1b2 = qB1.DeQue<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0a2 = qA2.AllocTensor<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0b2 = qB2.AllocTensor<bfloat16_t>();\n                LoadData(l0a2, l1a2, LoadData2DParams(0, (uint8_t)((HD / 16) * (CHUNK_BT / 16)), 1, 0, 0, true, 0));\n                aic_l1_to_l0b(l0b2, l1b2, CHUNK_BT / 16, HD / 16); // 4 x 8\n                qA2.EnQue(l0a2); qB2.EnQue(l0b2);\n                qA1.FreeTensor(l1a2); qB1.FreeTensor(l1b2);\n\n                l0a2 = qA2.DeQue<bfloat16_t>();\n                l0b2 = qB2.DeQue<bfloat16_t>();\n                LocalTensor<float> l0c2 = qCO1.AllocTensor<float>();\n                MmadParams mm2;\n                mm2.m = HD; mm2.n = HD; mm2.k = CHUNK_BT; mm2.cmatrixInitVal = true;\n                Mmad(l0c2, l0a2, l0b2, mm2);\n                qCO1.EnQue(l0c2);\n                qA2.FreeTensor(l0a2); qB2.FreeTensor(l0b2);\n\n                l0c2 = qCO1.DeQue<float>();\n                FixpipeParamsV220 fp2; fp2.nSize = HD; fp2.mSize = HD; fp2.srcStride = HD; fp2.dstStride = HD; fp2.ndNum = 1; fp2.srcNdStride = 0; fp2.dstNdStride = 0; fp2.quantPre = QuantMode_t::NoQuant;\n                Fixpipe(wsDHGm[0], l0c2, fp2);\n                qCO1.FreeTensor(l0c2);\n                CrossCoreSetFlag<0x2, PIPE_FIX>(3);\n            }\n        }\n    }\n}\n\nextern "C" void acl_gdn_chunk_h_mix_launch(\n    void* w, void* u, void* kdt, void* glast, void* seq_cu, void* slot, void* init,\n    void* hall, void* vnew, void* state, void* ws,\n    uint32_t N, uint32_t H_v, uint32_t TotalNC, void* stream\n) {\n    uint32_t grid = N * H_v;\n    if (grid > 20) grid = 20;\n    if (grid == 0) return;\n    acl_gdn_chunk_h_mix_kernel<<<grid, nullptr, stream>>>(\n        (uint8_t*)w, (uint8_t*)u, (uint8_t*)kdt, (uint8_t*)glast,\n        (uint8_t*)seq_cu, (uint8_t*)slot, (uint8_t*)init,\n        (uint8_t*)hall, (uint8_t*)vnew, (uint8_t*)state, (uint8_t*)ws,\n        N, H_v, TotalNC\n    );\n}\n'
+_GDN_CHUNK_H_MIX_SRC = '#include <cstdint>\n#include "kernel_operator.h"\n#include "acl/acl.h"\nusing namespace AscendC;\n\nstatic constexpr uint32_t HD = 128;\nstatic constexpr uint32_t CHUNK_BT = 64;\nstatic constexpr uint32_t FULL_S = HD * HD;          // 16384\nstatic constexpr uint32_t HALF_S = 64 * HD;          // 8192\nstatic constexpr uint32_t CHUNK_MAT = CHUNK_BT * HD; // 8192\nstatic constexpr uint32_t HALF_MAT = 32 * HD;        // 4096\n\n// Per-AIC workspace stride in bytes (96 KB per AIC core; 20 * 96 KB = 1.92 MB, 100% L2 resident!):\n//   0      ..  32 KB: ws_WH_f  [64, 128]  fp32\n//   32 KB  ..  96 KB: ws_dH_f  [128, 128] fp32\n// AIC reads H_bf and v_new directly from hallGm / vnewGm (eliminating 48 KiB/chunk duplicate writes!).\nstatic constexpr uint64_t WS_STRIDE_BYTES = 96ULL * 1024ULL;\nstatic constexpr uint64_t OFF_WH_F  = 0ULL;\nstatic constexpr uint64_t OFF_DH_F  = 32ULL * 1024ULL;\n\n// Helper for AIC: load 2D ND matrix [M, K] bf16 from GM into L1 NZ [K/16, M, 16]\n__aicore__ inline void aic_load_nd_to_l1_nz(\n    LocalTensor<bfloat16_t>& l1,\n    GlobalTensor<bfloat16_t>& gm,\n    uint64_t gm_off,\n    uint16_t M,\n    uint16_t K\n) {\n    Nd2NzParams p;\n    p.ndNum = 1;\n    p.nValue = M;\n    p.dValue = K;\n    p.srcNdMatrixStride = 0;\n    p.srcDValue = K;\n    p.dstNzC0Stride = M;\n    p.dstNzNStride = 1;\n    p.dstNzMatrixStride = 0;\n    DataCopy(l1, gm[gm_off], p);\n}\n\n// Helper for AIC: LoadData L1 NZ [K/16, M, 16] -> L0A [M/16, K/16, 16, 16] (row-major tile order)\n__aicore__ inline void aic_l1_to_l0a(\n    LocalTensor<bfloat16_t>& l0a,\n    LocalTensor<bfloat16_t>& l1,\n    uint32_t m_tiles,\n    uint32_t k_tiles\n) {\n    for (uint32_t mt = 0; mt < m_tiles; ++mt) {\n        LoadData2DParams ld(mt, (uint8_t)k_tiles, (uint16_t)m_tiles, 0, 0, false, 0);\n        LoadData(l0a[mt * k_tiles * 256], l1, ld);\n    }\n}\n\n// Helper for AIC: LoadData L1 NZ [N/16, K, 16] -> L0B [K/16, N/16, 16, 16] (transposed 16x16 fractals)\n__aicore__ inline void aic_l1_to_l0b(\n    LocalTensor<bfloat16_t>& l0b,\n    LocalTensor<bfloat16_t>& l1,\n    uint32_t k_tiles,\n    uint32_t n_tiles\n) {\n    for (uint32_t kt = 0; kt < k_tiles; ++kt) {\n        LoadData2DParams ld(kt, (uint8_t)n_tiles, (uint16_t)k_tiles, 0, 0, true, 0);\n        LoadData(l0b[kt * n_tiles * 256], l1, ld);\n    }\n}\n\nextern "C" __global__ __aicore__ void acl_gdn_chunk_h_mix_kernel(\n    GM_ADDR w_addr,        // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR u_addr,        // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR kdt_addr,      // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR glast_addr,    // [Hv, TotalNC, 8] fp32\n    GM_ADDR seq_cu_addr,   // [N+1] int32\n    GM_ADDR slot_addr,     // [N] int32\n    GM_ADDR init_addr,     // [N] int32\n    GM_ADDR hall_addr,     // [Hv, TotalNC, 128, 128] bf16\n    GM_ADDR vnew_addr,     // [Hv, TotalNC, 64, 128] bf16\n    GM_ADDR state_addr,    // [num_slots, Hv, 128, 128] fp32 (in-place!)\n    GM_ADDR ws_addr,       // [20 * WS_STRIDE_BYTES] uint8\n    uint32_t N,\n    uint32_t H_v,\n    uint32_t TotalNC,\n    uint32_t num_slots\n) {\n    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_MIX_AIC_1_2);\n    uint32_t total_tasks = N * H_v;\n\n    if ASCEND_IS_AIV {\n        TPipe pipe;\n        TBuf<TPosition::VECCALC> buf_H;\n        TBuf<TPosition::VECCALC> buf_Hbf;\n        TBuf<TPosition::VECCALC> buf_V;\n        TBuf<TPosition::VECCALC> buf_WH;\n        TBuf<TPosition::VECCALC> buf_io;\n\n        pipe.InitBuffer(buf_H,   HALF_S * sizeof(float));        // 32 KB\n        pipe.InitBuffer(buf_Hbf, HALF_S * sizeof(bfloat16_t));   // 16 KB\n        pipe.InitBuffer(buf_V,   HALF_MAT * sizeof(float));      // 16 KB\n        pipe.InitBuffer(buf_WH,  HALF_MAT * sizeof(float));      // 16 KB\n        pipe.InitBuffer(buf_io,  HALF_MAT * sizeof(bfloat16_t)); //  8 KB\n\n        LocalTensor<float> H = buf_H.Get<float>();\n        LocalTensor<bfloat16_t> Hbf = buf_Hbf.Get<bfloat16_t>();\n        LocalTensor<float> V = buf_V.Get<float>();\n        LocalTensor<float> WH = buf_WH.Get<float>();\n        LocalTensor<bfloat16_t> io = buf_io.Get<bfloat16_t>();\n\n        uint32_t v_idx = GetBlockIdx();\n        uint32_t aic_id = v_idx >> 1;\n        uint32_t sub_id = v_idx & 1;\n        uint32_t aic_num = GetBlockNum();\n\n        __gm__ uint8_t* my_ws = (__gm__ uint8_t*)ws_addr + (uint64_t)aic_id * WS_STRIDE_BYTES;\n        GlobalTensor<bfloat16_t> uGm, hallGm, vnewGm;\n        GlobalTensor<float> glastGm, stGm, wsWHGm, wsDHGm;\n        GlobalTensor<int32_t> cuGm, slotGm, initGm;\n\n        uGm.SetGlobalBuffer((__gm__ bfloat16_t*)u_addr);\n        hallGm.SetGlobalBuffer((__gm__ bfloat16_t*)hall_addr);\n        vnewGm.SetGlobalBuffer((__gm__ bfloat16_t*)vnew_addr);\n        glastGm.SetGlobalBuffer((__gm__ float*)glast_addr);\n        stGm.SetGlobalBuffer((__gm__ float*)state_addr);\n        cuGm.SetGlobalBuffer((__gm__ int32_t*)seq_cu_addr, N + 1);\n        slotGm.SetGlobalBuffer((__gm__ int32_t*)slot_addr, N);\n        initGm.SetGlobalBuffer((__gm__ int32_t*)init_addr, N);\n\n        wsWHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_WH_F));\n        wsDHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_DH_F));\n\n        uint64_t h_half_off = (uint64_t)sub_id * HALF_S;\n        uint64_t m_half_off = (uint64_t)sub_id * HALF_MAT;\n\n        for (uint32_t task = aic_id; task < total_tasks; task += aic_num) {\n            uint32_t r = task / H_v;\n            uint32_t hv = task - r * H_v;\n            int32_t c0 = cuGm.GetValue(r);\n            int32_t c1 = cuGm.GetValue(r + 1);\n            int32_t slot = slotGm.GetValue(r);\n            int32_t has_init = initGm.GetValue(r);\n            if (c1 <= c0) continue;\n\n            if (has_init && slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {\n                DataCopy(H, stGm[((uint64_t)slot * H_v + hv) * FULL_S + h_half_off], HALF_S);\n            } else {\n                Duplicate<float>(H, 0.0f, HALF_S);\n            }\n            PipeBarrier<PIPE_ALL>();\n\n            for (int32_t c = c0; c < c1; ++c) {\n                uint64_t chunk_id = (uint64_t)hv * TotalNC + (uint64_t)c;\n                uint64_t mat_off = chunk_id * CHUNK_MAT + m_half_off;\n                uint64_t h_off = chunk_id * FULL_S + h_half_off;\n\n                // Step 1: Write H_bf once to h_all, signal AIC (Flag 0)\n                Cast(Hbf, H, RoundMode::CAST_RINT, HALF_S);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(hallGm[h_off], Hbf, HALF_S);\n                CrossCoreSetFlag<0x2, PIPE_MTE3>(0);\n\n                // Overlap: preload U[c] while AIC computes W @ H!\n                DataCopy(io, uGm[mat_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Cast(V, io, RoundMode::CAST_NONE, HALF_MAT);\n\n                // Step 3: Wait for AIC WH (Flag 1), compute v_new = U - WH, write once to v_new, signal AIC (Flag 2)\n                CrossCoreWaitFlag(1);\n                DataCopy(WH, wsWHGm[m_half_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Sub(V, V, WH, HALF_MAT);\n                PipeBarrier<PIPE_V>();\n                Cast(io, V, RoundMode::CAST_RINT, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(vnewGm[mat_off], io, HALF_MAT);\n                CrossCoreSetFlag<0x2, PIPE_MTE3>(2);\n\n                // Overlap: decay H *= decay while AIC computes K_decay^T @ v_new!\n                float decay = glastGm.GetValue(chunk_id * 8);\n                Muls(H, H, decay, HALF_S);\n                PipeBarrier<PIPE_V>();\n\n                // Step 5: Wait for AIC dH (Flag 3), H += dH\n                CrossCoreWaitFlag(3);\n                DataCopy(WH, wsDHGm[h_half_off], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Add(H[0], H[0], WH, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                DataCopy(WH, wsDHGm[h_half_off + HALF_MAT], HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n                Add(H[HALF_MAT], H[HALF_MAT], WH, HALF_MAT);\n                PipeBarrier<PIPE_ALL>();\n            }\n\n            if (slot >= 0 && static_cast<uint32_t>(slot) < num_slots) {\n                DataCopy(stGm[((uint64_t)slot * H_v + hv) * FULL_S + h_half_off], H, HALF_S);\n                PipeBarrier<PIPE_ALL>();\n            }\n        }\n    }\n\n    if ASCEND_IS_AIC {\n        TPipe pipe;\n        TQue<QuePosition::A1, 1> qA1;\n        TQue<QuePosition::B1, 1> qB1;\n        TQue<QuePosition::A2, 1> qA2;\n        TQue<QuePosition::B2, 1> qB2;\n        TQue<QuePosition::CO1, 1> qCO1;\n\n        pipe.InitBuffer(qA1, 1, CHUNK_MAT * sizeof(bfloat16_t)); // 16 KB\n        pipe.InitBuffer(qB1, 1, FULL_S * sizeof(bfloat16_t));    // 32 KB\n        pipe.InitBuffer(qA2, 1, CHUNK_MAT * sizeof(bfloat16_t)); // 16 KB\n        pipe.InitBuffer(qB2, 1, FULL_S * sizeof(bfloat16_t));    // 32 KB\n        pipe.InitBuffer(qCO1, 1, FULL_S * sizeof(float));        // 64 KB\n\n        uint32_t aic_id = GetBlockIdx();\n        uint32_t aic_num = GetBlockNum();\n        __gm__ uint8_t* my_ws = (__gm__ uint8_t*)ws_addr + (uint64_t)aic_id * WS_STRIDE_BYTES;\n\n        GlobalTensor<bfloat16_t> wGm, kdtGm, hallGm, vnewGm;\n        GlobalTensor<float> wsWHGm, wsDHGm;\n        GlobalTensor<int32_t> cuGm;\n\n        wGm.SetGlobalBuffer((__gm__ bfloat16_t*)w_addr);\n        kdtGm.SetGlobalBuffer((__gm__ bfloat16_t*)kdt_addr);\n        hallGm.SetGlobalBuffer((__gm__ bfloat16_t*)hall_addr);\n        vnewGm.SetGlobalBuffer((__gm__ bfloat16_t*)vnew_addr);\n        cuGm.SetGlobalBuffer((__gm__ int32_t*)seq_cu_addr, N + 1);\n\n        wsWHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_WH_F));\n        wsDHGm.SetGlobalBuffer((__gm__ float*)(my_ws + OFF_DH_F));\n\n        for (uint32_t task = aic_id; task < total_tasks; task += aic_num) {\n            uint32_t r = task / H_v;\n            uint32_t hv = task - r * H_v;\n            int32_t c0 = cuGm.GetValue(r);\n            int32_t c1 = cuGm.GetValue(r + 1);\n            if (c1 <= c0) continue;\n\n            for (int32_t c = c0; c < c1; ++c) {\n                uint64_t chunk_id = (uint64_t)hv * TotalNC + (uint64_t)c;\n                uint64_t mat_off = chunk_id * CHUNK_MAT;\n                uint64_t h_full_off = chunk_id * FULL_S;\n\n                // Step 2: WH [64, 128] = W [64, 128] @ H_bf [128, 128]\n                LocalTensor<bfloat16_t> l1a = qA1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1a, wGm, mat_off, CHUNK_BT, HD);\n                qA1.EnQue(l1a);\n\n                CrossCoreWaitFlag(0);\n                LocalTensor<bfloat16_t> l1b = qB1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1b, hallGm, h_full_off, HD, HD);\n                qB1.EnQue(l1b);\n\n                l1a = qA1.DeQue<bfloat16_t>();\n                l1b = qB1.DeQue<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0a = qA2.AllocTensor<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0b = qB2.AllocTensor<bfloat16_t>();\n                aic_l1_to_l0a(l0a, l1a, CHUNK_BT / 16, HD / 16); // 4 x 8\n                aic_l1_to_l0b(l0b, l1b, HD / 16, HD / 16);       // 8 x 8\n                qA2.EnQue(l0a); qB2.EnQue(l0b);\n                qA1.FreeTensor(l1a); qB1.FreeTensor(l1b);\n\n                l0a = qA2.DeQue<bfloat16_t>();\n                l0b = qB2.DeQue<bfloat16_t>();\n                LocalTensor<float> l0c = qCO1.AllocTensor<float>();\n                MmadParams mm1;\n                mm1.m = CHUNK_BT; mm1.n = HD; mm1.k = HD; mm1.cmatrixInitVal = true;\n                Mmad(l0c, l0a, l0b, mm1);\n                qCO1.EnQue(l0c);\n                qA2.FreeTensor(l0a); qB2.FreeTensor(l0b);\n\n                l0c = qCO1.DeQue<float>();\n                FixpipeParamsV220 fp1; fp1.nSize = HD; fp1.mSize = CHUNK_BT; fp1.srcStride = CHUNK_BT; fp1.dstStride = HD; fp1.ndNum = 1; fp1.srcNdStride = 0; fp1.dstNdStride = 0; fp1.quantPre = QuantMode_t::NoQuant;\n                Fixpipe(wsWHGm[0], l0c, fp1);\n                qCO1.FreeTensor(l0c);\n                CrossCoreSetFlag<0x2, PIPE_FIX>(1);\n\n                // Step 4: dH [128, 128] = K_decay^T [128, 64] @ v_new [64, 128]\n                LocalTensor<bfloat16_t> l1a2 = qA1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1a2, kdtGm, mat_off, CHUNK_BT, HD);\n                qA1.EnQue(l1a2);\n\n                CrossCoreWaitFlag(2);\n                LocalTensor<bfloat16_t> l1b2 = qB1.AllocTensor<bfloat16_t>();\n                aic_load_nd_to_l1_nz(l1b2, vnewGm, mat_off, CHUNK_BT, HD);\n                qB1.EnQue(l1b2);\n\n                l1a2 = qA1.DeQue<bfloat16_t>();\n                l1b2 = qB1.DeQue<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0a2 = qA2.AllocTensor<bfloat16_t>();\n                LocalTensor<bfloat16_t> l0b2 = qB2.AllocTensor<bfloat16_t>();\n                LoadData(l0a2, l1a2, LoadData2DParams(0, (uint8_t)((HD / 16) * (CHUNK_BT / 16)), 1, 0, 0, true, 0));\n                aic_l1_to_l0b(l0b2, l1b2, CHUNK_BT / 16, HD / 16); // 4 x 8\n                qA2.EnQue(l0a2); qB2.EnQue(l0b2);\n                qA1.FreeTensor(l1a2); qB1.FreeTensor(l1b2);\n\n                l0a2 = qA2.DeQue<bfloat16_t>();\n                l0b2 = qB2.DeQue<bfloat16_t>();\n                LocalTensor<float> l0c2 = qCO1.AllocTensor<float>();\n                MmadParams mm2;\n                mm2.m = HD; mm2.n = HD; mm2.k = CHUNK_BT; mm2.cmatrixInitVal = true;\n                Mmad(l0c2, l0a2, l0b2, mm2);\n                qCO1.EnQue(l0c2);\n                qA2.FreeTensor(l0a2); qB2.FreeTensor(l0b2);\n\n                l0c2 = qCO1.DeQue<float>();\n                FixpipeParamsV220 fp2; fp2.nSize = HD; fp2.mSize = HD; fp2.srcStride = HD; fp2.dstStride = HD; fp2.ndNum = 1; fp2.srcNdStride = 0; fp2.dstNdStride = 0; fp2.quantPre = QuantMode_t::NoQuant;\n                Fixpipe(wsDHGm[0], l0c2, fp2);\n                qCO1.FreeTensor(l0c2);\n                CrossCoreSetFlag<0x2, PIPE_FIX>(3);\n            }\n        }\n    }\n}\n\nextern "C" void acl_gdn_chunk_h_mix_v3_launch(\n    void* w, void* u, void* kdt, void* glast, void* seq_cu, void* slot, void* init,\n    void* hall, void* vnew, void* state, void* ws,\n    uint32_t N, uint32_t H_v, uint32_t TotalNC, uint32_t num_slots, void* stream\n) {\n    uint32_t grid = N * H_v;\n    if (grid > 20) grid = 20;\n    if (grid == 0) return;\n    acl_gdn_chunk_h_mix_kernel<<<grid, nullptr, stream>>>(\n        (uint8_t*)w, (uint8_t*)u, (uint8_t*)kdt, (uint8_t*)glast,\n        (uint8_t*)seq_cu, (uint8_t*)slot, (uint8_t*)init,\n        (uint8_t*)hall, (uint8_t*)vnew, (uint8_t*)state, (uint8_t*)ws,\n        N, H_v, TotalNC, num_slots\n    );\n}\n'
 _GDN_MIX_SO_RESOLVED = None
 
 
@@ -1187,7 +606,7 @@ def _ensure_gdn_chunk_h_mix_so() -> str | None:
         try:
             import ctypes
             lib = ctypes.CDLL(path)
-            return getattr(lib, "acl_gdn_chunk_h_mix_launch", None) is not None
+            return getattr(lib, "acl_gdn_chunk_h_mix_v3_launch", None) is not None
         except OSError:
             return False
 
@@ -1195,7 +614,7 @@ def _ensure_gdn_chunk_h_mix_so() -> str | None:
     if preset and os.path.isfile(preset) and _verify_so(preset):
         _GDN_MIX_SO_RESOLVED = preset
         return preset
-    import fcntl, hashlib, platform, subprocess, tempfile
+    import fcntl, hashlib, platform, subprocess
     soc_arch = os.environ.get("JT_ACL_AICORE_ARCH", "dav-c220")
     asc_home = (
         os.environ.get("ASCEND_TOOLKIT_HOME")
@@ -1206,7 +625,7 @@ def _ensure_gdn_chunk_h_mix_so() -> str | None:
     h = hashlib.sha256(key_material.encode("utf-8")).hexdigest()[:16]
     cache_dir = os.path.join(os.path.expanduser("~"), ".cache", "jittor", "acl_mix_kernels")
     os.makedirs(cache_dir, exist_ok=True)
-    so_path = os.path.join(cache_dir, f"libgdn_chunk_h_mix_{h}.so")
+    so_path = os.path.join(cache_dir, f"libgdn_chunk_h_mix_v3_{h}.so")
     if os.path.isfile(so_path) and _verify_so(so_path):
         os.environ["JT_ACL_GDN_MIX_SO"] = so_path
         _GDN_MIX_SO_RESOLVED = so_path
@@ -1251,7 +670,7 @@ def _ensure_gdn_chunk_h_mix_so() -> str | None:
             os.environ["JT_ACL_GDN_MIX_SO"] = so_path
             _GDN_MIX_SO_RESOLVED = so_path
             return so_path
-        src_path = os.path.join(cache_dir, f"gdn_chunk_h_mix_{h}.cc")
+        src_path = os.path.join(cache_dir, f"gdn_chunk_h_mix_v3_{h}.cc")
         tmp_so = so_path + f".tmp.{os.getpid()}"
         with open(src_path, "w") as sf:
             sf.write(_GDN_CHUNK_H_MIX_SRC)
@@ -1288,7 +707,7 @@ def _get_mix_ws():
     if _ensure_gdn_chunk_h_mix_so() is None:
         return None
     if _MIX_WS[0] is None:
-        ws = jt.empty((20 * 192 * 1024,), dtype="uint8")
+        ws = jt.empty((20 * 96 * 1024,), dtype="uint8")
         jt.sync([ws])
         _MIX_WS[0] = ws
     return _MIX_WS[0]
@@ -1375,25 +794,6 @@ def _chunk_h_jittor_fallback(
     return h_all, v_new
 
 _DEC_MEGA_CACHE = {}
-_NORM_CACHE = {}
-_TRIL_STRICT_MASK = [None]
-_TRIL_INCL_MASK = [None]
-
-
-def _get_tril_masks():
-    if _TRIL_STRICT_MASK[0] is None:
-        import numpy as np
-        idx = np.arange(64)
-        strict = (idx[:, None] > idx[None, :]).astype(np.float32)
-        incl = (idx[:, None] >= idx[None, :]).astype(np.float32)
-        m_s = jt.array(strict).reshape((1, 64, 64))
-        m_i = jt.array(incl).reshape((1, 64, 64))
-        jt.sync([m_s, m_i])
-        _TRIL_STRICT_MASK[0] = m_s
-        _TRIL_INCL_MASK[0] = m_i
-    return _TRIL_STRICT_MASK[0], _TRIL_INCL_MASK[0]
-
-
 def gdn_decode_fused(
     mixed_qkvz: jt.Var,
     ba: jt.Var,
@@ -1437,222 +837,6 @@ def gdn_decode_fused(
     return out
 
 
-def gdn_prefill_chunked(
-    mixed_qkvz: jt.Var,
-    ba: jt.Var,
-    conv_state: jt.Var,
-    conv_w_4d: jt.Var,
-    a_log: jt.Var,
-    dt_bias: jt.Var,
-    norm_w: jt.Var,
-    ssm_state: jt.Var,
-    cu_seqlens: list[int],
-    state_idx_list: list[int],
-    has_init_list: list[int],
-    num_k_heads: int,
-    num_v_heads: int,
-    eps: float = 1e-6,
-    gate_sigmoid: int = 0,
-) -> jt.Var:
-    """Hybrid Cube + Ascend C Chunked WY (BT=64) GDN Prefill supporting variable-length & initial state."""
-    _check_gdn_prefill_slots(state_idx_list, conv_state, ssm_state)
-    import numpy as np
-    BT = 64
-    HD = 128
-    T = int(mixed_qkvz.shape[0])
-    N = len(state_idx_list)
-    qkv_dim = (2 * num_k_heads + num_v_heads) * HD
-    k_dim = num_k_heads * HD
-    v_dim = num_v_heads * HD
-    rep = num_v_heads // num_k_heads
-    q_scale = 1.0 / math.sqrt(HD)
-
-    cu_v = jt.array(np.asarray(cu_seqlens, dtype=np.int32))
-    idx_v = jt.array(np.asarray(state_idx_list, dtype=np.int32))
-    init_v = jt.array(np.asarray(has_init_list, dtype=np.int32))
-
-    # 1. Fused variable-length causal_conv1d_prefill + SiLU (updates conv_state in-place)
-    qkv_silu = jt.code(
-        (T, qkv_dim),
-        "bfloat16",
-        [mixed_qkvz, conv_state, conv_w_4d, cu_v, idx_v, init_v],
-        cuda_header=_GDN_HEADER,
-        cuda_src=_CONV_PRE_SRC,
-        backend="acl",
-    )
-
-    # 2. Split Q, K, V and compute L2 norm, g, beta
-    q_raw = qkv_silu[:, :k_dim].reshape((T, num_k_heads, HD)).float32()
-    k_raw = qkv_silu[:, k_dim:2 * k_dim].reshape((T, num_k_heads, HD)).float32()
-    v_raw = qkv_silu[:, 2 * k_dim:].reshape((T, num_v_heads, HD)).bfloat16()
-
-    q_norm = q_raw * jt.rsqrt((q_raw * q_raw).sum(dim=-1, keepdims=True) + 1e-6) * q_scale
-    k_norm = k_raw * jt.rsqrt((k_raw * k_raw).sum(dim=-1, keepdims=True) + 1e-6)
-    if rep > 1:
-        q_norm = q_norm.unsqueeze(2).expand(T, num_k_heads, rep, HD).reshape((T, num_v_heads, HD))
-        k_norm = k_norm.unsqueeze(2).expand(T, num_k_heads, rep, HD).reshape((T, num_v_heads, HD))
-
-    b_raw = ba[:, :num_v_heads].float32()
-    a_raw = ba[:, num_v_heads:].float32()
-    beta_tok = jt.sigmoid(b_raw)  # [T, Hv] fp32
-    # softplus(a + dt_bias) numerically stable
-    x_sp = a_raw + dt_bias.float32().unsqueeze(0)
-    sp = jt.where(x_sp > 20.0, x_sp, jt.log(1.0 + jt.exp(jt.minimum(x_sp, 20.0))))
-    g_tok = -jt.exp(a_log.float32()).unsqueeze(0) * sp  # [T, Hv] fp32
-
-    # 3. Pad each sequence to a multiple of BT=64 and pack chunks into [TotalNC, BT, ...]
-    seq_lens = [cu_seqlens[i + 1] - cu_seqlens[i] for i in range(N)]
-    seq_ncs = [(l + BT - 1) // BT for l in seq_lens]
-    seq_chunk_cu = [0]
-    for nc in seq_ncs:
-        seq_chunk_cu.append(seq_chunk_cu[-1] + nc)
-    TotalNC = seq_chunk_cu[-1]
-
-    if N == 1 and seq_lens[0] % BT == 0:
-        # Fast zero-copy path for single aligned sequence (L=128, 2048, 8192!)
-        q_c = q_norm.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        k_c = k_norm.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        v_c = v_raw.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        g_c = g_tok.permute(1, 0).reshape((num_v_heads, TotalNC, BT))
-        beta_c = beta_tok.permute(1, 0).reshape((num_v_heads, TotalNC, BT))
-    else:
-        q_parts, k_parts, v_parts, g_parts, b_parts = [], [], [], [], []
-        for r in range(N):
-            s0, s1 = cu_seqlens[r], cu_seqlens[r + 1]
-            l = s1 - s0
-            pad = seq_ncs[r] * BT - l
-            qr = q_norm[s0:s1]
-            kr = k_norm[s0:s1]
-            vr = v_raw[s0:s1]
-            gr = g_tok[s0:s1]
-            br = beta_tok[s0:s1]
-            if pad > 0:
-                qr = jt.concat([qr, jt.zeros((pad, num_v_heads, HD), dtype="float32")], dim=0)
-                kr = jt.concat([kr, jt.zeros((pad, num_v_heads, HD), dtype="float32")], dim=0)
-                vr = jt.concat([vr, jt.zeros((pad, num_v_heads, HD), dtype="bfloat16")], dim=0)
-                gr = jt.concat([gr, jt.zeros((pad, num_v_heads), dtype="float32")], dim=0)
-                br = jt.concat([br, jt.zeros((pad, num_v_heads), dtype="float32")], dim=0)
-            q_parts.append(qr)
-            k_parts.append(kr)
-            v_parts.append(vr)
-            g_parts.append(gr)
-            b_parts.append(br)
-        q_all = q_parts[0] if N == 1 else jt.concat(q_parts, dim=0)
-        k_all = k_parts[0] if N == 1 else jt.concat(k_parts, dim=0)
-        v_all = v_parts[0] if N == 1 else jt.concat(v_parts, dim=0)
-        g_all = g_parts[0] if N == 1 else jt.concat(g_parts, dim=0)
-        b_all = b_parts[0] if N == 1 else jt.concat(b_parts, dim=0)
-        q_c = q_all.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        k_c = k_all.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        v_c = v_all.permute(1, 0, 2).reshape((num_v_heads, TotalNC, BT, HD))
-        g_c = g_all.permute(1, 0).reshape((num_v_heads, TotalNC, BT))
-        beta_c = b_all.permute(1, 0).reshape((num_v_heads, TotalNC, BT))
-
-    M_chunks = num_v_heads * TotalNC
-    q_m = q_c.reshape((M_chunks, BT, HD))
-    k_m = k_c.reshape((M_chunks, BT, HD))
-    v_m = v_c.reshape((M_chunks, BT, HD))
-    g_m = g_c.reshape((M_chunks, BT))
-    beta_m = beta_c.reshape((M_chunks, BT))
-
-    # 4. Chunk-local cumsum(g)
-    g_cum = jt.cumsum(g_m, dim=-1)  # [M_chunks, 64] fp32
-    g_last_val = g_cum[:, -1:]      # [M_chunks, 1]
-    g_exp_pos = jt.exp(g_cum)       # [M_chunks, 64]
-    g_exp_last = jt.exp(g_last_val.squeeze(-1)).reshape((num_v_heads, TotalNC)).contiguous()
-    # g_diff[i, j] = g_cum[i] - g_cum[j] (only used for i >= j, where g_diff <= 0 so exp <= 1, no overflow!)
-    m_strict, m_incl = _get_tril_masks()
-    g_diff = g_cum.unsqueeze(2) - g_cum.unsqueeze(1)  # [M_chunks, 64, 64]
-    decay_strict = jt.exp(jt.minimum(g_diff, 0.0)) * m_strict
-    decay_incl = jt.exp(jt.minimum(g_diff, 0.0)) * m_incl
-
-    # 5. Cube: A_kkt = (beta * K) @ K^T * decay_strict
-    k_bf = k_m.bfloat16()
-    k_beta_bf = (k_m * beta_m.unsqueeze(-1)).bfloat16()
-    kkt = jt.matmul(k_beta_bf, k_bf.transpose(-2, -1)).float32()
-    A_strict = (kkt * decay_strict).contiguous()
-
-    # 6. Ascend C: T_mat = (I + A_strict)^{-1}  ([M_chunks, 64, 64] bf16)
-    T_mat = jt.code(
-        (M_chunks, BT, BT),
-        "bfloat16",
-        [A_strict],
-        cuda_header=_GDN_HEADER,
-        cuda_src=_SOLVE64_SRC,
-        backend="acl",
-    )
-
-    # 7. Cube: W = T @ (beta * exp(g_cum) * K),  U = T @ (beta * V)
-    k_w_in = (k_m * (beta_m * g_exp_pos).unsqueeze(-1)).bfloat16()
-    v_u_in = (v_m.float32() * beta_m.unsqueeze(-1)).bfloat16()
-    W_m = jt.matmul(T_mat, k_w_in).reshape((num_v_heads, TotalNC, BT, HD)).contiguous()
-    U_m = jt.matmul(T_mat, v_u_in).reshape((num_v_heads, TotalNC, BT, HD)).contiguous()
-    k_decay_t = (k_m * jt.exp(jt.minimum(g_last_val - g_cum, 0.0)).unsqueeze(-1)).bfloat16().reshape((num_v_heads, TotalNC, BT, HD)).contiguous()
-    g_exp_last_pad = jt.zeros((num_v_heads, TotalNC, 8), dtype="float32")
-    g_exp_last_pad[:, :, 0] = g_exp_last
-
-    # 8. Ascend C MIX (20 AIC + 40 AIV) Cube inter-chunk recurrence (32x-65x faster than AIV!)
-    seq_cu_v = jt.array(np.asarray(seq_chunk_cu, dtype=np.int32))
-    mix_ws = _get_mix_ws()
-    if mix_ws is not None:
-        h_all, v_new = jt.code(
-            [(num_v_heads, TotalNC, HD, HD), (num_v_heads, TotalNC, BT, HD)],
-            ["bfloat16", "bfloat16"],
-            [W_m, U_m, k_decay_t, g_exp_last_pad, seq_cu_v, idx_v, init_v, ssm_state, mix_ws],
-            cuda_header=_GDN_HEADER,
-            cuda_src=_CHUNK_H_MIX_SRC,
-            backend="acl",
-        )
-    else:
-        h_all, v_new = _chunk_h_jittor_fallback(
-            W_m, U_m, k_decay_t, g_exp_last_pad, seq_chunk_cu, state_idx_list, has_init_list, ssm_state,
-        )
-
-    # 9. Cube: O = (Q * exp(g_cum)) @ h_all + tril((Q @ K^T) * exp(g_i - g_j)) @ v_new
-    q_bf = q_m.bfloat16()
-    q_g_bf = (q_m * g_exp_pos.unsqueeze(-1)).bfloat16()
-    h_all_m = h_all.reshape((M_chunks, HD, HD))
-    v_new_m = v_new.reshape((M_chunks, BT, HD))
-
-    o_inter = jt.matmul(q_g_bf, h_all_m)
-    qk = jt.matmul(q_bf, k_bf.transpose(-2, -1)).float32()
-    attn = (qk * decay_incl).bfloat16()
-    o_intra = jt.matmul(attn, v_new_m)
-    o_m = (o_inter + o_intra).reshape((num_v_heads, TotalNC * BT, HD)).permute(1, 0, 2)
-
-    # 10. Unpad back to [T, Hv, 128]
-    if N == 1 and seq_lens[0] % BT == 0:
-        o_tok = o_m.contiguous()
-    else:
-        parts = []
-        for r in range(N):
-            off = seq_chunk_cu[r] * BT
-            parts.append(o_m[off:off + seq_lens[r]])
-        o_tok = (parts[0] if N == 1 else jt.concat(parts, dim=0)).contiguous()
-
-    # 11. Ascend C: Fused Gated RMSNorm reading z directly from mixed_qkvz[:, qkv_dim:]
-    gs = 1 if gate_sigmoid else 0
-    nkey = (int(qkv_dim), float(eps), gs)
-    nsrc = _NORM_CACHE.get(nkey)
-    if nsrc is None:
-        nsrc = _NORM_SRC_TMPL.format(qkv_dim=int(qkv_dim), eps_lit=f"{float(eps):.9g}", gate_sigmoid=gs)
-        _NORM_CACHE[nkey] = nsrc
-    out = jt.code(
-        (T, num_v_heads, HD),
-        "bfloat16",
-        [o_tok, mixed_qkvz, norm_w],
-        cuda_header=_GDN_HEADER,
-        cuda_src=nsrc,
-        backend="acl",
-    )
-    return out
-
-
-
-
-# ===========================================================================
-# V2 Fused Tiled Prefill Kernels (40-core conv1d + prep + solve16 + out_norm)
-# ===========================================================================
 _ASCENDC_GDN_V2_SRC = r"""
 using namespace AscendC;
 
@@ -1876,7 +1060,7 @@ extern "C" __global__ __aicore__ void acl_gdn_conv1d_save_state_kernel(
     }
 }
 
-// 2. Fast Prefill Prep V4: 100% Brcb + BinaryRepeatParams vectorized (zero scalar row loops!)
+// 2. Fast Prefill Prep V5: 100% Brcb + BinaryRepeatParams vectorized + single dec_i output (saves 32 MB/layer!)
 extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     GM_ADDR qkv_addr,
     GM_ADDR ba_addr,
@@ -1892,7 +1076,6 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     GM_ADDR v_u_in_addr,
     GM_ADDR k_decay_addr,
     GM_ADDR g_exp_last_addr,
-    GM_ADDR dec_s_addr,
     GM_ADDR dec_i_addr,
     uint32_t H_k,
     uint32_t H_v,
@@ -1900,14 +1083,13 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
     TPipe pipe;
-    // UB: xb(16KB) + xf(32KB) + tf(32KB) + ob(16KB) + vec(6KB) + ms(16KB) + mi(16KB) = 134 KB
-    TBuf<TPosition::VECCALC> buf_xb, buf_xf, buf_tf, buf_ob, buf_vec, buf_ms, buf_mi;
+    // UB: xb(16KB) + xf(32KB) + tf(32KB) + ob(16KB) + vec(6KB) + mi(16KB) = 118 KB
+    TBuf<TPosition::VECCALC> buf_xb, buf_xf, buf_tf, buf_ob, buf_vec, buf_mi;
     pipe.InitBuffer(buf_xb,  FP_ELEM * sizeof(bfloat16_t));
     pipe.InitBuffer(buf_xf,  FP_ELEM * sizeof(float));
     pipe.InitBuffer(buf_tf,  FP_ELEM * sizeof(float));
     pipe.InitBuffer(buf_ob,  FP_ELEM * sizeof(bfloat16_t));
     pipe.InitBuffer(buf_vec, 1536 * sizeof(float));
-    pipe.InitBuffer(buf_ms,  FP_BT * FP_BT * sizeof(float));
     pipe.InitBuffer(buf_mi,  FP_BT * FP_BT * sizeof(float));
 
     LocalTensor<bfloat16_t> xb = buf_xb.Get<bfloat16_t>();
@@ -1915,7 +1097,6 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     LocalTensor<float> tf = buf_tf.Get<float>();
     LocalTensor<bfloat16_t> ob = buf_ob.Get<bfloat16_t>();
     LocalTensor<float> vbuf = buf_vec.Get<float>();
-    LocalTensor<float> ms = buf_ms.Get<float>();
     LocalTensor<float> mi = buf_mi.Get<float>();
 
     LocalTensor<float> beta_v  = vbuf[0];    // [64]
@@ -1929,22 +1110,19 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     LocalTensor<float> ones_v  = vbuf[512];  // [128]
     LocalTensor<float> row_bc  = vbuf[640];  // [512] = 64 blocks of 8 floats for Brcb!
 
-    // Pre-build 64x64 strict & inclusive lower-triangular masks ONCE per core!
-    Duplicate<float>(ms, 0.0f, FP_BT * FP_BT);
+    // Pre-build 64x64 inclusive lower-triangular mask ONCE per core!
     Duplicate<float>(mi, 0.0f, FP_BT * FP_BT);
     PipeBarrier<PIPE_ALL>();
     for (int i = 0; i < (int)FP_BT; ++i) {
-        for (int j = 0; j < i; ++j) {
-            ms.SetValue(i * FP_BT + j, 1.0f);
+        for (int j = 0; j <= i; ++j) {
             mi.SetValue(i * FP_BT + j, 1.0f);
         }
-        mi.SetValue(i * FP_BT + i, 1.0f);
     }
     PipeBarrier<PIPE_ALL>();
 
     GlobalTensor<bfloat16_t> qkvGm, baGm, dtbGm;
     GlobalTensor<bfloat16_t> qBfGm, qgBfGm, kBfGm, kbBfGm, kwGm, vuGm, kdGm;
-    GlobalTensor<float> alogGm, gelGm, dsGm, diGm;
+    GlobalTensor<float> alogGm, gelGm, diGm;
     GlobalTensor<int32_t> csGm, clGm;
 
     qkvGm.SetGlobalBuffer((__gm__ bfloat16_t*)qkv_addr);
@@ -1962,7 +1140,6 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     vuGm.SetGlobalBuffer((__gm__ bfloat16_t*)v_u_in_addr);
     kdGm.SetGlobalBuffer((__gm__ bfloat16_t*)k_decay_addr);
     gelGm.SetGlobalBuffer((__gm__ float*)g_exp_last_addr);
-    dsGm.SetGlobalBuffer((__gm__ float*)dec_s_addr);
     diGm.SetGlobalBuffer((__gm__ float*)dec_i_addr);
 
     uint32_t bid = GetBlockIdx();
@@ -2116,7 +1293,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
         PipeBarrier<PIPE_ALL>();
         DataCopy(gelGm[(uint64_t)task * 8], row_s, 8);
 
-        // 2. Build 64x64 decay matrices in ONE Brcb + ONE Add instruction!
+        // 2. Build 64x64 inclusive lower-triangular decay matrix (dec_s = dec_i - I in solve_tril!)
         Brcb(row_bc, gcum_v, (uint8_t)8, brcb_p);
         PipeBarrier<PIPE_V>();
         Add(xf, neg_gc, row_bc, (uint64_t)64, (uint8_t)64, decay_add_p);
@@ -2126,10 +1303,8 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
         Exp(xf, xf, FP_BT * FP_BT);
         PipeBarrier<PIPE_V>();
         Mul(tf, xf, mi, FP_BT * FP_BT);
-        Mul(xf, xf, ms, FP_BT * FP_BT);
         PipeBarrier<PIPE_ALL>();
         uint64_t d_off = (uint64_t)task * FP_BT * FP_BT;
-        DataCopy(dsGm[d_off], xf, FP_BT * FP_BT);
         DataCopy(diGm[d_off], tf, FP_BT * FP_BT);
         PipeBarrier<PIPE_ALL>();
 
@@ -2284,64 +1459,6 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_prep_v2_kernel(
     }
 }
 
-// 3. Fast 16x16 diagonal block solver for blocked Schur-complement solve_tril_64!
-// Input A: [M, 64, 64] fp32; Output D_inv: [M, 4, 16, 16] bf16 (the 4 diagonal 16x16 inverses!)
-extern "C" __global__ __aicore__ void acl_gdn_solve_tril_16_kernel(
-    GM_ADDR a_addr,
-    GM_ADDR d_addr,
-    uint32_t M_chunks
-) {
-    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
-    TPipe pipe;
-    TBuf<TPosition::VECCALC> b_a, b_t, b_tb;
-    pipe.InitBuffer(b_a,  16 * 16 * sizeof(float));
-    pipe.InitBuffer(b_t,  16 * 16 * sizeof(float));
-    pipe.InitBuffer(b_tb, 16 * 16 * sizeof(bfloat16_t));
-
-    LocalTensor<float> A = b_a.Get<float>();
-    LocalTensor<float> T = b_t.Get<float>();
-    LocalTensor<bfloat16_t> Tb = b_tb.Get<bfloat16_t>();
-
-    GlobalTensor<float> aGm;
-    GlobalTensor<bfloat16_t> dGm;
-    aGm.SetGlobalBuffer((__gm__ float*)a_addr);
-    dGm.SetGlobalBuffer((__gm__ bfloat16_t*)d_addr);
-
-    uint32_t bid = GetBlockIdx();
-    uint32_t bnum = GetBlockNum();
-    uint32_t total = M_chunks * 4;
-
-    for (uint32_t task = bid; task < total; task += bnum) {
-        uint32_t m = task >> 2;
-        uint32_t q = task & 3;
-        uint64_t a_base = (uint64_t)m * 64 * 64 + (uint64_t)(q * 16) * 64 + (uint64_t)(q * 16);
-        for (int i = 0; i < 16; ++i) {
-            DataCopy(A[i * 16], aGm[a_base + (uint64_t)i * 64], 16);
-        }
-        Duplicate<float>(T, 0.0f, 256);
-        PipeBarrier<PIPE_ALL>();
-        for (int i = 0; i < 16; ++i) {
-            T.SetValue(i * 16 + i, 1.0f);
-        }
-        PipeBarrier<PIPE_ALL>();
-
-        for (int i = 1; i < 16; ++i) {
-            int ro = i * 16;
-            for (int j = 0; j < i; ++j) {
-                float a_ij = A.GetValue(ro + j);
-                if (a_ij != 0.0f) {
-                    Axpy<float, float>(T[ro], T[j * 16], -a_ij, 16);
-                    PipeBarrier<PIPE_V>();
-                }
-            }
-        }
-        Cast(Tb, T, RoundMode::CAST_RINT, 256);
-        PipeBarrier<PIPE_ALL>();
-        DataCopy(dGm[(uint64_t)task * 256], Tb, 256);
-        PipeBarrier<PIPE_ALL>();
-    }
-}
-
 // 3b. Fast block-8 fused (Cast(kkt_bf) * dec_s) -> D_inv (8x 8x8 diag inverses) + A_off (strict block-lower)
 // Followed by exact 6-BMM Cube-Neumann: (I + B^4)(I + B^2)(I - B) D_inv (zero concat, zero slice!)
 extern "C" __global__ __aicore__ void acl_gdn_solve_tril_64_v3_kernel(
@@ -2396,6 +1513,7 @@ extern "C" __global__ __aicore__ void acl_gdn_solve_tril_64_v3_kernel(
         PipeBarrier<PIPE_ALL>();
 
         Cast(A, Kb, RoundMode::CAST_NONE, 4096);
+        Sub(D, D, Id, 4096);
         PipeBarrier<PIPE_V>();
         Mul(A, A, D, 4096);
         PipeBarrier<PIPE_V>();
@@ -2479,6 +1597,7 @@ extern "C" __global__ __aicore__ void acl_gdn_solve_tril_16_split_kernel(
         PipeBarrier<PIPE_ALL>();
 
         Cast(A, Kb, RoundMode::CAST_NONE, 4096);
+        Sub(D, D, Id, 4096);
         PipeBarrier<PIPE_V>();
         Mul(A, A, D, 4096);
         PipeBarrier<PIPE_V>();
@@ -2510,7 +1629,51 @@ extern "C" __global__ __aicore__ void acl_gdn_solve_tril_16_split_kernel(
     }
 }
 
-// 4. Batched 64-row out_norm_fused (100% vectorized in UB, 1 WholeReduceSum for all 64 rows!)
+// 3c. Fused bf16(fp32(qk_bf16) * dec_i_f32) -> eliminates 64 MB/layer FP32 intermediates!
+extern "C" __global__ __aicore__ void acl_gdn_mul_cast_bf16_kernel(
+    GM_ADDR qk_bf_addr,
+    GM_ADDR dec_f32_addr,
+    GM_ADDR out_bf_addr,
+    uint32_t M_chunks
+) {
+    KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> b_qb, b_qf, b_df, b_ob;
+    pipe.InitBuffer(b_qb, 4096 * sizeof(bfloat16_t));
+    pipe.InitBuffer(b_qf, 4096 * sizeof(float));
+    pipe.InitBuffer(b_df, 4096 * sizeof(float));
+    pipe.InitBuffer(b_ob, 4096 * sizeof(bfloat16_t));
+
+    LocalTensor<bfloat16_t> qb = b_qb.Get<bfloat16_t>();
+    LocalTensor<float> qf = b_qf.Get<float>();
+    LocalTensor<float> df = b_df.Get<float>();
+    LocalTensor<bfloat16_t> ob = b_ob.Get<bfloat16_t>();
+
+    GlobalTensor<bfloat16_t> qkGm, outGm;
+    GlobalTensor<float> decGm;
+    qkGm.SetGlobalBuffer((__gm__ bfloat16_t*)qk_bf_addr);
+    decGm.SetGlobalBuffer((__gm__ float*)dec_f32_addr);
+    outGm.SetGlobalBuffer((__gm__ bfloat16_t*)out_bf_addr);
+
+    uint32_t bid = GetBlockIdx();
+    uint32_t bnum = GetBlockNum();
+    for (uint32_t c = bid; c < M_chunks; c += bnum) {
+        uint64_t off = (uint64_t)c * 4096;
+        DataCopy(qb, qkGm[off], 4096);
+        DataCopy(df, decGm[off], 4096);
+        PipeBarrier<PIPE_ALL>();
+        Cast(qf, qb, RoundMode::CAST_NONE, 4096);
+        PipeBarrier<PIPE_V>();
+        Mul(qf, qf, df, 4096);
+        PipeBarrier<PIPE_V>();
+        Cast(ob, qf, RoundMode::CAST_RINT, 4096);
+        PipeBarrier<PIPE_ALL>();
+        DataCopy(outGm[off], ob, 4096);
+        PipeBarrier<PIPE_ALL>();
+    }
+}
+
+// 4. Batched 64-row out_norm_fused (100% vectorized via Brcb + Rsqrt + BinaryRepeatParams!)
 extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
     GM_ADDR oi_addr,
     GM_ADDR oa_addr,
@@ -2527,7 +1690,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
     TPipe pipe;
-    // UB: b0(16KB) + b1(16KB) + f0(32KB) + f1(32KB) + f2(32KB) + w(0.5KB) + s(1KB) = 130 KB
+    // UB: b0(16KB) + b1(16KB) + f0(32KB) + f1(32KB) + f2(32KB) + w(0.5KB) + s(2.5KB) = 131 KB
     TBuf<TPosition::VECCALC> buf_b0, buf_b1, buf_f0, buf_f1, buf_f2, buf_w, buf_s;
     pipe.InitBuffer(buf_b0, FP_ELEM * sizeof(bfloat16_t));
     pipe.InitBuffer(buf_b1, FP_ELEM * sizeof(bfloat16_t));
@@ -2535,7 +1698,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
     pipe.InitBuffer(buf_f1, FP_ELEM * sizeof(float));
     pipe.InitBuffer(buf_f2, FP_ELEM * sizeof(float));
     pipe.InitBuffer(buf_w,  FP_HD * sizeof(float));
-    pipe.InitBuffer(buf_s,  256 * sizeof(float));
+    pipe.InitBuffer(buf_s,  640 * sizeof(float));
 
     LocalTensor<bfloat16_t> b0 = buf_b0.Get<bfloat16_t>();
     LocalTensor<bfloat16_t> b1 = buf_b1.Get<bfloat16_t>();
@@ -2543,7 +1706,9 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
     LocalTensor<float> f1 = buf_f1.Get<float>();
     LocalTensor<float> f2 = buf_f2.Get<float>();
     LocalTensor<float> wf = buf_w.Get<float>();
-    LocalTensor<float> sb = buf_s.Get<float>();
+    LocalTensor<float> sbuf = buf_s.Get<float>();
+    LocalTensor<float> sb = sbuf[0];         // [64]
+    LocalTensor<float> row_bc = sbuf[64];    // [512]
 
     GlobalTensor<bfloat16_t> oiGm, oaGm, qkvzGm, nwGm, outGm;
     GlobalTensor<int32_t> csGm, clGm;
@@ -2558,7 +1723,35 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
     DataCopy(b0, nwGm[0], FP_HD);
     PipeBarrier<PIPE_ALL>();
     Cast(wf, b0, RoundMode::CAST_NONE, FP_HD);
-    PipeBarrier<PIPE_V>();
+    PipeBarrier<PIPE_ALL>();
+
+    BrcbRepeatParams brcb_p;
+    brcb_p.dstBlkStride = 1;
+    brcb_p.dstRepStride = 8;
+
+    BinaryRepeatParams half_add_p;
+    half_add_p.dstBlkStride = 1;
+    half_add_p.src0BlkStride = 1;
+    half_add_p.src1BlkStride = 1;
+    half_add_p.dstRepStride = 16;
+    half_add_p.src0RepStride = 16;
+    half_add_p.src1RepStride = 16;
+
+    BinaryRepeatParams row_scale_p;
+    row_scale_p.dstBlkStride = 1;
+    row_scale_p.src0BlkStride = 1;
+    row_scale_p.src1BlkStride = 0;
+    row_scale_p.dstRepStride = 16;
+    row_scale_p.src0RepStride = 16;
+    row_scale_p.src1RepStride = 1;
+
+    BinaryRepeatParams w_mul_p;
+    w_mul_p.dstBlkStride = 1;
+    w_mul_p.src0BlkStride = 1;
+    w_mul_p.src1BlkStride = 1;
+    w_mul_p.dstRepStride = 16;
+    w_mul_p.src0RepStride = 16;
+    w_mul_p.src1RepStride = 0;
 
     uint32_t bid = GetBlockIdx();
     uint32_t bnum = GetBlockNum();
@@ -2574,6 +1767,7 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
         if (tlen <= 0) continue;
         if (tlen > (int32_t)FP_BT) tlen = (int32_t)FP_BT;
         uint32_t n_el = (uint32_t)tlen * FP_HD;
+        uint8_t tl8 = (uint8_t)tlen;
         uint64_t ch_base = (uint64_t)task * FP_ELEM;
 
         // 1. Single burst load of o_inter & o_intra (all tlen*128 elems!)
@@ -2582,24 +1776,9 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
         PipeBarrier<PIPE_ALL>();
         Cast(f0, b0, RoundMode::CAST_NONE, n_el);
         Cast(f1, b1, RoundMode::CAST_NONE, n_el);
-        PipeBarrier<PIPE_V>();
-        Add(f0, f0, f1, n_el);
-        PipeBarrier<PIPE_V>();
-
-        // 2. Batched RMSNorm via WholeReduceSum (1 instruction for all 64 rows!)
-        Mul(f1, f0, f0, n_el);
-        PipeBarrier<PIPE_V>();
-        WholeReduceSum<float>(sb, f1, 64, tlen * 2, 1, 1, 8);
-        PipeBarrier<PIPE_ALL>();
-        for (int32_t i = 0; i < tlen; ++i) {
-            float ss_i = sb.GetValue(2 * i) + sb.GetValue(2 * i + 1);
-            float inv_rms = 1.0f / sqrt(ss_i * inv_d + eps);
-            Muls(f0[i * FP_HD], f0[i * FP_HD], inv_rms, FP_HD);
-            PipeBarrier<PIPE_V>();
-            Mul(f0[i * FP_HD], f0[i * FP_HD], wf, FP_HD);
-        }
-
-        // 3. Batched load of z (tlen DataCopy calls, ONE single MTE2 barrier!)
+        // Ensure VEC finishes reading b1 before MTE2 overlaps the z load into b1!
+        SetFlag<HardEvent::V_MTE2>(EVENT_ID0);
+        WaitFlag<HardEvent::V_MTE2>(EVENT_ID0);
         {
             DataCopyParams zp;
             zp.blockCount = (uint16_t)tlen;
@@ -2608,7 +1787,36 @@ extern "C" __global__ __aicore__ void acl_gdn_prefill_out_norm_v2_kernel(
             zp.dstStride = 0;
             DataCopy(b1, qkvzGm[(uint64_t)t0 * qkvz_stride + qkv_dim + (uint64_t)hv * FP_HD], zp);
         }
-        PipeBarrier<PIPE_ALL>();
+        SetFlag<HardEvent::MTE2_V>(EVENT_ID0);
+        PipeBarrier<PIPE_V>();
+        Add(f0, f0, f1, n_el);
+        PipeBarrier<PIPE_V>();
+
+        // 2. 100% Vectorized RMSNorm across all tlen rows (overlapped with MTE2 z load!)
+        Mul(f1, f0, f0, n_el);
+        Duplicate<float>(sb, 0.0f, FP_BT);
+        PipeBarrier<PIPE_V>();
+        Add(f1[0], f1[0], f1[64], (uint64_t)64, tl8, half_add_p);
+        PipeBarrier<PIPE_V>();
+        WholeReduceSum<float>(sb, f1, 64, tlen, 1, 1, 16);
+        PipeBarrier<PIPE_V>();
+        Muls(sb, sb, inv_d, FP_BT);
+        PipeBarrier<PIPE_V>();
+        Adds(sb, sb, eps, FP_BT);
+        PipeBarrier<PIPE_V>();
+        Rsqrt(sb, sb, FP_BT);
+        PipeBarrier<PIPE_V>();
+        Brcb(row_bc, sb, (uint8_t)8, brcb_p);
+        PipeBarrier<PIPE_V>();
+        Mul(f0[0],  f0[0],  row_bc, (uint64_t)64, tl8, row_scale_p);
+        Mul(f0[64], f0[64], row_bc, (uint64_t)64, tl8, row_scale_p);
+        PipeBarrier<PIPE_V>();
+        Mul(f0[0],  f0[0],  wf[0],  (uint64_t)64, tl8, w_mul_p);
+        Mul(f0[64], f0[64], wf[64], (uint64_t)64, tl8, w_mul_p);
+        PipeBarrier<PIPE_V>();
+
+        // 3. Wait for overlapped z load, then compute SiLU/Sigmoid gate
+        WaitFlag<HardEvent::MTE2_V>(EVENT_ID0);
         Cast(f1, b1, RoundMode::CAST_NONE, n_el);
         PipeBarrier<PIPE_V>();
         Muls(f2, f1, -1.0f, n_el);
@@ -2670,7 +1878,7 @@ extern "C" void acl_gdn_prefill_prep_v2_launch(
     void* qkv, void* ba, void* alog, void* dtb, void* cs, void* cl,
     void* q_bf, void* q_g_bf, void* k_bf, void* k_beta_bf,
     void* k_w_in, void* v_u_in, void* k_decay, void* g_exp_last,
-    void* dec_s, void* dec_i,
+    void* dec_i,
     uint32_t H_k, uint32_t H_v, uint32_t TotalNC, uint32_t cores, void* stream
 ) {
     uint32_t grid = H_v * TotalNC;
@@ -2680,18 +1888,18 @@ extern "C" void acl_gdn_prefill_prep_v2_launch(
         (uint8_t*)qkv, (uint8_t*)ba, (uint8_t*)alog, (uint8_t*)dtb, (uint8_t*)cs, (uint8_t*)cl,
         (uint8_t*)q_bf, (uint8_t*)q_g_bf, (uint8_t*)k_bf, (uint8_t*)k_beta_bf,
         (uint8_t*)k_w_in, (uint8_t*)v_u_in, (uint8_t*)k_decay, (uint8_t*)g_exp_last,
-        (uint8_t*)dec_s, (uint8_t*)dec_i, H_k, H_v, TotalNC
+        (uint8_t*)dec_i, H_k, H_v, TotalNC
     );
 }
 
-extern "C" void acl_gdn_solve_tril_16_launch(
-    void* a, void* d, uint32_t M_chunks, uint32_t cores, void* stream
+extern "C" void acl_gdn_mul_cast_bf16_launch(
+    void* qk_bf, void* dec_f32, void* out_bf, uint32_t M_chunks, uint32_t cores, void* stream
 ) {
-    uint32_t grid = M_chunks * 4;
+    uint32_t grid = M_chunks;
     if (grid > cores) grid = cores;
     if (grid == 0) return;
-    acl_gdn_solve_tril_16_kernel<<<grid, nullptr, stream>>>(
-        (uint8_t*)a, (uint8_t*)d, M_chunks
+    acl_gdn_mul_cast_bf16_kernel<<<grid, nullptr, stream>>>(
+        (uint8_t*)qk_bf, (uint8_t*)dec_f32, (uint8_t*)out_bf, M_chunks
     );
 }
 
@@ -2734,9 +1942,9 @@ extern "C" void acl_gdn_prefill_out_norm_v2_launch(
 _GDN_V2_HEADER = _GDN_HEADER + (r"""
 namespace jittor { namespace {
 using GdnConvV2Fn  = void (*)(void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,uint32_t,void*);
-using GdnPrepV2Fn  = void (*)(void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,uint32_t,uint32_t,uint32_t,uint32_t,void*);
-using GdnSolve16Fn = void (*)(void*,void*,uint32_t,uint32_t,void*);
+using GdnPrepV2Fn  = void (*)(void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,void*,uint32_t,uint32_t,uint32_t,uint32_t,void*);
 using GdnSolve64V3Fn = void (*)(void*,void*,void*,void*,uint32_t,uint32_t,void*);
+using GdnMulCastFn = void (*)(void*,void*,void*,uint32_t,uint32_t,void*);
 using GdnOutV2Fn   = void (*)(void*,void*,void*,void*,void*,void*,void*,uint32_t,uint32_t,uint32_t,float,uint32_t,uint32_t,void*);
 static const string& jt_gdn_v2_src() {
     static const string s =
@@ -2748,32 +1956,32 @@ static const string& jt_gdn_v2_src() {
 }
 static GdnConvV2Fn jt_gdn_conv_v2_fn() {
     static GdnConvV2Fn fn = reinterpret_cast<GdnConvV2Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_conv1d_prefill_v2_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_conv1d_prefill_v2_launch"));
     return fn;
 }
 static GdnPrepV2Fn jt_gdn_prep_v2_fn() {
     static GdnPrepV2Fn fn = reinterpret_cast<GdnPrepV2Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_prefill_prep_v2_launch"));
-    return fn;
-}
-static GdnSolve16Fn jt_gdn_solve16_fn() {
-    static GdnSolve16Fn fn = reinterpret_cast<GdnSolve16Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_solve_tril_16_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_prefill_prep_v2_launch"));
     return fn;
 }
 static GdnSolve64V3Fn jt_gdn_solve64_v3_fn() {
     static GdnSolve64V3Fn fn = reinterpret_cast<GdnSolve64V3Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_solve_tril_64_v3_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_solve_tril_64_v3_launch"));
     return fn;
 }
 static GdnSolve64V3Fn jt_gdn_solve16_split_fn() {
     static GdnSolve64V3Fn fn = reinterpret_cast<GdnSolve64V3Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_solve_tril_16_split_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_solve_tril_16_split_launch"));
+    return fn;
+}
+static GdnMulCastFn jt_gdn_mul_cast_fn() {
+    static GdnMulCastFn fn = reinterpret_cast<GdnMulCastFn>(
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_mul_cast_bf16_launch"));
     return fn;
 }
 static GdnOutV2Fn jt_gdn_out_v2_fn() {
     static GdnOutV2Fn fn = reinterpret_cast<GdnOutV2Fn>(
-        acl_compile_ascendc_kernel("acl_asc_gdn_v6", jt_gdn_v2_src(), "acl_gdn_prefill_out_norm_v2_launch"));
+        acl_compile_ascendc_kernel("acl_asc_gdn_v6e", jt_gdn_v2_src(), "acl_gdn_prefill_out_norm_v2_launch"));
     return fn;
 }
 }}
@@ -2801,18 +2009,18 @@ _PREP_V2_TMPL = """
     uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
     if (cores < 1u) cores = 1u;
     fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p,
-       out0_p, out1_p, out2_p, out3_p, out4_p, out5_p, out6_p, out7_p, out8_p, out9_p,
+       out0_p, out1_p, out2_p, out3_p, out4_p, out5_p, out6_p, out7_p, out8_p,
        {hk}u, {hv}u, TotalNC, cores, acl_current_stream());
     acl_ascendc_maybe_sync();
 """
 
-_SOLVE16_SRC = """
-    auto fn = jt_gdn_solve16_fn();
-    CHECK(fn != nullptr) << "AscendC gdn solve_tril_16 compile failed";
+_MUL_CAST_BF16_SRC = """
+    auto fn = jt_gdn_mul_cast_fn();
+    CHECK(fn != nullptr) << "AscendC gdn mul_cast_bf16 compile failed";
     uint32_t M = static_cast<uint32_t>(in0->shape[0]);
     uint32_t cores = static_cast<uint32_t>(acl_ascendc_vector_cores());
     if (cores < 1u) cores = 1u;
-    fn(in0_p, out0_p, M, cores, acl_current_stream());
+    fn(in0_p, in1_p, out0_p, M, cores, acl_current_stream());
     acl_ascendc_maybe_sync();
 """
 
@@ -2886,32 +2094,6 @@ def _build_prefill_plan(cu_seqlens, state_idx_list, has_init_list):
     ), max_slot=max_slot)
 
 
-def _solve_tril_64_fast(A_strict):
-    M = int(A_strict.shape[0])
-    # For small M (e.g. L<=512), single AIV kernel avoids 12 small concat launches.
-    if M <= 768:
-        return jt.code(
-            (M, 64, 64), "bfloat16", [A_strict],
-            cuda_header=_GDN_HEADER, cuda_src=_SOLVE64_SRC, backend="acl",
-        )
-    D_inv = jt.code(
-        (M, 4, 16, 16), "bfloat16", [A_strict],
-        cuda_header=_GDN_V2_HEADER, cuda_src=_SOLVE16_SRC, backend="acl",
-    )
-    A_bf = A_strict.bfloat16()
-    D0, D1, D2, D3 = D_inv[:, 0], D_inv[:, 1], D_inv[:, 2], D_inv[:, 3]
-    A10 = A_bf[:, 16:32, 0:16]
-    A32 = A_bf[:, 48:64, 32:48]
-    off16 = -jt.matmul(jt.matmul(jt.concat([D1, D3], dim=0), jt.concat([A10, A32], dim=0)), jt.concat([D0, D2], dim=0))
-    T10, T32 = off16[:M], off16[M:]
-    Z16 = jt.zeros((M, 16, 16), dtype="bfloat16")
-    T_top = jt.concat([jt.concat([D0, Z16], dim=2), jt.concat([T10, D1], dim=2)], dim=1)
-    T_bot = jt.concat([jt.concat([D2, Z16], dim=2), jt.concat([T32, D3], dim=2)], dim=1)
-    T_bt = -jt.matmul(jt.matmul(T_bot, A_bf[:, 32:64, 0:32]), T_top)
-    Z32 = jt.zeros((M, 32, 32), dtype="bfloat16")
-    return jt.concat([jt.concat([T_top, Z32], dim=2), jt.concat([T_bt, T_bot], dim=2)], dim=1)
-
-
 def _record_gdn_state_side_effect(conv_state, ssm_state):
     """Make in-place GDN state writes visible to ACLGraph replay ordering.
 
@@ -2962,18 +2144,18 @@ def gdn_prefill_chunked_v2(
     if psrc is None:
         psrc = _PREP_V2_TMPL.format(hk=int(num_k_heads), hv=int(num_v_heads))
         _PREP_V2_CACHE[pkey] = psrc
-    q_bf, q_g_bf, k_bf, k_beta_bf, k_w_in, v_u_in, k_decay, gel_pad, dec_s, dec_i = jt.code(
-        [(M, BT, HD)] * 7 + [(M, 8), (M, BT, BT), (M, BT, BT)],
-        ["bfloat16"] * 7 + ["float32", "float32", "float32"],
+    q_bf, q_g_bf, k_bf, k_beta_bf, k_w_in, v_u_in, k_decay, gel_pad, dec_i = jt.code(
+        [(M, BT, HD)] * 7 + [(M, 8), (M, BT, BT)],
+        ["bfloat16"] * 7 + ["float32", "float32"],
         [qkv_silu, ba, a_log, dt_bias, cs_v, cl_v],
         cuda_header=_GDN_V2_HEADER, cuda_src=psrc, backend="acl",
     )
 
-    # 3. Cube kkt + adaptive Cube-Neumann: block16 (4 BMMs, exact & fast) for M<=1024, block8 (6 BMMs) for M>1024
+    # 3. Cube kkt + adaptive Cube-Neumann: block16 (4 BMMs) for M<=256, block8 (6 BMMs) for M>256
     kkt_bf = jt.matmul(k_beta_bf, k_bf.transpose(-2, -1))
     if M <= 256:
         D_inv, A_off = jt.code(
-            [(M, BT, BT), (M, BT, BT)], ["bfloat16", "bfloat16"], [kkt_bf, dec_s],
+            [(M, BT, BT), (M, BT, BT)], ["bfloat16", "bfloat16"], [kkt_bf, dec_i],
             cuda_header=_GDN_V2_HEADER, cuda_src=_SOLVE16_SPLIT_SRC, backend="acl",
         )
         B = jt.matmul(D_inv, A_off)
@@ -2982,7 +2164,7 @@ def gdn_prefill_chunked_v2(
         T_mat = T1 + jt.matmul(B2, T1)
     else:
         D_inv, A_off = jt.code(
-            [(M, BT, BT), (M, BT, BT)], ["bfloat16", "bfloat16"], [kkt_bf, dec_s],
+            [(M, BT, BT), (M, BT, BT)], ["bfloat16", "bfloat16"], [kkt_bf, dec_i],
             cuda_header=_GDN_V2_HEADER, cuda_src=_SOLVE64_V3_SRC, backend="acl",
         )
         B = jt.matmul(D_inv, A_off)
@@ -3009,10 +2191,14 @@ def gdn_prefill_chunked_v2(
             seq_cu_v.numpy().tolist(), idx_v.numpy().tolist(), init_v.numpy().tolist(), ssm_state,
         )
 
-    # 5. Cube O_inter + O_intra (exact FP32 decay multiply)
+    # 5. Cube O_inter + O_intra (fused FP32 decay multiply + BF16 cast in 1 AscendC kernel)
     o_inter = jt.matmul(q_g_bf, h_all.reshape((M, HD, HD)))
-    qk = jt.matmul(q_bf, k_bf.transpose(-2, -1)).float32()
-    o_intra = jt.matmul((qk * dec_i).bfloat16(), v_new.reshape((M, BT, HD)))
+    qk_bf = jt.matmul(q_bf, k_bf.transpose(-2, -1))
+    qk_dec = jt.code(
+        (M, BT, BT), "bfloat16", [qk_bf, dec_i],
+        cuda_header=_GDN_V2_HEADER, cuda_src=_MUL_CAST_BF16_SRC, backend="acl",
+    )
+    o_intra = jt.matmul(qk_dec, v_new.reshape((M, BT, HD)))
 
     # 6. Batched 64-row fused Add + Unpad + Permute + Gated RMSNorm
     gs = 1 if gate_sigmoid else 0

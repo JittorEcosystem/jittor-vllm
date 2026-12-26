@@ -1185,15 +1185,18 @@ def acl_ple_short_conv_decode(
     B, H = int(xv.shape[0]), int(xv.shape[1])
     sidx64 = sidx.reshape(-1).int64().contiguous()
     hinit32 = (jt.ones((B,), dtype="int32") if hinit is None else hinit.reshape(-1).int32().contiguous())
-    key = ("ple_conv_dec", H, int(K), int(D), int(state_total), int(t_offset), int(num_slots), int(null_block_id))
+    ns_dyn = (int(sv.shape[0]) == int(num_slots))
+    ns_expr = "static_cast<int32_t>(in2->shape[0])" if ns_dyn else str(int(num_slots))
+    key = ("ple_conv_dec_dyn", H, int(K), int(D), int(state_total), int(t_offset), -1 if ns_dyn else int(num_slots), int(null_block_id))
     src = _SRC_CACHE.get(key)
     if src is None:
         src = f"""
             auto fn = jt_ple_conv_dec_fn();
             CHECK(fn != nullptr) << "acl_ple_short_conv_decode_launch missing";
             int32_t B = static_cast<int32_t>(in0->shape[0]);
+            int32_t num_slots = {ns_expr};
             fn(in0_p, in1_p, in2_p, in3_p, in4_p, out0_p,
-               B, {H}, {int(K)}, {int(D)}, {int(state_total)}, {int(t_offset)}, {int(num_slots)},
+               B, {H}, {int(K)}, {int(D)}, {int(state_total)}, {int(t_offset)}, num_slots,
                static_cast<int64_t>({int(null_block_id)}LL),
                jt_ple_nblk({H} / 32), acl_current_stream());
             acl_ascendc_maybe_sync();
@@ -1227,7 +1230,9 @@ def acl_ple_short_conv_prefill(
     qsl64 = qsl.reshape(-1).int64().contiguous()
     sidx64 = sidx.reshape(-1).int64().contiguous()
     hinit32 = hinit.reshape(-1).int32().contiguous()
-    key = ("ple_conv_pre", H, int(K), int(D), int(state_total), int(t_offset), int(num_slots), int(null_block_id))
+    ns_dyn = (int(sv.shape[0]) == int(num_slots))
+    ns_expr = "static_cast<int32_t>(in2->shape[0])" if ns_dyn else str(int(num_slots))
+    key = ("ple_conv_pre_dyn", H, int(K), int(D), int(state_total), int(t_offset), -1 if ns_dyn else int(num_slots), int(null_block_id))
     src = _SRC_CACHE.get(key)
     if src is None:
         src = f"""
@@ -1235,9 +1240,10 @@ def acl_ple_short_conv_prefill(
             CHECK(fn != nullptr) << "acl_ple_short_conv_prefill_launch missing";
             int32_t num_reqs = static_cast<int32_t>(in3->shape[0]) - 1;
             int32_t T_tok = static_cast<int32_t>(in0->shape[0]);
+            int32_t num_slots = {ns_expr};
             int32_t blk_hint = ({H} <= 2048 && ({H} % 32 == 0) && {int(K)} <= 8) ? T_tok : ({H} / 32);
             fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, out0_p,
-               num_reqs, {H}, {int(K)}, {int(D)}, {int(state_total)}, {int(t_offset)}, {int(num_slots)},
+               num_reqs, {H}, {int(K)}, {int(D)}, {int(state_total)}, {int(t_offset)}, num_slots,
                static_cast<int64_t>({int(null_block_id)}LL),
                jt_ple_nblk(blk_hint), acl_current_stream());
             acl_ascendc_maybe_sync();

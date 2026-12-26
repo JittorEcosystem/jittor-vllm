@@ -1189,7 +1189,6 @@ def patch_gpu_model_runner_replay(module):
     if orig_init_kv is not None and not getattr(cls, "_jittor_acl_init_kv_cfg_patched", False):
         def acl_initialize_kv_cache(self, kv_cache_config, *args, **kwargs):
             vcfg = getattr(self, "vllm_config", None)
-            _ACL_WORKER_VLLM_CONFIG[0] = vcfg
             if not _acl_kv_cfg_has_gdn(kv_cache_config):
                 return orig_init_kv(self, kv_cache_config, *args, **kwargs)
             plan = _acl_resolve_gdn_pool_plan(vcfg, kv_cache_config)
@@ -1891,8 +1890,6 @@ def patch_mrope_acl(module):
 import weakref
 
 _ACL_MAX_NUM_SEQS = [16]
-_ACL_GDN_COMPACT_ENABLED = [False]
-_ACL_WORKER_VLLM_CONFIG = [None]
 _ACL_VCFG_GDN_STATE = weakref.WeakKeyDictionary()
 _ACL_VCFG_GDN_STATE_BY_ID = {}
 _ACL_KV_CFG_PLANS = {}
@@ -2032,9 +2029,7 @@ def patch_kv_cache_utils_acl(module):
         return total
 
     def acl_get_kv_cache_configs(vllm_config, kv_cache_specs, available_memory):
-        _ACL_WORKER_VLLM_CONFIG[0] = vllm_config
         use_compact = _acl_gdn_compact_allowed(vllm_config)
-        _ACL_GDN_COMPACT_ENABLED[0] = use_compact
         mamba_slots = _acl_mamba_slot_budget(vllm_config)
         adjusted = list(available_memory)
         if use_compact:
@@ -2182,6 +2177,27 @@ def patch_gdn_attn_acl(module):
     from .buffers import _cached_prefix_view as _cpv_gdn
     _cpa_gdn = acl_copy_prefix_async
 
+    def _upload_gdn_remap_buf(self, vals, dtype, device, min_cap=0, cpv=_cpv_gdn, cpa=_cpa_gdn):
+        import numpy as np
+        n = len(vals)
+        buf = getattr(self, "_acl_remap_buf", None)
+        dev_mismatch = (device is not None and str(getattr(buf, "device", None)) != str(device))
+        if buf is None or int(buf.shape[0]) < n or buf.dtype != dtype or dev_mismatch:
+            cap = max(n, int(getattr(self, "_acl_mamba_slots", 64)), int(min_cap))
+            buf = torch.zeros((cap,), dtype=dtype, device=device)
+            jt.sync([buf])
+            self._acl_remap_buf = buf
+            self._acl_remap_sig = None
+        arr = np.asarray(vals, dtype=np.int32)
+        _sig = (id(buf), getattr(buf, "var_ptr", None), n, arr.tobytes()) if arr.nbytes <= 4096 else None
+        if _sig is not None and getattr(self, "_acl_remap_sig", None) == _sig and buf._storage_is_contiguous():
+            return cpv(buf, n)
+        if buf._storage_is_contiguous() and cpa(buf, arr):
+            self._acl_remap_sig = _sig
+            return cpv(buf, n)
+        self._acl_remap_sig = None
+        return torch.tensor(vals, dtype=dtype, device=device)
+
     def acl_build(self, *args, **kwargs):
         _sync_gdn_pool(self)
         cm = args[1] if len(args) > 1 else kwargs.get("common_attn_metadata")
@@ -2216,28 +2232,11 @@ def patch_gdn_attn_acl(module):
                     _has_first_pf = bool(np.any(ip_np & (sl_np <= 1)))
                 if not _has_first_pf:
                     phys_ids = [int(x) for x in col0.tolist()]
-                    if getattr(self, "_acl_compact_on", False):
-                        vals = _remap_ids(self, phys_ids)
-                    else:
-                        vals = phys_ids
-                    buf = getattr(self, "_acl_remap_buf", None)
-                    if buf is None or int(buf.shape[0]) < n_req:
-                        cap = max(n_req, int(getattr(self, "_acl_mamba_slots", 64)), 64)
-                        buf = torch.zeros((cap,), dtype=torch.int32, device=cm.query_start_loc.device)
-                        jt.sync([buf])
-                        self._acl_remap_buf = buf
-                        self._acl_remap_sig = None
-                    arr = np.asarray(vals, dtype=np.int32)
-                    _sig = (id(buf), getattr(buf, "var_ptr", None), n_req, arr.tobytes()) if arr.nbytes <= 4096 else None
-                    if _sig is not None and getattr(self, "_acl_remap_sig", None) == _sig and buf._storage_is_contiguous():
-                        si_v = _cpv_gdn(buf, n_req)
-                    else:
-                        if buf._storage_is_contiguous() and _cpa_gdn(buf, arr):
-                            self._acl_remap_sig = _sig
-                            si_v = _cpv_gdn(buf, n_req)
-                        else:
-                            self._acl_remap_sig = None
-                            si_v = torch.tensor(vals, dtype=torch.int32, device=cm.query_start_loc.device)
+                    vals = _remap_ids(self, phys_ids) if getattr(self, "_acl_compact_on", False) else phys_ids
+                    si_v = _upload_gdn_remap_buf(
+                        self, vals, torch.int32, cm.query_start_loc.device, min_cap=64,
+                        cpv=_cpv_gdn, cpa=_cpa_gdn,
+                    )
                     return GDNAttentionMetadata(
                         num_prefills=0,
                         num_prefill_tokens=0,
@@ -2280,25 +2279,10 @@ def patch_gdn_attn_acl(module):
             else:
                 phys_ids = [int(x) for x in si.cpu().tolist()]
             compact = _remap_ids(self, phys_ids)
-            # Reuse a static NPU buffer + async prefix copy (zero allocation, zero host sync!)
-            buf = getattr(self, "_acl_remap_buf", None)
-            if buf is None or int(buf.shape[0]) < n:
-                cap = max(n, int(getattr(self, "_acl_mamba_slots", 64)))
-                buf = torch.zeros((cap,), dtype=si.dtype, device=si.device)
-                jt.sync([buf])
-                self._acl_remap_buf = buf
-            from .buffers import _cached_prefix_view
-            arr = np.asarray(compact, dtype=np.int32)
-            _sig = (id(buf), getattr(buf, "var_ptr", None), n, arr.tobytes()) if arr.nbytes <= 4096 else None
-            if _sig is not None and getattr(self, "_acl_remap_sig", None) == _sig and buf._storage_is_contiguous():
-                remapped = _cached_prefix_view(buf, n)
-            else:
-                if buf._storage_is_contiguous() and acl_copy_prefix_async(buf, arr):
-                    self._acl_remap_sig = _sig
-                    remapped = _cached_prefix_view(buf, n)
-                else:
-                    self._acl_remap_sig = None
-                    remapped = torch.tensor(compact, dtype=si.dtype, device=si.device)
+            remapped = _upload_gdn_remap_buf(
+                self, compact, si.dtype, si.device, min_cap=0,
+                cpv=_cpv_gdn, cpa=_cpa_gdn,
+            )
             meta.non_spec_state_indices_tensor = remapped
             if getattr(meta, "prefill_state_indices", None) is not None:
                 nd = int(getattr(meta, "num_decodes", 0) or 0)
@@ -2335,6 +2319,10 @@ def patch_block_table_acl_col0(module):
             t = _cached_prefix_view(gpu_bt, int(num_reqs))
         else:
             t = orig_get(self, num_reqs)
+        try:
+            t._acl_bt_obj = self
+        except Exception:
+            pass
         try:
             bt_np = self.block_table.np
             if bt_np is not None and bt_np.ndim >= 2:

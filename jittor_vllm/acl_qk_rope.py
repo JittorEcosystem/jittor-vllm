@@ -9,10 +9,7 @@ into a single ACLGraph-capturable 40-AIV kernel launch per Full-Attention layer.
 """
 from __future__ import annotations
 
-import os
 import jittor as jt
-from jittor.compat.transaction import set_attr
-from .buffers import _acl_active
 
 _ASCENDC_SRC = r'''
 using namespace AscendC;

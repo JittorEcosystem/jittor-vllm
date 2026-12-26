@@ -16,17 +16,23 @@ from .buffers import _acl_active
 from .acl_fp8 import acl_fp8_to_bf16
 
 
-def acl_moe_mode() -> str:
+def acl_moe_mode(is_fp8: bool = True) -> str:
     m = (os.environ.get("JITTOR_ACL_MOE_MODE") or os.environ.get("JT_ACL_MOE_MODE", "")).strip().lower()
     if m in ("bf16_nz", "w8a8_nz"):
         return m
-    # Default: w8a8_nz if TP<=2 (saves 16 GB HBM so 35B-A3B fits easily on 2 cards), else bf16_nz
+    if not is_fp8:
+        return "bf16_nz"
+    # FP8 default: w8a8_nz if TP<=2 (saves 16 GB HBM so 35B-A3B fits easily on 2 cards), else bf16_nz
     try:
         from vllm.distributed import get_tensor_model_parallel_world_size
         tp = get_tensor_model_parallel_world_size()
     except Exception:
         tp = 1
     return "w8a8_nz" if tp <= 2 else "bf16_nz"
+
+
+def _a512(n: int) -> int:
+    return (n + 511) & ~511
 
 
 _HDR = r"""
@@ -78,18 +84,72 @@ def acl_moe_gating_topk_softmax(logits: jt.Var, top_k: int, renormalize: bool = 
     return jt.code([(T, int(top_k)), (T, int(top_k))], ["float32", "int32"], [logits], cuda_header=_HDR, cuda_src=src, backend="acl")
 
 
-def _to_nz_3d_bf16(w_ekn: jt.Var) -> jt.Var:
-    # [E, K, N] bf16 -> FRACTAL_NZ [E, N//16, K//16, 16, 16]
-    E, K, N = int(w_ekn.shape[0]), int(w_ekn.shape[1]), int(w_ekn.shape[2])
-    assert K % 16 == 0 and N % 16 == 0, f"BF16 NZ requires K,N % 16 == 0, got {(E,K,N)}"
-    return w_ekn.reshape(E, K // 16, 16, N // 16, 16).permute(0, 3, 1, 2, 4).contiguous()
+def _to_nz_3d_bf16_from_enk(w_enk: jt.Var) -> jt.Var:
+    # Direct 1-shot [E, N, K] bf16 -> FRACTAL_NZ [E, N//16, K//16, 16, 16] (avoids intermediate [E, K, N] copy)
+    E, N, K = int(w_enk.shape[0]), int(w_enk.shape[1]), int(w_enk.shape[2])
+    assert K % 16 == 0 and N % 16 == 0, f"BF16 NZ requires K,N % 16 == 0, got {(E, N, K)}"
+    return w_enk.reshape(E, N // 16, 16, K // 16, 16).permute(0, 1, 3, 4, 2).contiguous()
 
 
-def _to_nz_3d_int8(w_ekn: jt.Var) -> jt.Var:
-    # [E, K, N] int8 -> FRACTAL_NZ [E, N//32, K//16, 16, 32]
-    E, K, N = int(w_ekn.shape[0]), int(w_ekn.shape[1]), int(w_ekn.shape[2])
-    assert K % 16 == 0 and N % 32 == 0, f"INT8 NZ requires K%16==0, N%32==0, got {(E,K,N)}"
-    return w_ekn.reshape(E, K // 16, 16, N // 32, 32).permute(0, 3, 1, 2, 4).contiguous()
+def _to_nz_3d_int8_from_enk(w_enk: jt.Var) -> jt.Var:
+    # Direct 1-shot [E, N, K] int8 -> FRACTAL_NZ [E, N//32, K//16, 16, 32]
+    E, N, K = int(w_enk.shape[0]), int(w_enk.shape[1]), int(w_enk.shape[2])
+    assert K % 16 == 0 and N % 32 == 0, f"INT8 NZ requires K%16==0, N%32==0, got {(E, N, K)}"
+    return w_enk.reshape(E, N // 32, 32, K // 16, 16).permute(0, 1, 3, 4, 2).contiguous()
+
+
+def _quant_bf16_chunk_to_int8_nz(bf_enk: jt.Var, sc_dt: str):
+    bf_f32 = bf_enk.float32()
+    _m = jt.abs(bf_f32).max(dim=2)
+    amax = jt.maximum(_m[0] if isinstance(_m, tuple) else _m, 1e-8)
+    sc = amax / 127.0
+    q_enk = jt.clamp(jt.round(bf_f32 / sc.unsqueeze(2)), -127.0, 127.0).int8()
+    q_nz = _to_nz_3d_int8_from_enk(q_enk)
+    sc_out = sc if sc_dt == "float32" else sc.bfloat16()
+    return q_nz, sc_out
+
+
+def pack_bf16_experts_to_nz(
+    w_bf_enk: jt.Var,
+    mode: str = "bf16_nz",
+    chunk_experts: int = 64,
+    scale_dtype: str = "bfloat16",
+):
+    """Pack native BF16 expert weights [E, N, K] -> FRACTAL_NZ [E, N//c0, K//16, 16, c0] on NPU."""
+    if len(w_bf_enk.shape) != 3:
+        raise NotImplementedError(
+            f"ACL MoE NZ packing requires 3D weights [E, N, K], got {tuple(w_bf_enk.shape)}"
+        )
+    if str(w_bf_enk.dtype).removeprefix("torch.") != "bfloat16":
+        raise NotImplementedError(
+            f"ACL native MoE NZ packing requires bfloat16 weights, got {w_bf_enk.dtype}"
+        )
+    E, N, K = int(w_bf_enk.shape[0]), int(w_bf_enk.shape[1]), int(w_bf_enk.shape[2])
+    if (K % 16 != 0 or N % 16 != 0) if mode == "bf16_nz" else (K % 16 != 0 or N % 32 != 0):
+        raise NotImplementedError(f"ACL MoE NZ requires aligned N/K, got N={N}, K={K}, mode={mode}")
+    with jt.no_grad():
+        if mode == "bf16_nz":
+            # Single-shot direct permute when <= 512 MiB (eliminates chunk loops & 640x global syncs!)
+            if E * N * K * 2 <= 512 * 1024 * 1024:
+                out_nz = _to_nz_3d_bf16_from_enk(w_bf_enk).stop_grad()
+                jt.sync([out_nz])
+                return out_nz, None
+            out_nz = jt.empty((E, N // 16, K // 16, 16, 16), dtype="bfloat16").stop_grad()
+            for s in range(0, E, chunk_experts):
+                e = min(E, s + chunk_experts)
+                out_nz[s:e] = _to_nz_3d_bf16_from_enk(w_bf_enk[s:e])
+                jt.sync([out_nz])
+            return out_nz, None
+        sc_dt = "float32" if scale_dtype == "float32" else "bfloat16"
+        out_nz = jt.empty((E, N // 32, K // 16, 16, 32), dtype="int8").stop_grad()
+        out_sc = jt.empty((E, N), dtype=sc_dt).stop_grad()
+        for s in range(0, E, chunk_experts):
+            e = min(E, s + chunk_experts)
+            q_nz, sc_c = _quant_bf16_chunk_to_int8_nz(w_bf_enk[s:e], sc_dt)
+            out_nz[s:e] = q_nz
+            out_sc[s:e] = sc_c
+            jt.sync([out_nz, out_sc])
+        return out_nz, out_sc
 
 
 def pack_fp8_experts_to_nz(
@@ -100,7 +160,7 @@ def pack_fp8_experts_to_nz(
     chunk_experts: int = 32,
     scale_dtype: str = "bfloat16",
 ):
-    """Convert block-FP8 expert weights [E, N, K] -> FRACTAL_NZ [E, K, N] on NPU in chunks."""
+    """Convert block-FP8 expert weights [E, N, K] -> FRACTAL_NZ [E, N//c0, K//16, 16, c0] on NPU."""
     if len(w_u8_enk.shape) != 3 or len(scale_inv.shape) != 3:
         raise NotImplementedError(
             f"ACL MoE NZ packing only supports 3D block-FP8 weights and scales, "
@@ -118,40 +178,78 @@ def pack_fp8_experts_to_nz(
         )
     if K % 32 != 0 or (N % 32 != 0 if mode != "bf16_nz" else N % 16 != 0):
         raise NotImplementedError(f"ACL MoE NZ requires aligned N/K, got N={N}, K={K}, mode={mode}")
-    if mode == "bf16_nz":
-        out_nz = jt.empty((E, N // 16, K // 16, 16, 16), dtype="bfloat16")
+    with jt.no_grad():
+        if mode == "bf16_nz":
+            out_nz = jt.empty((E, N // 16, K // 16, 16, 16), dtype="bfloat16").stop_grad()
+            for s in range(0, E, chunk_experts):
+                e = min(E, s + chunk_experts)
+                c = e - s
+                w2d = w_u8_enk[s:e].reshape(c * N, K)
+                sc2d = scale_inv[s:e].reshape(c * int(scale_inv.shape[1]), int(scale_inv.shape[2]))
+                bf = acl_fp8_to_bf16(w2d, sc2d, block_size=(bn, bk)).reshape(c, N, K)
+                out_nz[s:e] = _to_nz_3d_bf16_from_enk(bf)
+                jt.sync([out_nz])
+            return out_nz, None
+        sc_dt = "float32" if scale_dtype == "float32" else "bfloat16"
+        out_nz = jt.empty((E, N // 32, K // 16, 16, 32), dtype="int8").stop_grad()
+        out_sc = jt.empty((E, N), dtype=sc_dt).stop_grad()
         for s in range(0, E, chunk_experts):
             e = min(E, s + chunk_experts)
             c = e - s
-            # Dequantize chunk [c, N, K] as 2D [c*N, K] (scale_inv is [c, ceil(N/bn), ceil(K/bk)])
             w2d = w_u8_enk[s:e].reshape(c * N, K)
             sc2d = scale_inv[s:e].reshape(c * int(scale_inv.shape[1]), int(scale_inv.shape[2]))
             bf = acl_fp8_to_bf16(w2d, sc2d, block_size=(bn, bk)).reshape(c, N, K)
-            bf_ekn = bf.permute(0, 2, 1).contiguous()
-            out_nz[s:e] = _to_nz_3d_bf16(bf_ekn)
-            jt.sync_all()
-        return out_nz, None
-    else:
-        # w8a8_nz: per-channel symmetric int8 along K for each [E, K, N]
-        out_nz = jt.empty((E, N // 32, K // 16, 16, 32), dtype="int8")
-        sc_dt = "float32" if scale_dtype == "float32" else "bfloat16"
-        out_sc = jt.empty((E, N), dtype=sc_dt)
-        for s in range(0, E, chunk_experts):
-            e = min(E, s + chunk_experts)
-            c = e - s
-            w2d = w_u8_enk[s:e].reshape(c * N, K)
-            sc2d = scale_inv[s:e].reshape(c * int(scale_inv.shape[1]), int(scale_inv.shape[2]))
-            bf = acl_fp8_to_bf16(w2d, sc2d, block_size=(bn, bk)).reshape(c, N, K).float32()
-            # Symmetric per-channel quant along K (axis=2): sc [c, N]
-            _m = jt.abs(bf).max(dim=2)
-            amax = jt.maximum(_m[0] if isinstance(_m, tuple) else _m, 1e-8)
-            sc = amax / 127.0
-            q_enk = jt.clamp(jt.round(bf / sc.unsqueeze(2)), -127.0, 127.0).int8()
-            q_ekn = q_enk.permute(0, 2, 1).contiguous()
-            out_nz[s:e] = _to_nz_3d_int8(q_ekn)
-            out_sc[s:e] = sc if sc_dt == "float32" else sc.bfloat16()
-            jt.sync_all()
+            q_nz, sc_c = _quant_bf16_chunk_to_int8_nz(bf, sc_dt)
+            out_nz[s:e] = q_nz
+            out_sc[s:e] = sc_c
+            jt.sync([out_nz, out_sc])
         return out_nz, out_sc
+
+
+def _prepare_acl_moe_inputs(
+    x: jt.Var,
+    w13_nz: jt.Var,
+    w2_nz: jt.Var,
+    topk_weights: jt.Var,
+    topk_ids: jt.Var,
+    num_experts: int,
+    intermediate_size: int,
+    expected_w_dtype: str,
+    label: str,
+):
+    if str(x.dtype).removeprefix("torch.") != "bfloat16" or len(x.shape) != 2:
+        raise TypeError(f"{label} requires 2D bfloat16 x, got {x.dtype} {tuple(x.shape)}")
+    T, H = int(x.shape[0]), int(x.shape[1])
+    E = int(num_experts)
+    I = int(intermediate_size)
+    c0 = 16 if expected_w_dtype == "bfloat16" else 32
+    if E <= 0 or H <= 0 or I <= 0 or (H % 16) != 0 or (H % c0) != 0 or (I % 16) != 0 or ((2 * I) % c0) != 0:
+        raise ValueError(
+            f"{label} requires aligned positive dims (E>0, H%{c0}==0, I%16==0, 2I%{c0}==0), "
+            f"got E={E} H={H} I={I}"
+        )
+    exp_w13 = (E, (2 * I) // c0, H // 16, 16, c0)
+    exp_w2 = (E, H // c0, I // 16, 16, c0)
+    if (len(w13_nz.shape) != 5 or len(w2_nz.shape) != 5
+            or str(w13_nz.dtype).removeprefix("torch.") != expected_w_dtype
+            or str(w2_nz.dtype).removeprefix("torch.") != expected_w_dtype
+            or tuple(int(d) for d in w13_nz.shape) != exp_w13
+            or tuple(int(d) for d in w2_nz.shape) != exp_w2):
+        raise TypeError(
+            f"{label} weight mismatch: expected {expected_w_dtype} {exp_w13}/{exp_w2}, "
+            f"got {w13_nz.dtype}{tuple(w13_nz.shape)}/{w2_nz.dtype}{tuple(w2_nz.shape)}"
+        )
+    if len(topk_ids.shape) != 2 or int(topk_ids.shape[0]) != T or int(topk_ids.shape[1]) <= 0:
+        raise ValueError(f"ACL MoE routing ids shape mismatch: x={tuple(x.shape)} ids={tuple(topk_ids.shape)}")
+    K = int(topk_ids.shape[1])
+    if len(topk_weights.shape) != 2 or tuple(int(d) for d in topk_weights.shape) != (T, K):
+        raise ValueError(f"ACL MoE routing weights shape mismatch: x={tuple(x.shape)} probs={tuple(topk_weights.shape)}")
+    x = x.contiguous()
+    if str(topk_ids.dtype).removeprefix("torch.") != "int32":
+        topk_ids = topk_ids.int32()
+    topk_ids = topk_ids.contiguous()
+    probs_bf16 = (topk_weights.bfloat16() if str(topk_weights.dtype).removeprefix("torch.") != "bfloat16" else topk_weights).contiguous()
+    return x, topk_ids, probs_bf16, T, H, K, E, I
 
 
 def acl_fused_moe_bf16_nz(
@@ -164,30 +262,17 @@ def acl_fused_moe_bf16_nz(
     intermediate_size: int,
 ) -> jt.Var:
     """Single-dispatch CANN 8.5 BF16_NZ MoE: InitRoutingV2 -> GMM1 -> SwiGlu -> GMM2 -> Unpermute."""
-    x = x.contiguous()
-    if str(topk_ids.dtype) != "int32":
-        topk_ids = topk_ids.int32()
-    topk_ids = topk_ids.contiguous()
-    probs_bf16 = topk_weights.bfloat16() if str(topk_weights.dtype) != "bfloat16" else topk_weights
-    probs_bf16 = probs_bf16.contiguous()
-
-    if str(x.dtype).removeprefix("torch.") != "bfloat16" or len(x.shape) != 2:
-        raise TypeError(f"acl_fused_moe_bf16_nz requires 2D bfloat16 x, got {x.dtype} {tuple(x.shape)}")
-    if len(w13_nz.shape) != 5 or len(w2_nz.shape) != 5 or str(w13_nz.dtype) != "bfloat16" or str(w2_nz.dtype) != "bfloat16":
-        raise TypeError(f"acl_fused_moe_bf16_nz requires 5D bfloat16 NZ weights")
-    T, H = int(x.shape[0]), int(x.shape[1])
-    K = int(topk_ids.shape[1])
-    if len(topk_ids.shape) != 2 or int(topk_ids.shape[0]) != T or tuple(int(d) for d in probs_bf16.shape) != (T, K):
-        raise ValueError(f"ACL MoE routing shape mismatch: x={tuple(x.shape)} ids={tuple(topk_ids.shape)} probs={tuple(probs_bf16.shape)}")
+    x, topk_ids, probs_bf16, T, H, K, E, I = _prepare_acl_moe_inputs(
+        x, w13_nz, w2_nz, topk_weights, topk_ids,
+        num_experts, intermediate_size, "bfloat16", "acl_fused_moe_bf16_nz",
+    )
     TK = T * K
-    E = int(num_experts)
-    I = int(intermediate_size)
     if T == 0:
         return jt.empty((0, H), dtype="bfloat16")
 
     # 1-shot fused InitRoutingV2 -> Cast(i32->i64) -> GMM1 -> SwiGlu -> GMM2 -> Unpermute
-    # in ONE jt.code op with a single 512B-aligned scratch buffer (~2.0x faster on T=1 decode).
-    key = ("bf16_oneshot", E, H, I, K)
+    # in ONE jt.code op with a single 512B-aligned scratch buffer (reuses ex_x_p for g2_p!).
+    key = ("bf16_oneshot_v2", E, H, I, K)
     src_all = _MOE_BF16_SRC_CACHE.get(key)
     if src_all is None:
         src_all = f"""
@@ -202,7 +287,8 @@ def acl_fused_moe_bf16_nz(
             void* cnt64_p  = base + off; off += a512(size_t(E) * 8);
             void* g1_p     = base + off; off += a512(size_t(TK) * I2 * 2);
             void* act_p    = base + off; off += a512(size_t(TK) * I * 2);
-            void* g2_p     = base + off; off += a512(size_t(TK) * H * 2);
+            // ex_x_p is dead after GMM1 finishes on this stream; reuse it for GMM2 output!
+            void* g2_p     = ex_x_p;
             CHECK(off <= static_cast<size_t>(out1->num)) << "MoE BF16 scratch too small";
 
             int64_t sy[2] = {{T, H}}, sty[2] = {{H, 1}};
@@ -290,12 +376,9 @@ def acl_fused_moe_bf16_nz(
         """
         _MOE_BF16_SRC_CACHE[key] = src_all
 
-    def _a512(n: int) -> int:
-        return (n + 511) & ~511
-
     sc_bytes = (
         _a512(TK * H * 2) + _a512(TK * 4) + _a512(E * 4) + _a512(E * 8)
-        + _a512(TK * (2 * I) * 2) + _a512(TK * I * 2) + _a512(TK * H * 2)
+        + _a512(TK * (2 * I) * 2) + _a512(TK * I * 2)
     )
     y, _ = jt.code(
         [(T, H), (sc_bytes,)],
@@ -318,23 +401,11 @@ def acl_fused_moe_w8a8_nz(
     intermediate_size: int,
 ) -> jt.Var:
     """1-shot CANN 8.5 W8A8_NZ MoE: InitRoutingQuantV2(cumsum) -> SwigluQuantWeightNZ -> GMM2(cumsum) -> Unpermute."""
-    x = x.contiguous()
-    if str(topk_ids.dtype) != "int32":
-        topk_ids = topk_ids.int32()
-    topk_ids = topk_ids.contiguous()
-    probs_bf16 = (topk_weights.bfloat16() if str(topk_weights.dtype) != "bfloat16" else topk_weights).contiguous()
-
-    if str(x.dtype).removeprefix("torch.") != "bfloat16" or len(x.shape) != 2:
-        raise TypeError(f"acl_fused_moe_w8a8_nz requires 2D bfloat16 x, got {x.dtype} {tuple(x.shape)}")
-    if len(w13_i8_nz.shape) != 5 or len(w2_i8_nz.shape) != 5 or str(w13_i8_nz.dtype) != "int8" or str(w2_i8_nz.dtype) != "int8":
-        raise TypeError("acl_fused_moe_w8a8_nz requires 5D int8 NZ weights")
-    T, H = int(x.shape[0]), int(x.shape[1])
-    K = int(topk_ids.shape[1])
-    if len(topk_ids.shape) != 2 or int(topk_ids.shape[0]) != T or tuple(int(d) for d in probs_bf16.shape) != (T, K):
-        raise ValueError(f"ACL MoE routing shape mismatch: x={tuple(x.shape)} ids={tuple(topk_ids.shape)} probs={tuple(probs_bf16.shape)}")
+    x, topk_ids, probs_bf16, T, H, K, E, I = _prepare_acl_moe_inputs(
+        x, w13_i8_nz, w2_i8_nz, topk_weights, topk_ids,
+        num_experts, intermediate_size, "int8", "acl_fused_moe_w8a8_nz",
+    )
     TK = T * K
-    E = int(num_experts)
-    I = int(intermediate_size)
     if tuple(int(d) for d in w13_sc.shape) != (E, 2 * I) or tuple(int(d) for d in w2_sc_bf16.shape) != (E, H):
         raise ValueError(f"ACL MoE W8A8 scale shape mismatch: w13_sc={tuple(w13_sc.shape)}, w2_sc={tuple(w2_sc_bf16.shape)}")
     w13_sc_f32 = (w13_sc.float32() if str(w13_sc.dtype) != "float32" else w13_sc).contiguous()
@@ -442,9 +513,6 @@ def acl_fused_moe_w8a8_nz(
         """
         _MOE_W8A8_SRC_CACHE[key] = src_all
 
-    def _a512(n: int) -> int:
-        return (n + 511) & ~511
-
     sc_bytes = (
         _a512(TK * H) + _a512(TK * 4) + _a512(E * 4) + _a512(E * 8)
         + _a512(TK * 4) + _a512(TK * I) + _a512(TK * 4) + _a512(TK * H * 2)
@@ -457,6 +525,227 @@ def acl_fused_moe_w8a8_nz(
     )
     return y
 
+
+def _moe_config_acl_eligible(moe) -> bool:
+    if moe is None:
+        return False
+    if not bool(getattr(moe, "is_act_and_mul", True)):
+        return False
+    if bool(getattr(moe, "has_bias", False)):
+        return False
+    if int(getattr(moe, "ep_size", 1) or 1) != 1:
+        return False
+    mpc = getattr(moe, "moe_parallel_config", None)
+    if bool(getattr(mpc, "enable_eplb", False)):
+        return False
+    if int(getattr(moe, "w13_num_shards", 2) or 2) != 2:
+        return False
+    return True
+
+
+def _activation_is_silu(act) -> bool:
+    if act is None:
+        return True
+    val = getattr(act, "value", act)
+    return str(val).strip().lower() in ("silu", "moeactivation.silu")
+
+
+def _validate_acl_moe_layer(layer, moe, label: str) -> None:
+    if not _moe_config_acl_eligible(moe):
+        raise NotImplementedError(
+            f"{label}: unsupported moe_config (is_act_and_mul={getattr(moe, 'is_act_and_mul', None)}, "
+            f"has_bias={getattr(moe, 'has_bias', None)}, ep_size={getattr(moe, 'ep_size', None)}, "
+            f"w13_num_shards={getattr(moe, 'w13_num_shards', None)})"
+        )
+    if not _activation_is_silu(getattr(layer, "activation", "silu")):
+        raise NotImplementedError(f"{label}: only standard SiLU SwiGLU is supported, got {getattr(layer, 'activation', None)!r}")
+    if bool(getattr(layer, "apply_router_weight_on_input", False)):
+        raise NotImplementedError(f"{label}: apply_router_weight_on_input=True is not supported")
+    if getattr(layer, "expert_map", None) is not None:
+        raise NotImplementedError(f"{label}: expert_map / EP is not supported")
+    for attr in ("swiglu_alpha", "swiglu_beta", "swiglu_limit"):
+        if getattr(layer, attr, None) is not None:
+            raise NotImplementedError(f"{label}: custom {attr} is not supported")
+
+
+def _unpack_bf16_experts_from_nz(w_nz: jt.Var, E: int, N: int, K: int) -> jt.Var:
+    """Exact bit-for-bit inverse of pack_bf16_experts_to_nz(..., mode='bf16_nz')."""
+    with jt.no_grad():
+        return w_nz.permute(0, 1, 4, 2, 3).reshape((E, N, K)).contiguous()
+
+
+def _restage_moe_param(layer, param, which: str, full_overwrite: bool = False) -> None:
+    """Restore a freed (0,) MoE weight Parameter to its 3D staging shape before RL reload."""
+    import torch
+    src = getattr(param, "data", param)
+    v = src._var if hasattr(src, "_var") else src
+    if int(v.numel()) != 0:
+        return
+    orig_shape = getattr(param, "_acl_orig_shape", None)
+    if orig_shape is None:
+        E = int(getattr(layer, "_acl_num_experts", 0))
+        H = int(getattr(layer, "_acl_hidden_size", 0))
+        I = int(getattr(layer, "_acl_inter_size", 0))
+        orig_shape = (E, 2 * I, H) if which == "w13" else (E, H, I)
+    orig_dtype = getattr(param, "_acl_orig_dtype", torch.bfloat16)
+    orig_device = getattr(param, "_acl_orig_device", getattr(param, "device", None))
+    E, N, K = (int(orig_shape[0]), int(orig_shape[1]), int(orig_shape[2]))
+    packed = getattr(layer, "_acl_w13_nz" if which == "w13" else "_acl_w2_nz", None)
+    mode = getattr(layer, "_acl_moe_mode", None)
+    if full_overwrite:
+        param.data = torch.empty(orig_shape, dtype=orig_dtype, device=orig_device)
+        return
+    if mode == "bf16_nz" and packed is not None and str(orig_dtype).removeprefix("torch.") == "bfloat16":
+        # Unpack bit-identically so partial expert/shard updates preserve untouched experts!
+        param.data = torch.Tensor(_unpack_bf16_experts_from_nz(packed, E, N, K))
+        return
+    raise NotImplementedError(
+        f"ACL MoE sharded reload on freed weights requires bf16_nz bfloat16 (got mode={mode!r}, dtype={orig_dtype}); "
+        "set JITTOR_ACL_MOE_KEEP_RAW_WEIGHTS=1 to retain raw staging tensors for partial w8a8_nz reloads"
+    )
+
+
+def _install_reload_weight_loaders(
+    layer,
+    w13_param,
+    w2_param,
+    E: int,
+    H: int,
+    I: int,
+    dt13,
+    dev13,
+    dt2,
+    dev2,
+) -> None:
+    """Wrap param/layer weight_loader so sharded RL reloads auto-restage freed (0,) Parameters."""
+    orig_layer_wl = getattr(layer, "weight_loader", None)
+    if callable(orig_layer_wl) and not getattr(orig_layer_wl, "_acl_reload_wrapped", False):
+        layer._acl_orig_layer_weight_loader = orig_layer_wl
+        def _acl_reload_layer_loader(*args, **kwargs):
+            p = args[0] if args else kwargs.get("param")
+            if p is getattr(layer, "w13_weight", None):
+                _restage_moe_param(layer, p, "w13")
+            elif p is getattr(layer, "w2_weight", None):
+                _restage_moe_param(layer, p, "w2")
+            return orig_layer_wl(*args, **kwargs)
+        _acl_reload_layer_loader._acl_reload_wrapped = True
+        layer.weight_loader = _acl_reload_layer_loader
+
+    fallback_layer_wl = getattr(layer, "_acl_orig_layer_weight_loader", None)
+    for param, which, shape, dt, dev in (
+        (w13_param, "w13", (E, 2 * I, H), dt13, dev13),
+        (w2_param, "w2", (E, H, I), dt2, dev2),
+    ):
+        param._acl_orig_shape = shape
+        param._acl_orig_dtype = dt
+        param._acl_orig_device = dev
+        orig_wl = getattr(param, "weight_loader", None)
+        if orig_wl is None or not getattr(orig_wl, "_acl_reload_wrapped", False):
+            delegate_wl = orig_wl if callable(orig_wl) else (fallback_layer_wl if callable(fallback_layer_wl) else None)
+            def _make_param_loader(_layer, _param, _which, _shape, _delegate_wl):
+                def _acl_reload_param_loader(*args, **kwargs):
+                    p = args[0] if args else kwargs.get("param", _param)
+                    if _delegate_wl is not None:
+                        _restage_moe_param(_layer, p, _which)
+                        return _delegate_wl(*args, **kwargs)
+                    # Without an underlying weight_loader, only allow exact full-tensor copy with no shard args!
+                    if len(args) == 2 and not kwargs:
+                        loaded = args[1]
+                    elif len(args) == 1 and set(kwargs) == {"loaded_weight"}:
+                        loaded = kwargs["loaded_weight"]
+                    elif len(args) == 0 and set(kwargs) == {"param", "loaded_weight"}:
+                        loaded = kwargs["loaded_weight"]
+                    else:
+                        raise ValueError(
+                            "ACL MoE reload without an underlying weight_loader only supports "
+                            "full-tensor (param, loaded_weight) copies without sharding arguments"
+                        )
+                    loaded_shape = tuple(int(d) for d in getattr(loaded, "shape", ()))
+                    if loaded_shape != tuple(int(d) for d in _shape):
+                        raise ValueError(
+                            f"ACL MoE reload full-tensor shape mismatch: expected {_shape}, got {loaded_shape}"
+                        )
+                    _restage_moe_param(_layer, p, _which, full_overwrite=True)
+                    p.data.copy_(loaded)
+                    return None
+                _acl_reload_param_loader._acl_reload_wrapped = True
+                return _acl_reload_param_loader
+            param.weight_loader = _make_param_loader(layer, param, which, shape, delegate_wl)
+
+
+def _install_acl_moe_weights(
+    layer,
+    mode: str,
+    w13_nz: jt.Var | None,
+    w13_sc: jt.Var | None,
+    w2_nz: jt.Var | None,
+    w2_sc: jt.Var | None,
+    num_experts: int,
+    hidden_size: int,
+    inter_size: int,
+    is_update: bool = False,
+) -> None:
+    if is_update:
+        if getattr(layer, "_acl_moe_mode", None) != mode:
+            raise ValueError("ACL MoE weight update mode mismatch against packed buffers")
+        if w13_nz is not None and tuple(int(d) for d in layer._acl_w13_nz.shape) != tuple(int(d) for d in w13_nz.shape):
+            raise ValueError("ACL MoE w13 weight update shape mismatch against packed buffer")
+        if w2_nz is not None and tuple(int(d) for d in layer._acl_w2_nz.shape) != tuple(int(d) for d in w2_nz.shape):
+            raise ValueError("ACL MoE w2 weight update shape mismatch against packed buffer")
+        with jt.no_grad():
+            to_sync = []
+            if w13_nz is not None:
+                layer._acl_w13_nz.copy_(w13_nz)
+                to_sync.append(layer._acl_w13_nz)
+                if mode == "w8a8_nz":
+                    layer._acl_w13_sc.copy_(w13_sc)
+                    to_sync.append(layer._acl_w13_sc)
+            if w2_nz is not None:
+                layer._acl_w2_nz.copy_(w2_nz)
+                to_sync.append(layer._acl_w2_nz)
+                if mode == "w8a8_nz":
+                    layer._acl_w2_sc.copy_(w2_sc)
+                    to_sync.append(layer._acl_w2_sc)
+            if to_sync:
+                jt.sync(to_sync)
+        return
+    layer._acl_moe_mode = mode
+    layer._acl_w13_nz = w13_nz
+    layer._acl_w13_sc = w13_sc
+    layer._acl_w2_nz = w2_nz
+    layer._acl_w2_sc = w2_sc
+    layer._acl_num_experts = int(num_experts)
+    layer._acl_hidden_size = int(hidden_size)
+    layer._acl_inter_size = int(inter_size)
+    layer._acl_moe_packed = True
+
+
+def _acl_moe_apply(layer, x, topk_weights, topk_ids):
+    import torch
+    if bool(getattr(layer, "apply_router_weight_on_input", False)):
+        raise NotImplementedError("ACL FusedMoE does not support apply_router_weight_on_input=True")
+    if getattr(layer, "expert_map", None) is not None:
+        raise NotImplementedError("ACL FusedMoE does not support non-None expert_map")
+    xv = x._var if hasattr(x, "_var") else x
+    twv = topk_weights._var if hasattr(topk_weights, "_var") else topk_weights
+    tiv = topk_ids._var if hasattr(topk_ids, "_var") else topk_ids
+    mode = getattr(layer, "_acl_moe_mode", "bf16_nz")
+    E = int(getattr(layer, "_acl_num_experts", getattr(layer, "num_experts", 0)))
+    I = int(layer._acl_inter_size)
+    if mode == "w8a8_nz":
+        out = acl_fused_moe_w8a8_nz(
+            xv, layer._acl_w13_nz, layer._acl_w13_sc,
+            layer._acl_w2_nz, layer._acl_w2_sc,
+            twv, tiv, E, I,
+        )
+    else:
+        out = acl_fused_moe_bf16_nz(
+            xv, layer._acl_w13_nz, layer._acl_w2_nz,
+            twv, tiv, E, I,
+        )
+    return torch.Tensor(out)
+
+
 def patch_fp8_moe_acl(module):
     """Patch Fp8MoEMethod on ACL to load uint8 FP8 weights and run CANN 8.5 NZ MoE."""
     if getattr(module, "_jittor_acl_fp8_moe_patched", False):
@@ -466,11 +755,6 @@ def patch_fp8_moe_acl(module):
     cls = getattr(module, "Fp8MoEMethod", None)
     if cls is None:
         return False
-
-    orig_init = cls.__init__
-    orig_create = cls.create_weights
-    orig_process = cls.process_weights_after_loading
-    orig_apply = cls.apply
 
     def _init(self, quant_config, layer):
         super(cls, self).__init__(layer.moe_config)
@@ -543,30 +827,23 @@ def patch_fp8_moe_acl(module):
 
     def _process_weights_after_loading(self, layer):
         import torch
-        mode = acl_moe_mode()
+        if not self.block_quant:
+            raise NotImplementedError("ACL FusedMoE FP8 path requires block_quant=True")
+        _validate_acl_moe_layer(layer, self.moe, "ACL FusedMoE FP8")
+        mode = acl_moe_mode(is_fp8=True)
         w13_u8 = layer.w13_weight._var if hasattr(layer.w13_weight, "_var") else layer.w13_weight
         w2_u8 = layer.w2_weight._var if hasattr(layer.w2_weight, "_var") else layer.w2_weight
         sc13 = getattr(layer, f"w13_{self.weight_scale_name}")
         sc2 = getattr(layer, f"w2_{self.weight_scale_name}")
         sc13_v = sc13._var if hasattr(sc13, "_var") else sc13
         sc2_v = sc2._var if hasattr(sc2, "_var") else sc2
-        if not self.block_quant or int(getattr(self.moe, "w13_num_shards", 2)) != 2:
-            raise NotImplementedError(
-                f"ACL FusedMoE FP8 path currently requires block_quant=True and dual gate/up shards, "
-                f"got block_quant={self.block_quant}, w13_num_shards={getattr(self.moe, 'w13_num_shards', None)}"
-            )
-        if getattr(self.moe, "ep_size", 1) != 1:
-            raise NotImplementedError(f"ACL FusedMoE FP8 path does not yet support EP (ep_size={self.moe.ep_size})")
         bs = tuple(self.weight_block_size)
 
         w13_nz, w13_sc = pack_fp8_experts_to_nz(w13_u8, sc13_v, mode=mode, block_size=bs, scale_dtype="float32")
         w2_nz, w2_sc = pack_fp8_experts_to_nz(w2_u8, sc2_v, mode=mode, block_size=bs, scale_dtype="bfloat16")
 
-        layer._acl_moe_mode = mode
-        layer._acl_w13_nz = w13_nz
-        layer._acl_w13_sc = w13_sc
-        layer._acl_w2_nz = w2_nz
-        layer._acl_w2_sc = w2_sc
+        E, H, I = int(w2_u8.shape[0]), int(w2_u8.shape[1]), int(w2_u8.shape[2])
+        _install_acl_moe_weights(layer, mode, w13_nz, w13_sc, w2_nz, w2_sc, E, H, I, is_update=False)
 
         # Free raw FP8 weights & scales immediately to reclaim HBM!
         dev = layer.w13_weight.device
@@ -578,25 +855,7 @@ def patch_fp8_moe_acl(module):
         jt.gc()
 
     def _apply(self, layer, x, topk_weights, topk_ids, shared_experts, shared_experts_input):
-        import torch
-        xv = x._var if hasattr(x, "_var") else x
-        twv = topk_weights._var if hasattr(topk_weights, "_var") else topk_weights
-        tiv = topk_ids._var if hasattr(topk_ids, "_var") else topk_ids
-        mode = getattr(layer, "_acl_moe_mode", "bf16_nz")
-        E = int(layer.num_experts)
-        I = int(layer._acl_inter_size)
-        if mode == "w8a8_nz":
-            out = acl_fused_moe_w8a8_nz(
-                xv, layer._acl_w13_nz, layer._acl_w13_sc,
-                layer._acl_w2_nz, layer._acl_w2_sc,
-                twv, tiv, E, I,
-            )
-        else:
-            out = acl_fused_moe_bf16_nz(
-                xv, layer._acl_w13_nz, layer._acl_w2_nz,
-                twv, tiv, E, I,
-            )
-        return torch.Tensor(out)
+        return _acl_moe_apply(layer, x, topk_weights, topk_ids)
 
     set_attr(cls, "__init__", _init)
     set_attr(cls, "is_monolithic", property(lambda self: False))
@@ -605,6 +864,138 @@ def patch_fp8_moe_acl(module):
     set_attr(cls, "process_weights_after_loading", _process_weights_after_loading)
     set_attr(cls, "apply", _apply)
     set_attr(module, "_jittor_acl_fp8_moe_patched", True)
+    return True
+
+
+def patch_unquantized_moe_acl(module):
+    """Patch UnquantizedFusedMoEMethod on ACL to pack native BF16 experts to FRACTAL_NZ and run CANN 8.5 GMM."""
+    if getattr(module, "_jittor_acl_unquant_moe_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    cls = getattr(module, "UnquantizedFusedMoEMethod", None)
+    if cls is None:
+        return False
+
+    orig_init = cls.__init__
+    orig_process = cls.process_weights_after_loading
+    orig_apply = cls.apply
+    orig_supports_eplb = getattr(cls, "supports_eplb", None)
+    orig_is_monolithic = getattr(cls, "is_monolithic", None)
+    orig_topk_dtype = getattr(cls, "topk_indices_dtype", None)
+
+    def _init(self, moe):
+        if _moe_config_acl_eligible(moe):
+            super(cls, self).__init__(moe)
+            self._acl_moe_eligible = True
+            self.unquantized_backend = None
+            self.experts_cls = None
+            self.moe_kernel = None
+            return
+        orig_init(self, moe)
+        self._acl_moe_eligible = False
+
+    def _supports_eplb(self) -> bool:
+        if getattr(self, "_acl_moe_eligible", False):
+            return False
+        if isinstance(orig_supports_eplb, property) and orig_supports_eplb.fget is not None:
+            return bool(orig_supports_eplb.fget(self))
+        return False
+
+    def _is_monolithic(self) -> bool:
+        if getattr(self, "_acl_moe_eligible", False):
+            return False
+        if isinstance(orig_is_monolithic, property) and orig_is_monolithic.fget is not None:
+            return bool(orig_is_monolithic.fget(self))
+        return False
+
+    def _topk_indices_dtype(self):
+        if getattr(self, "_acl_moe_eligible", False):
+            return None
+        if isinstance(orig_topk_dtype, property) and orig_topk_dtype.fget is not None:
+            return orig_topk_dtype.fget(self)
+        return None
+
+    def _process_weights_after_loading(self, layer):
+        if not getattr(self, "_acl_moe_eligible", False):
+            return orig_process(self, layer)
+        import torch
+        super(cls, self).process_weights_after_loading(layer)
+        is_update = bool(getattr(layer, "_acl_moe_packed", False))
+        w13_param = getattr(layer, "w13_weight", None)
+        w2_param = getattr(layer, "w2_weight", None)
+        if w13_param is None or w2_param is None:
+            raise ValueError("ACL native BF16 MoE requires w13_weight and w2_weight")
+        w13_src = getattr(w13_param, "data", w13_param)
+        w2_src = getattr(w2_param, "data", w2_param)
+        w13_v = w13_src._var if hasattr(w13_src, "_var") else w13_src
+        w2_v = w2_src._var if hasattr(w2_src, "_var") else w2_src
+        w13_empty = int(w13_v.numel()) == 0
+        w2_empty = int(w2_v.numel()) == 0
+        if is_update and w13_empty and w2_empty:
+            return
+        _validate_acl_moe_layer(layer, self.moe, "ACL native BF16 MoE")
+        if is_update:
+            E = int(layer._acl_num_experts)
+            H = int(layer._acl_hidden_size)
+            I = int(layer._acl_inter_size)
+            mode = getattr(layer, "_acl_moe_mode", "bf16_nz")
+            w13_nz = w13_sc = w2_nz = w2_sc = None
+            if not w13_empty:
+                if len(w13_v.shape) != 3 or tuple(int(d) for d in w13_v.shape) != (E, 2 * I, H):
+                    raise ValueError(
+                        f"ACL native BF16 MoE w13 update shape mismatch: expected {(E, 2 * I, H)}, got {tuple(w13_v.shape)}"
+                    )
+                w13_nz, w13_sc = pack_bf16_experts_to_nz(w13_v, mode=mode, scale_dtype="float32")
+            if not w2_empty:
+                if len(w2_v.shape) != 3 or tuple(int(d) for d in w2_v.shape) != (E, H, I):
+                    raise ValueError(
+                        f"ACL native BF16 MoE w2 update shape mismatch: expected {(E, H, I)}, got {tuple(w2_v.shape)}"
+                    )
+                w2_nz, w2_sc = pack_bf16_experts_to_nz(w2_v, mode=mode, scale_dtype="bfloat16")
+            _install_acl_moe_weights(layer, mode, w13_nz, w13_sc, w2_nz, w2_sc, E, H, I, is_update=True)
+        else:
+            if len(w13_v.shape) != 3 or len(w2_v.shape) != 3:
+                raise NotImplementedError(
+                    f"ACL native BF16 MoE requires 3D weights, got w13={tuple(w13_v.shape)} w2={tuple(w2_v.shape)}"
+                )
+            E, two_I, H = int(w13_v.shape[0]), int(w13_v.shape[1]), int(w13_v.shape[2])
+            E2, H2, I = int(w2_v.shape[0]), int(w2_v.shape[1]), int(w2_v.shape[2])
+            if E != E2 or H != H2 or two_I != 2 * I:
+                raise NotImplementedError(
+                    f"ACL native BF16 MoE weight shape mismatch: w13={tuple(w13_v.shape)} w2={tuple(w2_v.shape)}"
+                )
+            mode = acl_moe_mode(is_fp8=False)
+            w13_nz, w13_sc = pack_bf16_experts_to_nz(w13_v, mode=mode, scale_dtype="float32")
+            w2_nz, w2_sc = pack_bf16_experts_to_nz(w2_v, mode=mode, scale_dtype="bfloat16")
+            _install_acl_moe_weights(layer, mode, w13_nz, w13_sc, w2_nz, w2_sc, E, H, I, is_update=False)
+
+        dev13 = getattr(w13_param, "_acl_orig_device", getattr(w13_param, "device", None))
+        dt13 = getattr(w13_param, "_acl_orig_dtype", getattr(w13_param, "dtype", torch.bfloat16))
+        dev2 = getattr(w2_param, "_acl_orig_device", getattr(w2_param, "device", dev13))
+        dt2 = getattr(w2_param, "_acl_orig_dtype", getattr(w2_param, "dtype", dt13))
+        _install_reload_weight_loaders(layer, w13_param, w2_param, E, H, I, dt13, dev13, dt2, dev2)
+        keep_raw = os.environ.get("JITTOR_ACL_MOE_KEEP_RAW_WEIGHTS", "0") == "1"
+        if not keep_raw:
+            if not w13_empty and hasattr(w13_param, "data"):
+                w13_param.data = torch.empty((0,), dtype=dt13, device=dev13)
+            if not w2_empty and hasattr(w2_param, "data"):
+                w2_param.data = torch.empty((0,), dtype=dt2, device=dev2)
+            del w13_v, w2_v, w13_src, w2_src, w13_param, w2_param
+            jt.gc()
+
+    def _apply(self, layer, x, topk_weights, topk_ids, shared_experts, shared_experts_input):
+        if getattr(layer, "_acl_moe_packed", False):
+            return _acl_moe_apply(layer, x, topk_weights, topk_ids)
+        return orig_apply(self, layer, x, topk_weights, topk_ids, shared_experts, shared_experts_input)
+
+    set_attr(cls, "__init__", _init)
+    set_attr(cls, "supports_eplb", property(_supports_eplb))
+    set_attr(cls, "is_monolithic", property(_is_monolithic))
+    set_attr(cls, "topk_indices_dtype", property(_topk_indices_dtype))
+    set_attr(cls, "process_weights_after_loading", _process_weights_after_loading)
+    set_attr(cls, "apply", _apply)
+    set_attr(module, "_jittor_acl_unquant_moe_patched", True)
     return True
 
 
@@ -656,8 +1047,7 @@ extern "C" __global__ __aicore__ void acl_moe_add_gated_shared_kernel(
     GM_ADDR out_gm,
     int32_t N,
     int32_t H,
-    int32_t ntiles_h,
-    int32_t add_routed
+    int32_t ntiles_h
 ) {
     KERNEL_TASK_TYPE_DEFAULT(KERNEL_TYPE_AIV_ONLY);
     int32_t bid = GetBlockIdx();
@@ -673,7 +1063,7 @@ extern "C" __global__ __aicore__ void acl_moe_add_gated_shared_kernel(
     int32_t tile_pad = ((tile + 15) / 16) * 16;
 
     GlobalTensor<bfloat16_t> gr, gs, gg, go;
-    if (add_routed) gr.SetGlobalBuffer((__gm__ bfloat16_t*)routed_gm);
+    gr.SetGlobalBuffer((__gm__ bfloat16_t*)routed_gm);
     gs.SetGlobalBuffer((__gm__ bfloat16_t*)shared_gm);
     gg.SetGlobalBuffer((__gm__ bfloat16_t*)gate_gm);
     go.SetGlobalBuffer((__gm__ bfloat16_t*)out_gm);
@@ -703,7 +1093,7 @@ extern "C" __global__ __aicore__ void acl_moe_add_gated_shared_kernel(
     const event_t ev_out[2] = {EVENT_ID2, EVENT_ID3};
     bool aligned_all = (H % 16 == 0) && (tile % 16 == 0) && (H % ntiles_h == 0);
 
-    #define MOE_LOAD_TILE(IDX, BUF) do {         int32_t _r = (IDX) / ntiles_h;         int32_t _d0 = ((IDX) % ntiles_h) * tile;         int32_t _len = (H - _d0 < tile) ? (H - _d0) : tile;         int64_t _off = (int64_t)_r * H + _d0;         if (aligned_all) {             DataCopy(ls[BUF], gs[_off], tile);             if (add_routed) DataCopy(lr[BUF], gr[_off], tile);         } else {             DataCopyExtParams _cp{(uint16_t)1, (uint32_t)(_len * sizeof(bfloat16_t)), 0, 0, 0};             DataCopyPadExtParams<bfloat16_t> _pad{false, 0, 0, (bfloat16_t)0};             DataCopyPad(ls[BUF], gs[_off], _cp, _pad);             if (add_routed) DataCopyPad(lr[BUF], gr[_off], _cp, _pad);         }         SetFlag<HardEvent::MTE2_V>(ev_in[BUF]);     } while (0)
+    #define MOE_LOAD_TILE(IDX, BUF) do {         int32_t _r = (IDX) / ntiles_h;         int32_t _d0 = ((IDX) % ntiles_h) * tile;         int32_t _len = (H - _d0 < tile) ? (H - _d0) : tile;         int64_t _off = (int64_t)_r * H + _d0;         if (aligned_all) {             DataCopy(ls[BUF], gs[_off], tile);             DataCopy(lr[BUF], gr[_off], tile);         } else {             DataCopyExtParams _cp{(uint16_t)1, (uint32_t)(_len * sizeof(bfloat16_t)), 0, 0, 0};             DataCopyPadExtParams<bfloat16_t> _pad{false, 0, 0, (bfloat16_t)0};             DataCopyPad(ls[BUF], gs[_off], _cp, _pad);             DataCopyPad(lr[BUF], gr[_off], _cp, _pad);         }         SetFlag<HardEvent::MTE2_V>(ev_in[BUF]);     } while (0)
 
     MOE_LOAD_TILE(s, 0);
     SetFlag<HardEvent::MTE3_V>(ev_out[0]);
@@ -744,20 +1134,13 @@ extern "C" __global__ __aicore__ void acl_moe_add_gated_shared_kernel(
 
         WaitFlag<HardEvent::MTE2_V>(ev_in[cur]);
         Cast(lsf, ls[cur], RoundMode::CAST_NONE, len_pad);
-        if (add_routed) Cast(lrf, lr[cur], RoundMode::CAST_NONE, len_pad);
+        Cast(lrf, lr[cur], RoundMode::CAST_NONE, len_pad);
         SetFlag<HardEvent::V_MTE2>(ev_in[cur]);
         PipeBarrier<PIPE_V>();
-        if (add_routed) {
-            Axpy<float, float>(lrf, lsf, cached_sig, len_pad);
-            PipeBarrier<PIPE_V>();
-            WaitFlag<HardEvent::MTE3_V>(ev_out[cur]);
-            Cast(lo[cur], lrf, RoundMode::CAST_RINT, len_pad);
-        } else {
-            Muls(lsf, lsf, cached_sig, len_pad);
-            PipeBarrier<PIPE_V>();
-            WaitFlag<HardEvent::MTE3_V>(ev_out[cur]);
-            Cast(lo[cur], lsf, RoundMode::CAST_RINT, len_pad);
-        }
+        Axpy<float, float>(lrf, lsf, cached_sig, len_pad);
+        PipeBarrier<PIPE_V>();
+        WaitFlag<HardEvent::MTE3_V>(ev_out[cur]);
+        Cast(lo[cur], lrf, RoundMode::CAST_RINT, len_pad);
         SetFlag<HardEvent::V_MTE3>(ev_out[cur]);
         WaitFlag<HardEvent::V_MTE3>(ev_out[cur]);
         int64_t off = (int64_t)r * H + d0;
@@ -779,12 +1162,12 @@ extern "C" __global__ __aicore__ void acl_moe_add_gated_shared_kernel(
 
 extern "C" void acl_moe_add_gated_shared_launch(
     void* routed, void* shared, void* gate, void* out,
-    int32_t N, int32_t H, int32_t ntiles_h, int32_t add_routed,
+    int32_t N, int32_t H, int32_t ntiles_h,
     uint32_t nblk, void* stream
 ) {
     acl_moe_add_gated_shared_kernel<<<nblk, nullptr, stream>>>(
         (GM_ADDR)routed, (GM_ADDR)shared, (GM_ADDR)gate, (GM_ADDR)out,
-        N, H, ntiles_h, add_routed);
+        N, H, ntiles_h);
 }
 """
 
@@ -793,7 +1176,7 @@ _MOE_GATED_HDR = (r"""
 #include "acl_jittor.h"
 #include "acl_runtime.h"
 namespace jittor { namespace {
-using MoeGatedSharedFn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
+using MoeGatedSharedFn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, uint32_t, void*);
 static const string& jt_moe_gated_src() {
     static const string s =
         string("#") + "include \"kernel_operator.h\"\n"
@@ -803,7 +1186,7 @@ static const string& jt_moe_gated_src() {
 }
 static MoeGatedSharedFn jt_moe_gated_fn() {
     static MoeGatedSharedFn fn = reinterpret_cast<MoeGatedSharedFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_moe_gated_v1b", jt_moe_gated_src(), "acl_moe_add_gated_shared_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_moe_gated_v1c", jt_moe_gated_src(), "acl_moe_add_gated_shared_launch"));
     return fn;
 }
 static inline uint32_t jt_moe_gated_nblk(int32_t total) {
@@ -836,7 +1219,7 @@ def acl_moe_add_gated_shared(routed, shared, gate_logit):
         int32_t H = static_cast<int32_t>(in1->shape[1]);
         int32_t cores = acl_ascendc_vector_cores();
         int32_t nt = (H <= 2048 && N >= cores) ? 1 : ((H + 1023) / 1024);
-        fn(in0_p, in1_p, in2_p, out0_p, N, H, nt, 1,
+        fn(in0_p, in1_p, in2_p, out0_p, N, H, nt,
            jt_moe_gated_nblk(N * nt), acl_current_stream());
         acl_ascendc_maybe_sync();
     """
@@ -1042,6 +1425,7 @@ PATCHES = {
     "vllm.model_executor.layers.fused_moe.runner.shared_experts": patch_shared_experts_acl,
     "vllm.model_executor.layers.fused_moe.runner.moe_runner": patch_moe_runner_acl,
     "vllm.model_executor.layers.quantization.fp8": patch_fp8_moe_acl,
+    "vllm.model_executor.layers.fused_moe.unquantized_fused_moe_method": patch_unquantized_moe_acl,
     "vllm.model_executor.layers.fused_moe.topk_weight_and_reduce": patch_fused_topk_acl,
     "vllm.model_executor.layers.fused_moe.router.fused_topk_router": patch_fused_topk_acl,
 }

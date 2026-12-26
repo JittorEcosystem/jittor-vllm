@@ -34,7 +34,6 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
-from . import acl_platform
 from . import async_output
 from . import step_trim
 

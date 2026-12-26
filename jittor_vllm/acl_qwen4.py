@@ -275,6 +275,92 @@ def patch_qwen4_qsa_backend(module):
     _qsa_step_invariants = {}
     _qsa_prefill_cache = {}
 
+    class _SingleDenseMeta:
+        __slots__ = (
+            "num_actual_tokens",
+            "max_query_len",
+            "max_seq_len",
+            "_jittor_acl_uniform_prefill",
+            "_jittor_acl_seq_lens_exact",
+            "_jittor_acl_query_start_loc_cpu",
+        )
+
+        def __init__(self, length: int):
+            self.num_actual_tokens = length
+            self.max_query_len = length
+            self.max_seq_len = length
+            self._jittor_acl_uniform_prefill = (1, length)
+            self._jittor_acl_seq_lens_exact = (length,)
+            self._jittor_acl_query_start_loc_cpu = (0, length)
+
+    def _run_fresh_dense_batch(spans, query, key, value, kv_cache, output, scale):
+        """Run causal dense FIA on a list of (s0, e0, length) fresh slices using 1 batched TND call when len > 1."""
+        import torch as _torch
+        from .triton_attn import _acl_prefill_attention, _get_acl_causal_mask
+        if not spans:
+            return True
+        if len(spans) == 1:
+            s0, e0, Lr = spans[0]
+            q_r = query[s0:e0].contiguous() if s0 > 0 else query[s0:e0]
+            k_r = key[s0:e0].contiguous() if s0 > 0 else key[s0:e0]
+            v_r = value[s0:e0].contiguous() if s0 > 0 else value[s0:e0]
+            res_r = _acl_prefill_attention(
+                q_r, k_r, v_r, kv_cache, _SingleDenseMeta(Lr),
+                scale, _qsa_prefill_cache,
+            )
+            if res_r is None:
+                return False
+            output[s0:e0].copy_(res_r)
+            return True
+        dt = str(query.dtype)
+        hd = int(query.shape[2])
+        if (("bfloat16" not in dt and "float16" not in dt)
+                or hd not in (64, 128, 192, 256)
+                or os.environ.get("JITTOR_VLLM_ACL_TND_PREFILL", "1") == "0"):
+            for s0, e0, Lr in spans:
+                q_r = query[s0:e0].contiguous() if s0 > 0 else query[s0:e0]
+                k_r = key[s0:e0].contiguous() if s0 > 0 else key[s0:e0]
+                v_r = value[s0:e0].contiguous() if s0 > 0 else value[s0:e0]
+                res_r = _acl_prefill_attention(
+                    q_r, k_r, v_r, kv_cache, _SingleDenseMeta(Lr),
+                    scale, _qsa_prefill_cache,
+                )
+                if res_r is None:
+                    return False
+                output[s0:e0].copy_(res_r)
+            return True
+        from jittor.kernels import acl_fused_infer_attention
+        from .acl_qwen4_qsa import _as_jt
+        contig = all(spans[i][0] == spans[i - 1][1] for i in range(1, len(spans)))
+        if contig:
+            fs0, fe0 = spans[0][0], spans[-1][1]
+            q_f = _as_jt(query[fs0:fe0]).contiguous()
+            k_f = _as_jt(key[fs0:fe0]).contiguous()
+            v_f = _as_jt(value[fs0:fe0]).contiguous()
+        else:
+            q_f = jt.concat([_as_jt(query[s0:e0]) for s0, e0, _ in spans], dim=0)
+            k_f = jt.concat([_as_jt(key[s0:e0]) for s0, e0, _ in spans], dim=0)
+            v_f = jt.concat([_as_jt(value[s0:e0]) for s0, e0, _ in spans], dim=0)
+        cu_f = []
+        acc_f = 0
+        for _, _, Lr in spans:
+            acc_f += Lr
+            cu_f.append(acc_f)
+        o_f = acl_fused_infer_attention(
+            int(query.shape[1]), int(key.shape[1]), float(scale),
+            layout="TND", sparse_mode=3,
+            actual_seq_lengths=cu_f, actual_seq_lengths_kv=cu_f,
+        )(q_f, k_f, v_f, atten_mask=_get_acl_causal_mask(2048))
+        o_f_t = _torch.Tensor(o_f)
+        if contig:
+            output[fs0:fe0].copy_(o_f_t)
+        else:
+            off_f = 0
+            for s0, e0, Lr in spans:
+                output[s0:e0].copy_(o_f_t[off_f : off_f + Lr])
+                off_f += Lr
+        return True
+
     # 4. Forward QSA: dense CANN FIA fast path when max_seq_len <= budget, else sparse!
     def acl_forward_qsa(
         self,
@@ -310,6 +396,7 @@ def patch_qwen4_qsa_backend(module):
             acl_qsa_dense_blk513,
             acl_qsa_sparse_masked_fia_prefill,
             _acl_qsa_sfa_block_bucket,
+            _get_qsa_arange1_i32,
             _get_sfa_bt_id,
             _as_jt,
             _CACHE_DEP_TOKENS,
@@ -338,7 +425,7 @@ def patch_qwen4_qsa_backend(module):
                             attn_metadata._acl_qsa_dense_blk513 = (id(sl_j), sl_j, dblk)
                         except Exception:
                             pass
-                    aq_dec = jt.arange(1, B_req + 1, dtype="int32")
+                    aq_dec = _get_qsa_arange1_i32(B_req)
                     o_dec = acl_qsa_sfa_kv512(
                         _as_jt(query[:num_tokens]), kv_512_native, dblk,
                         bt_j, aq_dec, sl_j, self.scale, compress_ratio=4,
@@ -366,38 +453,21 @@ def patch_qwen4_qsa_backend(module):
                     if res is not None:
                         output[:num_tokens].copy_(res)
                         return output
-                # Mixed / chunked prefill in dense regime: fresh reqs -> FIA, non-fresh -> direct native SFA!
+                # Mixed / chunked prefill in dense regime: batch all fresh reqs in 1 TND FIA, non-fresh -> direct native SFA!
                 if (sl_ex is not None and qsl_ex is not None
                         and len(sl_ex) == B_req and len(qsl_ex) == B_req + 1
                         and qsl_ex[0] == 0 and qsl_ex[-1] == num_tokens):
-                    from .triton_attn import _acl_prefill_attention
+                    fresh_spans = []
                     nonfresh_reqs = []
-                    _ok = True
                     for r in range(B_req):
                         s0, e0 = int(qsl_ex[r]), int(qsl_ex[r + 1])
                         ql_r = e0 - s0
                         Lr = int(sl_ex[r])
                         if ql_r == Lr and Lr > 0:
-                            q_r = query[s0:e0].clone() if s0 > 0 else query[s0:e0]
-                            k_r = key[s0:e0].clone() if s0 > 0 else key[s0:e0]
-                            v_r = value[s0:e0].clone() if s0 > 0 else value[s0:e0]
-                            class _SingleDenseMeta:
-                                num_actual_tokens = Lr
-                                max_query_len = Lr
-                                max_seq_len = Lr
-                                _jittor_acl_uniform_prefill = (1, Lr)
-                                _jittor_acl_seq_lens_exact = (Lr,)
-                                _jittor_acl_query_start_loc_cpu = (0, Lr)
-                            res_r = _acl_prefill_attention(
-                                q_r, k_r, v_r, kv_cache, _SingleDenseMeta(),
-                                self.scale, _qsa_prefill_cache,
-                            )
-                            if res_r is None:
-                                _ok = False
-                                break
-                            output[s0:e0].copy_(res_r)
+                            fresh_spans.append((s0, e0, Lr))
                         else:
                             nonfresh_reqs.append((r, s0, e0, ql_r, Lr))
+                    _ok = _run_fresh_dense_batch(fresh_spans, query, key, value, kv_cache, output, self.scale)
                     if _ok:
                         if nonfresh_reqs:
                             q_nf = jt.concat([_as_jt(query[s0:e0]) for _, s0, e0, _, _ in nonfresh_reqs], dim=0)
@@ -498,16 +568,9 @@ def patch_qwen4_qsa_backend(module):
             # 1. Single-request fresh prefill: dense FIA [0:budget) + masked FIA / SFA TND [budget:num_tokens)
             if num_tokens > budget and B_req == 1 and num_tokens == max_seq_len:
                 from .triton_attn import _acl_prefill_attention
-                class _DensePrefixMeta:
-                    num_actual_tokens = budget
-                    max_query_len = budget
-                    max_seq_len = budget
-                    _jittor_acl_uniform_prefill = (1, budget)
-                    _jittor_acl_seq_lens_exact = (budget,)
-                    _jittor_acl_query_start_loc_cpu = (0, budget)
                 res_pre = _acl_prefill_attention(
                     query[:budget], key[:budget], value[:budget],
-                    kv_cache, _DensePrefixMeta(), self.scale, _qsa_prefill_cache,
+                    kv_cache, _SingleDenseMeta(budget), self.scale, _qsa_prefill_cache,
                 )
                 if res_pre is not None:
                     output[:budget].copy_(res_pre)
@@ -533,7 +596,8 @@ def patch_qwen4_qsa_backend(module):
                     output[budget:num_tokens].copy_(_torch.Tensor(o_sp))
                     return output
             # 1b. Multi-request fresh OR mixed batch (e.g. P4096_BS16 chunks & hetero16 chunks!):
-            # Fresh reqs -> fast dense FIA / masked FIA; decode/chunked reqs -> direct zero-copy SFA!
+            # Batch all fresh dense prefixes [:min(Lr, budget)] in 1 TND FIA, sparse tails -> masked FIA,
+            # decode/chunked reqs -> direct zero-copy SFA!
             if B_req > 1 and max_q > 1:
                 sl_ex = getattr(attn_metadata, "_jittor_acl_seq_lens_exact", None)
                 qsl_ex = getattr(attn_metadata, "_jittor_acl_query_start_loc_cpu", None)
@@ -541,10 +605,10 @@ def patch_qwen4_qsa_backend(module):
                         and len(sl_ex) == B_req and len(qsl_ex) == B_req + 1
                         and qsl_ex[0] == 0 and qsl_ex[-1] == num_tokens
                         and any((qsl_ex[r + 1] - qsl_ex[r] == sl_ex[r] and sl_ex[r] > 0) for r in range(B_req))):
-                    from .triton_attn import _acl_prefill_attention
                     _use_mfia = (os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA", "1") != "0")
+                    fresh_dense = []
+                    fresh_sparse = []
                     nonfresh_reqs = []
-                    _all_ok = True
                     for r in range(B_req):
                         s0 = int(qsl_ex[r])
                         e0 = int(qsl_ex[r + 1])
@@ -553,58 +617,30 @@ def patch_qwen4_qsa_backend(module):
                         if ql_r != Lr or Lr <= 0:
                             nonfresh_reqs.append((r, s0, e0, ql_r, Lr))
                             continue
-                        q_r = query[s0:e0].clone() if s0 > 0 else query[s0:e0]
-                        k_r = key[s0:e0].clone() if s0 > 0 else key[s0:e0]
-                        v_r = value[s0:e0].clone() if s0 > 0 else value[s0:e0]
-                        if Lr <= budget:
-                            class _SingleDenseMeta:
-                                num_actual_tokens = Lr
-                                max_query_len = Lr
-                                max_seq_len = Lr
-                                _jittor_acl_uniform_prefill = (1, Lr)
-                                _jittor_acl_seq_lens_exact = (Lr,)
-                                _jittor_acl_query_start_loc_cpu = (0, Lr)
-                            res_r = _acl_prefill_attention(
-                                q_r, k_r, v_r, kv_cache, _SingleDenseMeta(),
-                                self.scale, _qsa_prefill_cache,
-                            )
-                            if res_r is None:
-                                _all_ok = False
-                                break
-                            output[s0:e0].copy_(res_r)
-                        else:
-                            class _SinglePrefixMeta:
-                                num_actual_tokens = budget
-                                max_query_len = budget
-                                max_seq_len = budget
-                                _jittor_acl_uniform_prefill = (1, budget)
-                                _jittor_acl_seq_lens_exact = (budget,)
-                                _jittor_acl_query_start_loc_cpu = (0, budget)
-                            res_pre = _acl_prefill_attention(
-                                q_r[:budget], k_r[:budget], v_r[:budget],
-                                kv_cache, _SinglePrefixMeta(), self.scale, _qsa_prefill_cache,
-                            )
-                            if res_pre is None:
-                                _all_ok = False
-                                break
-                            output[s0 : s0 + budget].copy_(res_pre)
+                        d_len = min(Lr, budget)
+                        fresh_dense.append((s0, s0 + d_len, d_len))
+                        if Lr > budget:
+                            fresh_sparse.append((s0, e0, Lr))
+                    _all_ok = _run_fresh_dense_batch(fresh_dense, query, key, value, kv_cache, output, self.scale)
+                    if _all_ok:
+                        for s0, e0, Lr in fresh_sparse:
                             blk_sp = blk513_j[s0 + budget : e0]
                             if Lr <= 16384 and _use_mfia:
                                 o_sp = acl_qsa_sparse_masked_fia_prefill(
-                                    _as_jt(q_r[budget:Lr]),
-                                    _as_jt(k_r),
-                                    _as_jt(v_r),
+                                    _as_jt(query[s0 + budget : e0]),
+                                    _as_jt(key[s0:e0]),
+                                    _as_jt(value[s0:e0]),
                                     blk_sp,
                                     budget,
                                     self.scale,
                                     compress_ratio=4,
                                 )
                             else:
-                                kv_512 = jt.concat([_as_jt(k_r), _as_jt(v_r)], dim=-1)
+                                kv_512 = jt.concat([_as_jt(key[s0:e0]), _as_jt(value[s0:e0])], dim=-1)
                                 aq_sp = jt.array([Lr - budget], dtype="int32")
                                 akv_sp = jt.array([Lr], dtype="int32")
                                 o_sp = acl_qsa_sfa_kv512(
-                                    _as_jt(q_r[budget:Lr]), kv_512, blk_sp,
+                                    _as_jt(query[s0 + budget : e0]), kv_512, blk_sp,
                                     None, aq_sp, akv_sp, self.scale, compress_ratio=4, kv_layout="TND",
                                 )
                             output[s0 + budget : e0].copy_(_torch.Tensor(o_sp))
@@ -669,7 +705,7 @@ def patch_qwen4_qsa_backend(module):
             if max_q == 1 and B_req == num_tokens:
                 bt_j = _as_jt(attn_metadata.block_table).int32()
                 sl_j = _as_jt(attn_metadata.seq_lens).int32()
-                aq_dec = jt.arange(1, B_req + 1, dtype="int32")
+                aq_dec = _get_qsa_arange1_i32(B_req)
                 if kv_512_native is not None:
                     o_dec = acl_qsa_sfa_kv512(
                         _as_jt(query[:num_tokens]), kv_512_native, blk513_j,
@@ -740,16 +776,9 @@ def patch_qwen4_qsa_backend(module):
         if (num_tokens > budget and int(attn_metadata.seq_lens.numel()) == 1
                 and num_tokens == max_seq_len and kv_cache.ndim == 5):
             from .triton_attn import _acl_prefill_attention
-            class _DensePrefixMeta:
-                num_actual_tokens = budget
-                max_query_len = budget
-                max_seq_len = budget
-                _jittor_acl_uniform_prefill = (1, budget)
-                _jittor_acl_seq_lens_exact = (budget,)
-                _jittor_acl_query_start_loc_cpu = (0, budget)
             res_pre = _acl_prefill_attention(
                 query[:budget], key[:budget], value[:budget],
-                kv_cache, _DensePrefixMeta(), self.scale, _qsa_prefill_cache,
+                kv_cache, _SingleDenseMeta(budget), self.scale, _qsa_prefill_cache,
             )
             if res_pre is not None:
                 output[:budget].copy_(res_pre)
@@ -779,8 +808,6 @@ def patch_qwen4_qsa_backend(module):
     set_attr(impl_cls, "forward_qsa", acl_forward_qsa)
 
     # 5. Skip indexer._select when max_seq_len <= budget (still update raw & compressed caches!)
-    orig_run_qsa = attn_cls._run_qsa
-
     def acl_run_qsa(self, hidden_states, positions, query, key, value, output):
         from vllm.forward_context import get_forward_context
         metadata = get_forward_context().attn_metadata
@@ -1046,11 +1073,7 @@ def patch_qwen4_gpu_model_runner(module):
                 and live_state[0] == req_ids
                 and bool(np.array_equal(live_state[1], comp_np))
             )
-            if _live_hit:
-                # nctx_buf ALREADY holds exact shifted tails on NPU from previous step!
-                # Zero torch.stack, zero copy_, zero 16x _torch_getitem, zero CPU sync!
-                model_kwargs["query_start_loc"] = _cached_prefix_view(self.query_start_loc.gpu, num_reqs + 1)
-                model_kwargs["ngram_context"] = nctx_buf
+            def _forward_and_shift_decode():
                 out = orig_model_forward(
                     self,
                     input_ids=input_ids,
@@ -1069,6 +1092,13 @@ def patch_qwen4_gpu_model_runner(module):
                 )
                 self._acl_ple_live_state = (list(req_ids), (comp_np + 1).astype(np.int32, copy=True))
                 return out
+
+            if _live_hit:
+                # nctx_buf ALREADY holds exact shifted tails on NPU from previous step!
+                # Zero torch.stack, zero copy_, zero 16x _torch_getitem, zero CPU sync!
+                model_kwargs["query_start_loc"] = _cached_prefix_view(self.query_start_loc.gpu, num_reqs + 1)
+                model_kwargs["ngram_context"] = nctx_buf
+                return _forward_and_shift_decode()
 
             # Materialize any prior live_state rows into req_tail before batch change/prefill
             if live_state is not None:
@@ -1126,23 +1156,7 @@ def patch_qwen4_gpu_model_runner(module):
             model_kwargs["ngram_context"] = nctx_buf
 
             if all_decode1:
-                out = orig_model_forward(
-                    self,
-                    input_ids=input_ids,
-                    positions=positions,
-                    intermediate_tensors=intermediate_tensors,
-                    inputs_embeds=inputs_embeds,
-                    **model_kwargs,
-                )
-                dep_var = out[0] if isinstance(out, (tuple, list)) else out
-                acl_ple_ngram_shift_inplace(
-                    self._acl_ple_ngram_ctx,
-                    input_ids,
-                    num_reqs,
-                    ctx_len,
-                    dep=(dep_var if isinstance(dep_var, jt.Var) and not dep_var.is_finished else None),
-                )
-                self._acl_ple_live_state = (list(req_ids), (comp_np + 1).astype(np.int32, copy=True))
+                out = _forward_and_shift_decode()
                 if len(req_tail) > max(num_reqs * 2, 64):
                     active = set(getattr(self, "requests", {}).keys())
                     for stale in [k for k in req_tail if k not in active]:

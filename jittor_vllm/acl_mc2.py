@@ -1,7 +1,6 @@
 """CANN 8.5 MC2 fused W8A16_NZ Matmul + HCCL AllReduce for Ascend 910B3 TP>1."""
 from __future__ import annotations
 
-import os
 import jittor as jt
 
 _MC2_HDR = r'''
@@ -72,6 +71,23 @@ aclDestroyTensor(to);
 _SRC_CACHE: dict[int, str] = {}
 
 
+def _prepare_mc2_input(x: jt.Var, out_features: int, group_id: int, label: str):
+    gid = int(group_id)
+    if gid < 0:
+        raise ValueError(f"{label} requires non-negative group_id, got {gid}")
+    out_n = int(out_features)
+    if str(x.dtype).removeprefix("torch.") != "bfloat16":
+        raise TypeError(f"{label} x must be bfloat16, got {x.dtype}")
+    orig_shape = tuple(int(d) for d in x.shape)
+    K = orig_shape[-1]
+    if K % 16 != 0 or out_n % 32 != 0:
+        raise ValueError(f"{label} requires K%16==0 and N%32==0, got K={K}, N={out_n}")
+    M = 1
+    for d in orig_shape[:-1]:
+        M *= d
+    return gid, out_n, orig_shape, M, K
+
+
 def acl_w8a16_nz_matmul_all_reduce(
     x: jt.Var,
     w_i8_nz: jt.Var,
@@ -80,41 +96,31 @@ def acl_w8a16_nz_matmul_all_reduce(
     out_features: int,
     group_id: int = 0,
 ) -> jt.Var:
-    gid = int(group_id)
-    if gid < 0:
-        raise ValueError(f"acl_w8a16_nz_matmul_all_reduce requires non-negative group_id, got {gid}")
-    out_n = int(out_features)
-    if str(x.dtype).removeprefix("torch.") != "bfloat16":
-        raise TypeError(f"MC2 x must be bfloat16, got {x.dtype}")
+    gid, out_n, orig_shape, M, K = _prepare_mc2_input(
+        x, out_features, group_id, "acl_w8a16_nz_matmul_all_reduce"
+    )
     if str(w_i8_nz.dtype).removeprefix("torch.") != "int8" or len(w_i8_nz.shape) != 4:
         raise TypeError(f"MC2 weight must be 4D int8 FRACTAL_NZ, got {w_i8_nz.dtype} {tuple(w_i8_nz.shape)}")
     if str(scale.dtype).removeprefix("torch.") != "bfloat16" or int(scale.numel()) != out_n:
         raise ValueError(f"MC2 scale must be bfloat16 of size {out_n}, got {scale.dtype} {tuple(scale.shape)}")
     if str(offset.dtype).removeprefix("torch.") != "bfloat16" or int(offset.numel()) != out_n:
         raise ValueError(f"MC2 offset must be bfloat16 of size {out_n}, got {offset.dtype} {tuple(offset.shape)}")
+    if M == 0:
+        return jt.empty(orig_shape[:-1] + (out_n,), dtype="bfloat16")
     src = _SRC_CACHE.get(gid)
     if src is None:
         src = _MC2_W8_NZ_TMPL.format(gid=gid)
         _SRC_CACHE[gid] = src
-    orig_shape = tuple(int(d) for d in x.shape)
-    K = orig_shape[-1]
-    if K % 16 != 0 or out_n % 32 != 0:
-        raise ValueError(f"MC2 requires K%16==0 and N%32==0, got K={K}, N={out_n}")
-    M = 1
-    for d in orig_shape[:-1]:
-        M *= d
     x2d = x.reshape((M, K)).contiguous()
     out2d = jt.code(
-        (M, int(out_features)),
+        (M, out_n),
         "bfloat16",
         [x2d, w_i8_nz, scale, offset],
         cuda_header=_MC2_HDR,
         cuda_src=src,
         backend="acl",
     )
-    if len(orig_shape) != 2:
-        return out2d.reshape(orig_shape[:-1] + (int(out_features),))
-    return out2d
+    return out2d if len(orig_shape) == 2 else out2d.reshape(orig_shape[:-1] + (out_n,))
 
 
 _MC2_BF16_ND_TMPL = r'''
@@ -150,23 +156,13 @@ def acl_bf16_matmul_all_reduce(
     group_id: int = 0,
 ) -> jt.Var:
     """Lossless BF16 Matmul + HCCL AllReduce via CANN 8.5 aclnnMatmulAllReduce (ACLGraph-capturable)."""
-    gid = int(group_id)
-    if gid < 0:
-        raise ValueError(f"acl_bf16_matmul_all_reduce requires non-negative group_id, got {gid}")
-    out_n = int(out_features)
-    if str(x.dtype).removeprefix("torch.") != "bfloat16":
-        raise TypeError(f"BF16 MC2 x must be bfloat16, got {x.dtype}")
+    gid, out_n, orig_shape, M, K = _prepare_mc2_input(
+        x, out_features, group_id, "acl_bf16_matmul_all_reduce"
+    )
     if str(w_nd.dtype).removeprefix("torch.") != "bfloat16" or len(w_nd.shape) != 2:
         raise TypeError(f"BF16 MC2 weight must be 2D bfloat16 [N, K], got {w_nd.dtype} {tuple(w_nd.shape)}")
-    orig_shape = tuple(int(d) for d in x.shape)
-    K = orig_shape[-1]
     if int(w_nd.shape[0]) != out_n or int(w_nd.shape[1]) != K:
         raise ValueError(f"BF16 MC2 weight shape mismatch: expected ({out_n}, {K}), got {tuple(w_nd.shape)}")
-    if K % 16 != 0 or out_n % 32 != 0:
-        raise ValueError(f"BF16 MC2 requires K%16==0 and N%32==0, got K={K}, N={out_n}")
-    M = 1
-    for d in orig_shape[:-1]:
-        M *= d
     if M == 0:
         return jt.empty(orig_shape[:-1] + (out_n,), dtype="bfloat16")
     src = _BF16_SRC_CACHE.get(gid)
@@ -174,7 +170,8 @@ def acl_bf16_matmul_all_reduce(
         src = _MC2_BF16_ND_TMPL.format(gid=gid)
         _BF16_SRC_CACHE[gid] = src
     x2d = x.reshape((M, K)).contiguous()
-    w_nd = w_nd.contiguous()
+    if not (hasattr(w_nd, "_storage_is_contiguous") and w_nd._storage_is_contiguous()):
+        w_nd = w_nd.contiguous()
     out2d = jt.code(
         (M, out_n),
         "bfloat16",
@@ -183,6 +180,4 @@ def acl_bf16_matmul_all_reduce(
         cuda_src=src,
         backend="acl",
     )
-    if len(orig_shape) != 2:
-        return out2d.reshape(orig_shape[:-1] + (out_n,))
-    return out2d
+    return out2d if len(orig_shape) == 2 else out2d.reshape(orig_shape[:-1] + (out_n,))

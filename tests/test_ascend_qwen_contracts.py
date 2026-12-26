@@ -71,11 +71,17 @@ def test_gdn_replay_plan_includes_current_slot_signature():
     assert "tuple(idx_list)" in source
 
 
-def test_gdn_legacy_wrapper_abis_include_num_slots():
+def test_gdn_v2_and_mix_abis_include_num_slots():
     source = read("acl_qwen_gdn.py")
-    assert "using GdnConvPreFn" in source
-    assert "using GdnChunkHFn" in source
-    assert "TotalNC, num_slots, cores" in source
+    assert "using GdnConvV2Fn" in source
+    assert "using GdnChunkHMixFn" in source
+    assert "acl_gdn_chunk_h_mix_v3_launch" in source
+    assert "acl_asc_gdn_v6e" in source
+    assert "Cast(wf, b0, RoundMode::CAST_NONE, FP_HD);\n    PipeBarrier<PIPE_ALL>();" in source
+    assert "acl_gdn_mul_cast_bf16_kernel" in source
+    assert "N, H_v, TotalNC, num_slots" in source
+    assert "slot >= 0 && static_cast<uint32_t>(slot) < num_slots" in source
+    assert "def gdn_prefill_chunked(" not in source
 
 
 def test_gdn_replay_fields_are_captured_and_rebound():
@@ -93,7 +99,7 @@ def test_decode_pad_and_replay_contracts():
     idx_multi = source.index("if multi:", idx_init - 200)
     assert idx_init < idx_multi
     assert "_ACL_CACHE_LAYERS_MEMO" not in source
-    assert "values = _metadata_tensors(metadata)" in source
+    assert "values, value_roles = _metadata_tensors_with_roles(metadata)" in source
     assert "slot_id: int = 0" in source
     assert "cap._specialize_inputs = False" in source
     assert "_cand_rv._call_signature(_p_tuple, {}) != _cap_sig" in source
@@ -134,7 +140,8 @@ def test_acl_fp8_world_group_and_dtype_fallback_contracts():
     assert "_global_ws is not None" in source
     assert "_ranks is not None" in source
     assert "isinstance(_h, int) and _h > 0" in source
-    assert source.count("w_use = w_nd if x_dt == w_dt else w_nd.cast(x_dt)") >= 2
+    assert "def _acl_bf16_nd_linear(" in source
+    assert "w_use = w_nd if x_dt == w_dt else w_nd.cast(x_dt)" in source
 
 
 def test_buffers_logits_indices_fallback_has_no_stale_name():
@@ -1379,3 +1386,428 @@ def test_qwen4_decoder_mc2_guard_scopes_disable_without_global_env(monkeypatch):
     assert acl_fp8._acl_mc2_enabled_for_layer(q4_dec.out_proj) is True
     monkeypatch.setenv("JITTOR_VLLM_ACL_MC2", "0")
     assert acl_fp8._acl_mc2_enabled_for_layer(other_row) is False
+
+
+def test_unquantized_moe_acl_native_bf16_contracts(monkeypatch):
+    """UnquantizedFusedMoEMethod patches native BF16 cleanly with RL update & strict guards."""
+    if "jittor.kernels" not in sys.modules:
+        monkeypatch.setitem(sys.modules, "jittor.kernels", types.ModuleType("jittor.kernels"))
+    from jittor_vllm import acl_qwen4_moe
+
+    # 1. Non-ACL isolation: returns False and leaves class untouched
+    monkeypatch.setattr(acl_qwen4_moe, "_acl_active", lambda _jt: False)
+    class _Base:
+        def __init__(self, moe):
+            self.moe = moe
+            self.moe_kernel = None
+        def process_weights_after_loading(self, layer):
+            layer._base_proc = True
+    class _NonAclU(_Base):
+        @property
+        def supports_eplb(self): return True
+        def apply(self, *a, **k): return "orig"
+    orig_non_acl_apply = _NonAclU.apply
+    m_off = types.SimpleNamespace(UnquantizedFusedMoEMethod=_NonAclU)
+    assert acl_qwen4_moe.patch_unquantized_moe_acl(m_off) is False
+    assert _NonAclU.apply is orig_non_acl_apply
+
+    # 2. ACL active: test mode default (native BF16 stays bf16_nz even at TP=2!),
+    #    1-shot NZ permute bit-identity, RL weight update address stability, and fail-closed guards.
+    monkeypatch.setattr(acl_qwen4_moe, "_acl_active", lambda _jt: True)
+    monkeypatch.delenv("JITTOR_ACL_MOE_MODE", raising=False)
+    monkeypatch.delenv("JT_ACL_MOE_MODE", raising=False)
+    assert acl_qwen4_moe.acl_moe_mode(is_fp8=False) == "bf16_nz"
+
+    class _FakeArr:
+        def __init__(self, arr, dtype="bfloat16"):
+            self._arr = np.asarray(arr)
+            self.dtype = dtype
+            self.device = "acl:0"
+        @property
+        def shape(self): return self._arr.shape
+        def numel(self): return self._arr.size
+        def reshape(self, *sh):
+            shape = sh[0] if len(sh) == 1 and isinstance(sh[0], tuple) else sh
+            return _FakeArr(self._arr.reshape(shape), self.dtype)
+        def permute(self, *axes): return _FakeArr(np.transpose(self._arr, axes), self.dtype)
+        def contiguous(self): return _FakeArr(np.ascontiguousarray(self._arr), self.dtype)
+        def stop_grad(self): return self
+        def copy_(self, other):
+            self._arr[...] = other._arr
+            return self
+        def __getitem__(self, item): return _FakeArr(self._arr[item], self.dtype)
+
+    class _FakeParam:
+        def __init__(self, arr, dtype="bfloat16"):
+            self._var = _FakeArr(arr, dtype)
+            self.data = self._var
+            self.dtype = dtype
+            self.device = "acl:0"
+        def numel(self): return self._var.numel()
+
+    fake_torch = types.SimpleNamespace(
+        bfloat16="bfloat16",
+        empty=lambda shape, dtype=None, device=None: _FakeArr(np.empty(shape, dtype=np.float32), dtype or "bfloat16"),
+        zeros=lambda shape, dtype=None, device=None: _FakeArr(np.zeros(shape, dtype=np.float32), dtype or "bfloat16"),
+        Tensor=lambda v: v,
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setattr(acl_qwen4_moe.jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(acl_qwen4_moe.jt, "gc", lambda *a, **k: None, raising=False)
+
+    class _NoGrad:
+        def __enter__(self): return None
+        def __exit__(self, *a): return False
+    monkeypatch.setattr(acl_qwen4_moe.jt, "no_grad", lambda: _NoGrad(), raising=False)
+
+    # Verify 1-shot direct [E, N, K] -> FRACTAL_NZ matches 2-step [E, K, N] -> FRACTAL_NZ bit-for-bit
+    E, I, H = 2, 16, 32
+    raw13 = np.arange(E * 2 * I * H, dtype=np.int32).reshape(E, 2 * I, H)
+    raw2 = np.arange(E * H * I, dtype=np.int32).reshape(E, H, I)
+    nz13, sc13 = acl_qwen4_moe.pack_bf16_experts_to_nz(_FakeArr(raw13), mode="bf16_nz")
+    assert sc13 is None
+    ref13 = raw13.transpose(0, 2, 1).reshape(E, H // 16, 16, (2 * I) // 16, 16).transpose(0, 3, 1, 2, 4)
+    assert np.array_equal(nz13._arr, ref13)
+
+    class _UnqMethod(_Base):
+        def __init__(self, moe):
+            super().__init__(moe)
+            self._orig_init_called = True
+        @property
+        def supports_eplb(self): return True
+        @property
+        def is_monolithic(self): return True
+        @property
+        def topk_indices_dtype(self): return "int64"
+        def process_weights_after_loading(self, layer):
+            layer._orig_proc_called = True
+        def apply(self, layer, x, topk_weights, topk_ids, shared_experts, shared_experts_input):
+            return ("orig_apply", layer)
+
+    mod = types.SimpleNamespace(UnquantizedFusedMoEMethod=_UnqMethod)
+    assert acl_qwen4_moe.patch_unquantized_moe_acl(mod) is True
+    assert acl_qwen4_moe.patch_unquantized_moe_acl(mod) is False
+
+    moe_ok = types.SimpleNamespace(
+        is_act_and_mul=True, has_bias=False, ep_size=1, w13_num_shards=2,
+        moe_parallel_config=types.SimpleNamespace(enable_eplb=False),
+    )
+    m = _UnqMethod(moe_ok)
+    assert m._acl_moe_eligible is True
+    assert m.supports_eplb is False
+    assert m.is_monolithic is False
+    assert m.topk_indices_dtype is None
+
+    layer = types.SimpleNamespace(
+        w13_weight=_FakeParam(raw13),
+        w2_weight=_FakeParam(raw2),
+        activation="silu",
+        apply_router_weight_on_input=False,
+        expert_map=None,
+    )
+    m.process_weights_after_loading(layer)
+    assert layer._acl_moe_packed is True
+    assert layer._acl_moe_mode == "bf16_nz"
+    assert layer._acl_num_experts == E and layer._acl_hidden_size == H and layer._acl_inter_size == I
+    assert layer.w13_weight.data.numel() == 0
+
+    # Calling process_weights_after_loading again with freed static params is a safe no-op
+    orig_w13_obj = layer._acl_w13_nz
+    orig_w2_obj = layer._acl_w2_nz
+    orig_w13_ptr = layer._acl_w13_nz._arr.ctypes.data
+    orig_w2_ptr = layer._acl_w2_nz._arr.ctypes.data
+    m.process_weights_after_loading(layer)
+    assert layer._acl_w13_nz is orig_w13_obj
+    assert layer._acl_w13_nz._arr.ctypes.data == orig_w13_ptr
+
+    # Sharded RL reload WITHOUT replacing Parameter: weight_loader auto-restages freed (0,)
+    # param from packed NZ (preserving untouched experts bit-identically!), applies shard slice,
+    # updates packed buffer IN PLACE at identical storage address, and frees staging back to (0,).
+    def _shard_loader(param, shard, expert_id, start, end):
+        param.data[expert_id, start:end].copy_(shard)
+    layer.w13_weight.weight_loader = _shard_loader
+    # Re-attach reload wrapper cleanly via one round-trip, or test fresh layer with weight_loader from start
+    shard_layer = types.SimpleNamespace(
+        w13_weight=_FakeParam(raw13.copy()),
+        w2_weight=_FakeParam(raw2.copy()),
+        activation="silu",
+        apply_router_weight_on_input=False,
+        expert_map=None,
+    )
+    shard_layer.w13_weight.weight_loader = _shard_loader
+    shard_layer.w2_weight.weight_loader = _shard_loader
+    m.process_weights_after_loading(shard_layer)
+    assert shard_layer.w13_weight.data.shape == (0,)
+    s_w13_obj = shard_layer._acl_w13_nz
+    s_w2_obj = shard_layer._acl_w2_nz
+    s_w13_ptr = s_w13_obj._arr.ctypes.data
+    s_w2_ptr = s_w2_obj._arr.ctypes.data
+
+    # Partial sharded update on expert 0 rows [0:16] of w13 ONLY (w2 untouched!)
+    new_shard = _FakeArr(np.full((16, H), 999, dtype=np.int32))
+    shard_layer.w13_weight.weight_loader(shard_layer.w13_weight, new_shard, 0, 0, 16)
+    assert shard_layer.w13_weight.data.shape == (E, 2 * I, H)
+    assert shard_layer.w2_weight.data.shape == (0,)
+    m.process_weights_after_loading(shard_layer)
+    # Packed buffer identity & raw data pointer MUST stay identical (ACLGraph-safe)
+    assert shard_layer._acl_w13_nz is s_w13_obj
+    assert shard_layer._acl_w13_nz._arr.ctypes.data == s_w13_ptr
+    assert shard_layer._acl_w2_nz is s_w2_obj
+    assert shard_layer._acl_w2_nz._arr.ctypes.data == s_w2_ptr
+    assert shard_layer.w13_weight.data.shape == (0,)
+    expected_raw13 = raw13.copy()
+    expected_raw13[0, 0:16] = 999
+    expected_nz13 = expected_raw13.transpose(0, 2, 1).reshape(E, H // 16, 16, (2 * I) // 16, 16).transpose(0, 3, 1, 2, 4)
+    assert np.array_equal(shard_layer._acl_w13_nz._arr, expected_nz13)
+    # Untouched expert 1 stayed bit-identical!
+    assert np.array_equal(shard_layer._acl_w13_nz._arr[1], ref13[1])
+
+    # Second consecutive sharded update via layer.weight_loader also works!
+    shard_layer.weight_loader = _shard_loader
+    acl_qwen4_moe._install_reload_weight_loaders(
+        shard_layer, shard_layer.w13_weight, shard_layer.w2_weight,
+        E, H, I, "bfloat16", "acl:0", "bfloat16", "acl:0",
+    )
+    new_shard2 = _FakeArr(np.full((16, H), 777, dtype=np.int32))
+    shard_layer.weight_loader(shard_layer.w13_weight, new_shard2, 1, 16, 32)
+    m.process_weights_after_loading(shard_layer)
+    assert shard_layer._acl_w13_nz is s_w13_obj
+    assert shard_layer._acl_w13_nz._arr.ctypes.data == s_w13_ptr
+    expected_raw13[1, 16:32] = 777
+    expected_nz13_2 = expected_raw13.transpose(0, 2, 1).reshape(E, H // 16, 16, (2 * I) // 16, 16).transpose(0, 3, 1, 2, 4)
+    assert np.array_equal(shard_layer._acl_w13_nz._arr, expected_nz13_2)
+    assert shard_layer.w13_weight.data.shape == (0,)
+
+    # Full Parameter replacement update also updates packed buffers IN PLACE and frees staging
+    layer.w13_weight = _FakeParam(raw13 + 7)
+    layer.w2_weight = _FakeParam(raw2 + 3)
+    m.process_weights_after_loading(layer)
+    assert layer._acl_w13_nz is orig_w13_obj
+    assert layer._acl_w2_nz is orig_w2_obj
+    assert layer._acl_w13_nz._arr.ctypes.data == orig_w13_ptr
+    assert layer._acl_w2_nz._arr.ctypes.data == orig_w2_ptr
+    assert np.array_equal(layer._acl_w13_nz._arr, ref13 + 7)
+    assert layer.w13_weight.data.shape == (0,)
+
+    # Regression for R2 P1-2: replaced Parameter with NO weight_loader on a layer with NO layer.weight_loader
+    # must reject sharding kwargs / mismatched shard shapes instead of broadcast-copying across all experts!
+    with pytest.raises(ValueError, match="sharding arguments"):
+        layer.w13_weight.weight_loader(layer.w13_weight, new_shard, expert_id=0, shard_id="w1")
+    with pytest.raises(ValueError, match="shape mismatch"):
+        layer.w13_weight.weight_loader(layer.w13_weight, new_shard)
+    assert layer.w13_weight.data.shape == (0,)
+    # Exact full-tensor copy with no shard args succeeds cleanly
+    layer.w13_weight.weight_loader(layer.w13_weight, _FakeArr(raw13 + 11))
+    m.process_weights_after_loading(layer)
+    assert np.array_equal(layer._acl_w13_nz._arr, ref13 + 11)
+    assert layer.w13_weight.data.shape == (0,)
+
+    # Replaced Parameter with NO weight_loader on shard_layer (which HAS layer.weight_loader)
+    # delegates sharded calls cleanly to the original layer.weight_loader!
+    shard_layer.w13_weight = _FakeParam(expected_raw13.copy())
+    m.process_weights_after_loading(shard_layer)
+    assert shard_layer.w13_weight.data.shape == (0,)
+    new_shard3 = _FakeArr(np.full((16, H), 555, dtype=np.int32))
+    shard_layer.w13_weight.weight_loader(shard_layer.w13_weight, new_shard3, 0, 16, 32)
+    m.process_weights_after_loading(shard_layer)
+    expected_raw13[0, 16:32] = 555
+    expected_nz13_3 = expected_raw13.transpose(0, 2, 1).reshape(E, H // 16, 16, (2 * I) // 16, 16).transpose(0, 3, 1, 2, 4)
+    assert np.array_equal(shard_layer._acl_w13_nz._arr, expected_nz13_3)
+
+    # Regression for R2 P1-1: w8a8_nz mode fails closed on sharded reload after freeing raw weights
+    # (never zero-inits staging and silently wipes untouched experts!)
+    w8_layer = types.SimpleNamespace(
+        _acl_moe_mode="w8a8_nz",
+        _acl_w13_nz=orig_w13_obj,
+        _acl_w2_nz=orig_w2_obj,
+        _acl_num_experts=E,
+        _acl_hidden_size=H,
+        _acl_inter_size=I,
+        w13_weight=_FakeParam(np.empty((0,), dtype=np.float32)),
+        w2_weight=_FakeParam(np.empty((0,), dtype=np.float32)),
+    )
+    w8_layer.w13_weight.weight_loader = _shard_loader
+    acl_qwen4_moe._install_reload_weight_loaders(
+        w8_layer, w8_layer.w13_weight, w8_layer.w2_weight,
+        E, H, I, "bfloat16", "acl:0", "bfloat16", "acl:0",
+    )
+    with pytest.raises(NotImplementedError, match="bf16_nz"):
+        w8_layer.w13_weight.weight_loader(w8_layer.w13_weight, new_shard, 0, 0, 16)
+    assert w8_layer.w13_weight.data.shape == (0,)
+
+    # _prepare_acl_moe_inputs rejects unaligned hidden sizes (e.g., H=33 or 47 against H=32 NZ weights)
+    for bad_h in (33, 47):
+        with pytest.raises(ValueError, match="aligned positive dims"):
+            acl_qwen4_moe._prepare_acl_moe_inputs(
+                _FakeArr(np.zeros((2, bad_h), dtype=np.float32)),
+                layer._acl_w13_nz,
+                layer._acl_w2_nz,
+                _FakeArr(np.ones((2, 1), dtype=np.float32)),
+                _FakeArr(np.zeros((2, 1), dtype=np.int32), dtype="int32"),
+                E, I, "bfloat16", "test_moe",
+            )
+
+    # Unsupported layer activation fails closed
+    bad_layer = types.SimpleNamespace(
+        w13_weight=_FakeParam(raw13), w2_weight=_FakeParam(raw2),
+        activation="gelu", apply_router_weight_on_input=False, expert_map=None,
+    )
+    with pytest.raises(NotImplementedError):
+        m.process_weights_after_loading(bad_layer)
+
+    # Unsupported moe_config (e.g., has_bias=True) delegates cleanly to original
+    moe_bias = types.SimpleNamespace(
+        is_act_and_mul=True, has_bias=True, ep_size=1, w13_num_shards=2,
+        moe_parallel_config=types.SimpleNamespace(enable_eplb=False),
+    )
+    m_bias = _UnqMethod(moe_bias)
+    assert m_bias._acl_moe_eligible is False
+    assert m_bias.supports_eplb is True
+
+
+def test_block_table_col0_preserves_acl_bt_obj_and_qsa_unpacks_10_tuple(monkeypatch):
+    """BlockTable cached prefix view carries both _acl_bt_obj and _jittor_acl_bt_col0,
+    and QSA select_paged_tokens unpacks 10-element _acl_qsa_host_meta without ValueError."""
+    from jittor_vllm import acl_platform, acl_qwen4_qsa
+
+    monkeypatch.setattr(acl_platform, "_acl_active", lambda _jt: True)
+
+    class _View:
+        def __init__(self):
+            self.var_ptr = 12345
+
+    class _FakeBT:
+        def __init__(self):
+            self.block_table = types.SimpleNamespace(
+                gpu=_View(),
+                np=np.array([[10, 11], [20, 21]], dtype=np.int32),
+            )
+        def get_device_tensor(self, num_reqs):
+            return _View()
+
+    monkeypatch.setattr("jittor_vllm.buffers._cached_prefix_view", lambda gpu, n: _View())
+    bt_mod = types.SimpleNamespace(BlockTable=_FakeBT)
+    assert acl_platform.patch_block_table_acl_col0(bt_mod) is True
+    bt = _FakeBT()
+    dev_t = bt.get_device_tensor(2)
+    assert getattr(dev_t, "_acl_bt_obj", None) is bt
+    assert list(getattr(dev_t, "_jittor_acl_bt_col0")) == [10, 20]
+
+    # Verify QSA source uses slice hm[1:5] instead of fixed 8-element unpacking
+    qsa_src = read("acl_qwen4_qsa.py")
+    assert "t2r_np, qpos_np, sl_np, pt_np = hm[1:5]" in qsa_src
+    assert "_, t2r_np, qpos_np, sl_np, pt_np, _, _, _ = hm" not in qsa_src
+
+
+def test_hc_gate_mix_rejects_3d_gate(monkeypatch):
+    """acl_hc_gate_mix strictly requires 2D gate shape (N, DIM)."""
+    from jittor_vllm import acl_qwen4_hc
+
+    class _DummyVar:
+        def __init__(self, shape):
+            self.shape = shape
+            self.dtype = "bfloat16"
+        def _storage_is_contiguous(self): return True
+        def contiguous(self): return self
+
+    monkeypatch.setattr(acl_qwen4_hc, "_to_jt_contig", lambda t: t)
+    with pytest.raises(ValueError, match="gate shape"):
+        acl_qwen4_hc.acl_hc_gate_mix(_DummyVar((2, 64)), _DummyVar((2, 64, 1)), 4)
+
+
+def test_qsa_and_ple_kernels_keep_runtime_shapes_dynamic():
+    """Verify QSA/PLE jt.code kernels avoid baking dynamic K/NB/num_slots into cuda_src."""
+    qsa = read("acl_qwen4_qsa.py")
+    assert "_ACLNN_ONLY_HEADER" in qsa
+    # score_reduce_mask reads K dynamically from out0->shape[1] so varying seq_lens never trigger g++ compiles
+    assert "int32_t K = static_cast<int32_t>(out0->shape[1]);" in qsa
+    assert "int32_t NB = static_cast<int32_t>(in0->shape[0]);" in qsa
+    assert "int32_t cs_rows = static_cast<int32_t>(in1->shape[0]);" in qsa
+    assert "int32_t NB_c = static_cast<int32_t>(in7->shape[0]);" in qsa
+    assert "int32_t PS_c = static_cast<int32_t>(in7->shape[1]);" in qsa
+    assert "int32_t MB = static_cast<int32_t>(in3->shape[1]);" in qsa
+
+    ple = read("acl_qwen4_ple.py")
+    assert ple.count("static_cast<int32_t>(in2->shape[0])") >= 2
+
+    moe = read("acl_qwen4_moe.py")
+    assert "acl_asc_qwen4_moe_gated_v1c" in moe
+
+
+def test_bf16_mc2_skips_m1_large_k_and_keeps_other_shapes(monkeypatch):
+    """RowParallelLinear BF16 MC2 avoids CANN 8.5 M=1 K>4096 tiling cliff while keeping M>=2 and small-K."""
+    if "jittor.kernels" not in sys.modules:
+        monkeypatch.setitem(sys.modules, "jittor.kernels", types.ModuleType("jittor.kernels"))
+    from jittor_vllm import acl_fp8, acl_mc2
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_MC2", raising=False)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_MC2_MIN_M", raising=False)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_MC2_MAX_TP", raising=False)
+    monkeypatch.delenv("JT_ACL_PACK_BF16_LINEAR", raising=False)
+
+    class _FakeVar:
+        def __init__(self, shape, dtype="bfloat16"):
+            self.shape = shape
+            self.dtype = dtype
+        def numel(self):
+            n = 1
+            for d in self.shape:
+                n *= d
+            return n
+
+    monkeypatch.setattr(acl_fp8.jt, "Var", _FakeVar, raising=False)
+
+    mc2_calls = []
+    orig_calls = []
+    monkeypatch.setattr(
+        acl_mc2,
+        "acl_bf16_matmul_all_reduce",
+        lambda x, w, out_n, group_id=0: (mc2_calls.append((x.shape, w.shape, out_n, group_id)), "mc2_out")[1],
+    )
+
+    fake_dist = types.SimpleNamespace(is_initialized=lambda: True, get_world_size=lambda: 2)
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(distributed=fake_dist))
+    monkeypatch.setitem(sys.modules, "torch.distributed", fake_dist)
+    fake_ps = types.SimpleNamespace(
+        get_tp_group=lambda: types.SimpleNamespace(
+            world_size=2,
+            ranks=[0, 1],
+            device_group=types.SimpleNamespace(_backend_kind="hccl"),
+        )
+    )
+    monkeypatch.setitem(sys.modules, "vllm.distributed.parallel_state", fake_ps)
+
+    class _FakeUnq:
+        def apply(self, layer, x, bias=None):
+            return "unq"
+
+    class _FakeRow:
+        def __init__(self, k, n):
+            self.input_is_parallel = True
+            self.reduce_results = True
+            self.tp_size = 2
+            self.bias = None
+            self.skip_bias_add = False
+            self.return_bias = False
+            self._acl_unquant_bf16_w_nd = _FakeVar((n, k))
+        def forward(self, input_):
+            orig_calls.append(input_.shape)
+            return "orig_out"
+
+    fake_mod = types.SimpleNamespace(UnquantizedLinearMethod=_FakeUnq, RowParallelLinear=_FakeRow)
+    assert acl_fp8.patch_unquantized_linear_nz(fake_mod) is True
+
+    # M=1, K=8704 -> skips MC2 (falls back to orig ND+AR)
+    row_big = _FakeRow(8704, 5120)
+    assert row_big.forward(_FakeVar((1, 8704))) == "orig_out"
+    assert len(mc2_calls) == 0 and orig_calls == [(1, 8704)]
+
+    # M=16, K=8704 -> uses MC2
+    assert row_big.forward(_FakeVar((16, 8704))) == "mc2_out"
+    assert len(mc2_calls) == 1 and mc2_calls[-1][0] == (16, 8704)
+
+    # M=1, K=4096 -> uses MC2 (small/medium K does not hit large-K cliff)
+    row_mid = _FakeRow(4096, 5120)
+    assert row_mid.forward(_FakeVar((1, 4096))) == "mc2_out"
+    assert len(mc2_calls) == 2 and mc2_calls[-1][0] == (1, 4096)

@@ -52,10 +52,6 @@ def _cuda_attn_runtime_active():
     return _native_cuda_ready() and not _auto_graph_replay_active()
 
 
-def _acl_attn_runtime_active():
-    return _acl_active(jt) and not _auto_graph_replay_active()
-
-
 _COPY_SCATTER_SRC = """
 __global__ static void copy_scatter(@ARGS_DEF) {
     @PRECALC
@@ -3613,8 +3609,14 @@ def _uniform_prefill_metadata_now(max_tokens=8192):
                 m0 = m
     if m0 is None:
         return None
-    qs_list = [int(v) for v in m0.query_start_loc.numpy().reshape(-1).tolist()]
-    sl_list = [int(v) for v in m0.seq_lens.numpy().reshape(-1).tolist()]
+    qs_cpu = getattr(m0, "_jittor_acl_query_start_loc_cpu", None)
+    sl_ex = getattr(m0, "_jittor_acl_seq_lens_exact", None)
+    if qs_cpu is not None and sl_ex is not None:
+        qs_list = list(qs_cpu)
+        sl_list = list(sl_ex)
+    else:
+        qs_list = [int(v) for v in m0.query_start_loc.numpy().reshape(-1).tolist()]
+        sl_list = [int(v) for v in m0.seq_lens.numpy().reshape(-1).tolist()]
     num_reqs = len(sl_list)
     toks = int(m0.num_actual_tokens)
     if num_reqs <= 0 or len(qs_list) < num_reqs + 1:
@@ -3978,14 +3980,10 @@ class _ReplayModel:
                 ids = kwargs["input_ids"]
                 positions = kwargs["positions"]
                 shape = int(ids.numel())
-                values = _metadata_tensors(metadata)
                 if _acl_on:
-                    _role_vals, _roles = _metadata_tensors_with_roles(metadata)
-                    if len(_role_vals) == len(values) and all(a is b for a, b in zip(_role_vals, values)):
-                        value_roles = _roles
-                    else:
-                        value_roles = ["unknown"] * len(values)
+                    values, value_roles = _metadata_tensors_with_roles(metadata)
                 else:
+                    values = _metadata_tensors(metadata)
                     value_roles = ["unknown"] * len(values)
                 _slots_mappable = True
                 _cslots_ctx = None
