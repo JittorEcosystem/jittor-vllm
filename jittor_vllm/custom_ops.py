@@ -129,7 +129,8 @@ def _unsupported_compute(name):
 
 
 def _silu_and_mul(out, x):
-    out.assign(jt.nn.silu_and_mul(x))
+    from .layers import acl_swiglu
+    out.assign(acl_swiglu(x))
 
 
 def _gelu_new(out, x):

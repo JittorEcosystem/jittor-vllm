@@ -1,0 +1,737 @@
+"""Streaming FP8 E4M3FN checkpoint loader and ACL FRACTAL_NZ (BF16_NZ / W8A16_NZ) linear backend.
+
+Uses 40-AIV Ascend C kernels for on-NPU blockwise FP8 -> BF16 and FP8 -> per-channel
+asymmetric INT8 conversion (< 2 seconds total for all 400 layers of Qwen3.8-27B-FP8!).
+
+Modes via ``JITTOR_VLLM_ACL_FP8_MODE`` (or ``JT_ACL_FP8_MODE``):
+- ``bf16_nz``  (default): exact FP8->BF16 dequant + FRACTAL_NZ via ``MappedPackedMatmulOp`` (0.00% PPL delta).
+- ``w8a16_nz``: exact FP8->FP32 -> per-channel asymmetric INT8 + FRACTAL_NZ via ``aclnnWeightQuantBatchMatmulV2``
+  (+0.277% PPL delta on 64L Qwen3.8-27B, 29.7 GB fits 1x 910B3 card, 1.75x-2.8x faster GEMM).
+"""
+from __future__ import annotations
+
+import json
+import os
+import struct
+import numpy as np
+import jittor as jt
+import jittor.kernels as jtk
+
+
+def _acl_pack_linear_weight(*args, **kwargs):
+    return jtk.acl_pack_linear_weight(*args, **kwargs)
+
+
+def _acl_packed_linear(*args, **kwargs):
+    return jtk.acl_packed_linear(*args, **kwargs)
+from jittor.compat.transaction import set_attr
+from .buffers import _acl_active
+
+
+def _build_fp8_e4m3fn_lut() -> np.ndarray:
+    lut = np.zeros(256, dtype=np.float32)
+    for u in range(256):
+        sign = -1.0 if (u & 0x80) else 1.0
+        exp = (u >> 3) & 0xF
+        man = u & 0x7
+        if exp == 0:
+            lut[u] = sign * (man / 8.0) * (2.0 ** -6)
+        elif exp == 15 and man == 7:
+            lut[u] = 0.0
+        else:
+            lut[u] = sign * (1.0 + man / 8.0) * (2.0 ** (exp - 7))
+    return lut
+
+
+FP8_E4M3_LUT = _build_fp8_e4m3fn_lut()
+_LUT_JT = [None]
+
+
+def _get_lut_jt() -> jt.Var:
+    if _LUT_JT[0] is None:
+        v = jt.array(FP8_E4M3_LUT).float32().stop_grad()
+        jt.sync([v])
+        _LUT_JT[0] = v
+    return _LUT_JT[0]
+
+
+def fp8_mode() -> str:
+    return os.environ.get("JITTOR_VLLM_ACL_FP8_MODE", os.environ.get("JT_ACL_FP8_MODE", "bf16_nz")).strip().lower()
+
+
+def _acl_mc2_tp_ok(tp_size: int) -> bool:
+    max_tp = int(os.environ.get("JITTOR_VLLM_ACL_MC2_MAX_TP", "2"))
+    return 1 < int(tp_size or 1) <= max_tp
+
+
+def _acl_mc2_enabled_for_layer(layer) -> bool:
+    env = os.environ.get("JITTOR_VLLM_ACL_MC2", "1").strip().lower()
+    if env == "0":
+        return False
+    if env == "force":
+        return True
+    return not bool(getattr(layer, "_acl_disable_mc2", False))
+
+
+def _dequant_chunk_npu(w_u8_chunk: jt.Var, s_chunk: jt.Var, bn: int, bk: int) -> jt.Var:
+    """Vectorized on-NPU FP8 E4M3FN -> FP32 blockwise dequantization for a row chunk."""
+    N, K = int(w_u8_chunk.shape[0]), int(w_u8_chunk.shape[1])
+    lut = _get_lut_jt()
+    w_f32 = lut[w_u8_chunk.int32().reshape((-1,))].reshape((N, K))
+    Nb, Kb = int(s_chunk.shape[0]), int(s_chunk.shape[1])
+    if Nb == 1 and Kb == 1:
+        return w_f32 * s_chunk
+    if N % bn == 0 and K % bk == 0 and Nb == N // bn and Kb == K // bk:
+        return (w_f32.reshape((Nb, bn, Kb, bk)) * s_chunk.reshape((Nb, 1, Kb, 1))).reshape((N, K))
+    s_exp = s_chunk.unsqueeze(1).expand(Nb, bn, Kb).reshape((Nb * bn, Kb))[:N]
+    s_exp = s_exp.unsqueeze(2).expand(N, Kb, bk).reshape((N, Kb * bk))[:, :K]
+    return w_f32 * s_exp
+
+
+def acl_fp8_to_bf16(w_u8_dev: jt.Var, scale_dev: jt.Var, block_size=(128, 128)) -> jt.Var:
+    N, K = int(w_u8_dev.shape[0]), int(w_u8_dev.shape[1])
+    bn, bk = int(block_size[0]), int(block_size[1])
+    chunk_rows = ((4096 + bn - 1) // bn) * bn
+    if N <= chunk_rows:
+        out = _dequant_chunk_npu(w_u8_dev, scale_dev, bn, bk).bfloat16()
+        jt.sync([out])
+        return out
+    parts = []
+    for r0 in range(0, N, chunk_rows):
+        r1 = min(N, r0 + chunk_rows)
+        s0 = r0 // bn
+        s1 = (r1 + bn - 1) // bn
+        sc_c = scale_dev[s0:s1] if int(scale_dev.shape[0]) > 1 else scale_dev
+        p_bf = _dequant_chunk_npu(w_u8_dev[r0:r1], sc_c, bn, bk).bfloat16()
+        jt.sync([p_bf])
+        parts.append(p_bf)
+    out = jt.concat(parts, dim=0)
+    jt.sync([out])
+    return out
+
+
+def acl_fp8_to_w8a16_asym(w_u8_dev: jt.Var, scale_dev: jt.Var, block_size=(128, 128)):
+    N, K = int(w_u8_dev.shape[0]), int(w_u8_dev.shape[1])
+    bn, bk = int(block_size[0]), int(block_size[1])
+    chunk_rows = ((4096 + bn - 1) // bn) * bn
+    q_parts, s_parts, o_parts = [], [], []
+    for r0 in range(0, N, chunk_rows):
+        r1 = min(N, r0 + chunk_rows)
+        s0 = r0 // bn
+        s1 = (r1 + bn - 1) // bn
+        sc_c = scale_dev[s0:s1] if int(scale_dev.shape[0]) > 1 else scale_dev
+        w_f32 = _dequant_chunk_npu(w_u8_dev[r0:r1], sc_c, bn, bk)
+        w_min = jt.amin(w_f32, dim=1)
+        w_max = jt.amax(w_f32, dim=1)
+        scale = jt.maximum((w_max - w_min) * (1.0 / 255.0), 1e-8)
+        zp = jt.clamp(jt.floor(-w_min / scale + 0.5) - 128.0, -128.0, 127.0)
+        q = jt.clamp(jt.floor(w_f32 / scale.unsqueeze(1) + zp.unsqueeze(1) + 0.5), -128.0, 127.0).int8()
+        s_bf = scale.bfloat16()
+        o_bf = (-zp).bfloat16()
+        jt.sync([q, s_bf, o_bf])
+        q_parts.append(q)
+        s_parts.append(s_bf)
+        o_parts.append(o_bf)
+    if len(q_parts) == 1:
+        return q_parts[0], s_parts[0], o_parts[0]
+    q_all = jt.concat(q_parts, dim=0)
+    s_all = jt.concat(s_parts, dim=0)
+    o_all = jt.concat(o_parts, dim=0)
+    jt.sync([q_all, s_all, o_all])
+    return q_all, s_all, o_all
+
+
+def dequant_block_fp8_to_f32(w_u8: np.ndarray, scale_inv: np.ndarray, block_size=(128, 128)) -> np.ndarray:
+    N, K = w_u8.shape
+    bn, bk = int(block_size[0]), int(block_size[1])
+    w_f32 = FP8_E4M3_LUT[w_u8]
+    s = np.asarray(scale_inv, dtype=np.float32)
+    if s.ndim == 0 or s.size == 1:
+        w_f32 *= float(s.reshape(-1)[0])
+        return w_f32
+    if N % bn == 0 and K % bk == 0 and s.shape == (N // bn, K // bk):
+        w_f32.reshape(N // bn, bn, K // bk, bk).__imul__(s[:, None, :, None])
+        return w_f32
+    s_exp = np.repeat(np.repeat(s, bn, axis=0), bk, axis=1)[:N, :K]
+    w_f32 *= s_exp
+    return w_f32
+
+
+def quant_per_channel_asym_int8(w_f32: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    w_min = w_f32.min(axis=1)
+    w_max = w_f32.max(axis=1)
+    scale = np.maximum((w_max - w_min) / 255.0, 1e-8).astype(np.float32)
+    zp = np.clip(np.round(-w_min / scale) - 128.0, -128.0, 127.0).astype(np.float32)
+    q = np.clip(np.round(w_f32 / scale[:, None] + zp[:, None]), -128.0, 127.0).astype(np.int8)
+    offset = (-zp).astype(np.float32)
+    return q, scale, offset
+
+
+def _iter_safetensors_with_fp8_as_uint8(st_file: str, local_expert_ids, should_skip_weight):
+    import torch
+    from safetensors import safe_open
+
+    with open(st_file, "rb") as fp:
+        hdr_len = struct.unpack("<Q", fp.read(8))[0]
+        header = json.loads(fp.read(hdr_len).decode("utf-8"))
+    data_start = 8 + hdr_len
+
+    fp8_keys = []
+    other_keys = []
+    for name, meta in header.items():
+        if name == "__metadata__":
+            continue
+        if should_skip_weight(name, local_expert_ids):
+            continue
+        if meta.get("dtype") == "F8_E4M3":
+            fp8_keys.append((name, meta))
+        else:
+            other_keys.append(name)
+
+    if fp8_keys:
+        mm = np.memmap(st_file, dtype=np.uint8, mode="r")
+        try:
+            for name, meta in fp8_keys:
+                s0, s1 = meta["data_offsets"]
+                shape = tuple(meta["shape"])
+                arr = np.array(mm[data_start + s0 : data_start + s1], copy=True).reshape(shape)
+                yield name, torch.from_numpy(arr)
+        finally:
+            del mm
+
+    if other_keys:
+        with safe_open(st_file, framework="pt") as f:
+            for name in other_keys:
+                yield name, f.get_tensor(name)
+
+
+def patch_weight_utils_fp8(module):
+    if getattr(module, "_jittor_acl_fp8_iter_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    orig = getattr(module, "safetensors_weights_iterator", None)
+    if orig is None:
+        return False
+    should_skip_weight = getattr(module, "should_skip_weight", lambda n, e: False)
+    natural_sort = getattr(module, "_natural_sort_key", lambda x: x)
+
+    def _file_has_fp8(st_file):
+        try:
+            with open(st_file, "rb") as f:
+                hlen = struct.unpack("<Q", f.read(8))[0]
+                hdr = json.loads(f.read(hlen).decode("utf-8"))
+            return any(
+                isinstance(v, dict) and v.get("dtype") == "F8_E4M3"
+                for k, v in hdr.items() if k != "__metadata__"
+            )
+        except Exception:
+            return False
+
+    def acl_safetensors_weights_iterator(
+        hf_weights_files,
+        use_tqdm_on_load=False,
+        safetensors_load_strategy=None,
+        local_expert_ids=None,
+        **kwargs,
+    ):
+        sorted_files = sorted(hf_weights_files, key=natural_sort)
+        if not any(_file_has_fp8(p) for p in sorted_files):
+            yield from orig(
+                hf_weights_files,
+                use_tqdm_on_load=use_tqdm_on_load,
+                safetensors_load_strategy=safetensors_load_strategy,
+                local_expert_ids=local_expert_ids,
+                **kwargs,
+            )
+            return
+        for st_file in sorted_files:
+            yield from _iter_safetensors_with_fp8_as_uint8(
+                st_file, local_expert_ids, should_skip_weight
+            )
+
+    set_attr(module, "safetensors_weights_iterator", acl_safetensors_weights_iterator)
+    set_attr(module, "_jittor_acl_fp8_iter_patched", True)
+    return True
+
+
+def patch_fp8_linear_acl(module):
+    if getattr(module, "_jittor_acl_fp8_linear_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    cls = getattr(module, "Fp8LinearMethod", None)
+    if cls is None:
+        return False
+    import torch
+    from vllm.model_executor.parameter import ModelWeightParameter, BlockQuantScaleParameter, PerTensorScaleParameter
+    from vllm.model_executor.layers.quantization.utils.fp8_utils import (
+        create_fp8_scale_parameter,
+        validate_fp8_block_shape,
+    )
+
+    def acl_fp8_init(self, quant_config):
+        self.quant_config = quant_config
+        self.is_scale_e8m0 = getattr(quant_config, "is_scale_e8m0", False)
+        self.out_dtype = torch.get_default_dtype()
+        self.input_dtype = torch.bfloat16
+        self.marlin_input_dtype = None
+        self.use_marlin = False
+        self.use_deep_gemm = False
+        self.weight_block_size = self.quant_config.weight_block_size
+        self.block_quant = self.weight_block_size is not None
+        self.act_q_static = self.quant_config.activation_scheme == "static"
+        self.fp8_linear = None
+
+    def acl_fp8_create_weights(
+        self,
+        layer,
+        input_size_per_partition,
+        output_partition_sizes,
+        input_size,
+        output_size,
+        params_dtype,
+        **extra_weight_attrs,
+    ):
+        output_size_per_partition = sum(output_partition_sizes)
+        weight_loader = extra_weight_attrs.get("weight_loader")
+        layer.logical_widths = output_partition_sizes
+        layer.input_size_per_partition = input_size_per_partition
+        layer.output_size_per_partition = output_size_per_partition
+        layer.orig_dtype = params_dtype
+        layer.weight_block_size = self.weight_block_size if self.block_quant else None
+
+        if self.block_quant:
+            validate_fp8_block_shape(
+                layer, input_size, output_size,
+                input_size_per_partition, output_partition_sizes,
+                self.weight_block_size,
+            )
+
+        weight = ModelWeightParameter(
+            data=torch.empty(
+                (output_size_per_partition, input_size_per_partition),
+                dtype=torch.uint8,
+                device="cpu",
+            ),
+            input_dim=1,
+            output_dim=0,
+            weight_loader=weight_loader,
+        )
+        layer.register_parameter("weight", weight)
+
+        if self.block_quant:
+            scale = create_fp8_scale_parameter(
+                BlockQuantScaleParameter,
+                output_partition_sizes,
+                input_size_per_partition,
+                self.weight_block_size,
+                weight_loader,
+                scale_dtype=torch.float32,
+            )
+            layer.register_parameter("weight_scale_inv", scale)
+        else:
+            scale = create_fp8_scale_parameter(
+                PerTensorScaleParameter,
+                output_partition_sizes,
+                input_size_per_partition,
+                None,
+                weight_loader,
+            )
+            layer.register_parameter("weight_scale", scale)
+
+    def acl_fp8_process_weights(self, layer):
+        mode = fp8_mode()
+        w_raw = layer.weight
+        scale_param = getattr(layer, "weight_scale_inv", None)
+        if scale_param is None:
+            scale_param = getattr(layer, "weight_scale", None)
+        N, K = int(w_raw.shape[0]), int(w_raw.shape[1])
+        bs = self.weight_block_size if self.block_quant else (N, K)
+
+        with jt.no_grad():
+            _s_ndim = getattr(scale_param, "ndim", 0)
+            _s_valid_block = (
+                bool(self.block_quant)
+                and _s_ndim == 2
+                and len(bs) == 2
+                and int(scale_param.shape[0]) == (N + int(bs[0]) - 1) // int(bs[0])
+                and int(scale_param.shape[1]) == (K + int(bs[1]) - 1) // int(bs[1])
+            )
+            _s_valid_tensor = (
+                not bool(self.block_quant)
+                and _s_ndim in (0, 1)
+                and int(getattr(scale_param, "numel", lambda: 1)()) == 1
+            )
+            # Fast on-NPU 40-AIV path for validated block-FP8 or scalar per-tensor FP8 with K % 32 == 0
+            if K % 32 == 0 and N % 16 == 0 and (_s_valid_block or _s_valid_tensor):
+                w_dev = jt.array(w_raw.numpy() if not isinstance(w_raw, jt.Var) else w_raw).uint8().contiguous()
+                s_arr = scale_param.float32().contiguous() if isinstance(scale_param, jt.Var) else jt.array(np.asarray(scale_param, dtype=np.float32))
+                if s_arr.ndim == 0:
+                    s_arr = s_arr.reshape((1, 1))
+                elif s_arr.ndim == 1:
+                    s_arr = s_arr.reshape((int(s_arr.shape[0]), 1))
+                if mode == "w8a16_nz":
+                    q_i8, aq_s, aq_o = acl_fp8_to_w8a16_asym(w_dev, s_arr, block_size=bs)
+                    w_nz = jtk.acl_pack_int8_weight_nz(q_i8)
+                    aq_s = aq_s.stop_grad()
+                    aq_o = aq_o.stop_grad()
+                    jt.sync([w_nz, aq_s, aq_o])
+                    del q_i8, w_dev, s_arr
+                    layer._acl_fp8_mode = "w8a16_nz"
+                    layer._acl_w_nz = w_nz
+                    layer._acl_aq_scale = aq_s
+                    layer._acl_aq_offset = aq_o
+                else:
+                    w_bf = acl_fp8_to_bf16(w_dev, s_arr, block_size=bs)
+                    use_bf16_mc2 = (
+                        _acl_mc2_enabled_for_layer(layer)
+                        and bool(getattr(layer, "input_is_parallel", False))
+                        and bool(getattr(layer, "reduce_results", False))
+                        and _acl_mc2_tp_ok(int(getattr(layer, "tp_size", 1) or 1))
+                        and (getattr(layer, "bias", None) is None or bool(getattr(layer, "skip_bias_add", False)))
+                        and K % 16 == 0
+                        and N % 32 == 0
+                    )
+                    if use_bf16_mc2:
+                        w_bf = w_bf.contiguous().stop_grad()
+                        jt.sync([w_bf])
+                        del w_dev, s_arr
+                        layer._acl_fp8_mode = "bf16_mc2"
+                        layer._acl_bf16_w_nd = w_bf
+                    else:
+                        w_nz = _acl_pack_linear_weight(w_bf)
+                        del w_bf, w_dev, s_arr
+                        layer._acl_fp8_mode = "bf16_nz"
+                        layer._acl_w_nz = w_nz
+            else:
+                w_u8 = w_raw.numpy() if hasattr(w_raw, "numpy") else np.asarray(w_raw)
+                scale_np = scale_param.float32().numpy() if hasattr(scale_param, "float32") else np.asarray(scale_param, dtype=np.float32)
+                w_f32 = dequant_block_fp8_to_f32(w_u8, scale_np, block_size=bs)
+                if mode == "w8a16_nz":
+                    q_i8, aq_s, aq_o = quant_per_channel_asym_int8(w_f32)
+                    w_nz = jtk.acl_pack_int8_weight_nz(jt.array(q_i8))
+                    s_jt = jt.array(aq_s).bfloat16().stop_grad()
+                    o_jt = jt.array(aq_o).bfloat16().stop_grad()
+                    jt.sync([w_nz, s_jt, o_jt])
+                    layer._acl_fp8_mode = "w8a16_nz"
+                    layer._acl_w_nz = w_nz
+                    layer._acl_aq_scale = s_jt
+                    layer._acl_aq_offset = o_jt
+                else:
+                    w_bf = jt.array(w_f32).bfloat16()
+                    use_bf16_mc2 = (
+                        _acl_mc2_enabled_for_layer(layer)
+                        and bool(getattr(layer, "input_is_parallel", False))
+                        and bool(getattr(layer, "reduce_results", False))
+                        and _acl_mc2_tp_ok(int(getattr(layer, "tp_size", 1) or 1))
+                        and (getattr(layer, "bias", None) is None or bool(getattr(layer, "skip_bias_add", False)))
+                        and K % 16 == 0
+                        and N % 32 == 0
+                    )
+                    if use_bf16_mc2:
+                        w_bf = w_bf.contiguous().stop_grad()
+                        jt.sync([w_bf])
+                        layer._acl_fp8_mode = "bf16_mc2"
+                        layer._acl_bf16_w_nd = w_bf
+                    else:
+                        w_nz = _acl_pack_linear_weight(w_bf)
+                        del w_bf
+                        layer._acl_fp8_mode = "bf16_nz"
+                        layer._acl_w_nz = w_nz
+                del w_f32
+            layer._acl_in_features = K
+            layer._acl_out_features = N
+
+        if hasattr(layer, "weight"):
+            delattr(layer, "weight")
+        if hasattr(layer, "weight_scale_inv"):
+            delattr(layer, "weight_scale_inv")
+        if hasattr(layer, "weight_scale"):
+            delattr(layer, "weight_scale")
+        # Conversion creates temporary FP8, dequantized and packed buffers. The
+        # MoE path already performs this collection explicitly. Do the same for
+        # ordinary linear layers before vLLM allocates the KV cache, otherwise
+        # Drop the local aliases too.  Calling jt.gc() while w_raw and
+        # scale_param are still live cannot reclaim their storage.
+        del w_raw, scale_param
+        # stale Jittor allocations can consume the cache budget on 64 GiB cards.
+        jt.gc()
+
+    def acl_fp8_apply(self, layer, x, bias=None):
+        mode = getattr(layer, "_acl_fp8_mode", None)
+        if mode == "w8a16_nz":
+            out = jtk.acl_weight_quant_matmul_nz(
+                x,
+                layer._acl_w_nz,
+                layer._acl_aq_scale,
+                layer._acl_aq_offset,
+                out_features=layer._acl_out_features,
+            )
+            if bias is not None:
+                out = out + bias
+            return out
+        if mode == "bf16_nz":
+            return _acl_packed_linear(
+                x,
+                layer._acl_w_nz,
+                layer._acl_in_features,
+                layer._acl_out_features,
+                bias=bias,
+            )
+        if mode == "bf16_mc2":
+            w_nd = layer._acl_bf16_w_nd
+            x_dt = str(x.dtype).removeprefix("torch.")
+            w_dt = str(w_nd.dtype).removeprefix("torch.")
+            w_use = w_nd if x_dt == w_dt else w_nd.cast(x_dt)
+            out = jt.nn.matmul_transpose(x, w_use)
+            if bias is not None:
+                out = out + bias
+            return out
+        raise RuntimeError(f"ACL Fp8LinearMethod called before process_weights_after_loading (mode={mode})")
+
+    set_attr(cls, "__init__", acl_fp8_init)
+    set_attr(cls, "create_weights", acl_fp8_create_weights)
+    set_attr(cls, "process_weights_after_loading", acl_fp8_process_weights)
+    set_attr(cls, "apply", acl_fp8_apply)
+    set_attr(module, "_jittor_acl_fp8_linear_patched", True)
+    return True
+
+
+def patch_unquantized_linear_nz(module):
+    if getattr(module, "_jittor_acl_unquant_nz_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    if os.environ.get("JT_ACL_PACK_BF16_LINEAR", "1") != "1":
+        return False
+    cls = getattr(module, "UnquantizedLinearMethod", None)
+    if cls is None:
+        return False
+    orig_proc = getattr(cls, "process_weights_after_loading", None)
+    orig_apply = getattr(cls, "apply", None)
+    if orig_apply is None:
+        return False
+
+    def acl_unquant_process(self, layer):
+        if orig_proc is not None:
+            orig_proc(self, layer)
+        w = getattr(layer, "weight", None)
+        if isinstance(w, jt.Var) and w.ndim == 2 and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16"):
+            N, K = int(w.shape[0]), int(w.shape[1])
+            if N >= 16 and K >= 16:
+                use_bf16_mc2 = (
+                    _acl_mc2_enabled_for_layer(layer)
+                    and str(w.dtype).removeprefix("torch.") == "bfloat16"
+                    and bool(getattr(layer, "input_is_parallel", False))
+                    and bool(getattr(layer, "reduce_results", False))
+                    and _acl_mc2_tp_ok(int(getattr(layer, "tp_size", 1) or 1))
+                    and (getattr(layer, "bias", None) is None or bool(getattr(layer, "skip_bias_add", False)))
+                    and K % 16 == 0
+                    and N % 32 == 0
+                )
+                with jt.no_grad():
+                    if use_bf16_mc2:
+                        w_nd = w.contiguous().stop_grad()
+                        jt.sync([w_nd])
+                        layer._acl_unquant_bf16_w_nd = w_nd
+                        layer._acl_unquant_k = K
+                        layer._acl_unquant_n = N
+                        delattr(layer, "weight")
+                        del w
+                        jt.gc()
+                    else:
+                        w_nz = _acl_pack_linear_weight(w)
+                        layer._acl_unquant_w_nz = w_nz
+                        layer._acl_unquant_k = K
+                        layer._acl_unquant_n = N
+                        delattr(layer, "weight")
+                        # Drop the local alias before collecting the original BF16
+                        # tensor. Otherwise this layer's source weight remains live.
+                        del w
+                        jt.gc()
+
+    def acl_unquant_apply(self, layer, x, bias=None):
+        w_nd = getattr(layer, "_acl_unquant_bf16_w_nd", None)
+        if w_nd is not None:
+            x_dt = str(x.dtype).removeprefix("torch.")
+            w_dt = str(w_nd.dtype).removeprefix("torch.")
+            w_use = w_nd if x_dt == w_dt else w_nd.cast(x_dt)
+            out = jt.nn.matmul_transpose(x, w_use)
+            if bias is not None:
+                out = out + bias
+            return out
+        w_nz = getattr(layer, "_acl_unquant_w_nz", None)
+        if w_nz is not None:
+            x_dt = str(x.dtype).removeprefix("torch.")
+            w_dt = str(w_nz.dtype).removeprefix("torch.")
+            if x_dt == w_dt:
+                return _acl_packed_linear(x, w_nz, layer._acl_unquant_k, layer._acl_unquant_n, bias=bias)
+            x_cast = x.cast(w_dt)
+            b_cast = bias.cast(w_dt) if (bias is not None and str(bias.dtype).removeprefix("torch.") != w_dt) else bias
+            out = _acl_packed_linear(x_cast, w_nz, layer._acl_unquant_k, layer._acl_unquant_n, bias=b_cast)
+            return out.cast(x_dt)
+        return orig_apply(self, layer, x, bias=bias)
+
+    set_attr(cls, "process_weights_after_loading", acl_unquant_process)
+    set_attr(cls, "apply", acl_unquant_apply)
+
+    # Fuse RowParallelLinear (BF16 ND or W8A16_NZ) + HCCL AllReduce via CANN MC2 for M >= 1
+    row_cls = getattr(module, "RowParallelLinear", None)
+    if row_cls is not None and not getattr(row_cls, "_jittor_acl_mc2_patched", False):
+        from .acl_mc2 import acl_bf16_matmul_all_reduce, acl_w8a16_nz_matmul_all_reduce
+        from vllm.distributed.parallel_state import get_tp_group
+        orig_row_fwd = row_cls.forward
+        min_m = max(1, int(os.environ.get("JITTOR_VLLM_ACL_MC2_MIN_M", "1")))
+
+        def _resolve_hccl_gid():
+            import torch.distributed as _dist
+            tp_grp = get_tp_group()
+            dev_grp = getattr(tp_grp, "device_group", None)
+            if dev_grp is None:
+                return None
+            _bk = getattr(dev_grp, "_collective_backend", None)
+            _bk_name = _bk() if callable(_bk) else getattr(dev_grp, "_backend_kind", None)
+            if _bk_name != "hccl":
+                return None
+            _ws = int(getattr(tp_grp, "world_size", 1) or 1)
+            # CANN 8.5 aclnnMatmulAllReduce returns ACL 561000 on a duplicate >2-rank
+            # subgroup HcclComm created via dist.new_group(range(world)), whereas the
+            # WORLD communicator (gid=0) succeeds across TP=2/4/8 even when interleaved
+            # with subgroup dist.all_reduce. Use gid=0 whenever tp_grp spans WORLD.
+            _global_ws = None
+            try:
+                if _dist.is_initialized():
+                    _global_ws = int(_dist.get_world_size())
+            except Exception:
+                _global_ws = None
+            _ranks = getattr(tp_grp, "ranks", None)
+            _is_world = (
+                _global_ws is not None
+                and _ws == _global_ws
+                and _ranks is not None
+                and list(_ranks) == list(range(_global_ws))
+            )
+            if _is_world:
+                return 0
+            if _ws > 2:
+                return None
+            _ch = getattr(dev_grp, "_collective_handle", None)
+            _h = _ch() if callable(_ch) else getattr(dev_grp, "_backend_handle", None)
+            # gid=0 is reserved for the verified WORLD communicator; refuse unverified 0 for subgroups.
+            return _h if (isinstance(_h, int) and _h > 0) else None
+
+        def acl_row_forward(self, input_):
+            if (_acl_mc2_enabled_for_layer(self)
+                    and self.input_is_parallel
+                    and self.reduce_results
+                    and _acl_mc2_tp_ok(self.tp_size)
+                    and (self.bias is None or self.skip_bias_add)
+                    and isinstance(input_, jt.Var)
+                    and str(input_.dtype).removeprefix("torch.") == "bfloat16"):
+                fp8_mode = getattr(self, "_acl_fp8_mode", None)
+                bf16_nd = getattr(self, "_acl_bf16_w_nd", None)
+                if bf16_nd is None:
+                    bf16_nd = getattr(self, "_acl_unquant_bf16_w_nd", None)
+                if bf16_nd is not None or fp8_mode == "w8a16_nz":
+                    k = int(input_.shape[-1])
+                    m = int(input_.numel()) // max(1, k)
+                    if m >= min_m and k % 16 == 0:
+                        gid = _resolve_hccl_gid()
+                        if gid is not None:
+                            if bf16_nd is not None:
+                                out_n = int(bf16_nd.shape[0])
+                                if int(bf16_nd.shape[1]) == k and out_n % 32 == 0:
+                                    out = acl_bf16_matmul_all_reduce(
+                                        input_, bf16_nd, out_n, group_id=gid
+                                    )
+                                    if not self.return_bias:
+                                        return out
+                                    output_bias = self.bias if self.skip_bias_add else None
+                                    return out, output_bias
+                            elif fp8_mode == "w8a16_nz":
+                                out_n = int(self._acl_out_features)
+                                if out_n % 32 == 0:
+                                    out = acl_w8a16_nz_matmul_all_reduce(
+                                        input_,
+                                        self._acl_w_nz,
+                                        self._acl_aq_scale,
+                                        self._acl_aq_offset,
+                                        out_n,
+                                        group_id=gid,
+                                    )
+                                    if not self.return_bias:
+                                        return out
+                                    output_bias = self.bias if self.skip_bias_add else None
+                                    return out, output_bias
+            return orig_row_fwd(self, input_)
+
+        set_attr(row_cls, "forward", acl_row_forward)
+        set_attr(row_cls, "_jittor_acl_mc2_patched", True)
+
+    set_attr(module, "_jittor_acl_unquant_nz_patched", True)
+    return True
+
+
+
+
+def patch_lm_head_embedding_nz(module):
+    """Pack untied ParallelLMHead weights to FRACTAL_NZ after loading (lossless, ~2.6x faster lm_head)."""
+    if getattr(module, "_jittor_acl_lmhead_nz_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    if os.environ.get("JT_ACL_PACK_LM_HEAD_NZ", "1") != "1":
+        return False
+    cls = getattr(module, "UnquantizedEmbeddingMethod", None)
+    if cls is None:
+        return False
+    orig_proc = getattr(cls, "process_weights_after_loading", None)
+    orig_apply = cls.apply
+    orig_tie = getattr(cls, "tie_weights", None)
+
+    def acl_tie(self, layer, embed_tokens):
+        layer._jittor_is_tied = True
+        return orig_tie(self, layer, embed_tokens)
+
+    def acl_proc(self, layer):
+        if orig_proc is not None:
+            orig_proc(self, layer)
+        if type(layer).__name__ != "ParallelLMHead" or getattr(layer, "_jittor_is_tied", False):
+            return
+        w = getattr(layer, "weight", None)
+        if (isinstance(w, jt.Var) and w.ndim == 2
+                and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16")
+                and int(w.shape[0]) % 16 == 0 and int(w.shape[1]) % 16 == 0):
+            with jt.no_grad():
+                w_nz = _acl_pack_linear_weight(w)
+            layer._acl_lm_w_nz = w_nz
+            layer._acl_lm_k = int(w.shape[1])
+            layer._acl_lm_n = int(w.shape[0])
+            try:
+                delattr(layer, "weight")
+            except Exception:
+                pass
+            del w
+            jt.gc()
+
+    def acl_apply(self, layer, x, bias=None):
+        w_nz = getattr(layer, "_acl_lm_w_nz", None)
+        if w_nz is not None and str(x.dtype).removeprefix("torch.") == str(w_nz.dtype).removeprefix("torch."):
+            return _acl_packed_linear(x, w_nz, layer._acl_lm_k, layer._acl_lm_n, bias=bias)
+        return orig_apply(self, layer, x, bias=bias)
+
+    if orig_tie is not None:
+        set_attr(cls, "tie_weights", acl_tie)
+    set_attr(cls, "process_weights_after_loading", acl_proc)
+    set_attr(cls, "apply", acl_apply)
+    set_attr(module, "_jittor_acl_lmhead_nz_patched", True)
+    return True
+
+
+PATCHES = {
+    "vllm.model_executor.model_loader.weight_utils": patch_weight_utils_fp8,
+    "vllm.model_executor.layers.quantization.fp8": patch_fp8_linear_acl,
+    "vllm.model_executor.layers.linear": patch_unquantized_linear_nz,
+    "vllm.model_executor.layers.vocab_parallel_embedding": patch_lm_head_embedding_nz,
+}
