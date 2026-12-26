@@ -9,6 +9,11 @@ SCHEMA = ('silu_and_mul_with_clamp(Tensor! result, Tensor input, float limit, '
           'float alpha=1.0, float beta=0.0) -> ()')
 
 
+def silu_and_mul_with_clamp_meta(result, input, limit, alpha=1., beta=0.):
+    """The output-buffer ABI preserves metadata and returns no tensors."""
+    return None
+
+
 def _fp32(value, name, positive=False):
     try:
         value = struct.unpack('f', struct.pack('f', float(value)))[0]

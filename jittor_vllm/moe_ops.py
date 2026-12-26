@@ -208,6 +208,15 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
     return None
 
 
+def _moe_sum_meta(input, output, topk_ids=None, expert_map=None):
+    """Describe the caller-output mutation without reading tensor values.
+
+    The reduction returns nothing and preserves every argument's shape,
+    strides, dtype, device, storage and alias relationships.
+    """
+    return None
+
+
 def topk_softmax(topk_weights, topk_indices, token_expert_indices,
                  gating_output, renormalize, bias, is_padding):
     """Default MoE softmax router; preserve pinned Native selection semantics."""
@@ -285,4 +294,6 @@ def register(torch_module):
     for name, schema, implementation in operators:
         fragment.define(schema)
         fragment.impl(name, implementation)
+        if name == "moe_sum":
+            fragment.impl(name, _moe_sum_meta, "Meta")
     return tuple(name for name, _, _ in operators)

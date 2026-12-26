@@ -71,3 +71,23 @@ def test_foreign_reduction_is_not_overwritten():
     op=object();ns=SimpleNamespace(_ops={'moe_sum':op})
     with pytest.raises(TransactionConflict):ops.register(SimpleNamespace(ops=SimpleNamespace(_namespaces={'_moe_C':ns})))
     assert ns._ops=={'moe_sum':op}
+
+
+@pytest.mark.parametrize('routes', [False, True])
+@pytest.mark.parametrize('dtype', ['float32', 'float16', 'bfloat16'])
+def test_meta_preserves_shapes_dtype_strides_storage_and_aliases(routes, dtype):
+    xs = args()
+    xs[0].dtype = xs[1].dtype = dtype
+    xs[0].strides = [24, 4, 1]
+    xs = xs if routes else xs[:2]
+    before = [dict(vars(t)) for t in xs]
+    assert ops._moe_sum_meta(*xs) is None
+    assert [vars(t) for t in xs] == before
+    assert xs[0] is not xs[1] and xs[0].data_ptr() != xs[1].data_ptr()
+
+
+def test_meta_does_not_read_values_or_materialize_storage():
+    class Opaque:
+        def __getattribute__(self, name):
+            raise AssertionError('Meta accessed tensor data or metadata: ' + name)
+    assert ops._moe_sum_meta(Opaque(), Opaque(), Opaque(), Opaque()) is None
