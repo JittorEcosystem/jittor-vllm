@@ -33,6 +33,18 @@ def inventory(tmp_path):
     return module
 
 
+def _candidate_results(inventory):
+    """Synthetic positive controls must identify the code actually under test."""
+    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    actual = inventory.adapter_content_manifest()
+    sha = inventory.manifest_certificate(actual)
+    target = results['adapter_code_commit'] = 'd' * 40
+    results['adapter_source_validation'] = dict(
+        current_commit=target, sources={target: dict(content_sha256=sha)},
+        content_manifests={sha: actual})
+    return results
+
+
 def test_original_snapshot(inventory):
     inventory.check()
 
@@ -152,7 +164,7 @@ def test_runner_retains_failed_identity_evidence(monkeypatch, tmp_path):
 @pytest.mark.parametrize('fault', ['backend', 'hardware', 'nodes', 'version'])
 def test_support_cannot_expand_beyond_device_evidence(inventory, fault):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
-    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    results = _candidate_results(inventory)
     # Make the positive control independent of the number of configurations
     # accepted on today's pin. Mutate exactly one field in each negative case.
     case = copy.deepcopy(next(c for c in scope['cases'] if c.get('test_nodes')
@@ -602,7 +614,7 @@ def test_documented_configuration_workflows_are_not_lost_without_scripts():
 def test_official_example_claim_requires_original_source_and_all_conditions(inventory):
     import hashlib
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
-    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    results = _candidate_results(inventory)
     case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
         'example:examples/features/logging_configuration.md'))
     source = case['official_examples'][0]
@@ -639,7 +651,7 @@ def test_official_example_claim_requires_original_source_and_all_conditions(inve
 def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
     import hashlib
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_text())
-    results = json.loads((inventory.ROOT / 'support/results.json').read_text())
+    results = _candidate_results(inventory)
     case = copy.deepcopy(next(c for c in scope['cases'] if c['id'] ==
         'example:examples/deployment/llm_engine_example.py'))
     source = case['official_examples'][0]
@@ -815,3 +827,32 @@ def test_dtype_bound_source_review_requires_same_dtype_current_regression(invent
         elif mutation == 'wrong-delta': review['changed_runtime_files'] = []
         else: bad['adapter_source_validation']['content_manifests'][earlier]['runtime_files'][path] = 'f' * 64
         assert not inventory.adapter_record_matches(claim, backend, bad), mutation
+
+
+def test_publication_cannot_certify_the_pending_adapter(inventory):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_bytes())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_bytes())
+    with pytest.raises(ValueError, match='source identity'):
+        inventory.validate_device_claims(scope, results)
+    # Neither a commit name alone nor removal of the manifest can grant credit.
+    target = results['adapter_code_commit']
+    assert not inventory.adapter_commit_matches(target, dict(adapter_code_commit=target))
+
+
+@pytest.mark.parametrize('field', ['status', 'new_device_claims', 'base_runtime_sha256',
+                                   'current_runtime_sha256', 'current_compatibility_sha256'])
+def test_pending_wheel_cannot_relabel_published_results(inventory, field):
+    path = inventory.ROOT / 'support/source-qualification.json'
+    info = json.loads(path.read_bytes())
+    info[field] = {'status': 'accepted', 'new_device_claims': False,
+                   'current_compatibility_sha256': 'f' * 64}.get(field, {})
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match='published adapter|pending adapter'):
+        inventory.check()
+
+
+def test_published_results_reject_unreviewed_edits(inventory):
+    path = inventory.ROOT / 'support/results.json'
+    path.write_bytes(path.read_bytes() + b' ')
+    with pytest.raises(ValueError, match='published support input'):
+        inventory.check()

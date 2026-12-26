@@ -198,11 +198,19 @@ def execution_sections(results, english):
     return lines
 
 
+def publication_note(english):
+    link = '../support/README.en.md' if english else '../support/README.md'
+    if english:
+        return ('> Historical results for the [published sources](' + link + '). '
+                'The current adapter and CPU wheel integration await independent qualification.')
+    return ('> 本页保留[已发布源码](' + link + ')的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。')
+
+
 def render(tasks, results, english):
     validate_records(tasks, results)
     suffix = '.en' if english else ''
     lines = ['# ' + ('Validation records' if english else '验证记录'), '',
-             '[中文](validation.md) · [English](validation.en.md)', '',
+             '[中文](validation.md) · [English](validation.en.md)', '', publication_note(english), '',
              ('Ordered by recommended implementation priority, matching the support matrix.' if english else '按建议实施优先级排列，与支持表顺序一致。'), '',
              ('[Testing](testing.en.md) · [Maintenance](../support/README.en.md#validation-template)' if english else '[测试说明](testing.md) · [维护约定](../support/README.md#validation-template)'), '']
     for task in tasks:

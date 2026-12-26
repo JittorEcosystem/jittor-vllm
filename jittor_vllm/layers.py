@@ -759,7 +759,38 @@ def patch_invariant_logprobs(module):
     return True
 
 
+def patch_mrope_positions(module):
+    """Keep vLLM's NumPy position calculation and update its CPU tensor alias."""
+    from .cpu_wheel import requested
+    if not requested():
+        return False
+    import numpy as np
+    import torch
+
+    cls = module.MRotaryEmbedding
+    if getattr(cls, "_jittor_cpu_mrope", False):
+        return False
+    original = cls.get_next_input_positions_tensor
+
+    def positions(out, out_offset, mrope_position_delta, context_len, num_new_tokens):
+        if not isinstance(out, torch.Tensor):
+            return original(out, out_offset, mrope_position_delta, context_len, num_new_tokens)
+        if (out.device.type != "cpu" or out.dtype != torch.int64 or len(out.shape) != 2
+                or out.shape[0] != 3 or out_offset < 0 or num_new_tokens < 0
+                or out_offset + num_new_tokens > out.shape[1]):
+            raise ValueError("Expected an in-bounds CPU int64 M-RoPE span")
+        if num_new_tokens:
+            payload = np.empty((3, num_new_tokens), dtype=np.int64)
+            original(payload, 0, mrope_position_delta, context_len, num_new_tokens)
+            out[:, out_offset:out_offset + num_new_tokens] = torch.from_numpy(payload)
+
+    set_attr(cls, "get_next_input_positions_tensor", staticmethod(positions))
+    set_attr(cls, "_jittor_cpu_mrope", True)
+    return True
+
+
 PATCHES = {
+    "vllm.model_executor.layers.rotary_embedding.mrope": patch_mrope_positions,
     "vllm.v1.sample.sampler": patch_invariant_logprobs,
     "vllm.model_executor.layers.layernorm": patch_rms_norm,
     "vllm.model_executor.layers.rotary_embedding.base": patch_rotary_embedding,

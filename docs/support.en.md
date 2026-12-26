@@ -2,6 +2,8 @@
 
 [中文](support.md) · [English](support.en.md)
 
+> Historical results for the [published sources](../support/README.en.md). The current adapter and CPU wheel integration await independent qualification.
+
 Work from the top in recommended implementation priority; select a device status for configurations and results.
 
 [Validation records](validation.en.md) · [Acceptance criteria and reproduction](testing.en.md#acceptance-criteria)

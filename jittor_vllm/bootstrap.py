@@ -51,6 +51,7 @@ _EXTENSION_MODULES = (
 )
 
 _installed = False
+_cpu_wheel = None
 
 
 def _require_supported_version():
@@ -61,10 +62,16 @@ def _require_supported_version():
         raise RuntimeError(
             "The Jittor adapter requires installed vllm==%s metadata" % UPSTREAM_VERSION
         ) from error
-    if version != UPSTREAM_VERSION:
+    from .cpu_wheel import cpu_wheel_identity, requested
+
+    wheel = cpu_wheel_identity(version)
+    if wheel is None and (version != UPSTREAM_VERSION or requested()):
         raise RuntimeError(
             "The Jittor adapter requires vllm==%s; found %s" % (UPSTREAM_VERSION, version)
         )
+    if _installed and wheel != _cpu_wheel:
+        raise RuntimeError("The active vLLM distribution changed after installation")
+    return wheel
 
 
 @owned_runtime_hook("vllm.activation")
@@ -72,10 +79,19 @@ def install():
     """Answer vLLM's compiled-extension surface. Idempotent; safe to re-call."""
 
     global _installed
-    _require_supported_version()
+    cpu = _require_supported_version()
     if _installed:
         return False
     import torch
+    if cpu is not None:
+        probes = ("_is_avx512_supported", "_is_avx512_bf16_supported")
+        frontend = getattr(torch, "cpu", None)
+        if not all(callable(getattr(frontend, name, None)) for name in probes):
+            raise RuntimeError(
+                "The CPU wheel requires the Jittor CPU ISA probes. "
+                "Install the private profile from tools/materialize_cpu_recipe.py."
+            )
+
     from . import aten_ops, cache_ops, cuda_utils_ops, custom_ops, flash_attn, moe_ops
 
     # vLLM decides what it may use from `torch.__version__`, and needs the
@@ -114,6 +130,8 @@ def install():
     cuda_utils_ops.register(torch)
     aten_ops.register(torch)
     flash_attn.install()
+    if cpu is not None:
+        set_attr(sys.modules[__name__], "_cpu_wheel", cpu)
     set_attr(sys.modules[__name__], "_installed", True)
     return True
 
@@ -140,7 +158,12 @@ class _ArmOnFirstImport(importlib.abc.MetaPathFinder):
     def find_spec(self, fullname, path=None, target=None):
         if fullname != "vllm" and not fullname.startswith("vllm."):
             return None
-        install()
+        if fullname == "vllm" or not _installed or _cpu_wheel is None:
+            install()
+        else:
+            _cpu_wheel.check_import(fullname, path)
+        if _cpu_wheel is not None and fullname in ("vllm._C_AVX2", "vllm._C_AVX512"):
+            raise ModuleNotFoundError("Native PyTorch extension is not available", name=fullname)
         if fullname == "vllm.cumem_allocator":
             # The native pluggable allocator owns PyTorch CUDA callbacks and
             # cannot manage Jittor allocations. Upstream cumem.py handles a
@@ -173,6 +196,9 @@ def arm(transaction=None, *, register_callback=None):
     particular call did the work -- callers record it in a status report that
     has to read the same every time it is taken.
     """
+
+    if _installed:
+        _require_supported_version()
 
     from . import (backend, layers, flash_attn, triton_attn, model_loader,
                    buffers, runner_policy, structured_output, prompt_embeds,
