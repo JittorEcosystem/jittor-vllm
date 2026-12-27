@@ -144,8 +144,8 @@ def _silu_and_mul(out, input):
 
 
 def _gelu_new(out, input):
-    x = input
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
+    x = input
     capability = jt.capability.accelerator('cuda')
     if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
             or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
@@ -157,10 +157,20 @@ def _gelu_new(out, input):
         raise ValueError('gelu_new output must match input device, dtype and shape')
     if not x.is_contiguous() or not out.is_contiguous():
         raise NotImplementedError('vLLM gelu_new requires contiguous input/output')
-    # Legacy gelu_new rounds its low-precision intermediates. Unlike the
-    # gated gelu_tanh kernel, it does not promote the whole formula to FP32.
-    # The public primitive retains this order; never rebind the output.
-    out.copy_(jt.nn.gelu(x, approximate='tanh'))
+    if dtype == 'bfloat16':
+        out.copy_(_legacy_gelu_bf16(x))
+    else:
+        out.copy_(jt.nn.gelu(x, approximate='tanh'))
+
+
+def _legacy_gelu_bf16(x):
+    # The legacy vLLM kernel stores each product and sum in the input
+    # dtype. In particular, tanh may round to -1 before adding 1.
+    cube = (x * x) * x
+    correction = (0.044715 * cube.float()).to(dtype=x.dtype)
+    inner = (0.79788456 * (x + correction).float()).to(dtype=x.dtype)
+    t = jt.tanh(inner.float()).to(dtype=x.dtype)
+    return (0.5 * x) * (1.0 + t)
 
 
 

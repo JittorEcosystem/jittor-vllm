@@ -15,13 +15,17 @@ class Tensor(jt.Var):
 
 
 @pytest.mark.parametrize('dtype',['float32','float16','bfloat16'])
-def test_new_gelu_delegates_tanh_and_retains_output(monkeypatch,dtype):
-    x,out=Tensor(dtype),Tensor(dtype);calls=[];cast_calls=[];stored=object()
+def test_new_gelu_dispatch_preserves_rounding_and_output(monkeypatch,dtype):
+    x,out=Tensor(dtype),Tensor(dtype);calls=[];stored=object()
     def gelu(value,*,approximate):calls.append((value,approximate));return stored
     monkeypatch.setattr(jt,'capability',SimpleNamespace(accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'})))
     monkeypatch.setattr(jt,'nn',SimpleNamespace(gelu=gelu),raising=False)
+    def legacy(value):
+        calls.append((value, 'legacy_bfloat16'))
+        return stored
+    monkeypatch.setattr(ops, '_legacy_gelu_bf16', legacy)
     assert ops._gelu_new(out,x)is None
-    assert calls==[(x,'tanh')]
+    assert calls == [(x, 'legacy_bfloat16' if dtype == 'bfloat16' else 'tanh')]
     assert x.float_calls==0
     assert out.copies==[stored] and x.copies==[]
     assert ('gelu_new','gelu_new(Tensor! out, Tensor input) -> ()')in ops._OPERATORS
