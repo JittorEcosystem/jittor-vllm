@@ -27,17 +27,22 @@ def read(name):
 # Static source contracts
 # ---------------------------------------------------------------------------
 
-def test_gdn_cached_prefill_plan_validates_plan_slots():
+def test_gdn_adapter_delegates_to_core_kernels():
     source = read("acl_qwen_gdn.py")
-    assert "_check_gdn_prefill_slots(plan[1], conv_state, ssm_state)" in source
-    assert "gdn_prefill_chunked_v2(" in source
-
-
-def test_gdn_prefill_kernel_has_slot_upper_bound():
-    source = read("acl_qwen_gdn.py")
-    assert "static_cast<uint32_t>(slot) < num_slots" in source
-    assert "acl_gdn_conv1d_prefill_v2_kernel" in source
+    assert "jtk.acl_gdn_decode_fused(" in source
+    assert "jtk.acl_gdn_prefill_chunked(" in source
+    assert "jtk.acl_gdn_build_prefill_plan(" in source
     assert "_record_gdn_state_side_effect" in source
+    assert "acl_compile_ascendc_kernel" not in source
+
+
+def test_acl_platform_has_no_raw_ctypes_dma_managers():
+    source = read("acl_platform.py")
+    assert "libascendcl.so" not in source
+    assert "JT_ACL_D2H_META" not in source
+    assert "JT_ACL_H2D_META" not in source
+    assert '"acl_copy_h2d_async"' in source
+    assert '"acl_copy_d2h_async"' in source
 
 
 def test_decode_uses_bucketed_table_width():
@@ -71,17 +76,11 @@ def test_gdn_replay_plan_includes_current_slot_signature():
     assert "tuple(idx_list)" in source
 
 
-def test_gdn_v2_and_mix_abis_include_num_slots():
+def test_gdn_adapter_has_no_legacy_prefill_path():
     source = read("acl_qwen_gdn.py")
-    assert "using GdnConvV2Fn" in source
-    assert "using GdnChunkHMixFn" in source
-    assert "acl_gdn_chunk_h_mix_v3_launch" in source
-    assert "acl_asc_gdn_v6e" in source
-    assert "Cast(wf, b0, RoundMode::CAST_NONE, FP_HD);\n    PipeBarrier<PIPE_ALL>();" in source
-    assert "acl_gdn_mul_cast_bf16_kernel" in source
-    assert "N, H_v, TotalNC, num_slots" in source
-    assert "slot >= 0 && static_cast<uint32_t>(slot) < num_slots" in source
     assert "def gdn_prefill_chunked(" not in source
+    assert "_ASCENDC_GDN_SRC" not in source
+    assert "bisheng" not in source
 
 
 def test_gdn_replay_fields_are_captured_and_rebound():
@@ -112,7 +111,8 @@ def test_qsa_bounds_layout_and_dependency_contracts():
     qsa = read("acl_qwen4_qsa.py")
     assert "int32_t cs_rows," in qsa
     assert "int64_t _maxp = (int64_t)cs_rows - 1;" in qsa
-    assert 'key = ("li_dec", H, D, int(block_topk), dep_tok is not None)' in qsa
+    assert "acl_lightning_indexer(" in qsa
+    assert "acl_sparse_flash_attention(" in qsa
     assert "jt.maximum((sl // int(compress_ratio)).int32(), 1)" in qsa
     assert "if req < -1 or req >= B:" in qsa
     assert "hm[5] == id(page_table)" in qsa
@@ -130,8 +130,8 @@ def test_qsa_bounds_layout_and_dependency_contracts():
     assert 'or getattr(layer, "_acl_topk_skipped_dense", False)):' in q4
 
     plat = read("acl_platform.py")
-    assert "aclrtRecordEvent(bridge_ev, prev_s)" in plat
-    assert "aclrtStreamWaitEvent(cs, bridge_ev)" in plat
+    assert '"acl_copy_h2d_async"' in plat
+    assert '"acl_copy_d2h_async"' in plat
     assert "self.sampled_token_ids_cpu = arr" not in plat
 
 
@@ -185,286 +185,150 @@ def test_layers_does_not_override_gemma_rmsnorm_on_non_acl(monkeypatch):
 # Behavioral host-safe concurrency, lifecycle, and bounds tests
 # ---------------------------------------------------------------------------
 
-def _make_mock_d2h_mgr(n_slots=4):
-    from jittor_vllm.acl_platform import _AclAsyncD2HManager
+def test_deferred_cpu_tensor_concurrency_query_and_release():
+    from jittor_vllm.acl_platform import _AclDeferredCpuTensor, _AclDeferredEvent
 
-    mgr = _AclAsyncD2HManager.__new__(_AclAsyncD2HManager)
-    host_bufs = [(ctypes.c_int64 * 8)() for _ in range(n_slots)]
-    sync_rc = [0]
-    query_status = [0]
-    sync_hook = [None]
+    wait_calls = [0]
+    release_calls = [0]
+    ready = [False]
+    fail = [False]
 
-    class _FakeLib:
-        def aclrtSynchronizeEvent(self, ev):
-            if sync_hook[0] is not None:
-                sync_hook[0](ev)
-            return sync_rc[0]
+    class _FakeHandle:
+        def __init__(self, payload, shape=(1, 1), dtype="int64"):
+            self._payload = payload
+            self.shape = shape
+            self.dtype = dtype
 
-        def aclrtQueryEventStatus(self, ev, status_ptr):
-            status_ptr._obj.value = query_status[0]
-            return 0
+        def wait_bytes(self):
+            wait_calls[0] += 1
+            if fail[0]:
+                raise RuntimeError("aclrtSynchronizeEvent failed rc=507001")
+            ready[0] = True
+            return self._payload
 
-    mgr._libacl = _FakeLib()
-    mgr._done_evs = [ctypes.c_void_p(i + 1) for i in range(n_slots)]
-    mgr._host_bufs = [ctypes.addressof(b) for b in host_bufs]
-    mgr._sub_off = 1 + 3 * n_slots
-    mgr._meta_arr = (ctypes.c_uint64 * (1 + 4 * n_slots))()
-    for i in range(n_slots):
-        mgr._meta_arr[mgr._sub_off + i] = 1
-    mgr._lock = threading.Lock()
-    mgr._free_slots = deque(range(n_slots))
-    mgr._deferred_release = deque()
-    mgr._slot_refs = [None] * n_slots
-    mgr._retire_refs = deque()
-    mgr._leaked_refs = []
-    mgr._poisoned = False
-    mgr._slot_tags = [object() for _ in range(n_slots)]
-    return mgr, host_bufs, sync_rc, query_status, sync_hook
+        def query(self):
+            return ready[0]
 
+        def release(self):
+            release_calls[0] += 1
 
-def test_async_d2h_manager_race_drain_blocking_reclaim_and_enqueue_error(monkeypatch):
-    import jittor as jt
-    from jittor_vllm.acl_platform import _AclDeferredCpuTensor
-
-    mgr, host_bufs, sync_rc, query_status, sync_hook = _make_mock_d2h_mgr(n_slots=4)
-    host_bufs[0][0] = 42
-    host_bufs[0][1] = 99
-    mgr._free_slots = deque([2, 3])
-
-    # 1. Force main thread to drain immediately while bg thread is still inside materialize!
-    destroyed_on = []
-    main_tid = threading.current_thread().ident
-    bg_entered_lock_release = threading.Event()
-    main_drained = threading.Event()
-
-    class _TrackedRef:
-        def __del__(self):
-            destroyed_on.append(threading.current_thread().ident)
-
-    mgr._slot_refs[0] = _TrackedRef()
-
-    orig_append = mgr._retire_refs.append
-    out_holder = {}
-    worker_tid = [None]
-
-    def _bg():
-        worker_tid[0] = threading.current_thread().ident
-        out_holder["arr"] = mgr.materialize((0, (2, 1), "int64"))
-
-    # Intercept _lock release by racing main-thread drain right after bg finishes lock
-    class _RacingLock:
-        def __init__(self, inner):
-            self._inner = inner
-
-        def __enter__(self):
-            self._inner.acquire()
-            return self
-
-        def __exit__(self, *exc):
-            self._inner.release()
-            bg_entered_lock_release.set()
-            main_drained.wait(timeout=2.0)
-
-    mgr._lock = _RacingLock(threading.Lock())
-    t = threading.Thread(target=_bg)
-    t.start()
-    assert bg_entered_lock_release.wait(timeout=2.0)
-    # Main thread drains WHILE bg thread is still paused inside materialize() before return!
-    mgr._lock = mgr._lock._inner
-    mgr._drain_retired_main_thread()
-    main_drained.set()
-    t.join()
-
-    assert isinstance(out_holder["arr"], np.ndarray)
-    assert out_holder["arr"].tolist() == [[42], [99]]
-    # Destructor MUST have executed strictly on main_tid, NEVER on worker_tid!
-    assert destroyed_on == [main_tid]
-    assert main_tid != worker_tid[0]
-
-    # 2. Blocking _reclaim_deferred(block_one=True) sync failure must quarantine slot & poison mgr!
-    mgr2, _, sync_rc2, query_status2, _ = _make_mock_d2h_mgr(n_slots=2)
-    mgr2._free_slots = deque()
-    pinned_ref = object()
-    mgr2._slot_refs[0] = pinned_ref
-    mgr2.release_unused((0, (1, 1), "int64"))
-    query_status2[0] = 0
-    sync_rc2[0] = 507001
-    mgr2._reclaim_deferred(block_one=True)
-    assert mgr2._poisoned is True
-    assert 0 not in mgr2._free_slots
-    assert pinned_ref in mgr2._leaked_refs
-
-    # 3. enqueue() submit failure must quarantine slot, pin source refs, and poison mgr!
-    mgr3, _, _, _, _ = _make_mock_d2h_mgr(n_slots=2)
-
-    class _FakeVar:
-        dtype = "int64"
-        shape = (2, 1)
-        ndim = 2
-        def _storage_is_contiguous(self):
-            return True
-        def _storage_offset(self):
-            return 0
-        def reshape(self, s):
-            return self
-
-    monkeypatch.setattr(jt, "Var", _FakeVar, raising=False)
-    monkeypatch.setattr(jt, "code", lambda *a, **kw: [object()], raising=False)
-    monkeypatch.setattr(jt, "sync", lambda *a, **kw: (_ for _ in ()).throw(RuntimeError("sync boom")), raising=False)
-    v = _FakeVar()
-    with pytest.raises(RuntimeError, match="sync boom"):
-        mgr3.enqueue(v)
-    assert mgr3._poisoned is True
-    assert 0 not in mgr3._free_slots
-    assert len(mgr3._leaked_refs) == 1
-    assert mgr3.enqueue(v) is None
-
-    # 4. Concurrent dual consumers of _AclDeferredCpuTensor materialize exactly once and share result/error
-    mgr4, host_bufs4, sync_rc4, _, sync_hook4 = _make_mock_d2h_mgr(n_slots=2)
-    host_bufs4[0][0] = 777
-    mgr4._free_slots = deque([1])
-    materialize_calls = [0]
+    # 1. Concurrent dual consumers materialize exactly once and share result
+    payload = np.array([[777]], dtype=np.int64).tobytes()
+    h1 = _FakeHandle(payload, shape=(1, 1), dtype="int64")
+    dt_shared = _AclDeferredCpuTensor(h1)
+    ev = _AclDeferredEvent(dt_shared)
+    assert ev.query() is False
     barrier = threading.Barrier(2)
-
-    orig_mat = mgr4.materialize
-    def _counting_mat(h):
-        materialize_calls[0] += 1
-        return orig_mat(h)
-    mgr4.materialize = _counting_mat
-
-    dt_shared = _AclDeferredCpuTensor(mgr4, (0, (1, 1), "int64"), (1, 1))
     results = [None, None]
+
     def _reader(idx):
         barrier.wait()
         results[idx] = dt_shared.tolist()
+
     t1 = threading.Thread(target=_reader, args=(0,))
     t2 = threading.Thread(target=_reader, args=(1,))
     t1.start(); t2.start(); t1.join(); t2.join()
-    assert materialize_calls[0] == 1
+    assert wait_calls[0] == 1
+    assert release_calls[0] == 1
     assert results == [[[777]], [[777]]]
+    assert ev.query() is True
+    assert dt_shared.tolist() == [[777]]
 
-    # Dual consumers on failure both receive the same RuntimeError (not "already consumed")
-    sync_rc4[0] = 507001
-    dt_fail = _AclDeferredCpuTensor(mgr4, (1, (1, 1), "int64"), (1, 1))
+    # 2. Dual consumers on failure both receive the same RuntimeError
+    fail[0] = True
+    h2 = _FakeHandle(payload, shape=(1, 1), dtype="int64")
+    dt_fail = _AclDeferredCpuTensor(h2)
     errs = [None, None]
     barrier2 = threading.Barrier(2)
+
     def _fail_reader(idx):
         barrier2.wait()
         try:
             dt_fail.tolist()
-        except Exception as e:
-            errs[idx] = str(e)
+        except Exception as exc:
+            errs[idx] = str(exc)
+
     t1 = threading.Thread(target=_fail_reader, args=(0,))
     t2 = threading.Thread(target=_fail_reader, args=(1,))
     t1.start(); t2.start(); t1.join(); t2.join()
     assert all("aclrtSynchronizeEvent failed" in e for e in errs)
 
-    # 5. Repeated _ensure() / get_output()-style reads stay idempotent on the same proxy
-    assert dt_shared.tolist() == [[777]]
-    assert dt_shared.tolist() == [[777]]
+    # 3. Dropping an unconsumed proxy triggers handle.release()
+    fail[0] = False
+    before_rel = release_calls[0]
+    h3 = _FakeHandle(payload, shape=(1, 1), dtype="int64")
+    dt_unused = _AclDeferredCpuTensor(h3)
+    del dt_unused
+    assert release_calls[0] == before_rel + 1
 
 
-def test_pinned_h2d_manager_slot_tag_owner_thread_and_epoch_rollover(monkeypatch):
+def test_acl_copy_prefix_async_delegates_to_core_h2d_with_fallback(monkeypatch):
     import jittor as jt
-    from jittor_vllm.acl_platform import (
-        _ACL_PINNED_H2D_EPOCHS,
-        _ACL_PINNED_H2D_EPOCH_BYTES,
-        _ACL_PINNED_H2D_RING,
-        _AclPinnedH2DManager,
-    )
+    if "jittor.kernels" not in sys.modules:
+        monkeypatch.setitem(sys.modules, "jittor.kernels", types.ModuleType("jittor.kernels"))
+    import jittor.kernels as jtk
+    from jittor_vllm import acl_platform
 
-    mgr = _AclPinnedH2DManager.__new__(_AclPinnedH2DManager)
-    ep_bufs = [(ctypes.c_uint8 * _ACL_PINNED_H2D_EPOCH_BYTES)() for _ in range(_ACL_PINNED_H2D_EPOCHS)]
-    synced_evs = []
-    submitted_tags = []
+    monkeypatch.setattr(acl_platform, "_acl_active", lambda _jt: True)
+    if not hasattr(jt, "flags"):
+        monkeypatch.setattr(jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+    else:
+        monkeypatch.setattr(jt.flags, "keep_graph", 0, raising=False)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_PINNED_H2D", raising=False)
 
-    class _FakeLib:
-        def aclrtSynchronizeEvent(self, ev):
-            synced_evs.append(int(ev.value))
-            return 0
+    calls = []
 
-    mgr._libacl = _FakeLib()
-    mgr._epochs = [ctypes.addressof(b) for b in ep_bufs]
-    mgr._epoch_evs = [ctypes.c_void_p(100 + i) for i in range(_ACL_PINNED_H2D_EPOCHS)]
-    mgr._epoch_used = [False] * _ACL_PINNED_H2D_EPOCHS
-    mgr._epoch_ev_slot = [-1] * _ACL_PINNED_H2D_EPOCHS
-    mgr._poisoned = False
-    mgr._done_off = 2 + _ACL_PINNED_H2D_RING * 4
-    meta = (ctypes.c_uint64 * (2 + _ACL_PINNED_H2D_RING * 5))()
-    meta[1] = 999
-    for i in range(_ACL_PINNED_H2D_RING):
-        meta[mgr._done_off + i] = 1
-    mgr._meta_arr = meta
-    mgr._lock = threading.Lock()
-    mgr._owner_tid = threading.get_ident()
-    mgr._slot_tags = [types.SimpleNamespace(tag_slot=i) for i in range(_ACL_PINNED_H2D_RING)]
-    mgr._head = 0
-    mgr._cur_ep = 0
-    mgr._cur_off = 0
-    mgr._prev_tok = None
+    def _fake_h2d(dst, arr, off=0):
+        calls.append(("h2d", dst, arr.shape, str(arr.dtype), off))
+        return True
 
-    fail_submit = [False]
+    def _fake_fallback(dst, src):
+        calls.append(("fallback", dst, src))
+        return True
 
-    def _fake_code(shapes, dtypes, inputs, **kwargs):
-        if fail_submit[0]:
-            raise RuntimeError("submit boom")
-        # Must explicitly carry slot tag as inputs[1]
-        assert len(inputs) == 2
-        sl = inputs[1].tag_slot
-        submitted_tags.append(sl)
-        mgr._meta_arr[mgr._done_off + sl] = 1
-        return [object()]
-
-    monkeypatch.setattr(jt, "code", _fake_code, raising=False)
-    monkeypatch.setattr(jt, "sync", lambda *a, **kw: None, raising=False)
+    monkeypatch.setattr(jtk, "acl_copy_h2d_async", _fake_h2d, raising=False)
+    monkeypatch.setattr(jtk, "copy_prefix_async", _fake_fallback, raising=False)
 
     class _FakeVar:
-        ndim = 1
-        def reshape(self, s):
-            return self
+        dtype = "int32"
+        is_cuda = True
+        requires_grad = False
+        def numel(self): return 16
+        def _storage_is_contiguous(self): return True
+        def _storage_offset(self): return 0
 
-    # Non-owner thread must cleanly refuse and return False without mutating _head
-    other_res = [None]
-    def _other():
-        other_res[0] = mgr.copy_bytes(_FakeVar(), np.array([1, 2], dtype=np.int32))
-    th = threading.Thread(target=_other)
-    th.start(); th.join()
-    assert other_res[0] is False
-    assert mgr._head == 0
+    monkeypatch.setattr(jt, "Var", _FakeVar, raising=False)
+    dst = _FakeVar()
+    src = np.arange(4, dtype=np.int32)
+    assert acl_platform.acl_copy_prefix_async(dst, src, dst_byte_off=16) is True
+    assert calls == [("h2d", dst, (4,), "int32", 16)]
 
-    # Zero-byte no-op & oversized rejected
-    assert mgr.copy_bytes(_FakeVar(), np.empty(0, dtype=np.int32)) is True
-    assert mgr._head == 0
-    big = np.zeros(_ACL_PINNED_H2D_EPOCH_BYTES // 4 + 1, dtype=np.int32)
-    assert mgr.copy_bytes(_FakeVar(), big) is False
+    # OOB offset cleanly declines without calling fallback
+    calls.clear()
+    assert acl_platform.acl_copy_prefix_async(dst, src, dst_byte_off=60) is False
+    assert calls == []
 
-    # Epoch rollover across all 4 epochs syncs epoch 0 event and passes monotonic slot tags
-    half = np.arange(_ACL_PINNED_H2D_EPOCH_BYTES // 8 + 16, dtype=np.int32)
-    for _ in range(_ACL_PINNED_H2D_EPOCHS + 1):
-        assert mgr.copy_bytes(_FakeVar(), half, dst_byte_off=16) is True
-    assert synced_evs == [100]
-    assert submitted_tags == list(range(_ACL_PINNED_H2D_EPOCHS + 1))
+    # When ACL core H2D exists and declines (e.g. pending lazy consumer), NEVER
+    # bypass core safety guards by calling raw copy_prefix_async!
+    calls.clear()
+    monkeypatch.setattr(jtk, "acl_copy_h2d_async", lambda *a, **k: False, raising=False)
+    monkeypatch.setattr(jt, "array", lambda a, dtype=None: ("arr", a.shape, dtype), raising=False)
+    assert acl_platform.acl_copy_prefix_async(dst, src, dst_byte_off=0) is False
+    assert calls == []
 
-    # Wait timeout during epoch switch must NOT mutate _cur_ep/_cur_off and must poison manager
-    ep_before, off_before = mgr._cur_ep, mgr._cur_off
-    mgr._cur_off = _ACL_PINNED_H2D_EPOCH_BYTES - 32
-    orig_wait = mgr._wait_slot_done
-    mgr._wait_slot_done = lambda sl: (_ for _ in ()).throw(RuntimeError("wait timeout"))
-    assert mgr.copy_bytes(_FakeVar(), np.arange(32, dtype=np.int32)) is False
-    assert mgr._poisoned is True
-    assert mgr._cur_ep == ep_before
-    assert mgr._cur_off == _ACL_PINNED_H2D_EPOCH_BYTES - 32
-    mgr._wait_slot_done = orig_wait
-    assert mgr.copy_bytes(_FakeVar(), np.array([1, 2], dtype=np.int32)) is False
+    # When core lacks acl_copy_h2d_async (older Jittor core), fallback copy_prefix_async runs
+    monkeypatch.setattr(jtk, "acl_copy_h2d_async", None, raising=False)
+    assert acl_platform.acl_copy_prefix_async(dst, src, dst_byte_off=0) is True
+    assert calls[0][0] == "fallback"
 
-    # Fresh manager: submit failure also poisons permanently
-    mgr._poisoned = False
-    mgr._cur_off = off_before
-    fail_submit[0] = True
-    assert mgr.copy_bytes(_FakeVar(), np.array([1, 2], dtype=np.int32)) is False
-    assert mgr._poisoned is True
-    fail_submit[0] = False
-    assert mgr.copy_bytes(_FakeVar(), np.array([1, 2], dtype=np.int32)) is False
+    # D2H submission RuntimeError cleanly falls back to None instead of propagating
+    monkeypatch.setattr(
+        jtk,
+        "acl_copy_d2h_async",
+        lambda _t: (_ for _ in ()).throw(RuntimeError("ACL async D2H enqueue failed")),
+        raising=False,
+    )
+    assert acl_platform._enqueue_acl_async_d2h(dst) is None
 
 
 def test_shared_experts_owner_stack_and_moe_runner_exception_cleanup(monkeypatch):
@@ -473,6 +337,9 @@ def test_shared_experts_owner_stack_and_moe_runner_exception_cleanup(monkeypatch
     from jittor_vllm import acl_qwen4_moe as mod
 
     monkeypatch.setattr(mod, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(
+        mod, "jtk", types.SimpleNamespace(acl_moe_add_gated_shared=lambda r, s, g: r), raising=False
+    )
 
     class _FakeDownProj:
         def __init__(self, reduce_results=False):
@@ -860,6 +727,12 @@ def test_qsa_dense_skip_topk_fallback_fails_closed(monkeypatch):
     )
     fake_torch = types.SimpleNamespace(Tensor=lambda x: x, bfloat16="bfloat16")
     monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    fake_jtk = types.SimpleNamespace(
+        acl_flash_attention=lambda *a, **k: None,
+        acl_fused_infer_attention=lambda *a, **k: None,
+        acl_sparse_flash_attention=lambda *a, **k: None,
+    )
+    monkeypatch.setitem(sys.modules, "jittor.kernels", fake_jtk)
     assert acl_qwen4.patch_qwen4_qsa_backend(fake_mod) is True
 
     impl = _FakeImpl()
@@ -962,6 +835,12 @@ def test_qsa_mtp_cross_threshold_skip_topk_recomputes_and_reuses(monkeypatch):
         Qwen4ExpQSAFlashAttentionImpl=_FakeImpl,
         is_flash_attn_varlen_func_available=lambda: False,
     )
+    fake_jtk = types.SimpleNamespace(
+        acl_flash_attention=lambda *a, **k: None,
+        acl_fused_infer_attention=lambda *a, **k: None,
+        acl_sparse_flash_attention=lambda *a, **k: None,
+    )
+    monkeypatch.setitem(sys.modules, "jittor.kernels", fake_jtk)
     assert acl_qwen4.patch_qwen4_qsa_backend(fake_mod) is True
 
     sparse_calls = []
@@ -1195,6 +1074,12 @@ def test_qsa_shared_slots_buffer_cross_layer_safety(monkeypatch):
         Qwen4ExpQSAFlashAttentionImpl=_FakeImpl,
         is_flash_attn_varlen_func_available=lambda: False,
     )
+    fake_jtk = types.SimpleNamespace(
+        acl_flash_attention=lambda *a, **k: None,
+        acl_fused_infer_attention=lambda *a, **k: None,
+        acl_sparse_flash_attention=lambda *a, **k: None,
+    )
+    monkeypatch.setitem(sys.modules, "jittor.kernels", fake_jtk)
     assert acl_qwen4.patch_qwen4_qsa_backend(fake_mod) is True
 
     sparse_calls = []
@@ -1452,6 +1337,8 @@ def test_unquantized_moe_acl_native_bf16_contracts(monkeypatch):
         Tensor=lambda v: v,
     )
     monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    from contextlib import nullcontext
+    monkeypatch.setattr(acl_qwen4_moe.jt, "no_grad", nullcontext, raising=False)
     monkeypatch.setattr(acl_qwen4_moe.jt, "sync", lambda *a, **k: None, raising=False)
     monkeypatch.setattr(acl_qwen4_moe.jt, "gc", lambda *a, **k: None, raising=False)
 
@@ -1460,11 +1347,24 @@ def test_unquantized_moe_acl_native_bf16_contracts(monkeypatch):
         def __exit__(self, *a): return False
     monkeypatch.setattr(acl_qwen4_moe.jt, "no_grad", lambda: _NoGrad(), raising=False)
 
-    # Verify 1-shot direct [E, N, K] -> FRACTAL_NZ matches 2-step [E, K, N] -> FRACTAL_NZ bit-for-bit
+    def _mock_pack(w, mode="bf16_nz", **_kw):
+        e_d, n_d, k_d = w.shape
+        return _FakeArr(w._arr.reshape(e_d, n_d // 16, 16, k_d // 16, 16).transpose(0, 1, 3, 4, 2).copy()), None
+
+    def _mock_unpack(w_nz, e_d, n_d, k_d):
+        return _FakeArr(w_nz._arr.transpose(0, 1, 4, 2, 3).reshape(e_d, n_d, k_d).copy())
+
+    fake_moe_jtk = types.SimpleNamespace(
+        acl_pack_moe_weights_nz=_mock_pack,
+        acl_unpack_bf16_moe_weights_nz=_mock_unpack,
+        acl_fused_moe_bf16_nz=lambda *a, **k: None,
+    )
+    monkeypatch.setattr(acl_qwen4_moe, "jtk", fake_moe_jtk, raising=False)
+
     E, I, H = 2, 16, 32
     raw13 = np.arange(E * 2 * I * H, dtype=np.int32).reshape(E, 2 * I, H)
     raw2 = np.arange(E * H * I, dtype=np.int32).reshape(E, H, I)
-    nz13, sc13 = acl_qwen4_moe.pack_bf16_experts_to_nz(_FakeArr(raw13), mode="bf16_nz")
+    nz13, sc13 = acl_qwen4_moe.jtk.acl_pack_moe_weights_nz(_FakeArr(raw13), mode="bf16_nz")
     assert sc13 is None
     ref13 = raw13.transpose(0, 2, 1).reshape(E, H // 16, 16, (2 * I) // 16, 16).transpose(0, 3, 1, 2, 4)
     assert np.array_equal(nz13._arr, ref13)
@@ -1635,18 +1535,6 @@ def test_unquantized_moe_acl_native_bf16_contracts(monkeypatch):
         w8_layer.w13_weight.weight_loader(w8_layer.w13_weight, new_shard, 0, 0, 16)
     assert w8_layer.w13_weight.data.shape == (0,)
 
-    # _prepare_acl_moe_inputs rejects unaligned hidden sizes (e.g., H=33 or 47 against H=32 NZ weights)
-    for bad_h in (33, 47):
-        with pytest.raises(ValueError, match="aligned positive dims"):
-            acl_qwen4_moe._prepare_acl_moe_inputs(
-                _FakeArr(np.zeros((2, bad_h), dtype=np.float32)),
-                layer._acl_w13_nz,
-                layer._acl_w2_nz,
-                _FakeArr(np.ones((2, 1), dtype=np.float32)),
-                _FakeArr(np.zeros((2, 1), dtype=np.int32), dtype="int32"),
-                E, I, "bfloat16", "test_moe",
-            )
-
     # Unsupported layer activation fails closed
     bad_layer = types.SimpleNamespace(
         w13_weight=_FakeParam(raw13), w2_weight=_FakeParam(raw2),
@@ -1718,7 +1606,9 @@ def test_hc_gate_mix_rejects_3d_gate(monkeypatch):
 def test_qsa_and_ple_kernels_keep_runtime_shapes_dynamic():
     """Verify QSA/PLE jt.code kernels avoid baking dynamic K/NB/num_slots into cuda_src."""
     qsa = read("acl_qwen4_qsa.py")
-    assert "_ACLNN_ONLY_HEADER" in qsa
+    assert "_ACLNN_ONLY_HEADER" not in qsa
+    assert "jtk.acl_flash_attention(" in qsa
+    assert "jtk.acl_fused_infer_attention(" in qsa
     # score_reduce_mask reads K dynamically from out0->shape[1] so varying seq_lens never trigger g++ compiles
     assert "int32_t K = static_cast<int32_t>(out0->shape[1]);" in qsa
     assert "int32_t NB = static_cast<int32_t>(in0->shape[0]);" in qsa
@@ -1731,14 +1621,14 @@ def test_qsa_and_ple_kernels_keep_runtime_shapes_dynamic():
     assert ple.count("static_cast<int32_t>(in2->shape[0])") >= 2
 
     moe = read("acl_qwen4_moe.py")
-    assert "acl_asc_qwen4_moe_gated_v1c" in moe
+    assert "jtk.acl_moe_add_gated_shared(" in moe
 
 
 def test_bf16_mc2_skips_m1_large_k_and_keeps_other_shapes(monkeypatch):
     """RowParallelLinear BF16 MC2 avoids CANN 8.5 M=1 K>4096 tiling cliff while keeping M>=2 and small-K."""
     if "jittor.kernels" not in sys.modules:
         monkeypatch.setitem(sys.modules, "jittor.kernels", types.ModuleType("jittor.kernels"))
-    from jittor_vllm import acl_fp8, acl_mc2
+    from jittor_vllm import acl_fp8
 
     monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
     monkeypatch.delenv("JITTOR_VLLM_ACL_MC2", raising=False)
@@ -1760,11 +1650,14 @@ def test_bf16_mc2_skips_m1_large_k_and_keeps_other_shapes(monkeypatch):
 
     mc2_calls = []
     orig_calls = []
-    monkeypatch.setattr(
-        acl_mc2,
-        "acl_bf16_matmul_all_reduce",
-        lambda x, w, out_n, group_id=0: (mc2_calls.append((x.shape, w.shape, out_n, group_id)), "mc2_out")[1],
+    fake_jtk = types.SimpleNamespace(
+        acl_pack_linear_weight=lambda w: w,
+        acl_packed_linear=lambda x, w, k, n, bias=None: x,
+        acl_bf16_matmul_all_reduce=lambda x, w, out_n, group_id=0: (
+            mc2_calls.append((x.shape, w.shape, out_n, group_id)), "mc2_out"
+        )[1],
     )
+    monkeypatch.setattr(acl_fp8, "jtk", fake_jtk, raising=False)
 
     fake_dist = types.SimpleNamespace(is_initialized=lambda: True, get_world_size=lambda: 2)
     monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(distributed=fake_dist))
@@ -1811,3 +1704,284 @@ def test_bf16_mc2_skips_m1_large_k_and_keeps_other_shapes(monkeypatch):
     row_mid = _FakeRow(4096, 5120)
     assert row_mid.forward(_FakeVar((1, 4096))) == "mc2_out"
     assert len(mc2_calls) == 2 and mc2_calls[-1][0] == (1, 4096)
+
+
+def test_gdn_compact_remap_preserves_negative_padding_sentinels():
+    """Negative padding IDs (-1) must stay -1 rather than colliding on slot 0."""
+    import ast
+    src_path = Path(__file__).resolve().parents[1] / "jittor_vllm" / "acl_platform.py"
+    tree = ast.parse(src_path.read_text())
+    remap_fn_node = None
+    for node in ast.walk(tree):
+        if isinstance(node, ast.FunctionDef) and node.name == "_remap_ids":
+            remap_fn_node = node
+            break
+    assert remap_fn_node is not None
+    ns = {}
+    exec(compile(ast.Module(body=[remap_fn_node], type_ignores=[]), str(src_path), "exec"), ns)
+    from collections import OrderedDict
+    builder = types.SimpleNamespace(
+        _acl_slot_map=OrderedDict(),
+        _acl_free_slots=[1, 2, 3],
+        _acl_mamba_slots=4,
+    )
+    assert ns["_remap_ids"](builder, [7, -1, -1]) == [1, -1, -1]
+    assert ns["_remap_ids"](builder, [0, 7, 9, -1]) == [0, 1, 2, -1]
+
+
+def test_kv512_rejects_non_bf16_and_non_contiguous_storage():
+    """KV512 fast path and kernels must enforce contiguous offset-0 bfloat16 caches."""
+    from jittor_vllm import acl_qwen4_qsa
+
+    class _BadCache:
+        def __init__(self, shape, dtype, contig=True, offset=0):
+            self.shape = shape
+            self.ndim = len(shape)
+            self.dtype = dtype
+            self._contig = contig
+            self._offset = offset
+        def _storage_is_contiguous(self): return self._contig
+        def _storage_offset(self): return self._offset
+        def numel(self):
+            n = 1
+            for d in self.shape:
+                n *= d
+            return n
+
+    for bad in (
+        _BadCache((2, 16, 1, 512), "uint8"),
+        _BadCache((2, 16, 1, 512), "float16"),
+        _BadCache((2, 16, 1, 512), "bfloat16", contig=False),
+        _BadCache((2, 16, 1, 512), "bfloat16", offset=16),
+        _BadCache((2, 16, 1, 256), "bfloat16"),
+    ):
+        with pytest.raises(ValueError):
+            acl_qwen4_qsa._validate_kv512_bf16_cache(bad, "test_kv512")
+
+
+def test_core_capability_guards_decline_on_old_jittor_core(monkeypatch):
+    """ACL adapters must return False cleanly when Jittor core lacks new ops."""
+    from jittor_vllm import acl_fp8, acl_qwen4_moe, acl_qwen_gdn
+    empty_jtk = types.SimpleNamespace()
+    for mod in (acl_fp8, acl_qwen4_moe, acl_qwen_gdn):
+        monkeypatch.setattr(mod, "_acl_active", lambda _jt: True)
+        monkeypatch.setattr(mod, "jtk", empty_jtk, raising=False)
+    dummy = types.SimpleNamespace(
+        QwenGatedDeltaNetAttention=type("G", (), {}),
+        Fp8MoEMethod=type("F", (), {}),
+        UnquantizedFusedMoEMethod=type("U", (), {}),
+        Fp8LinearMethod=type("L", (), {}),
+        UnquantizedLinearMethod=type("UL", (), {"apply": lambda *a: None}),
+        fused_topk=lambda *a: None,
+        MoERunner=type("M", (), {"forward": lambda *a: None}),
+    )
+    assert acl_qwen_gdn.patch_qwen_gdn_acl(dummy) is False
+    assert acl_qwen4_moe.patch_fp8_moe_acl(dummy) is False
+    assert acl_qwen4_moe.patch_unquantized_moe_acl(dummy) is False
+    assert acl_qwen4_moe.patch_fused_topk_acl(dummy) is False
+    assert acl_qwen4_moe.patch_moe_runner_acl(dummy) is False
+    assert acl_fp8.patch_fp8_linear_acl(dummy) is False
+    assert acl_fp8.patch_unquantized_linear_nz(dummy) is False
+
+
+def test_fp8_moe_reload_in_place_and_rejects_partial(monkeypatch):
+    """FP8 MoE full reload updates packed buffers in place; empty/partial reload raises."""
+    from jittor_vllm import acl_qwen4_moe
+
+    monkeypatch.setattr(acl_qwen4_moe, "_acl_active", lambda _jt: True)
+    monkeypatch.setenv("JITTOR_ACL_MOE_MODE", "bf16_nz")
+
+    class _Arr:
+        def __init__(self, arr, dtype="uint8"):
+            self._arr = np.asarray(arr)
+            self.dtype = dtype
+            self.device = "acl:0"
+        @property
+        def shape(self): return self._arr.shape
+        @property
+        def ndim(self): return self._arr.ndim
+        def numel(self): return self._arr.size
+        def copy_(self, other):
+            self._arr[...] = other._arr
+            return self
+
+    class _Param:
+        def __init__(self, arr, dtype="uint8"):
+            self._var = _Arr(arr, dtype)
+            self.dtype = dtype
+            self.device = "acl:0"
+        @property
+        def data(self): return self._var
+        @data.setter
+        def data(self, value): self._var = value
+        @property
+        def shape(self): return self._var.shape
+        @property
+        def ndim(self): return self._var.ndim
+        def numel(self): return self._var.numel()
+
+    fake_torch = types.SimpleNamespace(
+        uint8="uint8", float32="float32", bfloat16="bfloat16",
+        empty=lambda sh, dtype=None, device=None: _Arr(np.empty(sh, dtype=np.float32), dtype or "uint8"),
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    from contextlib import nullcontext
+    monkeypatch.setattr(acl_qwen4_moe.jt, "no_grad", nullcontext, raising=False)
+    monkeypatch.setattr(acl_qwen4_moe.jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(acl_qwen4_moe.jt, "gc", lambda *a, **k: None, raising=False)
+
+    fake_jtk = types.SimpleNamespace(
+        acl_pack_fp8_moe_weights_nz=lambda w, s, **_k: (_Arr(w._arr.copy(), "bfloat16"), None),
+        acl_fused_moe_w8a8_nz=lambda *a, **k: None,
+        acl_fused_moe_bf16_nz=lambda *a, **k: None,
+    )
+    monkeypatch.setattr(acl_qwen4_moe, "jtk", fake_jtk, raising=False)
+
+    class _Base:
+        def __init__(self, moe): self.moe = moe
+    class _Fp8Method(_Base):
+        pass
+
+    mod = types.SimpleNamespace(Fp8MoEMethod=_Fp8Method)
+    assert acl_qwen4_moe.patch_fp8_moe_acl(mod) is True
+    moe = types.SimpleNamespace(
+        is_act_and_mul=True, has_bias=False, ep_size=1, w13_num_shards=2,
+        moe_parallel_config=types.SimpleNamespace(enable_eplb=False),
+    )
+    qcfg = types.SimpleNamespace(weight_block_size=(128, 128))
+    m = _Fp8Method(qcfg, types.SimpleNamespace(moe_config=moe))
+    layer = types.SimpleNamespace(
+        w13_weight=_Param(np.ones((2, 32, 16), dtype=np.uint8)),
+        w2_weight=_Param(np.ones((2, 16, 16), dtype=np.uint8)),
+        w13_weight_scale_inv=_Param(np.ones((2, 1, 1), dtype=np.float32), "float32"),
+        w2_weight_scale_inv=_Param(np.ones((2, 1, 1), dtype=np.float32), "float32"),
+        activation="silu",
+        apply_router_weight_on_input=False,
+        expert_map=None,
+    )
+    m.process_weights_after_loading(layer)
+    orig_w13_nz = layer._acl_w13_nz
+    orig_w2_nz = layer._acl_w2_nz
+
+    # Partial reload with released empty weights must fail fast
+    with pytest.raises(RuntimeError, match="full non-empty"):
+        m.process_weights_after_loading(layer)
+
+    # Full reload updates packed buffers IN-PLACE preserving object identity (replay address!)
+    layer.w13_weight = _Param(np.full((2, 32, 16), 7, dtype=np.uint8))
+    layer.w2_weight = _Param(np.full((2, 16, 16), 9, dtype=np.uint8))
+    layer.w13_weight_scale_inv = _Param(np.ones((2, 1, 1), dtype=np.float32), "float32")
+    layer.w2_weight_scale_inv = _Param(np.ones((2, 1, 1), dtype=np.float32), "float32")
+    m.process_weights_after_loading(layer)
+    assert layer._acl_w13_nz is orig_w13_nz
+    assert layer._acl_w2_nz is orig_w2_nz
+    assert int(layer._acl_w13_nz._arr[0, 0, 0]) == 7
+    assert int(layer._acl_w2_nz._arr[0, 0, 0]) == 9
+
+
+def test_acl_fia_paged_capability_guard_falls_back_on_old_core(monkeypatch):
+    """Paged FIA guard must detect FusedInferAttentionACL.__init__ through (*args, **kwargs)."""
+    from jittor_vllm import triton_attn
+
+    class _FakeTensor:
+        def __init__(self, shape, dtype="bfloat16", data=None):
+            self.shape = tuple(shape)
+            self.ndim = len(self.shape)
+            self.dtype = dtype
+            self._data = data
+        def _storage_is_contiguous(self): return True
+        def contiguous(self): return self
+        def numpy(self): return np.asarray(self._data)
+        def cast(self, dt): return _FakeTensor(self.shape, dt, self._data)
+        def __ge__(self, other): return self
+        def reshape(self, *sh):
+            s = sh[0] if len(sh) == 1 and isinstance(sh[0], tuple) else sh
+            return _FakeTensor(s, self.dtype)
+        def transpose(self, a, b):
+            sh = list(self.shape)
+            sh[a], sh[b] = sh[b], sh[a]
+            return _FakeTensor(sh, self.dtype)
+        def permute(self, *axes):
+            return _FakeTensor([self.shape[a] for a in axes], self.dtype)
+        def __getitem__(self, item):
+            if isinstance(item, slice):
+                start, stop, _ = item.indices(self.shape[0])
+                return _FakeTensor((stop - start,) + self.shape[1:], self.dtype)
+            if isinstance(item, int):
+                return _FakeTensor(self.shape[1:], self.dtype)
+            if isinstance(item, tuple):
+                out_sh = []
+                for idx, dim in zip(item, self.shape):
+                    if isinstance(idx, slice):
+                        a, b, _ = idx.indices(dim)
+                        out_sh.append(b - a)
+                    elif isinstance(idx, int):
+                        pass
+                    else:
+                        out_sh.append(dim)
+                out_sh.extend(self.shape[len(item):])
+                return _FakeTensor(out_sh, self.dtype)
+            return _FakeTensor(self.shape, self.dtype)
+
+    monkeypatch.setattr(triton_attn, "_get_acl_causal_mask", lambda n: None)
+    monkeypatch.setattr(triton_attn.jt, "concat", lambda parts, dim=0: parts[0], raising=False)
+    monkeypatch.setattr(triton_attn.jt, "zeros_like", lambda x: x, raising=False)
+    monkeypatch.setattr(triton_attn.jt, "where", lambda c, a, b: a, raising=False)
+
+    q = _FakeTensor((4, 8, 128))
+    k = _FakeTensor((4, 2, 128))
+    v = _FakeTensor((4, 2, 128))
+    kv_cache = _FakeTensor((2, 8, 16, 2, 128))
+    meta = types.SimpleNamespace(
+        num_actual_tokens=4,
+        query_start_loc=_FakeTensor((2,), "int32", [0, 4]),
+        seq_lens=_FakeTensor((1,), "int32", [20]),
+        block_table=_FakeTensor((1, 4), "int32", [[0, 1, 2, 3]]),
+        max_query_len=4,
+    )
+
+    # 1. Old Core: (*args, **kwargs) forwarding to FusedInferAttentionACL without block_size
+    old_calls = []
+
+    class _OldFiaCls:
+        def __init__(self, num_heads, num_kv_heads, scale, layout="BNSD", sparse_mode=0,
+                     inner_precise=0, next_tokens=0, actual_seq_lengths=None, actual_seq_lengths_kv=None):
+            old_calls.append((layout, sparse_mode))
+        def __call__(self, q_in, k_in, v_in, atten_mask=None):
+            return q_in
+
+    def _old_factory(*args, **kwargs):
+        return _OldFiaCls(*args, **kwargs)
+
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(acl_fused_infer_attention=_old_factory))
+
+    out_old = triton_attn._acl_prefill_attention(q, k, v, kv_cache, meta, 0.1, {})
+    assert out_old.shape == (4, 8, 128)
+    assert old_calls == [("BNSD", 3)]
+    assert getattr(_old_factory, "_jittor_vllm_supports_paged") is False
+    # Second call remembers unsupported paged FIA without re-raising TypeError
+    out_old2 = triton_attn._acl_prefill_attention(q, k, v, kv_cache, meta, 0.1, {})
+    assert out_old2.shape == (4, 8, 128)
+    assert old_calls == [("BNSD", 3), ("BNSD", 3)]
+
+    # 2. New Core: (*args, **kwargs) forwarding to FusedInferAttentionACL WITH block_size
+    new_calls = []
+
+    class _NewFiaCls:
+        def __init__(self, num_heads, num_kv_heads, scale, layout="BNSD", sparse_mode=0,
+                     inner_precise=0, next_tokens=0, actual_seq_lengths=None,
+                     actual_seq_lengths_kv=None, block_size=0):
+            new_calls.append((layout, sparse_mode, block_size))
+        def __call__(self, q_in, kv_in, atten_mask=None, block_table=None):
+            assert block_table is not None
+            return q_in
+
+    def _new_factory(*args, **kwargs):
+        return _NewFiaCls(*args, **kwargs)
+
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(acl_fused_infer_attention=_new_factory))
+
+    out_new = triton_attn._acl_prefill_attention(q, k, v, kv_cache, meta, 0.1, {})
+    assert out_new.shape == (4, 8, 128)
+    assert new_calls == [("TND", 3, 16)]
+    assert getattr(_new_factory, "_jittor_vllm_supports_paged", True) is True

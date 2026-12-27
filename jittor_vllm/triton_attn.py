@@ -1409,24 +1409,9 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             actual_seq_lengths=cu, actual_seq_lengths_kv=cu,
         )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask(2048))
 
-    if plan is not None and plan[0] in ("dec_then_pf", "pf_then_dec") and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
+    def _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu):
         from jittor.kernels import acl_paged_incre_flash_attention
-        kind, split_req, dec_sl, max_dec_blk, tok_split, pf_cu = plan
-        block_table = attn_metadata.block_table
-        if kind == "dec_then_pf":
-            n_dec = split_req
-            q_dec = q_act[:n_dec].reshape((n_dec, heads, 1, head_dim))
-            bt_dec = block_table[:n_dec, :max_dec_blk]
-            q_pf = q_act[tok_split:]
-            k_pf = k_act[tok_split:]
-            v_pf = v_act[tok_split:]
-        else:
-            n_dec = len(dec_sl)
-            q_dec = q_act[tok_split:].reshape((n_dec, heads, 1, head_dim))
-            bt_dec = block_table[split_req:split_req + n_dec, :max_dec_blk]
-            q_pf = q_act[:tok_split]
-            k_pf = k_act[:tok_split]
-            v_pf = v_act[:tok_split]
+        n_dec = len(dec_sl)
         safe_bt = jt.where(bt_dec >= 0, bt_dec, jt.zeros_like(bt_dec))
         if str(safe_bt.dtype) != "int32":
             safe_bt = safe_bt.cast("int32")
@@ -1450,55 +1435,84 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
                 heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
                 actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
             )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask(2048))
+        return dec_out, pf_out
+
+    if plan is not None and plan[0] in ("dec_then_pf", "pf_then_dec") and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
+        kind, split_req, dec_sl, max_dec_blk, tok_split, pf_cu = plan
+        block_table = attn_metadata.block_table
         if kind == "dec_then_pf":
-            return jt.concat([dec_out, pf_out], dim=0).contiguous()
-        return jt.concat([pf_out, dec_out], dim=0).contiguous()
+            n_dec = split_req
+            q_dec = q_act[:n_dec].reshape((n_dec, heads, 1, head_dim))
+            bt_dec = block_table[:n_dec, :max_dec_blk]
+            q_pf, k_pf, v_pf = q_act[tok_split:], k_act[tok_split:], v_act[tok_split:]
+        else:
+            n_dec = len(dec_sl)
+            q_dec = q_act[tok_split:].reshape((n_dec, heads, 1, head_dim))
+            bt_dec = block_table[split_req:split_req + n_dec, :max_dec_blk]
+            q_pf, k_pf, v_pf = q_act[:tok_split], k_act[:tok_split], v_act[:tok_split]
+        dec_out, pf_out = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
+        ordered = [dec_out, pf_out] if kind == "dec_then_pf" else [pf_out, dec_out]
+        return jt.concat(ordered, dim=0).contiguous()
 
     if plan is not None and plan[0] == "interleaved_mixed" and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
-        from jittor.kernels import acl_paged_incre_flash_attention
         _, dec_tok_idx, dec_req_idx, dec_sl, max_dec_blk, pf_spans, pf_cu, runs = plan
         block_table = attn_metadata.block_table
         n_dec = len(dec_sl)
         q_dec = q_act[dec_tok_idx].reshape((n_dec, heads, 1, head_dim))
         bt_dec = block_table[:, :max_dec_blk][dec_req_idx]
-        safe_bt = jt.where(bt_dec >= 0, bt_dec, jt.zeros_like(bt_dec))
-        if str(safe_bt.dtype) != "int32":
-            safe_bt = safe_bt.cast("int32")
-        dec_out = acl_paged_incre_flash_attention(
-            heads, kv_heads, block_size, float(scale),
-            dec_sl, layout="BNSD",
-        )(q_dec, kv_cache, safe_bt, atten_mask=None).reshape((n_dec, heads, head_dim))
         if len(pf_spans) == 1:
             s0, s1 = pf_spans[0]
-            pf_len = s1 - s0
-            q_pfc = q_act[s0:s1]
-            k_pfc = k_act[s0:s1]
-            v_pfc = v_act[s0:s1]
-            if not q_pfc._storage_is_contiguous(): q_pfc = q_pfc.contiguous()
-            if not k_pfc._storage_is_contiguous(): k_pfc = k_pfc.contiguous()
-            if not v_pfc._storage_is_contiguous(): v_pfc = v_pfc.contiguous()
-            pf_out = acl_fused_infer_attention(
-                heads, kv_heads, float(scale), layout="BSND", sparse_mode=2,
-            )(q_pfc.reshape((1, pf_len, heads, head_dim)),
-              k_pfc.reshape((1, pf_len, kv_heads, head_dim)),
-              v_pfc.reshape((1, pf_len, kv_heads, head_dim)),
-              atten_mask=_get_acl_causal_mask(2048)).reshape((pf_len, heads, head_dim))
+            q_pf, k_pf, v_pf = q_act[s0:s1], k_act[s0:s1], v_act[s0:s1]
         else:
-            q_pfc = jt.concat([q_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
-            k_pfc = jt.concat([k_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
-            v_pfc = jt.concat([v_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
-            pf_out = acl_fused_infer_attention(
-                heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
-                actual_seq_lengths=pf_cu, actual_seq_lengths_kv=pf_cu,
-            )(q_pfc, k_pfc, v_pfc, atten_mask=_get_acl_causal_mask(2048))
+            q_pf = jt.concat([q_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+            k_pf = jt.concat([k_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+            v_pf = jt.concat([v_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
+        dec_out, pf_out = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
         merged = [
             dec_out[a:b] if tag == "d" else pf_out[a:b]
             for tag, a, b in runs
         ]
         return jt.concat(merged, dim=0).contiguous()
 
-    parts = []
+    # Zero-copy paged TND FIA for chunked/prefix prefill & mixed batches (eliminates per-request KV gather!).
+    # Guard against older Jittor core builds whose FusedInferAttentionACL lacks paged `block_size`.
+    _fia_paged_ok = getattr(acl_fused_infer_attention, "_jittor_vllm_supports_paged", True)
     block_table = attn_metadata.block_table
+    n_reqs = len(sl_list)
+    if (_fia_paged_ok
+            and kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2
+            and head_dim in (64, 128, 192, 256)
+            and n_reqs > 0 and len(qs_list) >= n_reqs + 1
+            and qs_list[0] == 0 and qs_list[n_reqs] == tokens
+            and all(qs_list[r + 1] > qs_list[r] and sl_list[r] >= qs_list[r + 1] - qs_list[r]
+                    for r in range(n_reqs))):
+        max_n_blk = max((s + block_size - 1) // block_size for s in sl_list)
+        if int(block_table.shape[0]) >= n_reqs and int(block_table.shape[1]) >= max_n_blk:
+            bt_slice = block_table[:n_reqs, :max_n_blk]
+            safe_bt = jt.where(bt_slice >= 0, bt_slice, jt.zeros_like(bt_slice))
+            if str(safe_bt.dtype) != "int32":
+                safe_bt = safe_bt.cast("int32")
+            q_c = q_act if q_act._storage_is_contiguous() else q_act.contiguous()
+            fia_op = None
+            try:
+                fia_op = acl_fused_infer_attention(
+                    heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+                    inner_precise=0, next_tokens=0,
+                    actual_seq_lengths=qs_list[1:n_reqs + 1],
+                    actual_seq_lengths_kv=sl_list,
+                    block_size=block_size,
+                )
+            except TypeError as exc:
+                if "block_size" not in str(exc):
+                    raise
+                try:
+                    acl_fused_infer_attention._jittor_vllm_supports_paged = False
+                except Exception:
+                    pass
+            if fia_op is not None:
+                return fia_op(q_c, kv_cache, atten_mask=_get_acl_causal_mask(2048), block_table=safe_bt)
+
+    parts = []
     for r, s_len in enumerate(sl_list):
         s0, s1 = qs_list[r], qs_list[r + 1]
         q_len = s1 - s0

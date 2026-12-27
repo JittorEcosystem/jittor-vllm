@@ -16,6 +16,10 @@ import os
 
 import math
 import jittor as jt
+try:
+    import jittor.kernels as jtk
+except Exception:
+    jtk = None
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active, _cached_prefix_view
 
@@ -1322,7 +1326,9 @@ extern "C" void acl_qsa_pack_kv512_paged_launch(
 }
 
 // 11. Convert blk513 [T, K] into exact sparse uint8 atten_mask [T, Lkv]
-// (1 = masked out, 0 = attend) for hardware BSND FusedInferAttentionScore on prefill!
+// (1 = masked out, 0 = attend) for hardware BSND FlashAttentionScoreV2 on prefill!
+// Uses ping-pong double buffering in UB when Lkv <= 65536 to overlap MTE3 GM stores
+// with Duplicate + scalar block scatter.
 extern "C" __global__ __aicore__ void acl_qsa_blk513_to_mask_kernel(
     GM_ADDR blk513_gm,
     GM_ADDR mask_gm,
@@ -1347,6 +1353,114 @@ extern "C" __global__ __aicore__ void acl_qsa_blk513_to_mask_kernel(
 
     int32_t lkv_pad = ((Lkv + 31) / 32) * 32;
     int32_t k_pad = ((K + 7) / 8) * 8;
+    DataCopyExtParams cp_blk{(uint16_t)1, (uint32_t)(K * sizeof(int32_t)), 0, 0, 0};
+    DataCopyPadExtParams<int32_t> pad_blk{false, 0, 0, (int32_t)-1};
+    DataCopyExtParams cp_out{(uint16_t)1, (uint32_t)(Lkv * sizeof(uint8_t)), 0, 0, 0};
+    bool aligned_out = (Lkv % 32 == 0);
+    int32_t lkv_i32 = lkv_pad / 4;
+
+    if (lkv_pad <= 65536 && k_pad <= 1024) {
+        TPipe pipe;
+        TBuf<TPosition::VECCALC> ub_m0, ub_m1, ub_b0, ub_b1;
+        pipe.InitBuffer(ub_m0, lkv_pad * sizeof(uint8_t));
+        pipe.InitBuffer(ub_m1, lkv_pad * sizeof(uint8_t));
+        pipe.InitBuffer(ub_b0, k_pad * sizeof(int32_t));
+        pipe.InitBuffer(ub_b1, k_pad * sizeof(int32_t));
+
+        LocalTensor<uint8_t> lm[2] = {ub_m0.Get<uint8_t>(), ub_m1.Get<uint8_t>()};
+        LocalTensor<int32_t> lm32[2] = {ub_m0.Get<int32_t>(), ub_m1.Get<int32_t>()};
+        LocalTensor<int32_t> lb[2] = {ub_b0.Get<int32_t>(), ub_b1.Get<int32_t>()};
+        const event_t ev_mte3_v[2] = {EVENT_ID0, EVENT_ID1};
+        const event_t ev_mte2_s[2] = {EVENT_ID2, EVENT_ID3};
+        const event_t ev_v_s[2]    = {EVENT_ID4, EVENT_ID5};
+        const event_t ev_s_mte3[2] = {EVENT_ID6, EVENT_ID7};
+        const event_t ev_s_mte2[2] = {EVENT_ID0, EVENT_ID1};
+
+        bool slot_used[2] = {false, false};
+        for (int32_t r = s; r < e; ++r) {
+            int32_t cur = (r - s) & 1;
+            if (slot_used[cur]) {
+                WaitFlag<HardEvent::MTE3_V>(ev_mte3_v[cur]);
+                WaitFlag<HardEvent::S_MTE2>(ev_s_mte2[cur]);
+            }
+            DataCopyPad(lb[cur], g_blk[(int64_t)r * K], cp_blk, pad_blk);
+            SetFlag<HardEvent::MTE2_S>(ev_mte2_s[cur]);
+            Duplicate<int32_t>(lm32[cur], (int32_t)0x01010101, lkv_i32);
+            SetFlag<HardEvent::V_S>(ev_v_s[cur]);
+
+            WaitFlag<HardEvent::MTE2_S>(ev_mte2_s[cur]);
+            WaitFlag<HardEvent::V_S>(ev_v_s[cur]);
+
+            int32_t pos = start_pos + r;
+            int32_t max_t = pos + 1;
+            if (max_t > Lkv) max_t = Lkv;
+            if (compress_ratio == 4) {
+                int32_t full_blks = max_t >> 2;
+                __ubuf__ int32_t* p_blk = (__ubuf__ int32_t*)lb[cur].GetPhyAddr();
+                __ubuf__ int32_t* p_m32 = (__ubuf__ int32_t*)lm32[cur].GetPhyAddr();
+                __ubuf__ uint8_t* p_m8  = (__ubuf__ uint8_t*)lm[cur].GetPhyAddr();
+                int32_t j = 0;
+                for (; j + 3 < K; j += 4) {
+                    int32_t b0 = p_blk[j], b1 = p_blk[j + 1], b2 = p_blk[j + 2], b3 = p_blk[j + 3];
+                    if ((b0 | b1 | b2 | b3) >= 0 && b0 < full_blks && b1 < full_blks && b2 < full_blks && b3 < full_blks) {
+                        p_m32[b0] = 0; p_m32[b1] = 0; p_m32[b2] = 0; p_m32[b3] = 0;
+                        continue;
+                    }
+                    for (int32_t u = 0; u < 4; ++u) {
+                        int32_t b = p_blk[j + u];
+                        if (b < 0) { j = K; break; }
+                        if (b < full_blks) {
+                            p_m32[b] = 0;
+                        } else {
+                            int32_t t0 = b << 2;
+                            for (int32_t t = t0; t < max_t; ++t) p_m8[t] = (uint8_t)0;
+                        }
+                    }
+                }
+                for (; j < K; ++j) {
+                    int32_t b = p_blk[j];
+                    if (b < 0) break;
+                    if (b < full_blks) {
+                        p_m32[b] = 0;
+                    } else {
+                        int32_t t0 = b << 2;
+                        for (int32_t t = t0; t < max_t; ++t) p_m8[t] = (uint8_t)0;
+                    }
+                }
+            } else {
+                for (int32_t j = 0; j < K; ++j) {
+                    int32_t b = lb[cur].GetValue(j);
+                    if (b < 0) continue;
+                    int32_t t0 = b * compress_ratio;
+                    if (t0 >= max_t) continue;
+                    int32_t t1 = t0 + compress_ratio;
+                    if (t1 > max_t) t1 = max_t;
+                    for (int32_t t = t0; t < t1; ++t) lm[cur].SetValue(t, (uint8_t)0);
+                }
+            }
+            SetFlag<HardEvent::S_MTE2>(ev_s_mte2[cur]);
+            SetFlag<HardEvent::S_MTE3>(ev_s_mte3[cur]);
+            WaitFlag<HardEvent::S_MTE3>(ev_s_mte3[cur]);
+            if (aligned_out) {
+                DataCopy(g_mask[(int64_t)r * Lkv], lm[cur], Lkv);
+            } else {
+                DataCopyPad(g_mask[(int64_t)r * Lkv], lm[cur], cp_out);
+            }
+            SetFlag<HardEvent::MTE3_V>(ev_mte3_v[cur]);
+            slot_used[cur] = true;
+        }
+        if (slot_used[0]) {
+            WaitFlag<HardEvent::MTE3_V>(ev_mte3_v[0]);
+            WaitFlag<HardEvent::S_MTE2>(ev_s_mte2[0]);
+        }
+        if (slot_used[1]) {
+            WaitFlag<HardEvent::MTE3_V>(ev_mte3_v[1]);
+            WaitFlag<HardEvent::S_MTE2>(ev_s_mte2[1]);
+        }
+        PipeBarrier<PIPE_ALL>();
+        return;
+    }
+
     TPipe pipe;
     TBuf<TPosition::VECCALC> ub_mask, ub_blk;
     pipe.InitBuffer(ub_mask, lkv_pad * sizeof(uint8_t));
@@ -1355,12 +1469,6 @@ extern "C" __global__ __aicore__ void acl_qsa_blk513_to_mask_kernel(
     LocalTensor<uint8_t> l_mask = ub_mask.Get<uint8_t>();
     LocalTensor<int32_t> l_mask32 = ub_mask.Get<int32_t>();
     LocalTensor<int32_t> l_blk = ub_blk.Get<int32_t>();
-
-    DataCopyExtParams cp_blk{(uint16_t)1, (uint32_t)(K * sizeof(int32_t)), 0, 0, 0};
-    DataCopyPadExtParams<int32_t> pad_blk{false, 0, 0, (int32_t)-1};
-    DataCopyExtParams cp_out{(uint16_t)1, (uint32_t)(Lkv * sizeof(uint8_t)), 0, 0, 0};
-    bool aligned_out = (Lkv % 32 == 0);
-    int32_t lkv_i32 = lkv_pad / 4;
 
     for (int32_t r = s; r < e; ++r) {
         int32_t pos = start_pos + r;
@@ -1420,6 +1528,98 @@ extern "C" void acl_qsa_blk513_to_mask_launch(
 ) {
     acl_qsa_blk513_to_mask_kernel<<<nblk, nullptr, stream>>>(
         (GM_ADDR)blk513, (GM_ADDR)mask, T, K, Lkv, start_pos, compress_ratio);
+}
+
+// 11b. Fast 40-AIV paged KV512 [NB, BS, 1, 512] -> contiguous K [Lkv, 1, 256], V [Lkv, 1, 256]
+// unpack for single-request chunked prefill FA_V2 (64 MB in ~0.09 ms, ping-pong UB!).
+extern "C" __global__ __aicore__ void acl_qsa_unpack_kv512_paged_kernel(
+    GM_ADDR kv512_gm,
+    GM_ADDR bt_gm,
+    GM_ADDR k_out_gm,
+    GM_ADDR v_out_gm,
+    int32_t Lkv,
+    int32_t NB,
+    int32_t BS,
+    int32_t MB
+) {
+    constexpr int32_t TILE = 32;
+    int32_t n_tiles = (Lkv + TILE - 1) / TILE;
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    int32_t per = (n_tiles + nblk - 1) / nblk;
+    int32_t ts = bid * per;
+    int32_t te = ts + per;
+    if (te > n_tiles) te = n_tiles;
+    if (ts >= te) return;
+
+    GlobalTensor<bfloat16_t> g_kv, g_k, g_v;
+    g_kv.SetGlobalBuffer((__gm__ bfloat16_t*)kv512_gm);
+    g_k.SetGlobalBuffer((__gm__ bfloat16_t*)k_out_gm);
+    g_v.SetGlobalBuffer((__gm__ bfloat16_t*)v_out_gm);
+    const __gm__ int32_t* bt_ptr = (const __gm__ int32_t*)bt_gm;
+
+    TPipe pipe;
+    // Ping-pong K/V buffers: 2 * 2 * (32 * 256 * 2B) = 64 KB in UB
+    TBuf<TPosition::VECCALC> ub_k0, ub_k1, ub_v0, ub_v1;
+    pipe.InitBuffer(ub_k0, TILE * 256 * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_k1, TILE * 256 * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_v0, TILE * 256 * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_v1, TILE * 256 * sizeof(bfloat16_t));
+    LocalTensor<bfloat16_t> lk[2] = {ub_k0.Get<bfloat16_t>(), ub_k1.Get<bfloat16_t>()};
+    LocalTensor<bfloat16_t> lv[2] = {ub_v0.Get<bfloat16_t>(), ub_v1.Get<bfloat16_t>()};
+    const event_t ev_mte2_mte3[2] = {EVENT_ID0, EVENT_ID1};
+    const event_t ev_mte3_mte2[2] = {EVENT_ID2, EVENT_ID3};
+
+    bool slot_used[2] = {false, false};
+    int32_t slot_idx = 0;
+    for (int32_t ti = ts; ti < te; ++ti) {
+        int32_t tok = ti * TILE;
+        int32_t rem = Lkv - tok;
+        if (rem > TILE) rem = TILE;
+        while (rem > 0) {
+            int32_t lpage = tok / BS;
+            int32_t poff = tok - lpage * BS;
+            int32_t cnt = BS - poff;
+            if (cnt > rem) cnt = rem;
+            int32_t ppage = (lpage >= 0 && lpage < MB) ? bt_ptr[lpage] : -1;
+            int32_t cur = slot_idx & 1;
+            if (slot_used[cur]) {
+                WaitFlag<HardEvent::MTE3_MTE2>(ev_mte3_mte2[cur]);
+            }
+            if (ppage >= 0 && ppage < NB) {
+                int64_t base_off = ((int64_t)ppage * BS + poff) * 512;
+                // 256 bf16 = 16 blocks of 32B; skip 512B (16 blocks) between rows!
+                DataCopyParams dp{(uint16_t)cnt, (uint16_t)16, (uint16_t)16, (uint16_t)0};
+                DataCopy(lk[cur], g_kv[base_off], dp);
+                DataCopy(lv[cur], g_kv[base_off + 256], dp);
+            } else {
+                Duplicate<int16_t>(lk[cur].ReinterpretCast<int16_t>(), (int16_t)0, cnt * 256);
+                Duplicate<int16_t>(lv[cur].ReinterpretCast<int16_t>(), (int16_t)0, cnt * 256);
+                PipeBarrier<PIPE_ALL>();
+            }
+            SetFlag<HardEvent::MTE2_MTE3>(ev_mte2_mte3[cur]);
+            WaitFlag<HardEvent::MTE2_MTE3>(ev_mte2_mte3[cur]);
+            DataCopy(g_k[(int64_t)tok * 256], lk[cur], cnt * 256);
+            DataCopy(g_v[(int64_t)tok * 256], lv[cur], cnt * 256);
+            SetFlag<HardEvent::MTE3_MTE2>(ev_mte3_mte2[cur]);
+            slot_used[cur] = true;
+            ++slot_idx;
+            tok += cnt;
+            rem -= cnt;
+        }
+    }
+    if (slot_used[0]) WaitFlag<HardEvent::MTE3_MTE2>(ev_mte3_mte2[0]);
+    if (slot_used[1]) WaitFlag<HardEvent::MTE3_MTE2>(ev_mte3_mte2[1]);
+    PipeBarrier<PIPE_ALL>();
+}
+
+extern "C" void acl_qsa_unpack_kv512_paged_launch(
+    void* kv512, void* bt, void* k_out, void* v_out,
+    int32_t Lkv, int32_t NB, int32_t BS, int32_t MB,
+    uint32_t nblk, void* stream
+) {
+    acl_qsa_unpack_kv512_paged_kernel<<<nblk, nullptr, stream>>>(
+        (GM_ADDR)kv512, (GM_ADDR)bt, (GM_ADDR)k_out, (GM_ADDR)v_out, Lkv, NB, BS, MB);
 }
 
 // 11. Zero-copy native [K, V]-512 KV cache scatter: [NB, BS, 1, 512] BF16
@@ -1904,18 +2104,6 @@ extern "C" void acl_qsa_pre_indexer_decode_launch(
 }
 """
 
-_ACLNN_ONLY_HEADER = r"""
-#include <climits>
-#include <vector>
-#include <aclnnop/aclnn_lightning_indexer.h>
-#include <aclnnop/aclnn_fused_infer_attention_score_v2.h>
-#include <aclnnop/aclnn_sparse_flash_attention.h>
-#include "aclnn/aclnn.h"
-#include "acl_jittor.h"
-#include "acl_runtime.h"
-#include "acl_workspace.h"
-"""
-
 _HOST_HEADER = (r"""
 #include <climits>
 #include "acl_fused_ascendc.h"
@@ -1939,6 +2127,7 @@ using BuildMetaFn = void (*)(void*, void*, void*, void*, void*, void*, void*, vo
 using ScoreReduceFn = void (*)(void*, void*, void*, int32_t, int32_t, int32_t, uint32_t, void*);
 using MakeBlk513Fn = void (*)(void*, void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
 using PackKv512Fn = void (*)(void*, void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
+using UnpackKv512Fn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
 using Blk513MaskFn = void (*)(void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
 using ScatterKv512Fn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, uint32_t, void*);
 using DenseBlk513Fn = void (*)(void*, void*, int32_t, int32_t, int32_t, uint32_t, void*);
@@ -1958,72 +2147,77 @@ static const string& jt_qsa_src() {
 }
 static RopeFn jt_qsa_rope_fn() {
     static RopeFn fn = reinterpret_cast<RopeFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_rope_r64_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_rope_r64_launch"));
     return fn;
 }
 static StoreBfFn jt_qsa_store_bf_fn() {
     static StoreBfFn fn = reinterpret_cast<StoreBfFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_store_bf16_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_store_bf16_launch"));
     return fn;
 }
 static StoreI64Fn jt_qsa_store_i64_fn() {
     static StoreI64Fn fn = reinterpret_cast<StoreI64Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_store_i64_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_store_i64_launch"));
     return fn;
 }
 static CompressFn jt_qsa_compress_fn() {
     static CompressFn fn = reinterpret_cast<CompressFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_compress_groups_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_compress_groups_launch"));
     return fn;
 }
 static ExpandFn jt_qsa_expand_fn() {
     static ExpandFn fn = reinterpret_cast<ExpandFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_expand_indices_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_expand_indices_launch"));
     return fn;
 }
 static GatherKvFn jt_qsa_gather_kv_fn() {
     static GatherKvFn fn = reinterpret_cast<GatherKvFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_gather_kv_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_gather_kv_launch"));
     return fn;
 }
 static BuildMetaFn jt_qsa_build_meta_fn() {
     static BuildMetaFn fn = reinterpret_cast<BuildMetaFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_build_metadata_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_build_metadata_launch"));
     return fn;
 }
 static ScoreReduceFn jt_qsa_score_reduce_fn() {
     static ScoreReduceFn fn = reinterpret_cast<ScoreReduceFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_score_reduce_mask_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_score_reduce_mask_launch"));
     return fn;
 }
 static MakeBlk513Fn jt_qsa_make_blk513_fn() {
     static MakeBlk513Fn fn = reinterpret_cast<MakeBlk513Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_make_blk513_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_make_blk513_launch"));
     return fn;
 }
 static PackKv512Fn jt_qsa_pack_kv512_fn() {
     static PackKv512Fn fn = reinterpret_cast<PackKv512Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_pack_kv512_paged_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_pack_kv512_paged_launch"));
+    return fn;
+}
+static UnpackKv512Fn jt_qsa_unpack_kv512_fn() {
+    static UnpackKv512Fn fn = reinterpret_cast<UnpackKv512Fn>(
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_unpack_kv512_paged_launch"));
     return fn;
 }
 static Blk513MaskFn jt_qsa_blk513_to_mask_fn() {
     static Blk513MaskFn fn = reinterpret_cast<Blk513MaskFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_blk513_to_mask_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_blk513_to_mask_launch"));
     return fn;
 }
 static ScatterKv512Fn jt_qsa_scatter_kv512_fn() {
     static ScatterKv512Fn fn = reinterpret_cast<ScatterKv512Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_scatter_kv512_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_scatter_kv512_launch"));
     return fn;
 }
 static DenseBlk513Fn jt_qsa_dense_blk513_fn() {
     static DenseBlk513Fn fn = reinterpret_cast<DenseBlk513Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_dense_blk513_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_dense_blk513_launch"));
     return fn;
 }
 static PreIdxDecodeFn jt_qsa_pre_idx_decode_fn() {
     static PreIdxDecodeFn fn = reinterpret_cast<PreIdxDecodeFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v16", jt_qsa_src(), "acl_qsa_pre_indexer_decode_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_pre_indexer_decode_launch"));
     return fn;
 }
 static inline uint32_t jt_qsa_nblk(int32_t total) {
@@ -2348,52 +2542,93 @@ def _get_qsa_arange1_i32(B: int) -> jt.Var:
 
 
 def acl_qsa_lightning_indexer_decode(q_bf16: jt.Var, k_cache_bf16: jt.Var, block_table_i32: jt.Var, seq_lens_comp_i32: jt.Var, block_topk: int, dep_tok: jt.Var | None = None) -> jt.Var:
-    """CANN 8.5 hardware aclnnLightningIndexer for decode (1 query token per req, 13.3 us/layer!)."""
-    T, H, D = int(q_bf16.shape[0]), int(q_bf16.shape[1]), int(q_bf16.shape[2])
+    """CANN 8.5+ hardware aclnnLightningIndexer for decode via Jittor core."""
+    from jittor.kernels import acl_lightning_indexer
+    T, H = int(q_bf16.shape[0]), int(q_bf16.shape[1])
     B = int(block_table_i32.shape[0])
     w_ones = _get_qsa_ones_bf16(T, H)
     aq = _get_qsa_arange1_i32(B)
-    key = ("li_dec", H, D, int(block_topk), dep_tok is not None)
-    src = _SRC_CACHE.get(key)
-    if src is None:
-        src = f"""
-            int64_t T = in0->shape[0], H = {H}, D = {D}, NB = in1->shape[0], BS = in1->shape[1];
-            int64_t B = in3->shape[0], MB = in5->shape[1], K = {int(block_topk)};
-            int64_t sq[3] = {{T, H, D}}, stq[3] = {{H*D, D, 1}};
-            int64_t sk[4] = {{NB, BS, 1, D}}, stk[4] = {{BS*D, D, D, 1}};
-            int64_t sw[2] = {{T, H}}, stw[2] = {{H, 1}};
-            int64_t saq[1] = {{B}}, staq[1] = {{1}};
-            int64_t sak[1] = {{B}}, stak[1] = {{1}};
-            int64_t sbt[2] = {{B, MB}}, stbt[2] = {{MB, 1}};
-            int64_t so[3] = {{T, 1, K}}, sto[3] = {{K, K, 1}};
-            aclTensor* tq = aclCreateTensor(sq, 3, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 3, in0_p);
-            aclTensor* tk = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in1_p);
-            aclTensor* tw = aclCreateTensor(sw, 2, ACL_BF16, stw, 0, ACL_FORMAT_ND, sw, 2, in2_p);
-            aclTensor* taq = aclCreateTensor(saq, 1, ACL_INT32, staq, 0, ACL_FORMAT_ND, saq, 1, in3_p);
-            aclTensor* tak = aclCreateTensor(sak, 1, ACL_INT32, stak, 0, ACL_FORMAT_ND, sak, 1, in4_p);
-            aclTensor* tbt = aclCreateTensor(sbt, 2, ACL_INT32, stbt, 0, ACL_FORMAT_ND, sbt, 2, in5_p);
-            aclTensor* toi = aclCreateTensor(so, 3, ACL_INT32, sto, 0, ACL_FORMAT_ND, so, 3, out0_p);
-            aclTensor* tov = aclCreateTensor(so, 3, ACL_BF16, sto, 0, ACL_FORMAT_ND, so, 3, out1_p);
-            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-            auto st = aclnnLightningIndexerGetWorkspaceSize(
-                tq, tk, tw, taq, tak, tbt,
-                (char*)"TND", (char*)"PA_BSND", K, 3, INT64_MAX, INT64_MAX, false,
-                toi, tov, &ws, &ex);
-            CHECK(st == ACL_SUCCESS) << "LightningIndexer GetWS st=" << st;
-            st = aclnnLightningIndexer(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, acl_current_stream());
-            CHECK(st == ACL_SUCCESS) << "LightningIndexer exec st=" << st;
-            aclDestroyTensor(tq); aclDestroyTensor(tk); aclDestroyTensor(tw);
-            aclDestroyTensor(taq); aclDestroyTensor(tak); aclDestroyTensor(tbt);
-            aclDestroyTensor(toi); aclDestroyTensor(tov);
-        """
-        _SRC_CACHE[key] = src
-    oi, _ = jt.code(
-        [(T, 1, int(block_topk)), (T, 1, int(block_topk))], ["int32", "bfloat16"],
-        ([_contig(q_bf16), _contig(k_cache_bf16), w_ones, aq, _contig(seq_lens_comp_i32), _contig(block_table_i32)]
-         + ([dep_tok] if dep_tok is not None else [])),
-        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
+    oi = acl_lightning_indexer(
+        sparse_count=int(block_topk),
+        sparse_mode=3,
+        layout_query="TND",
+        layout_key="PA_BSND",
+    )(
+        _contig(q_bf16),
+        _contig(k_cache_bf16),
+        w_ones,
+        aq,
+        _contig(seq_lens_comp_i32.int32()),
+        block_table=_contig(block_table_i32.int32()),
+        dep_token=dep_tok,
     )
     return oi.reshape(T, int(block_topk))
+
+
+def acl_qsa_lightning_indexer_prefill_strided(
+    q_sp: jt.Var,
+    k_cache_bf16: jt.Var,
+    pt_row: jt.Var,
+    vis_sp,
+    block_topk: int,
+    compress_ratio: int = 4,
+    dep_tok: jt.Var | None = None,
+) -> jt.Var:
+    """Exact CANN 8.5+ hardware aclnnLightningIndexer for contiguous prefill slices.
+
+    Partitions tokens by ``k % compress_ratio`` into up to ``compress_ratio``
+    strided buckets so compressed-key visibility increments by exactly +1 per
+    query step inside each bucket, making ``sparseMode=3`` bottom-right causal
+    masking exact for arbitrary starting positions and slice lengths.
+    """
+    import numpy as _np
+    from jittor.kernels import acl_lightning_indexer
+    M, H, D = int(q_sp.shape[0]), int(q_sp.shape[1]), int(q_sp.shape[2])
+    cr = int(compress_ratio)
+    nb = min(cr, M)
+    m_counts = [(M - 1 - r) // cr + 1 for r in range(nb)]
+    aq_list = []
+    ak_list = []
+    acc = 0
+    for r in range(nb):
+        mr = m_counts[r]
+        acc += mr
+        aq_list.append(acc)
+        k_last = r + cr * (mr - 1)
+        ak_list.append(int(vis_sp[k_last]))
+
+    if nb == cr and (M % cr) == 0:
+        q_b = q_sp.reshape((M // cr, cr, H, D)).transpose(0, 1).reshape((M, H, D)).contiguous()
+        inv_perm = None
+    else:
+        q_b = jt.concat([q_sp[r::cr] for r in range(nb)], dim=0).contiguous()
+        inv_perm = _np.empty(M, dtype=_np.int32)
+        off = 0
+        for r in range(nb):
+            inv_perm[r::cr] = _np.arange(off, off + m_counts[r], dtype=_np.int32)
+            off += m_counts[r]
+
+    w_ones = _get_qsa_ones_bf16(M, H)
+    aq_j = jt.array(_np.array(aq_list, dtype=_np.int32))
+    ak_j = jt.array(_np.array(ak_list, dtype=_np.int32))
+    pt_b = pt_row.reshape((1, int(pt_row.shape[-1]))).broadcast((nb, int(pt_row.shape[-1]))).contiguous()
+    oi = acl_lightning_indexer(
+        sparse_count=int(block_topk),
+        sparse_mode=3,
+        layout_query="TND",
+        layout_key="PA_BSND",
+    )(
+        q_b,
+        _contig(k_cache_bf16),
+        w_ones,
+        aq_j,
+        ak_j,
+        block_table=pt_b,
+        dep_token=dep_tok,
+    ).reshape((M, int(block_topk)))
+    if inv_perm is None:
+        return oi.reshape((cr, M // cr, int(block_topk))).transpose(0, 1).reshape((M, int(block_topk))).contiguous()
+    return oi[jt.array(inv_perm)].contiguous()
 
 
 def acl_qsa_expand_indices(blk_idx: jt.Var, logpos: jt.Var, seqlens: jt.Var, tok2req: jt.Var, block_topk: int, compress_ratio: int, out_width: int) -> jt.Var:
@@ -2521,15 +2756,18 @@ def acl_qsa_blk513_to_mask(
     """Build exact sparse uint8 mask [1, 1, T, Lkv] (1=masked, 0=attend) on 40 AIVs."""
     T, K = int(blk513.shape[0]), int(blk513.shape[1])
     blk_c = _contig(blk513.int32())
-    key = ("blk513_to_mask_sp_dyn", K, int(start_pos), int(compress_ratio))
+    # Common suffix case (start_pos == Lkv - T) compiles ONE shape-agnostic kernel (new_so=0!).
+    is_suffix = (int(start_pos) == int(Lkv) - T)
+    key = ("blk513_to_mask_sp_dyn2", K, -1 if is_suffix else int(start_pos), int(compress_ratio))
     src = _SRC_CACHE.get(key)
     if src is None:
+        sp_expr = "(Lkv - T)" if is_suffix else str(int(start_pos))
         src = f"""
             auto fn = jt_qsa_blk513_to_mask_fn();
             CHECK(fn != nullptr);
             int32_t T = static_cast<int32_t>(in0->shape[0]);
             int32_t Lkv = static_cast<int32_t>(out0->shape[3]);
-            fn(in0_p, out0_p, T, {K}, Lkv, {int(start_pos)}, {int(compress_ratio)},
+            fn(in0_p, out0_p, T, {K}, Lkv, {sp_expr}, {int(compress_ratio)},
                jt_qsa_nblk(T), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
@@ -2540,6 +2778,55 @@ def acl_qsa_blk513_to_mask(
     )[0]
 
 
+def _validate_kv512_bf16_cache(kv_v, name: str):
+    if kv_v.ndim != 4 or int(kv_v.shape[0]) <= 0 or int(kv_v.shape[1]) <= 0 or int(kv_v.shape[2]) != 1 or int(kv_v.shape[3]) != 512:
+        raise ValueError(f"{name} expects [NB, BS, 1, 512] cache, got shape={tuple(kv_v.shape)}")
+    dt = str(kv_v.dtype).removeprefix("torch.")
+    if dt != "bfloat16":
+        raise ValueError(f"{name} requires bfloat16 cache, got dtype={kv_v.dtype}")
+    if hasattr(kv_v, "_storage_is_contiguous") and not kv_v._storage_is_contiguous():
+        raise ValueError(f"{name} requires contiguous cache storage")
+    if hasattr(kv_v, "_storage_offset") and int(kv_v._storage_offset()) != 0:
+        raise ValueError(f"{name} requires zero storage offset, got {int(kv_v._storage_offset())}")
+
+
+def acl_qsa_unpack_kv512_paged(
+    kv512_cache: jt.Var,
+    bt_row: jt.Var,
+    Lkv: int,
+    dep_tok: jt.Var | None = None,
+) -> tuple[jt.Var, jt.Var]:
+    """Unpack single-request paged KV512 [NB, BS, 1, 512] into contiguous K, V [Lkv, 1, 256]."""
+    kv_v = _as_jt(kv512_cache)
+    _validate_kv512_bf16_cache(kv_v, "acl_qsa_unpack_kv512_paged")
+    BS = int(kv_v.shape[1])
+    has_dep = dep_tok is not None
+    key = ("unpack_kv512_paged", BS, has_dep)
+    src = _SRC_CACHE.get(key)
+    if src is None:
+        src = f"""
+            auto fn = jt_qsa_unpack_kv512_fn();
+            CHECK(fn != nullptr);
+            int32_t NB = static_cast<int32_t>(in0->shape[0]);
+            int32_t MB = static_cast<int32_t>(in1->shape[0]);
+            int32_t Lkv = static_cast<int32_t>(out0->shape[0]);
+            int32_t nt = (Lkv + 31) / 32;
+            fn(in0_p, in1_p, out0_p, out1_p, Lkv, NB, {BS}, MB,
+               jt_qsa_nblk(nt), acl_current_stream());
+            acl_ascendc_maybe_sync();
+        """
+        _SRC_CACHE[key] = src
+    ins = [_contig(kv512_cache), _contig(bt_row.int32().reshape((-1,)))]
+    if has_dep:
+        ins.append(dep_tok)
+    k_out, v_out = jt.code(
+        [(int(Lkv), 1, 256), (int(Lkv), 1, 256)], ["bfloat16", "bfloat16"],
+        ins,
+        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+    )
+    return k_out, v_out
+
+
 def _acl_fa_v2_masked_bsnd(
     q_c: jt.Var,
     k_c: jt.Var,
@@ -2547,47 +2834,16 @@ def _acl_fa_v2_masked_bsnd(
     mask_u8: jt.Var,
     scale: float,
 ) -> jt.Var:
-    """Direct CANN aclnnFlashAttentionScoreV2 GQA BSND with uint8 sparse mask (1=masked, 0=attend)."""
+    """Delegate BSND masked FlashAttentionScoreV2 to Jittor core FlashAttentionACL."""
     T, HQ, D = int(q_c.shape[0]), int(q_c.shape[1]), int(q_c.shape[2])
     Lkv, HKV = int(k_c.shape[0]), int(k_c.shape[1])
-    key = ("fa_v2_masked_bsnd", HQ, HKV, D, float(scale))
-    csrc = _SRC_CACHE.get(key)
-    if csrc is None:
-        csrc = f"""
-            int64_t T = in0->shape[0], Lkv = in1->shape[0];
-            int64_t HQ = {HQ}, HKV = {HKV}, D = {D};
-            int64_t sq[4] = {{1, T, HQ, D}}, stq[4] = {{T*HQ*D, HQ*D, D, 1}};
-            int64_t sk[4] = {{1, Lkv, HKV, D}}, stk[4] = {{Lkv*HKV*D, HKV*D, D, 1}};
-            int64_t sm[4] = {{1, 1, T, Lkv}}, stm[4] = {{T*Lkv, T*Lkv, Lkv, 1}};
-            int64_t slse[4] = {{1, HQ, T, 8}}, stlse[4] = {{HQ*T*8, T*8, 8, 1}};
-            aclTensor* tq = aclCreateTensor(sq, 4, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 4, in0_p);
-            aclTensor* tk = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in1_p);
-            aclTensor* tv = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in2_p);
-            aclTensor* tm = aclCreateTensor(sm, 4, ACL_UINT8, stm, 0, ACL_FORMAT_ND, sm, 4, in3_p);
-            aclTensor* tmax = aclCreateTensor(slse, 4, ACL_FLOAT, stlse, 0, ACL_FORMAT_ND, slse, 4, out0_p);
-            aclTensor* tsum = aclCreateTensor(slse, 4, ACL_FLOAT, stlse, 0, ACL_FORMAT_ND, slse, 4, out1_p);
-            aclTensor* to = aclCreateTensor(sq, 4, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 4, out2_p);
-            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-            auto st = aclnnFlashAttentionScoreV2GetWorkspaceSize(
-                tq, tk, tv, nullptr, nullptr, nullptr, tm,
-                nullptr, nullptr, nullptr,
-                {float(scale):.9g}, 1.0, 2147483647LL, 2147483647LL,
-                HQ, (char*)"BSND", 0, 0, 1,
-                tmax, tsum, nullptr, to, &ws, &ex);
-            CHECK(st == ACL_SUCCESS) << "FA_V2 masked GetWS st=" << st;
-            st = aclnnFlashAttentionScoreV2(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, acl_current_stream());
-            CHECK(st == ACL_SUCCESS) << "FA_V2 masked Exec st=" << st;
-            aclDestroyTensor(tq); aclDestroyTensor(tk); aclDestroyTensor(tv); aclDestroyTensor(tm);
-            aclDestroyTensor(tmax); aclDestroyTensor(tsum); aclDestroyTensor(to);
-        """
-        _SRC_CACHE[key] = csrc
-    _, _, out = jt.code(
-        [(1, HQ, T, 8), (1, HQ, T, 8), (T, HQ, D)],
-        ["float32", "float32", "bfloat16"],
-        [q_c, k_c, v_c, mask_u8],
-        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=csrc, backend="acl",
+    q4 = q_c.reshape((1, T, HQ, D))
+    k4 = k_c.reshape((1, Lkv, HKV, D))
+    v4 = v_c.reshape((1, Lkv, HKV, D))
+    op = jtk.acl_flash_attention(
+        HQ, layout="BSND", scale=float(scale), prob=1.0, sparsemode=0, psetype=1
     )
-    return out
+    return op(q4, k4, v4, attenMask=mask_u8).reshape((T, HQ, D))
 
 
 def acl_qsa_sparse_masked_fia_prefill(
@@ -2606,7 +2862,7 @@ def acl_qsa_sparse_masked_fia_prefill(
     Lkv = int(key.shape[0])
     k_c = _contig(key)
     v_c = _contig(value)
-    max_mask_elems = 64 * 1024 * 1024
+    max_mask_elems = 512 * 1024 * 1024
     if T * Lkv <= max_mask_elems:
         mask_u8 = acl_qsa_blk513_to_mask(blk513, start_pos, Lkv, compress_ratio)
         return _acl_fa_v2_masked_bsnd(_contig(query), k_c, v_c, mask_u8, scale)
@@ -2663,12 +2919,17 @@ def acl_qsa_scatter_kv512(
 ):
     """In-place scatter of [T, 1, 256] K and V into native [NB, BS, 1, 512] BF16 QSA cache."""
     kv_v = _as_jt(kv512_cache)
+    _validate_kv512_bf16_cache(kv_v, "acl_qsa_scatter_kv512")
     sm_v = _as_jt(slot_mapping)
     if str(sm_v.dtype).removeprefix("torch.") != "int64":
         sm_v = sm_v.int64()
     sm_v = _contig(sm_v)
-    k_v = _contig(_as_jt(key))
-    v_v = _contig(_as_jt(value))
+    k_v = _as_jt(key)
+    v_v = _as_jt(value)
+    if str(k_v.dtype).removeprefix("torch.") != "bfloat16" or str(v_v.dtype).removeprefix("torch.") != "bfloat16":
+        raise ValueError(f"acl_qsa_scatter_kv512 requires bfloat16 key/value, got {k_v.dtype}/{v_v.dtype}")
+    k_v = _contig(k_v)
+    v_v = _contig(v_v)
     T = int(sm_v.shape[0])
     if T == 0:
         return (kv512_cache, None) if emit_token else kv512_cache
@@ -2974,14 +3235,12 @@ def acl_qsa_sfa_kv512(
     kv_layout: str = "TND",
     dep_tok: jt.Var | None = None,
 ) -> jt.Var:
-    """Exact CANN 8.5 aclnnSparseFlashAttention via algebraic [K,V]-512 packing!
-    Computes [Q, 0] @ [K, V]^T -> softmax * [K, V] -> slice [:, :, 256:512] = exact Attn(Q, K, V).
-    Uses a single 128-byte stride-0 zero buffer for queryRope/keyRope (zero multi-MB rope alloc).
-    """
+    """Exact CANN 8.5+ aclnnSparseFlashAttention via Jittor core & [K,V]-512 packing."""
+    from jittor.kernels import acl_sparse_flash_attention
     T, HQ, D = int(query_256.shape[0]), int(query_256.shape[1]), int(query_256.shape[2])
     assert D == 256, f"SFA KV512 requires D=256, got {D}"
     K = int(blk513.shape[-1])
-    is_pa = 1 if kv_layout == "PA_BSND" else 0
+    is_pa = (kv_layout == "PA_BSND")
     q_pad = _get_sfa_zero("qpad", (T, HQ, 256))
     q_512 = jt.concat([_contig(query_256), q_pad], dim=-1)
     q_rope = _get_sfa_zero("qrope", (T, HQ, 64))
@@ -2992,65 +3251,27 @@ def acl_qsa_sfa_kv512(
     else:
         L_kv = int(kv_512.shape[0])
         k_rope = _get_sfa_zero("krope_tnd", (L_kv, 1, 64))
-        bt_in = _contig(aq_i32.int32())  # dummy non-null var, unused when is_pa==0
+        bt_in = None
+    kv_c = _contig(kv_512)
     idx_3d = _contig(blk513.int32()).reshape((T, 1, K))
-    has_dep = dep_tok is not None
-    key = ("sfa_kv512_cg", HQ, K, int(compress_ratio), is_pa, float(scale), has_dep)
-    src = _SRC_CACHE.get(key)
-    if src is None:
-        kv_l_str = "PA_BSND" if is_pa else "TND"
-        src = f"""
-            int64_t T = in0->shape[0], HQ = {HQ}, K = {K}, B = in6->shape[0];
-            int64_t sq[3] = {{T, HQ, 512}}, stq[3] = {{HQ*512, 512, 1}};
-            int64_t sqr[3] = {{T, HQ, 64}}, stqr[3] = {{HQ*64, 64, 1}};
-            int64_t si[3] = {{T, 1, K}}, sti[3] = {{K, K, 1}};
-            int64_t sb[1] = {{B}}, stb[1] = {{1}};
-            int64_t slse[3] = {{T, HQ, 1}}, stlse[3] = {{HQ, 1, 1}};
-            aclTensor* tq = aclCreateTensor(sq, 3, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 3, in0_p);
-            aclTensor* tqr = aclCreateTensor(sqr, 3, ACL_BF16, stqr, 0, ACL_FORMAT_ND, sqr, 3, in1_p);
-            aclTensor *tkv = nullptr, *tkr = nullptr, *tbt = nullptr;
-            if ({is_pa}) {{
-                int64_t NB = in2->shape[0], BS = in2->shape[1], MB = in5->shape[1];
-                int64_t sk[4] = {{NB, BS, 1, 512}}, stk[4] = {{BS*512, 512, 512, 1}};
-                int64_t skr[4] = {{NB, BS, 1, 64}}, stkr[4] = {{BS*64, 64, 64, 1}};
-                int64_t sbt[2] = {{B, MB}}, stbt[2] = {{MB, 1}};
-                tkv = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in2_p);
-                tkr = aclCreateTensor(skr, 4, ACL_BF16, stkr, 0, ACL_FORMAT_ND, skr, 4, in3_p);
-                tbt = aclCreateTensor(sbt, 2, ACL_INT32, stbt, 0, ACL_FORMAT_ND, sbt, 2, in5_p);
-            }} else {{
-                int64_t Lkv = in2->shape[0];
-                int64_t sk[3] = {{Lkv, 1, 512}}, stk[3] = {{512, 512, 1}};
-                int64_t skr[3] = {{Lkv, 1, 64}}, stkr[3] = {{64, 64, 1}};
-                tkv = aclCreateTensor(sk, 3, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 3, in2_p);
-                tkr = aclCreateTensor(skr, 3, ACL_BF16, stkr, 0, ACL_FORMAT_ND, skr, 3, in3_p);
-            }}
-            aclTensor* ti = aclCreateTensor(si, 3, ACL_INT32, sti, 0, ACL_FORMAT_ND, si, 3, in4_p);
-            aclTensor* taq = aclCreateTensor(sb, 1, ACL_INT32, stb, 0, ACL_FORMAT_ND, sb, 1, in6_p);
-            aclTensor* takv = aclCreateTensor(sb, 1, ACL_INT32, stb, 0, ACL_FORMAT_ND, sb, 1, in7_p);
-            aclTensor* to = aclCreateTensor(sq, 3, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 3, out0_p);
-            aclTensor* tmax = aclCreateTensor(slse, 3, ACL_FLOAT, stlse, 0, ACL_FORMAT_ND, slse, 3, out1_p);
-            aclTensor* tsum = aclCreateTensor(slse, 3, ACL_FLOAT, stlse, 0, ACL_FORMAT_ND, slse, 3, out2_p);
-            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-            auto st = aclnnSparseFlashAttentionGetWorkspaceSize(
-                tq, tkv, tkv, ti, tbt, taq, takv, tqr, tkr,
-                {float(scale):.9g}, {int(compress_ratio)}, (char*)"TND", (char*)"{kv_l_str}",
-                3, INT64_MAX, INT64_MAX, 2, false,
-                to, tmax, tsum, &ws, &ex);
-            CHECK(st == ACL_SUCCESS) << "SFA KV512 GetWS st=" << st;
-            st = aclnnSparseFlashAttention(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, acl_current_stream());
-            CHECK(st == ACL_SUCCESS) << "SFA KV512 Exec st=" << st;
-            aclDestroyTensor(tq); aclDestroyTensor(tqr); aclDestroyTensor(tkv); aclDestroyTensor(tkr);
-            aclDestroyTensor(ti); if (tbt) aclDestroyTensor(tbt); aclDestroyTensor(taq); aclDestroyTensor(takv);
-            aclDestroyTensor(to); aclDestroyTensor(tmax); aclDestroyTensor(tsum);
-        """
-        _SRC_CACHE[key] = src
-    ins = [q_512, q_rope, _contig(kv_512), k_rope, idx_3d, bt_in, _contig(aq_i32.int32()), _contig(akv_i32.int32())]
-    if has_dep:
-        ins.append(dep_tok)
-    o512, _, _ = jt.code(
-        [(T, HQ, 512), (T, HQ, 1), (T, HQ, 1)], ["bfloat16", "float32", "float32"],
-        ins,
-        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
+    o512 = acl_sparse_flash_attention(
+        float(scale),
+        sparse_block_size=int(compress_ratio),
+        sparse_mode=3,
+        layout_query="TND",
+        layout_kv="PA_BSND" if is_pa else "TND",
+        attention_mode=2,
+    )(
+        q_512,
+        kv_c,
+        kv_c,
+        idx_3d,
+        _contig(aq_i32.int32()),
+        _contig(akv_i32.int32()),
+        block_table=bt_in,
+        query_rope=q_rope,
+        key_rope=k_rope,
+        dep_token=dep_tok,
     )
     return o512[:, :, 256:512]
 
@@ -3222,48 +3443,74 @@ def acl_qsa_select_paged_tokens(
                 continue
             n_comp = int(sl_np[req]) // int(compress_ratio)
             if n_comp > block_topk:
-                n_pages = (n_comp + page_size - 1) // page_size
-                if _pf_dep_tok is not None:
-                    # Enforce explicit write-before-read ordering under graph capture.
-                    pages_jt = jt.array(pt_np[req, :n_pages], dtype="int64")
-                    pages_jt = jt.code(
-                        [pages_jt.shape], ["int64"], [pages_jt, _pf_dep_tok],
-                        cuda_header="#include \"acl_jittor.h\"\n#include \"acl_runtime.h\"",
-                        cuda_src="CHECK(aclrtMemcpyAsync(out0_p, in0->size, in0_p, in0->size, ACL_MEMCPY_DEVICE_TO_DEVICE, acl_current_stream()) == ACL_SUCCESS);",
-                        backend="acl",
-                    )[0]
-                    pages_t = torch.Tensor(pages_jt)
-                else:
-                    pages_t = torch.as_tensor(pt_np[req, :n_pages], dtype=torch.int64, device=q.device)
-                k_req = _as_jt(torch.index_select(k_cache, 0, pages_t)).reshape(n_pages * page_size, D)[:n_comp]
                 q_req = qv[r_start:r_end]
-                kt = k_req.transpose(1, 0).contiguous()
-                # Keep scores buffer ~<= 64 MiB while minimizing NPU launches & SetItemOp overhead
-                max_elems = 64 * 1024 * 1024
-                idx_chunk = max(256, min(6144, max_elems // max(1, H * n_comp)))
-                # Skip dense prefix tokens [0..first_sparse) before chunking so L=8192 runs in 1 chunk!
-                vis_all = (qpos_np[r_start:r_end] + 1) // int(compress_ratio)
+                qpos_req = qpos_np[r_start:r_end]
+                vis_all = (qpos_req + 1) // int(compress_ratio)
                 sparse_mask = vis_all > block_topk
                 if not bool(sparse_mask.any()):
                     req_parts.append(jt.full((Tq, block_topk), -1, dtype="int32"))
                 else:
+                    import numpy as _np
                     first_sp = int(sparse_mask.argmax())
                     if first_sp > 0:
                         req_parts.append(jt.full((first_sp, block_topk), -1, dtype="int32"))
-                    for cs in range(first_sp, Tq, idx_chunk):
-                        ce = min(Tq, cs + idx_chunk)
-                        vis = vis_all[cs:ce]
-                        if int(vis.max()) <= block_topk:
-                            req_parts.append(jt.full((ce - cs, block_topk), -1, dtype="int32"))
-                            continue
-                        C_q = ce - cs
-                        qc = q_req[cs:ce].contiguous()
-                        # Single Cube GEMM [C_q * H, D] @ [D, n_comp] -> fused FP32 ReLU+sum(H)+mask
-                        s_all = jt.matmul(qc.reshape(C_q * H, D), kt)
-                        vis_jt = jt.array(vis.astype("int32"))
-                        scores = acl_qsa_score_reduce_mask(s_all, vis_jt, H, n_comp)
-                        top_idx = jt.topk(scores, block_topk, dim=-1, sorted=False)[1].int32()
-                        req_parts.append(top_idx)
+                    qpos_sp = qpos_req[first_sp:]
+                    vis_sp = vis_all[first_sp:]
+                    M_sp = Tq - first_sp
+                    from jittor.kernels import has_acl_lightning_indexer
+                    _contig_qpos = (
+                        M_sp > 0
+                        and int(qpos_sp[-1]) - int(qpos_sp[0]) == M_sp - 1
+                        and bool(_np.array_equal(qpos_sp, _np.arange(int(qpos_sp[0]), int(qpos_sp[0]) + M_sp, dtype=qpos_sp.dtype)))
+                    )
+                    if (has_acl_lightning_indexer()
+                            and _contig_qpos
+                            and int(compress_ratio) == 4
+                            and H == 4
+                            and int(vis_sp[-1]) <= n_comp
+                            and int(vis_sp[0]) > block_topk):
+                        req_parts.append(
+                            acl_qsa_lightning_indexer_prefill_strided(
+                                q_req[first_sp:],
+                                kv,
+                                pt[req],
+                                vis_sp,
+                                block_topk,
+                                compress_ratio=int(compress_ratio),
+                                dep_tok=_pf_dep_tok,
+                            )
+                        )
+                    else:
+                        n_pages = (n_comp + page_size - 1) // page_size
+                        if _pf_dep_tok is not None:
+                            # Enforce explicit write-before-read ordering under graph capture.
+                            pages_jt = jt.array(pt_np[req, :n_pages], dtype="int64")
+                            pages_jt = jt.code(
+                                [pages_jt.shape], ["int64"], [pages_jt, _pf_dep_tok],
+                                cuda_header="#include \"acl_jittor.h\"\n#include \"acl_runtime.h\"",
+                                cuda_src="CHECK(aclrtMemcpyAsync(out0_p, in0->size, in0_p, in0->size, ACL_MEMCPY_DEVICE_TO_DEVICE, acl_current_stream()) == ACL_SUCCESS);",
+                                backend="acl",
+                            )[0]
+                            pages_t = torch.Tensor(pages_jt)
+                        else:
+                            pages_t = torch.as_tensor(pt_np[req, :n_pages], dtype=torch.int64, device=q.device)
+                        k_req = _as_jt(torch.index_select(k_cache, 0, pages_t)).reshape(n_pages * page_size, D)[:n_comp]
+                        kt = k_req.transpose(1, 0).contiguous()
+                        max_elems = 32 * 1024 * 1024
+                        idx_chunk = max(256, min(6144, max_elems // max(1, H * n_comp)))
+                        for cs in range(first_sp, Tq, idx_chunk):
+                            ce = min(Tq, cs + idx_chunk)
+                            vis = vis_all[cs:ce]
+                            if int(vis.max()) <= block_topk:
+                                req_parts.append(jt.full((ce - cs, block_topk), -1, dtype="int32"))
+                                continue
+                            C_q = ce - cs
+                            qc = q_req[cs:ce].contiguous()
+                            s_all = jt.matmul(qc.reshape(C_q * H, D), kt)
+                            vis_jt = jt.array(vis.astype("int32"))
+                            scores = acl_qsa_score_reduce_mask(s_all, vis_jt, H, n_comp)
+                            top_idx = jt.topk(scores, block_topk, dim=-1, sorted=False)[1].int32()
+                            req_parts.append(top_idx)
             else:
                 req_parts.append(jt.full((Tq, block_topk), -1, dtype="int32"))
         blk_idx = req_parts[0] if len(req_parts) == 1 else jt.concat(req_parts, dim=0)
@@ -3281,48 +3528,21 @@ def acl_qsa_select_paged_tokens(
 
 
 def _fia_batched_sparse(q_c: jt.Var, k_sel: jt.Var, v_sel: jt.Var, drop_mask: jt.Var, scale: float) -> jt.Var:
-    """Zero-sync CANN aclnnFusedInferAttentionScoreV2 on gathered [C, 1, HQ, D] x [C, K_sel, HKV, D] (BSND) with bool drop_mask."""
+    """Delegate gathered BSND sparse attention to Jittor core FusedInferAttentionACL."""
     C, HQ, D = int(q_c.shape[0]), int(q_c.shape[1]), int(q_c.shape[2])
     HKV = int(k_sel.shape[2])
-    key = ("fia_sp_mask", HQ, HKV, D, float(scale))
-    src = _SRC_CACHE.get(key)
-    if src is None:
-        src = f"""
-            int64_t B = in0->shape[0], Ksel = in1->shape[1], HQ = {HQ}, HKV = {HKV}, D = {D};
-            int64_t sq[4] = {{B, 1, HQ, D}}, stq[4] = {{HQ*D, HQ*D, D, 1}};
-            int64_t sk[4] = {{B, Ksel, HKV, D}}, stk[4] = {{Ksel*HKV*D, HKV*D, D, 1}};
-            int64_t sm[4] = {{B, 1, 1, Ksel}}, stm[4] = {{Ksel, Ksel, Ksel, 1}};
-            aclTensor* tq = aclCreateTensor(sq, 4, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 4, in0_p);
-            aclTensor* tk = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in1_p);
-            aclTensor* tv = aclCreateTensor(sk, 4, ACL_BF16, stk, 0, ACL_FORMAT_ND, sk, 4, in2_p);
-            aclTensor* tm = aclCreateTensor(sm, 4, ACL_BOOL, stm, 0, ACL_FORMAT_ND, sm, 4, in3_p);
-            aclTensor* to = aclCreateTensor(sq, 4, ACL_BF16, stq, 0, ACL_FORMAT_ND, sq, 4, out0_p);
-            aclTensor* ka[1] = {{tk}}; aclTensor* va[1] = {{tv}};
-            aclTensorList* kl = aclCreateTensorList(ka, 1);
-            aclTensorList* vl = aclCreateTensorList(va, 1);
-            std::vector<int64_t> kv_lens(B, Ksel);
-            aclIntArray* akv = aclCreateIntArray(kv_lens.data(), B);
-            uint64_t ws = 0; aclOpExecutor* ex = nullptr;
-            auto st = aclnnFusedInferAttentionScoreV2GetWorkspaceSize(
-                tq, kl, vl,
-                nullptr, tm, nullptr, akv,
-                nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr, nullptr,
-                HQ, {float(scale):.9g}, 2147483647, 2147483647, (char*)"BSND", HKV, 0, 1, 0, 0, false, 0, 0,
-                to, nullptr, &ws, &ex);
-            CHECK(st == ACL_SUCCESS) << "FIA sparse GetWS st=" << st;
-            st = aclnnFusedInferAttentionScoreV2(ws ? mallocWorkSpace(ws) : nullptr, ws, ex, acl_current_stream());
-            CHECK(st == ACL_SUCCESS) << "FIA sparse exec st=" << st;
-            aclDestroyIntArray(akv);
-            aclDestroyTensorList(kl); aclDestroyTensorList(vl);
-            aclDestroyTensor(tq); aclDestroyTensor(tm); aclDestroyTensor(to);
-        """
-        _SRC_CACHE[key] = src
-    return jt.code(
-        [(C, HQ, D)], ["bfloat16"],
-        [_contig(q_c), _contig(k_sel), _contig(v_sel), _contig(drop_mask)],
-        cuda_header=_ACLNN_ONLY_HEADER, cuda_src=src, backend="acl",
-    )[0]
+    Ksel = int(k_sel.shape[1])
+    op = jtk.acl_fused_infer_attention(
+        HQ, HKV, float(scale), layout="BSND", sparse_mode=0, inner_precise=0
+    )
+    out = op(
+        _contig(q_c).reshape((C, 1, HQ, D)),
+        _contig(k_sel),
+        _contig(v_sel),
+        None,
+        _contig(drop_mask).reshape((C, 1, 1, Ksel)),
+    )
+    return out.reshape((C, HQ, D))
 
 
 def acl_qsa_sparse_paged_attention(
@@ -3400,6 +3620,11 @@ def patch_qsa_ops_acl(module):
         return False
     if not _acl_active(jt):
         return False
+    if jtk is None or not all(
+        callable(getattr(jtk, name, None))
+        for name in ("acl_flash_attention", "acl_fused_infer_attention")
+    ):
+        return False
     set_attr(module, "qsa_store_cache_rows", acl_qsa_store_cache_rows)
     set_attr(module, "qsa_compress_groups_with_ratio", acl_qsa_compress_groups_with_ratio)
     set_attr(module, "qsa_select_paged_tokens", acl_qsa_select_paged_tokens)
@@ -3442,21 +3667,23 @@ def patch_qsa_indexer_acl(module):
     if idx_cls is not None and hasattr(idx_cls, "_update_and_compress"):
         orig_uac = idx_cls._update_and_compress
         def acl_update_and_compress(self, token_k, positions, raw_metadata, compressed_metadata):
+            import numpy as _np
             num_tokens = int(raw_metadata.num_actual_tokens)
             cr = int(self.compress_ratio)
             hm = getattr(raw_metadata.token_to_req, "_acl_qsa_host_meta", None)
-            _single_fresh_pf = (
+            _q0 = int(hm[2][0]) if (hm is not None and len(hm) >= 8 and len(hm[2]) == num_tokens and num_tokens > 0) else -1
+            _single_aligned_pf = (
                 num_tokens >= 256 and cr > 1
                 and hm is not None and len(hm) >= 8
                 and _QSA_BUF_GEN.get(hm[7]) == hm[0]
                 and not hm[6]
                 and len(hm[3]) == 1
-                and int(hm[3][0]) == num_tokens
-                and len(hm[2]) == num_tokens
-                and int(hm[2][0]) == 0
-                and int(hm[2][-1]) == num_tokens - 1
+                and _q0 >= 0 and (_q0 % cr == 0)
+                and int(hm[2][-1]) == _q0 + num_tokens - 1
+                and int(hm[3][0]) >= _q0 + num_tokens
+                and bool(_np.array_equal(hm[2], _np.arange(_q0, _q0 + num_tokens, dtype=hm[2].dtype)))
             )
-            if not _single_fresh_pf:
+            if not _single_aligned_pf:
                 return orig_uac(self, token_k, positions, raw_metadata, compressed_metadata)
             raw_key_cache = self.raw_key_cache.key_cache
             rope_position_cache = self.raw_key_cache.rope_position_cache

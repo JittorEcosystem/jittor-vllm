@@ -1,12 +1,7 @@
-"""Streaming FP8 E4M3FN checkpoint loader and ACL FRACTAL_NZ (BF16_NZ / W8A16_NZ) linear backend.
+"""Streaming FP8 E4M3FN checkpoint loader and ACL FRACTAL_NZ / MC2 linear backend.
 
-Uses 40-AIV Ascend C kernels for on-NPU blockwise FP8 -> BF16 and FP8 -> per-channel
-asymmetric INT8 conversion (< 2 seconds total for all 400 layers of Qwen3.8-27B-FP8!).
-
-Modes via ``JITTOR_VLLM_ACL_FP8_MODE`` (or ``JT_ACL_FP8_MODE``):
-- ``bf16_nz``  (default): exact FP8->BF16 dequant + FRACTAL_NZ via ``MappedPackedMatmulOp`` (0.00% PPL delta).
-- ``w8a16_nz``: exact FP8->FP32 -> per-channel asymmetric INT8 + FRACTAL_NZ via ``aclnnWeightQuantBatchMatmulV2``
-  (+0.277% PPL delta on 64L Qwen3.8-27B, 29.7 GB fits 1x 910B3 card, 1.75x-2.8x faster GEMM).
+Delegates on-NPU FP8 conversion, FRACTAL_NZ packing, W8A16 GEMM, and MC2 fused
+Matmul+AllReduce kernels to Jittor core (:mod:`jittor.kernels`).
 """
 from __future__ import annotations
 
@@ -15,7 +10,10 @@ import os
 import struct
 import numpy as np
 import jittor as jt
-import jittor.kernels as jtk
+try:
+    import jittor.kernels as jtk
+except Exception:
+    jtk = None
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active
 
@@ -36,15 +34,6 @@ def _build_fp8_e4m3fn_lut() -> np.ndarray:
 
 
 FP8_E4M3_LUT = _build_fp8_e4m3fn_lut()
-_LUT_JT = [None]
-
-
-def _get_lut_jt() -> jt.Var:
-    if _LUT_JT[0] is None:
-        v = jt.array(FP8_E4M3_LUT).float32().stop_grad()
-        jt.sync([v])
-        _LUT_JT[0] = v
-    return _LUT_JT[0]
 
 
 def fp8_mode() -> str:
@@ -67,7 +56,9 @@ def _acl_mc2_enabled_for_layer(layer) -> bool:
 
 def _can_use_bf16_mc2(layer, k: int, n: int) -> bool:
     return (
-        _acl_mc2_enabled_for_layer(layer)
+        jtk is not None
+        and callable(getattr(jtk, "acl_bf16_matmul_all_reduce", None))
+        and _acl_mc2_enabled_for_layer(layer)
         and bool(getattr(layer, "input_is_parallel", False))
         and bool(getattr(layer, "reduce_results", False))
         and _acl_mc2_tp_ok(int(getattr(layer, "tp_size", 1) or 1))
@@ -96,74 +87,6 @@ def _maybe_batched_load_gc(freed_bytes: int, force: bool = False) -> None:
     if force or _ACL_LOAD_GC_PENDING_BYTES[0] >= _ACL_LOAD_GC_THRESHOLD:
         _ACL_LOAD_GC_PENDING_BYTES[0] = 0
         jt.gc()
-
-
-def _dequant_chunk_npu(w_u8_chunk: jt.Var, s_chunk: jt.Var, bn: int, bk: int) -> jt.Var:
-    """Vectorized on-NPU FP8 E4M3FN -> FP32 blockwise dequantization for a row chunk."""
-    N, K = int(w_u8_chunk.shape[0]), int(w_u8_chunk.shape[1])
-    lut = _get_lut_jt()
-    w_f32 = lut[w_u8_chunk.int32().reshape((-1,))].reshape((N, K))
-    Nb, Kb = int(s_chunk.shape[0]), int(s_chunk.shape[1])
-    if Nb == 1 and Kb == 1:
-        return w_f32 * s_chunk
-    if N % bn == 0 and K % bk == 0 and Nb == N // bn and Kb == K // bk:
-        return (w_f32.reshape((Nb, bn, Kb, bk)) * s_chunk.reshape((Nb, 1, Kb, 1))).reshape((N, K))
-    s_exp = s_chunk.unsqueeze(1).expand(Nb, bn, Kb).reshape((Nb * bn, Kb))[:N]
-    s_exp = s_exp.unsqueeze(2).expand(N, Kb, bk).reshape((N, Kb * bk))[:, :K]
-    return w_f32 * s_exp
-
-
-def acl_fp8_to_bf16(w_u8_dev: jt.Var, scale_dev: jt.Var, block_size=(128, 128)) -> jt.Var:
-    N, K = int(w_u8_dev.shape[0]), int(w_u8_dev.shape[1])
-    bn, bk = int(block_size[0]), int(block_size[1])
-    chunk_rows = ((4096 + bn - 1) // bn) * bn
-    if N <= chunk_rows:
-        out = _dequant_chunk_npu(w_u8_dev, scale_dev, bn, bk).bfloat16()
-        jt.sync([out])
-        return out
-    parts = []
-    for r0 in range(0, N, chunk_rows):
-        r1 = min(N, r0 + chunk_rows)
-        s0 = r0 // bn
-        s1 = (r1 + bn - 1) // bn
-        sc_c = scale_dev[s0:s1] if int(scale_dev.shape[0]) > 1 else scale_dev
-        p_bf = _dequant_chunk_npu(w_u8_dev[r0:r1], sc_c, bn, bk).bfloat16()
-        jt.sync([p_bf])
-        parts.append(p_bf)
-    out = jt.concat(parts, dim=0)
-    jt.sync([out])
-    return out
-
-
-def acl_fp8_to_w8a16_asym(w_u8_dev: jt.Var, scale_dev: jt.Var, block_size=(128, 128)):
-    N, K = int(w_u8_dev.shape[0]), int(w_u8_dev.shape[1])
-    bn, bk = int(block_size[0]), int(block_size[1])
-    chunk_rows = ((4096 + bn - 1) // bn) * bn
-    q_parts, s_parts, o_parts = [], [], []
-    for r0 in range(0, N, chunk_rows):
-        r1 = min(N, r0 + chunk_rows)
-        s0 = r0 // bn
-        s1 = (r1 + bn - 1) // bn
-        sc_c = scale_dev[s0:s1] if int(scale_dev.shape[0]) > 1 else scale_dev
-        w_f32 = _dequant_chunk_npu(w_u8_dev[r0:r1], sc_c, bn, bk)
-        w_min = jt.amin(w_f32, dim=1)
-        w_max = jt.amax(w_f32, dim=1)
-        scale = jt.maximum((w_max - w_min) * (1.0 / 255.0), 1e-8)
-        zp = jt.clamp(jt.floor(-w_min / scale + 0.5) - 128.0, -128.0, 127.0)
-        q = jt.clamp(jt.floor(w_f32 / scale.unsqueeze(1) + zp.unsqueeze(1) + 0.5), -128.0, 127.0).int8()
-        s_bf = scale.bfloat16()
-        o_bf = (-zp).bfloat16()
-        jt.sync([q, s_bf, o_bf])
-        q_parts.append(q)
-        s_parts.append(s_bf)
-        o_parts.append(o_bf)
-    if len(q_parts) == 1:
-        return q_parts[0], s_parts[0], o_parts[0]
-    q_all = jt.concat(q_parts, dim=0)
-    s_all = jt.concat(s_parts, dim=0)
-    o_all = jt.concat(o_parts, dim=0)
-    jt.sync([q_all, s_all, o_all])
-    return q_all, s_all, o_all
 
 
 def dequant_block_fp8_to_f32(w_u8: np.ndarray, scale_inv: np.ndarray, block_size=(128, 128)) -> np.ndarray:
@@ -285,6 +208,18 @@ def patch_fp8_linear_acl(module):
         return False
     if not _acl_active(jt):
         return False
+    if jtk is None or not all(
+        callable(getattr(jtk, name, None))
+        for name in (
+            "acl_fp8_e4m3_to_bf16",
+            "acl_fp8_e4m3_to_w8a16_asym",
+            "acl_pack_linear_weight",
+            "acl_pack_int8_weight_nz",
+            "acl_weight_quant_matmul_nz",
+            "acl_packed_linear",
+        )
+    ):
+        return False
     cls = getattr(module, "Fp8LinearMethod", None)
     if cls is None:
         return False
@@ -397,7 +332,7 @@ def patch_fp8_linear_acl(module):
                 elif s_arr.ndim == 1:
                     s_arr = s_arr.reshape((int(s_arr.shape[0]), 1))
                 if mode == "w8a16_nz":
-                    q_i8, aq_s, aq_o = acl_fp8_to_w8a16_asym(w_dev, s_arr, block_size=bs)
+                    q_i8, aq_s, aq_o = jtk.acl_fp8_e4m3_to_w8a16_asym(w_dev, s_arr, block_size=bs)
                     w_nz = jtk.acl_pack_int8_weight_nz(q_i8)
                     aq_s = aq_s.stop_grad()
                     aq_o = aq_o.stop_grad()
@@ -408,7 +343,7 @@ def patch_fp8_linear_acl(module):
                     layer._acl_aq_scale = aq_s
                     layer._acl_aq_offset = aq_o
                 else:
-                    w_bf = acl_fp8_to_bf16(w_dev, s_arr, block_size=bs)
+                    w_bf = jtk.acl_fp8_e4m3_to_bf16(w_dev, s_arr, block_size=bs)
                     if _can_use_bf16_mc2(layer, K, N):
                         w_bf = w_bf.contiguous().stop_grad()
                         jt.sync([w_bf])
@@ -505,6 +440,11 @@ def patch_unquantized_linear_nz(module):
         return False
     if os.environ.get("JT_ACL_PACK_BF16_LINEAR", "1") != "1":
         return False
+    if jtk is None or not all(
+        callable(getattr(jtk, name, None))
+        for name in ("acl_pack_linear_weight", "acl_packed_linear")
+    ):
+        return False
     cls = getattr(module, "UnquantizedLinearMethod", None)
     if cls is None:
         return False
@@ -559,10 +499,13 @@ def patch_unquantized_linear_nz(module):
     set_attr(cls, "process_weights_after_loading", acl_unquant_process)
     set_attr(cls, "apply", acl_unquant_apply)
 
-    # Fuse RowParallelLinear (BF16 ND or W8A16_NZ) + HCCL AllReduce via CANN MC2 for M >= 1
+    # Fuse RowParallelLinear (BF16 ND or W8A16_NZ) + HCCL AllReduce via Core CANN MC2
     row_cls = getattr(module, "RowParallelLinear", None)
-    if row_cls is not None and not getattr(row_cls, "_jittor_acl_mc2_patched", False):
-        from .acl_mc2 import acl_bf16_matmul_all_reduce, acl_w8a16_nz_matmul_all_reduce
+    _has_mc2_bf16 = callable(getattr(jtk, "acl_bf16_matmul_all_reduce", None))
+    _has_mc2_w8a16 = callable(getattr(jtk, "acl_w8a16_nz_matmul_all_reduce", None))
+    if (row_cls is not None
+            and (_has_mc2_bf16 or _has_mc2_w8a16)
+            and not getattr(row_cls, "_jittor_acl_mc2_patched", False)):
         from vllm.distributed.parallel_state import get_tp_group
         orig_row_fwd = row_cls.forward
         min_m = max(1, int(os.environ.get("JITTOR_VLLM_ACL_MC2_MIN_M", "1")))
@@ -622,24 +565,24 @@ def patch_unquantized_linear_nz(module):
                     if m >= min_m and k % 16 == 0:
                         gid = _resolve_hccl_gid()
                         if gid is not None:
-                            if bf16_nd is not None:
+                            if bf16_nd is not None and _has_mc2_bf16:
                                 # CANN 8.5 aclnnMatmulAllReduce hits a severe M=1 tiling cliff
                                 # on large-K RowParallel layers (e.g. K=8704 down_proj: 0.98ms vs
                                 # 0.45ms ND+AR); keep MC2 for M>=2 and small-K layers where it wins.
                                 out_n = int(bf16_nd.shape[0])
                                 if (not (m == 1 and k > 4096)
                                         and int(bf16_nd.shape[1]) == k and out_n % 32 == 0):
-                                    out = acl_bf16_matmul_all_reduce(
+                                    out = jtk.acl_bf16_matmul_all_reduce(
                                         input_, bf16_nd, out_n, group_id=gid
                                     )
                                     if not self.return_bias:
                                         return out
                                     output_bias = self.bias if self.skip_bias_add else None
                                     return out, output_bias
-                            elif fp8_mode == "w8a16_nz":
+                            elif fp8_mode == "w8a16_nz" and _has_mc2_w8a16:
                                 out_n = int(self._acl_out_features)
                                 if out_n % 32 == 0:
-                                    out = acl_w8a16_nz_matmul_all_reduce(
+                                    out = jtk.acl_w8a16_nz_matmul_all_reduce(
                                         input_,
                                         self._acl_w_nz,
                                         self._acl_aq_scale,
@@ -669,6 +612,11 @@ def patch_lm_head_embedding_nz(module):
     if not _acl_active(jt):
         return False
     if os.environ.get("JT_ACL_PACK_LM_HEAD_NZ", "1") != "1":
+        return False
+    if jtk is None or not all(
+        callable(getattr(jtk, name, None))
+        for name in ("acl_pack_linear_weight", "acl_packed_linear")
+    ):
         return False
     cls = getattr(module, "UnquantizedEmbeddingMethod", None)
     if cls is None:

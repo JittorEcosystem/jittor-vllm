@@ -123,6 +123,15 @@ def patch_qwen4_qsa_backend(module):
         return False
     if not _acl_active(jt):
         return False
+    try:
+        import jittor.kernels as _jtk
+    except Exception:
+        return False
+    if not all(
+        callable(getattr(_jtk, name, None))
+        for name in ("acl_flash_attention", "acl_fused_infer_attention")
+    ):
+        return False
 
     backend_cls = getattr(module, "Qwen4ExpQSAFlashAttentionBackend", None)
     impl_cls = getattr(module, "Qwen4ExpQSAFlashAttentionImpl", None)
@@ -166,14 +175,43 @@ def patch_qwen4_qsa_backend(module):
         lname = str(getattr(layer, "layer_name", "") or "").lower()
         return ("mtp" in lname.split(".") or ".mtp" in lname or lname.startswith("mtp"))
 
+    def _is_valid_kv512_storage(kv_cache) -> bool:
+        if kv_cache is None or getattr(kv_cache, "ndim", 0) != 5:
+            return False
+        nb = int(kv_cache.shape[1])
+        bsz = int(kv_cache.shape[2])
+        if not (int(kv_cache.shape[0]) == 2 and nb > 0 and bsz > 0
+                and int(kv_cache.shape[3]) == 1 and int(kv_cache.shape[4]) == 256):
+            return False
+        dt = str(getattr(kv_cache, "dtype", "")).removeprefix("torch.")
+        if dt != "bfloat16":
+            return False
+        kv_v = kv_cache._var if hasattr(kv_cache, "_var") else kv_cache
+        if hasattr(kv_v, "_storage_is_contiguous") and not kv_v._storage_is_contiguous():
+            return False
+        if hasattr(kv_v, "_storage_offset") and int(kv_v._storage_offset()) != 0:
+            return False
+        if hasattr(kv_v, "numel") and int(kv_v.numel()) != 2 * nb * bsz * 256:
+            return False
+        return True
+
     def _use_native_kv512(kv_cache, layer=None):
         prev = getattr(kv_cache, "_acl_kv512_layout", None)
         if prev is not None:
-            return bool(prev)
+            if bool(prev):
+                if not _is_valid_kv512_storage(kv_cache):
+                    raise ValueError(
+                        "Native KV512 cache requires contiguous offset-0 bfloat16 "
+                        f"[2, NB, BS, 1, 256] storage, got shape={getattr(kv_cache, 'shape', None)} "
+                        f"dtype={getattr(kv_cache, 'dtype', None)}"
+                    )
+                return True
+            return False
         if os.environ.get("JITTOR_VLLM_ACL_QSA_KV512_CACHE", "1") == "0":
             return False
-        if not (kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2
-                and int(kv_cache.shape[3]) == 1 and int(kv_cache.shape[4]) == 256):
+        if not callable(getattr(_jtk, "acl_sparse_flash_attention", None)):
+            return False
+        if not _is_valid_kv512_storage(kv_cache):
             return False
         if layer is not None:
             if _is_mtp_qsa_layer(layer):
@@ -393,6 +431,7 @@ def patch_qwen4_qsa_backend(module):
             acl_qsa_sparse_paged_attention,
             acl_qsa_sfa_kv512,
             acl_qsa_pack_kv512_paged,
+            acl_qsa_unpack_kv512_paged,
             acl_qsa_dense_blk513,
             acl_qsa_sparse_masked_fia_prefill,
             _acl_qsa_sfa_block_bucket,
@@ -565,6 +604,21 @@ def patch_qwen4_qsa_backend(module):
             import torch as _torch
             blk513_j = _as_jt(blk513)
             kv_512_native = _as_jt(kv_cache).reshape(int(kv_cache.shape[1]), int(kv_cache.shape[2]), 1, 512) if native_kv512 else None
+            _use_mfia = (os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA", "1") != "0")
+
+            def _run_fresh_sparse_tail(q_tail, k_full, v_full, blk_tail, Lr):
+                if Lr <= 65536 and _use_mfia:
+                    return acl_qsa_sparse_masked_fia_prefill(
+                        q_tail, k_full, v_full, blk_tail, budget, self.scale, compress_ratio=4,
+                    )
+                kv_512 = jt.concat([k_full, v_full], dim=-1)
+                aq_sp = jt.array([Lr - budget], dtype="int32")
+                akv_sp = jt.array([Lr], dtype="int32")
+                return acl_qsa_sfa_kv512(
+                    q_tail, kv_512, blk_tail, None, aq_sp, akv_sp,
+                    self.scale, compress_ratio=4, kv_layout="TND",
+                )
+
             # 1. Single-request fresh prefill: dense FIA [0:budget) + masked FIA / SFA TND [budget:num_tokens)
             if num_tokens > budget and B_req == 1 and num_tokens == max_seq_len:
                 from .triton_attn import _acl_prefill_attention
@@ -574,25 +628,13 @@ def patch_qwen4_qsa_backend(module):
                 )
                 if res_pre is not None:
                     output[:budget].copy_(res_pre)
-                    if num_tokens <= 16384 and os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA", "1") != "0":
-                        o_sp = acl_qsa_sparse_masked_fia_prefill(
-                            _as_jt(query[budget:num_tokens]),
-                            _as_jt(key[:num_tokens]),
-                            _as_jt(value[:num_tokens]),
-                            blk513_j[budget:num_tokens],
-                            budget,
-                            self.scale,
-                            compress_ratio=4,
-                        )
-                    else:
-                        T_sp = num_tokens - budget
-                        kv_512 = jt.concat([_as_jt(key[:num_tokens]), _as_jt(value[:num_tokens])], dim=-1)
-                        aq_sp = jt.array([T_sp], dtype="int32")
-                        akv_sp = jt.array([num_tokens], dtype="int32")
-                        o_sp = acl_qsa_sfa_kv512(
-                            _as_jt(query[budget:num_tokens]), kv_512, blk513_j[budget:num_tokens],
-                            None, aq_sp, akv_sp, self.scale, compress_ratio=4, kv_layout="TND",
-                        )
+                    o_sp = _run_fresh_sparse_tail(
+                        _as_jt(query[budget:num_tokens]),
+                        _as_jt(key[:num_tokens]),
+                        _as_jt(value[:num_tokens]),
+                        blk513_j[budget:num_tokens],
+                        num_tokens,
+                    )
                     output[budget:num_tokens].copy_(_torch.Tensor(o_sp))
                     return output
             # 1b. Multi-request fresh OR mixed batch (e.g. P4096_BS16 chunks & hetero16 chunks!):
@@ -605,7 +647,6 @@ def patch_qwen4_qsa_backend(module):
                         and len(sl_ex) == B_req and len(qsl_ex) == B_req + 1
                         and qsl_ex[0] == 0 and qsl_ex[-1] == num_tokens
                         and any((qsl_ex[r + 1] - qsl_ex[r] == sl_ex[r] and sl_ex[r] > 0) for r in range(B_req))):
-                    _use_mfia = (os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA", "1") != "0")
                     fresh_dense = []
                     fresh_sparse = []
                     nonfresh_reqs = []
@@ -624,25 +665,13 @@ def patch_qwen4_qsa_backend(module):
                     _all_ok = _run_fresh_dense_batch(fresh_dense, query, key, value, kv_cache, output, self.scale)
                     if _all_ok:
                         for s0, e0, Lr in fresh_sparse:
-                            blk_sp = blk513_j[s0 + budget : e0]
-                            if Lr <= 16384 and _use_mfia:
-                                o_sp = acl_qsa_sparse_masked_fia_prefill(
-                                    _as_jt(query[s0 + budget : e0]),
-                                    _as_jt(key[s0:e0]),
-                                    _as_jt(value[s0:e0]),
-                                    blk_sp,
-                                    budget,
-                                    self.scale,
-                                    compress_ratio=4,
-                                )
-                            else:
-                                kv_512 = jt.concat([_as_jt(key[s0:e0]), _as_jt(value[s0:e0])], dim=-1)
-                                aq_sp = jt.array([Lr - budget], dtype="int32")
-                                akv_sp = jt.array([Lr], dtype="int32")
-                                o_sp = acl_qsa_sfa_kv512(
-                                    _as_jt(query[s0 + budget : e0]), kv_512, blk_sp,
-                                    None, aq_sp, akv_sp, self.scale, compress_ratio=4, kv_layout="TND",
-                                )
+                            o_sp = _run_fresh_sparse_tail(
+                                _as_jt(query[s0 + budget : e0]),
+                                _as_jt(key[s0:e0]),
+                                _as_jt(value[s0:e0]),
+                                blk513_j[s0 + budget : e0],
+                                Lr,
+                            )
                             output[s0 + budget : e0].copy_(_torch.Tensor(o_sp))
                     if _all_ok:
                         if nonfresh_reqs:
@@ -726,6 +755,25 @@ def patch_qwen4_qsa_backend(module):
                     )
                 output[:num_tokens].copy_(_torch.Tensor(o_dec))
                 return output
+            # 2b. Single-request chunked prefill (B_req == 1, L <= 65536, T >= 256):
+            # Unpack paged KV512 (~0.09 ms) + 40-AIV double-buffered blk513->mask + 1-shot FA_V2!
+            if (B_req == 1 and max_q > 1 and _use_mfia
+                    and num_tokens >= 256 and kv_512_native is not None
+                    and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 0):
+                sl_ex = getattr(attn_metadata, "_jittor_acl_seq_lens_exact", None)
+                if sl_ex is not None and len(sl_ex) == 1:
+                    L_req = int(sl_ex[0])
+                else:
+                    L_req = int(_as_jt(attn_metadata.seq_lens).int32().numpy().reshape(-1)[0])
+                bt_j = _as_jt(attn_metadata.block_table).int32()
+                if num_tokens <= L_req <= 65536 and L_req <= int(bt_j.shape[1]) * BS_kv:
+                    k_u, v_u = acl_qsa_unpack_kv512_paged(kv_512_native, bt_j[0], L_req, dep_tok=dep_tok)
+                    o_sp = acl_qsa_sparse_masked_fia_prefill(
+                        _as_jt(query[:num_tokens]), k_u, v_u, blk513_j,
+                        L_req - num_tokens, self.scale, compress_ratio=4,
+                    )
+                    output[:num_tokens].copy_(_torch.Tensor(o_sp))
+                    return output
             # 3. General multi-request / chunked prefill / mixed batch (PA_BSND SFA)
             qsl_t = getattr(attn_metadata, "query_start_loc", None)
             if qsl_t is not None and int(qsl_t.numel()) == B_req + 1:
