@@ -1257,6 +1257,12 @@ def _acl_5d_reference_prefill(query, kv_cache, attn_metadata, scale):
         q_len = q1 - q0
         if q_len <= 0:
             continue
+        score_bytes = int(heads) * int(q_len) * int(s_len) * 4
+        if score_bytes > 4 * 1024 * 1024 * 1024:
+            raise RuntimeError(
+                f"ACL 5D reference prefill score matrix ({score_bytes / (1024**3):.2f} GiB for "
+                f"heads={heads}, q_len={q_len}, s_len={s_len}) exceeds 4 GiB safety cap"
+            )
         n_blk = (s_len + block_size - 1) // block_size
         bt_r = bt[r, :n_blk]
         safe_bt = jt.where(bt_r >= 0, bt_r, jt.zeros_like(bt_r))
@@ -1409,6 +1415,51 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             actual_seq_lengths=cu, actual_seq_lengths_kv=cu,
         )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask(2048))
 
+    def _validate_acl_active_block_table(block_table_t, seq_lens_list, req_indices=None):
+        """Reject negative or OOB physical pages in active columns before mixed/paged FIA."""
+        if kv_cache.ndim != 5 or int(kv_cache.shape[0]) != 2 or not seq_lens_list:
+            return
+        num_kv_blocks = int(kv_cache.shape[1])
+        max_n_blk = max((int(s) + block_size - 1) // block_size for s in seq_lens_list)
+        if max_n_blk <= 0:
+            return
+        n_rows = len(seq_lens_list) if req_indices is None else (max(req_indices) + 1)
+        if int(block_table_t.shape[0]) < n_rows or int(block_table_t.shape[1]) < max_n_blk:
+            raise ValueError(
+                f"ACL paged FIA block_table shape {tuple(block_table_t.shape)} too small for "
+                f"rows={n_rows}, max_n_blk={max_n_blk}"
+            )
+        bt_obj = getattr(block_table_t, "_acl_bt_obj", None)
+        bt_np = getattr(getattr(bt_obj, "block_table", None), "np", None)
+        if bt_np is None or bt_np.ndim < 2 or int(bt_np.shape[0]) < n_rows or int(bt_np.shape[1]) < max_n_blk:
+            keep_graph = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
+            if keep_graph != 0 or not hasattr(block_table_t, "numpy"):
+                return
+            v_sig = (id(block_table_t), num_kv_blocks, tuple(int(s) for s in seq_lens_list),
+                     tuple(int(r) for r in req_indices) if req_indices is not None else None)
+            if getattr(attn_metadata, "_acl_bt_valid_sig", None) == v_sig:
+                return
+            bt_np = block_table_t[:n_rows, :max_n_blk].numpy()
+        else:
+            v_sig = None
+        for idx, s_len in enumerate(seq_lens_list):
+            row = idx if req_indices is None else int(req_indices[idx])
+            n_blk_r = (int(s_len) + block_size - 1) // block_size
+            if n_blk_r > 0:
+                active_pages = bt_np[row, :n_blk_r]
+                p_min = int(active_pages.min())
+                p_max = int(active_pages.max())
+                if p_min < 0 or p_max >= num_kv_blocks:
+                    raise ValueError(
+                        f"ACL paged FIA active block_table pages [{p_min}, {p_max}] "
+                        f"out of range [0, {num_kv_blocks}) for req {row} (seq_len={s_len})"
+                    )
+        if v_sig is not None:
+            try:
+                attn_metadata._acl_bt_valid_sig = v_sig
+            except Exception:
+                pass
+
     def _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu):
         from jittor.kernels import acl_paged_incre_flash_attention
         n_dec = len(dec_sl)
@@ -1442,11 +1493,13 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         block_table = attn_metadata.block_table
         if kind == "dec_then_pf":
             n_dec = split_req
+            _validate_acl_active_block_table(block_table, dec_sl, list(range(n_dec)))
             q_dec = q_act[:n_dec].reshape((n_dec, heads, 1, head_dim))
             bt_dec = block_table[:n_dec, :max_dec_blk]
             q_pf, k_pf, v_pf = q_act[tok_split:], k_act[tok_split:], v_act[tok_split:]
         else:
             n_dec = len(dec_sl)
+            _validate_acl_active_block_table(block_table, dec_sl, list(range(split_req, split_req + n_dec)))
             q_dec = q_act[tok_split:].reshape((n_dec, heads, 1, head_dim))
             bt_dec = block_table[split_req:split_req + n_dec, :max_dec_blk]
             q_pf, k_pf, v_pf = q_act[:tok_split], k_act[:tok_split], v_act[:tok_split]
@@ -1457,6 +1510,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
     if plan is not None and plan[0] == "interleaved_mixed" and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
         _, dec_tok_idx, dec_req_idx, dec_sl, max_dec_blk, pf_spans, pf_cu, runs = plan
         block_table = attn_metadata.block_table
+        _validate_acl_active_block_table(block_table, dec_sl, dec_req_idx)
         n_dec = len(dec_sl)
         q_dec = q_act[dec_tok_idx].reshape((n_dec, heads, 1, head_dim))
         bt_dec = block_table[:, :max_dec_blk][dec_req_idx]
@@ -1488,6 +1542,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
                     for r in range(n_reqs))):
         max_n_blk = max((s + block_size - 1) // block_size for s in sl_list)
         if int(block_table.shape[0]) >= n_reqs and int(block_table.shape[1]) >= max_n_blk:
+            _validate_acl_active_block_table(block_table, sl_list)
             bt_slice = block_table[:n_reqs, :max_n_blk]
             safe_bt = jt.where(bt_slice >= 0, bt_slice, jt.zeros_like(bt_slice))
             if str(safe_bt.dtype) != "int32":

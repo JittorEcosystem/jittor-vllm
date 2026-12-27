@@ -1921,8 +1921,10 @@ def test_acl_fia_paged_capability_guard_falls_back_on_old_core(monkeypatch):
                     else:
                         out_sh.append(dim)
                 out_sh.extend(self.shape[len(item):])
-                return _FakeTensor(out_sh, self.dtype)
-            return _FakeTensor(self.shape, self.dtype)
+                sub_data = None if self._data is None else np.asarray(self._data)[item]
+                return _FakeTensor(out_sh, self.dtype, sub_data)
+            sub_data = None if self._data is None else np.asarray(self._data)[item]
+            return _FakeTensor(self.shape, self.dtype, sub_data)
 
     monkeypatch.setattr(triton_attn, "_get_acl_causal_mask", lambda n: None)
     monkeypatch.setattr(triton_attn.jt, "concat", lambda parts, dim=0: parts[0], raising=False)
@@ -2352,7 +2354,7 @@ def test_acl_qsa_fused_prefill_uac_and_li_plan_contracts(monkeypatch):
                 kv_cache=None,
             )
             self.compressed_key_cache = types.SimpleNamespace(
-                kv_cache=_T(np.zeros((8, 16, 1, 128), dtype=np.float32), "bfloat16"),
+                kv_cache=_T(np.zeros((32, 128, 1, 128), dtype=np.float32), "bfloat16"),
             )
             self.rotary_emb = types.SimpleNamespace(
                 rotary_dim=64, is_neox_style=True,
@@ -2442,9 +2444,8 @@ def test_acl_qwen4_masked_fia_multi_req_and_threshold(monkeypatch):
     from jittor_vllm import acl_qwen4 as q4
     from jittor_vllm import acl_qwen4_qsa as qsa
 
-    src_q4 = read("acl_qwen4.py")
-    assert "default_mfia_max = 65536 if HQ_cur <= 4 else 36864" in src_q4
-    assert "_mfia_max_len = max(0, min(_mfia_max_len, 131072))" in src_q4
+    assert q4._acl_qsa_mfia_max_len(4) == 65536
+    assert q4._acl_qsa_mfia_max_len(8) == 36864
 
     class _FakeT:
         def __init__(self, arr, dtype="bfloat16"):
@@ -2694,3 +2695,347 @@ def test_acl_qsa_r2_hardening_contracts(monkeypatch):
     assert qsa.patch_qsa_indexer_acl(mod_i) is True
     assert _IdxTB().forward(_Arr2((2, 2048)), _Arr2((2,), "int64")) == "SELECTED"
     assert pre_dec_calls == [] and pf_uac_calls == [True]
+
+
+def test_w2_long_context_bounds_and_runtime_mask_contracts(monkeypatch):
+    """W2 contracts: runtime start_pos mask (zero JIT variants), 128K cap, LI table bounds,
+    QK-RoPE cs_rows & shared FP32 table, and paged FIA active negative page rejection."""
+    import numpy as np
+    from jittor_vllm import acl_platform as plat
+    from jittor_vllm import acl_qk_rope as qkr
+    from jittor_vllm import acl_qwen4 as q4
+    from jittor_vllm import acl_qwen4_qsa as qsa
+    from jittor_vllm import triton_attn as ta
+
+    # 1. acl_qsa_blk513_to_mask: single compiled source across start_pos values + >131072 rejection
+    code_calls = []
+    class _FakeBlk:
+        def __init__(self, shape):
+            self.shape = tuple(shape)
+        def int32(self):
+            return self
+    monkeypatch.setattr(qsa, "_contig", lambda x: x)
+    monkeypatch.setattr(qsa.jt, "code", lambda shapes, dtypes, ins, **kw: (code_calls.append(kw), ["MASK"])[1], raising=False)
+    qsa._SRC_CACHE.clear()
+    qsa.acl_qsa_blk513_to_mask(_FakeBlk((64, 513)), 0, 65536, 4)
+    qsa.acl_qsa_blk513_to_mask(_FakeBlk((64, 513)), 4096, 131072, 4)
+    qsa.acl_qsa_blk513_to_mask(_FakeBlk((64, 513)), 131008, 131072, 4)
+    assert len({c["cuda_src"] for c in code_calls}) == 1
+    assert [c["data"]["start_pos"] for c in code_calls] == [0.0, 4096.0, 131008.0]
+    with pytest.raises(ValueError, match="131072"):
+        qsa.acl_qsa_blk513_to_mask(_FakeBlk((64, 513)), 0, 131073, 4)
+    with pytest.raises(ValueError, match="131072"):
+        qsa.acl_qsa_blk513_to_mask(_FakeBlk((64, 513)), 0, 0, 4)
+
+    # 2. _acl_qsa_mfia_max_len unified default + env + 131072 clamp
+    monkeypatch.delenv("JITTOR_VLLM_ACL_QSA_MASKED_FIA_MAX_LEN", raising=False)
+    assert q4._acl_qsa_mfia_max_len(4) == 65536
+    assert q4._acl_qsa_mfia_max_len(8) == 36864
+    monkeypatch.setenv("JITTOR_VLLM_ACL_QSA_MASKED_FIA_MAX_LEN", "262144")
+    assert q4._acl_qsa_mfia_max_len(4) == 131072
+
+    # 3. _get_or_build_qsa_li_plan rejects truncated compressed page_table or OOB/negative active page
+    buf_id = 987654
+    gen = 7
+    monkeypatch.setitem(qsa._QSA_BUF_GEN, buf_id, gen)
+    monkeypatch.setattr(qsa.jt, "array", lambda a, dtype=None: a, raising=False)
+    monkeypatch.setattr(qsa.jt, "sync", lambda *a, **kw: None, raising=False)
+    t2r = np.zeros(4, dtype=np.int32)
+    qpos = np.arange(131068, 131072, dtype=np.int32)
+    sl = np.array([131072], dtype=np.int32)
+    pt_short_np = np.arange(255, dtype=np.int32).reshape(1, 255)
+    pt_short = types.SimpleNamespace(shape=(1, 255), var_ptr=111)
+    hm_short = (gen, t2r, qpos, sl, pt_short_np, id(pt_short), None, buf_id, 111, None)
+    with pytest.raises(ValueError, match="page_table width 255 < required 256"):
+        qsa._get_or_build_qsa_li_plan(
+            hm_short, pt_short, 4, 1, 512, 4, 4, comp_page_size=128, num_comp_blocks=512
+        )
+    pt_bad_np = np.arange(256, dtype=np.int32).reshape(1, 256)
+    pt_bad_np[0, 255] = -1
+    pt_bad = types.SimpleNamespace(shape=(1, 256), var_ptr=222)
+    hm_bad = (gen, t2r, qpos, sl, pt_bad_np, id(pt_bad), None, buf_id, 222, None)
+    with pytest.raises(ValueError, match="out of range"):
+        qsa._get_or_build_qsa_li_plan(
+            hm_bad, pt_bad, 4, 1, 512, 4, 4, comp_page_size=128, num_comp_blocks=512
+        )
+    pt_ok_np = np.arange(256, dtype=np.int32).reshape(1, 256)
+    pt_ok = types.SimpleNamespace(shape=(1, 256), var_ptr=333)
+    hm_ok = (gen, t2r, qpos, sl, pt_ok_np, id(pt_ok), None, buf_id, 333, None)
+    plan_ok = qsa._get_or_build_qsa_li_plan(
+        hm_ok, pt_ok, 4, 1, 512, 4, 4, comp_page_size=128, num_comp_blocks=512
+    )
+    assert plan_ok is not None and plan_ok["has_fallback"] is False and plan_ok["total_q"] == 4
+
+    # 4. acl_fused_qk_rmsnorm_rope_gate rejects OOB/negative positions even with smaller seq_len hint,
+    #    caches bounds once per step on exact layer attn_metadata, and invalidates shared FP32 cache on mutation
+    class _FakeVar:
+        def __init__(self, arr, dtype="bfloat16", var_ptr=None, ver=(1,)):
+            self._arr = np.asarray(arr)
+            self.shape = self._arr.shape
+            self.dtype = dtype
+            self.var_ptr = var_ptr
+            self.device_id = 0
+            self._ver = list(ver)
+        def _saved_storage_version(self):
+            return tuple(self._ver)
+        def numel(self):
+            return int(self._arr.size)
+        def _storage_is_contiguous(self):
+            return True
+        def contiguous(self):
+            return self
+        def stop_grad(self):
+            return self
+        def float32(self):
+            return _FakeVar(self._arr.astype(np.float32), "float32", var_ptr=(self.var_ptr or 0) + 1, ver=self._ver)
+        def bfloat16(self):
+            return _FakeVar(self._arr.astype(np.float32), "bfloat16", var_ptr=(self.var_ptr or 0) + 2, ver=self._ver)
+        def int32(self):
+            return _FakeVar(self._arr.astype(np.int32), "int32", var_ptr=self.var_ptr, ver=self._ver)
+        def int64(self):
+            return _FakeVar(self._arr.astype(np.int64), "int64", var_ptr=self.var_ptr, ver=self._ver)
+        @property
+        def ndim(self):
+            return self._arr.ndim
+        def __getitem__(self, idx):
+            return _FakeVar(self._arr[idx], self.dtype, var_ptr=self.var_ptr, ver=self._ver)
+        def numpy(self):
+            return self._arr
+    monkeypatch.setattr(qkr.jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+    qk_calls = []
+    monkeypatch.setattr(qkr.jt, "code", lambda shapes, dtypes, ins, **kw: (qk_calls.append((shapes, kw)), ("Q", "K", "V", "G"))[1], raising=False)
+    qkv_v = _FakeVar(np.zeros((4, (2 * 2 + 2 * 1) * 256), dtype=np.float32), "bfloat16")
+    qw_v = _FakeVar(np.zeros((256,), dtype=np.float32), "bfloat16", var_ptr=100)
+    kw_v = _FakeVar(np.zeros((256,), dtype=np.float32), "bfloat16", var_ptr=200)
+    cs_v = _FakeVar(np.zeros((16, 64), dtype=np.float32), "float32", var_ptr=300)
+    # Direct OOB and negative positions must be rejected even if max_position_hint=3
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, cs_v, _FakeVar(np.array([13, 14, 15, 16], dtype=np.int64), "int64"), 2, 1, max_position_hint=3)
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, cs_v, _FakeVar(np.array([-1, 0, 1, 2], dtype=np.int64), "int64"), 2, 1, max_position_hint=3)
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, cs_v, _FakeVar(np.array([0, 1, 2, 3], dtype=np.int64), "int64"), 2, 1, max_position_hint=16)
+    # Direct dtype/weight shape checks reject malformed inputs
+    with pytest.raises(ValueError, match="1D bfloat16 qw"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, _FakeVar(np.zeros((128,), dtype=np.float32), "bfloat16"), kw_v, cs_v, _FakeVar(np.array([0, 1, 2, 3], dtype=np.int64), "int64"), 2, 1)
+    with pytest.raises(ValueError, match="float32 cos_sin_f32"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, _FakeVar(np.zeros((16, 64), dtype=np.float32), "bfloat16"), _FakeVar(np.array([0, 1, 2, 3], dtype=np.int64), "int64"), 2, 1)
+
+    # Step-level position bounds cache reads positions.numpy() only ONCE across multiple layers
+    pos_reads = [0]
+    class _TrackedPos(_FakeVar):
+        def numpy(self):
+            pos_reads[0] += 1
+            return super().numpy()
+    pos_good = _TrackedPos(np.array([0, 1, 2, 15], dtype=np.int64), "int64", var_ptr=900)
+    step_meta = types.SimpleNamespace(_jittor_acl_seq_lens_exact=(16,))
+    qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, cs_v, pos_good, 2, 1, max_position_hint=15, pos_bounds_cache_owner=step_meta)
+    qkr.acl_fused_qk_rmsnorm_rope_gate(qkv_v, qw_v, kw_v, cs_v, pos_good, 2, 1, max_position_hint=15, pos_bounds_cache_owner=step_meta)
+    assert len(qk_calls) == 2 and pos_reads[0] == 1 and qk_calls[0][1]["data"]["use_batched"] == 1.0
+
+    # Verify shared FP32 cos_sin_cache across layers + version invalidation + exact prefix lookup
+    cs_cast_count = [0]
+    class _TrackedCS(_FakeVar):
+        def float32(self):
+            cs_cast_count[0] += 1
+            return super().float32()
+    shared_raw_cs = _TrackedCS(np.ones((32, 64), dtype=np.float32), "bfloat16", var_ptr=5555, ver=(1,))
+    monkeypatch.setattr(plat, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(plat.jt, "Var", _FakeVar, raising=False)
+    monkeypatch.setattr(plat.jt, "sync", lambda *a, **kw: None, raising=False)
+    seen_cs = []
+    monkeypatch.setattr(qkr, "acl_fused_qk_rmsnorm_rope_gate", lambda qkv, qw, kw, cs, pos, *a, **kwargs: (seen_cs.append((cs, qw, kwargs.get("max_position_hint"), kwargs.get("pos_bounds_cache_owner"))), "OK")[1])
+    other_meta = types.SimpleNamespace(max_seq_len=999)
+    l0_meta = types.SimpleNamespace(_jittor_acl_seq_lens_exact=(16,))
+    monkeypatch.setitem(sys.modules, "vllm.forward_context", types.SimpleNamespace(
+        get_forward_context=lambda: types.SimpleNamespace(attn_metadata={"other.layer": other_meta, "layer.0": l0_meta})
+    ))
+    class _FakeQ3Next:
+        def __init__(self, prefix):
+            self.prefix = prefix
+            self.attn_output_gate = True
+            self.head_dim = 256
+            self.num_heads = 2
+            self.num_kv_heads = 1
+            self.rotary_emb = types.SimpleNamespace(rotary_dim=64, is_neox_style=True, cos_sin_cache=shared_raw_cs, mrope_section=(11, 11, 10), mrope_interleaved=True)
+            self.q_norm = types.SimpleNamespace(weight=qw_v, variance_epsilon=1e-6)
+            self.k_norm = types.SimpleNamespace(weight=kw_v, variance_epsilon=1e-6)
+        def _project_qkv_gate(self, qkv, pos):
+            return "ORIG"
+    mod_q3 = types.SimpleNamespace(Qwen3NextAttention=_FakeQ3Next)
+    assert plat.patch_qwen3_next_attn_acl(mod_q3) is True
+    l0, l1 = _FakeQ3Next("layer.0"), _FakeQ3Next("layer.1")
+    assert l0._project_qkv_gate(qkv_v, pos_good) == "OK"
+    assert l1._project_qkv_gate(qkv_v, pos_good) == "OK"
+    # Shared FP32 table built once; l1 unmatched prefix gets None (NOT other_meta's 999!)
+    assert cs_cast_count[0] == 1 and seen_cs[0][0] is seen_cs[1][0]
+    assert seen_cs[0][2] == 15 and seen_cs[0][3] is l0_meta
+    assert seen_cs[1][2] is None and seen_cs[1][3] is None
+    # In-place mutation bumping storage version invalidates shared FP32 table; Q weight replacement refreshes qw
+    shared_raw_cs._ver[0] += 1
+    assert l0._project_qkv_gate(qkv_v, pos_good) == "OK"
+    assert cs_cast_count[0] == 2 and seen_cs[2][0] is not seen_cs[0][0]
+    l0.q_norm.weight = _FakeVar(np.ones((256,), dtype=np.float32), "bfloat16", var_ptr=777)
+    assert l0._project_qkv_gate(qkv_v, pos_good) == "OK"
+    assert seen_cs[3][1] is not seen_cs[2][1]
+
+    # 5. _acl_prefill_attention rejects active negative/OOB physical pages on BOTH paged TND FIA and mixed split
+    class _FakeBT:
+        def __init__(self, arr, attach_cpu=True):
+            self._arr = np.asarray(arr, dtype=np.int32)
+            self.shape = self._arr.shape
+            self.dtype = "int32"
+            if attach_cpu:
+                self._acl_bt_obj = types.SimpleNamespace(block_table=types.SimpleNamespace(np=self._arr))
+        def __getitem__(self, idx):
+            return self
+        def __ge__(self, other):
+            return self
+        def numpy(self):
+            return self._arr
+    fia_called = []
+    fake_jtk = types.SimpleNamespace(
+        acl_fused_infer_attention=lambda *a, **kw: (lambda *args, **kwargs: (fia_called.append(kw), "FIA_OUT")[1]),
+        acl_paged_incre_flash_attention=lambda *a, **kw: (lambda *args, **kwargs: _FakeVar(np.zeros((1, 12, 256), dtype=np.float32))),
+    )
+    monkeypatch.setitem(sys.modules, "jittor.kernels", fake_jtk)
+    kv5d = types.SimpleNamespace(ndim=5, shape=(2, 8, 128, 2, 256))
+    # Prefix prefill (q_len=128 < seq_len=256) enters paged TND FIA
+    q_pf = types.SimpleNamespace(shape=(128, 12, 256), dtype="bfloat16", _storage_is_contiguous=lambda: True)
+    k_pf = types.SimpleNamespace(shape=(128, 2, 256), dtype="bfloat16")
+    v_pf = types.SimpleNamespace(shape=(128, 2, 256), dtype="bfloat16")
+    meta_bad_bt = types.SimpleNamespace(
+        num_actual_tokens=128,
+        _jittor_acl_query_start_loc_cpu=(0, 128),
+        _jittor_acl_seq_lens_exact=(256,),
+        block_table=_FakeBT(np.array([[0, -1]], dtype=np.int32), attach_cpu=True),
+    )
+    with pytest.raises(ValueError, match="active block_table pages"):
+        ta._acl_prefill_attention(q_pf, k_pf, v_pf, kv5d, meta_bad_bt, 0.0625, {})
+    # Also rejects OOB page when CPU mirror is absent (eager fallback check)
+    meta_oob_bt = types.SimpleNamespace(
+        num_actual_tokens=128,
+        _jittor_acl_query_start_loc_cpu=(0, 128),
+        _jittor_acl_seq_lens_exact=(256,),
+        block_table=_FakeBT(np.array([[0, 8]], dtype=np.int32), attach_cpu=False),
+    )
+    with pytest.raises(ValueError, match="active block_table pages"):
+        ta._acl_prefill_attention(q_pf, k_pf, v_pf, kv5d, meta_oob_bt, 0.0625, {})
+    # Mixed split (req0=decode with seq_len=256, req1=fresh prefill 128) must ALSO reject active -1!
+    meta_mixed_bad = types.SimpleNamespace(
+        num_actual_tokens=129,
+        _jittor_acl_query_start_loc_cpu=(0, 1, 129),
+        _jittor_acl_seq_lens_exact=(256, 128),
+        block_table=_FakeBT(np.array([[0, -1], [2, -1]], dtype=np.int32), attach_cpu=True),
+    )
+    q_m = types.SimpleNamespace(shape=(129, 12, 256), dtype="bfloat16", _storage_is_contiguous=lambda: True)
+    k_m = types.SimpleNamespace(shape=(129, 2, 256), dtype="bfloat16")
+    v_m = types.SimpleNamespace(shape=(129, 2, 256), dtype="bfloat16")
+    with pytest.raises(ValueError, match="active block_table pages"):
+        ta._acl_prefill_attention(q_m, k_m, v_m, kv5d, meta_mixed_bad, 0.0625, {})
+    # Padding -1 beyond active n_blk_r for shorter prefix req in multi-req batch is allowed
+    meta_pad_bt = types.SimpleNamespace(
+        num_actual_tokens=256,
+        _jittor_acl_query_start_loc_cpu=(0, 128, 256),
+        _jittor_acl_seq_lens_exact=(256, 128),
+        block_table=_FakeBT(np.array([[0, 1], [2, -1]], dtype=np.int32), attach_cpu=True),
+    )
+    q_p2 = types.SimpleNamespace(shape=(256, 12, 256), dtype="bfloat16", _storage_is_contiguous=lambda: True)
+    k_p2 = types.SimpleNamespace(shape=(256, 2, 256), dtype="bfloat16")
+    v_p2 = types.SimpleNamespace(shape=(256, 2, 256), dtype="bfloat16")
+    monkeypatch.setattr(ta.jt, "where", lambda *a, **kw: meta_pad_bt.block_table, raising=False)
+    monkeypatch.setattr(ta.jt, "zeros_like", lambda x: x, raising=False)
+    monkeypatch.setattr(ta, "_get_acl_causal_mask", lambda n: "MASK", raising=False)
+    assert ta._acl_prefill_attention(q_p2, k_p2, v_p2, kv5d, meta_pad_bt, 0.0625, {}) == "FIA_OUT"
+    assert len(fia_called) == 1 and fia_called[0]["block_size"] == 128
+
+    # 6. QSA decode LI (even without host_meta or for short mixed-length seq) and batched LI validate page table
+    monkeypatch.setattr(qsa.jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+    monkeypatch.setattr(qsa, "_as_jt", lambda x: x)
+    monkeypatch.setattr(qsa, "_contig", lambda x: x)
+    # Short decode request (seq_len=128 -> n_comp=32 <= block_topk=512) with OOB page 8 in 8-block cache must fail!
+    q_d = _FakeVar(np.zeros((1, 4, 128), dtype=np.float32), "bfloat16")
+    kv_d = _FakeVar(np.zeros((8, 128, 1, 128), dtype=np.float32), "bfloat16")
+    pt_d_oob = _FakeVar(np.array([[8]], dtype=np.int32), "int32")
+    sl_d = _FakeVar(np.array([128], dtype=np.int32), "int32")
+    qpos_d = _FakeVar(np.array([127], dtype=np.int64), "int64")
+    t2r_d = _FakeVar(np.array([0], dtype=np.int32), "int32")
+    with pytest.raises(ValueError, match="page_table active pages"):
+        qsa.acl_qsa_select_paged_tokens(q_d, kv_d, pt_d_oob, t2r_d, qpos_d, sl_d, token_topk=2048, compress_ratio=4)
+    # Prefill batched LI with OOB page 8 at end of 4096-token seq (1024 comp tokens -> 8 pages) must fail!
+    q_p = _FakeVar(np.zeros((2052, 4, 128), dtype=np.float32), "bfloat16")
+    pt_p_oob = _FakeVar(np.array([[0, 1, 2, 3, 4, 5, 6, 8]], dtype=np.int32), "int32")
+    sl_p = _FakeVar(np.array([4096], dtype=np.int32), "int32")
+    qpos_p = _FakeVar(np.arange(2044, 4096, dtype=np.int64), "int64")
+    t2r_p = _FakeVar(np.zeros(2052, dtype=np.int32), "int32")
+    monkeypatch.setattr(qsa, "jtk", types.SimpleNamespace(has_acl_lightning_indexer=lambda: True), raising=False)
+    with pytest.raises(ValueError, match="page_table active pages"):
+        qsa.acl_qsa_select_paged_tokens(q_p, kv_d, pt_p_oob, t2r_p, qpos_p, sl_p, token_topk=2048, compress_ratio=4)
+
+    # 7. Missing-host-meta fallback handles multi-element Tensor.__bool__ safely and invalidates on version bump
+    class _StrictBoolVar(_FakeVar):
+        def __bool__(self):
+            if self._arr.size != 1:
+                raise RuntimeError("Boolean value of Tensor with more than one value is ambiguous")
+            return bool(self._arr.item())
+        def is_contiguous(self):
+            return True
+    uac_ok = []
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(Tensor=lambda x: x))
+    monkeypatch.setattr(qsa, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(qsa, "acl_qsa_prefill_uac", lambda *a, **kw: uac_ok.append(True))
+    monkeypatch.setattr(qsa, "acl_qsa_qnorm_rope_gather_r64", lambda *a, **kw: _StrictBoolVar(np.zeros((2, 4, 128), dtype=np.float32)))
+    monkeypatch.setattr(qsa, "_QSA_SFA_BLK513_ONLY_FLAG", [False])
+    fb_t2r = _StrictBoolVar(np.array([0, 0], dtype=np.int32), "int32", var_ptr=9101, ver=(1,))
+    fb_qp = _StrictBoolVar(np.array([0, -1], dtype=np.int64), "int64", var_ptr=9102, ver=(1,))
+    fb_sl = _StrictBoolVar(np.array([4], dtype=np.int32), "int32", var_ptr=9103, ver=(1,))
+    fb_pos = _StrictBoolVar(np.array([0, -1], dtype=np.int64), "int64", var_ptr=9104, ver=(1,))
+    raw_fb = types.SimpleNamespace(
+        num_actual_tokens=2,
+        token_to_req=fb_t2r,
+        query_start_loc=_StrictBoolVar(np.array([0, 1], dtype=np.int32), "int32"),
+        logical_positions=fb_qp,
+        slot_mapping=_StrictBoolVar(np.array([0, -1], dtype=np.int64), "int64"),
+        block_table=_StrictBoolVar(np.zeros((1, 4), dtype=np.int32), "int32"),
+    )
+    comp_fb = types.SimpleNamespace(
+        num_actual_tokens=2,
+        token_to_req=fb_t2r,
+        logical_positions=fb_qp,
+        seq_lens=fb_sl,
+        slot_mapping=_StrictBoolVar(np.array([0, -1], dtype=np.int64), "int64"),
+        block_table=_StrictBoolVar(np.zeros((1, 4), dtype=np.int32), "int32"),
+    )
+    class _IdxFb:
+        compress_ratio = 4
+        index_head_dim = 128
+        index_kv_heads = 1
+        index_n_heads = 4
+        token_topk = 2048
+        skip_topk = False
+        raw_key_cache = types.SimpleNamespace(key_cache=_StrictBoolVar(np.zeros((4, 4, 1, 128), dtype=np.float32)), rope_position_cache=None, kv_cache=None)
+        compressed_key_cache = types.SimpleNamespace(kv_cache=_StrictBoolVar(np.zeros((4, 16, 1, 128), dtype=np.float32)))
+        rotary_emb = types.SimpleNamespace(rotary_dim=64, is_neox_style=True, cos_sin_cache=_StrictBoolVar(np.zeros((32, 64), dtype=np.float32), "float32"))
+        q_layernorm = types.SimpleNamespace(weight=_StrictBoolVar(np.zeros((128,), dtype=np.float32)), variance_epsilon=1e-6)
+        k_layernorm = types.SimpleNamespace(weight=_StrictBoolVar(np.zeros((128,), dtype=np.float32)), variance_epsilon=1e-6)
+        def _metadata(self):
+            return (raw_fb, comp_fb)
+        def index_qk_proj(self, hs):
+            return _StrictBoolVar(np.zeros((2, 640), dtype=np.float32)), None
+        def _select(self, q, cm, out):
+            return "SEL_FB"
+        def _update_and_compress(self, *a, **kw):
+            return None
+        def forward(self, *a, **kw):
+            return "ORIG"
+    mod_fb = types.SimpleNamespace(QSAIndexer=_IdxFb)
+    assert qsa.patch_qsa_indexer_acl(mod_fb) is True
+    idx_fb = _IdxFb()
+    hs_fb = _StrictBoolVar(np.zeros((2, 2048), dtype=np.float32))
+    # Trailing (t2r=0, qpos=-1) passes without Tensor.__bool__ error
+    assert idx_fb.forward(hs_fb, fb_pos) == "SEL_FB" and len(uac_ok) == 1
+    # In-place mutation of logical_positions bumping version invalidates fallback cache and rejects qpos==seq_len
+    fb_qp._arr[0] = 4
+    fb_qp._ver[0] += 1
+    with pytest.raises(ValueError, match="exceeds request seq_len"):
+        idx_fb.forward(hs_fb, fb_pos)

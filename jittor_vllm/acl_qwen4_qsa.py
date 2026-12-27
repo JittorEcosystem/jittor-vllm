@@ -3801,27 +3801,34 @@ def acl_qsa_blk513_to_mask(
     compress_ratio: int = 4,
 ) -> jt.Var:
     """Build exact sparse uint8 mask [1, 1, T, Lkv] (1=masked, 0=attend) on 40 AIVs."""
+    lkv_i = int(Lkv)
+    if lkv_i <= 0 or lkv_i > 131072:
+        raise ValueError(
+            f"acl_qsa_blk513_to_mask requires 1 <= Lkv <= 131072 (UB capacity), got Lkv={lkv_i}"
+        )
     T, K = int(blk513.shape[0]), int(blk513.shape[1])
     blk_c = _contig(blk513.int32())
-    # Common suffix case (start_pos == Lkv - T) compiles ONE shape-agnostic kernel (new_so=0!).
-    is_suffix = (int(start_pos) == int(Lkv) - T)
-    key = ("blk513_to_mask_sp_dyn2", K, -1 if is_suffix else int(start_pos), int(compress_ratio))
+    # Pass start_pos via the CodeOp runtime data channel so ALL start_pos values
+    # (suffix and non-suffix 128K chunks) share ONE compiled kernel (new_so=0).
+    key = ("blk513_to_mask_sp_rt", K, int(compress_ratio))
     src = _SRC_CACHE.get(key)
     if src is None:
-        sp_expr = "(Lkv - T)" if is_suffix else str(int(start_pos))
         src = f"""
             auto fn = jt_qsa_blk513_to_mask_fn();
             CHECK(fn != nullptr);
             int32_t T = static_cast<int32_t>(in0->shape[0]);
             int32_t Lkv = static_cast<int32_t>(out0->shape[3]);
-            fn(in0_p, out0_p, T, {K}, Lkv, {sp_expr}, {int(compress_ratio)},
+            int32_t sp = static_cast<int32_t>(this->data.at("start_pos"));
+            fn(in0_p, out0_p, T, {K}, Lkv, sp, {int(compress_ratio)},
                jt_qsa_nblk(T), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
         _SRC_CACHE[key] = src
     return jt.code(
-        [(1, 1, T, int(Lkv))], ["uint8"], [blk_c],
-        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+        [(1, 1, T, lkv_i)], ["uint8"], [blk_c],
+        cuda_header=_HOST_HEADER, cuda_src=src,
+        data={"start_pos": float(int(start_pos))},
+        backend="acl",
     )[0]
 
 
@@ -4424,6 +4431,17 @@ def acl_qsa_select_paged_tokens(
         is_pure_decode = False
 
     if is_pure_decode:
+        _dec_pt_np = hm[4] if hm_valid else None
+        _dec_sl_np = hm[3] if hm_valid else None
+        if (_dec_pt_np is None or _dec_sl_np is None) and int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0) == 0:
+            if hasattr(pt, "numpy") and hasattr(sl, "numpy"):
+                _dec_pt_np = pt.numpy()
+                _dec_sl_np = sl.numpy()
+        if _dec_pt_np is not None and _dec_sl_np is not None:
+            _validate_qsa_comp_page_table(
+                _dec_pt_np, _dec_sl_np, range(B), int(compress_ratio), 0,
+                int(kv.shape[1]), int(kv.shape[0]), check_all_nonempty=True,
+            )
         sl_comp = jt.maximum((sl // int(compress_ratio)).int32(), 1)
         blk_idx = acl_qsa_lightning_indexer_decode(qv, kv, pt, sl_comp, block_topk, dep_tok=_CACHE_DEP_TOKENS.get(id(k_cache)))
     else:
@@ -4510,6 +4528,10 @@ def acl_qsa_select_paged_tokens(
         _dep_tok = _CACHE_DEP_TOKENS.get(id(k_cache))
         li_outputs = None
         if li_items:
+            _validate_qsa_comp_page_table(
+                pt_np, sl_np, [item[2] for item in li_items], cr, block_topk,
+                page_size, int(kv.shape[0]),
+            )
             li_outputs = acl_qsa_lightning_indexer_batched(
                 li_items, kv, pt, pt_np, block_topk, compress_ratio=cr, dep_tok=_dep_tok,
             )
@@ -5090,7 +5112,58 @@ def acl_qsa_oi_to_blk513(
     )[0]
 
 
-def _get_or_build_qsa_li_plan(hm, page_table, T: int, B: int, block_topk: int, cr: int, H: int):
+def _validate_qsa_comp_page_table(
+    pt_np,
+    sl_np,
+    req_ids,
+    cr: int,
+    block_topk: int,
+    comp_page_size: int,
+    num_comp_blocks: int,
+    *,
+    check_all_nonempty: bool = False,
+) -> None:
+    """Validate compressed page-table width and active physical page bounds on CPU (zero D2H)."""
+    if comp_page_size <= 0 or pt_np is None or sl_np is None:
+        return
+    pt_width = int(pt_np.shape[1])
+    for req in req_ids:
+        if req < 0 or req >= len(sl_np):
+            continue
+        n_comp = int(sl_np[req]) // int(cr)
+        if check_all_nonempty:
+            n_comp = max(1, n_comp)
+        elif n_comp <= int(block_topk):
+            continue
+        need_pages = (n_comp + comp_page_size - 1) // comp_page_size
+        if need_pages > pt_width:
+            raise ValueError(
+                f"QSA compressed page_table width {pt_width} < required {need_pages} "
+                f"for seq_len={int(sl_np[req])} (n_comp={n_comp}, page_size={comp_page_size})"
+            )
+        if num_comp_blocks > 0 and need_pages > 0:
+            active_pages = pt_np[req, :need_pages]
+            p_min = int(active_pages.min())
+            p_max = int(active_pages.max())
+            if p_min < 0 or p_max >= num_comp_blocks:
+                raise ValueError(
+                    f"QSA compressed page_table active pages [{p_min}, {p_max}] "
+                    f"out of range [0, {num_comp_blocks}) for req {req}"
+                )
+
+
+def _get_or_build_qsa_li_plan(
+    hm,
+    page_table,
+    T: int,
+    B: int,
+    block_topk: int,
+    cr: int,
+    H: int,
+    *,
+    comp_page_size: int | None = None,
+    num_comp_blocks: int | None = None,
+):
     """Build and cache step-invariant LightningIndexer routing tensors across all QSA layers."""
     import numpy as _np
     if T <= 0 or B <= 0 or block_topk <= 0 or cr <= 0:
@@ -5115,7 +5188,9 @@ def _get_or_build_qsa_li_plan(hm, page_table, T: int, B: int, block_topk: int, c
             or int(pt_np.shape[0]) != B or int(pt_np.shape[1]) != int(page_table.shape[1])):
         return None
 
-    sig = (gen, id(page_table), pt_vptr, int(T), int(B), int(block_topk), int(cr), int(H))
+    ps_c = int(comp_page_size) if (comp_page_size is not None and int(comp_page_size) > 0) else 0
+    nb_c = int(num_comp_blocks) if (num_comp_blocks is not None and int(num_comp_blocks) > 0) else 0
+    sig = (gen, id(page_table), pt_vptr, int(T), int(B), int(block_topk), int(cr), int(H), ps_c, nb_c)
     cached = _QSA_STEP_LI_PLAN_CACHE.get(buf_id)
     if cached is not None and cached[0] == sig:
         return cached[1]
@@ -5124,6 +5199,12 @@ def _get_or_build_qsa_li_plan(hm, page_table, T: int, B: int, block_topk: int, c
         runs = _qsa_group_runs_np(t2r_np, T, B, "_get_or_build_qsa_li_plan")
     except ValueError:
         return None
+
+    # Validate compressed page table across ALL sparse requests up front (before any fallback break).
+    if ps_c > 0:
+        _validate_qsa_comp_page_table(
+            pt_np, sl_np, [req for req, _, _ in runs if req != -1], cr, block_topk, ps_c, nb_c,
+        )
 
     oi_src_map = _np.full(T, -1, dtype=_np.int32)
     q_src_parts = []
@@ -5441,6 +5522,127 @@ def patch_qsa_indexer_acl(module):
                 qk, _ = self.index_qk_proj(hidden_states[:num_tokens])
                 mrope_sec = getattr(self.rotary_emb, "mrope_section", None)
                 mrope_inter = bool(getattr(self.rotary_emb, "mrope_interleaved", False))
+                hm_chk = getattr(compressed_metadata.token_to_req, "_acl_qsa_host_meta", None)
+                cs_rows_chk = int(cs_cache.shape[0])
+                if cs_rows_chk <= 0:
+                    raise ValueError(f"QSA indexer requires non-empty cos_sin_cache, got {cs_cache.shape}")
+                import numpy as _np
+                t2r_chk = qpos_chk = sl_chk = None
+                _hm_gen = None
+                if (hm_chk is not None and len(hm_chk) >= 8
+                        and _QSA_BUF_GEN.get(hm_chk[7]) == hm_chk[0]):
+                    t2r_chk, qpos_chk, sl_chk = hm_chk[1], hm_chk[2], hm_chk[3]
+                    _hm_gen = ("hm", hm_chk[0])
+                else:
+                    # Fallback when host_meta is absent/stale: read metadata once per step on eager path
+                    # so trailing padding and interior negative logical positions follow identical rules.
+                    def _meta_tensor_sig(t):
+                        if t is None:
+                            return None
+                        vp = getattr(t, "var_ptr", None)
+                        vf = getattr(t, "_saved_storage_version", None)
+                        ver = tuple(vf()) if callable(vf) else getattr(t, "_version", None)
+                        return (id(t) if vp is None else vp, ver)
+                    _fb_t2r = getattr(compressed_metadata, "token_to_req", None)
+                    if _fb_t2r is None:
+                        _fb_t2r = getattr(raw_metadata, "token_to_req", None)
+                    _fb_qp = getattr(compressed_metadata, "logical_positions", None)
+                    if _fb_qp is None:
+                        _fb_qp = getattr(raw_metadata, "logical_positions", None)
+                    _fb_sl = getattr(compressed_metadata, "seq_lens", None)
+                    if _fb_sl is None:
+                        _fb_sl = getattr(raw_metadata, "seq_lens", None)
+                    _fb_key = (
+                        num_tokens,
+                        _meta_tensor_sig(_fb_t2r),
+                        _meta_tensor_sig(_fb_qp),
+                        _meta_tensor_sig(_fb_sl),
+                    )
+                    _fb_cached = getattr(compressed_metadata, "_acl_qsa_fb_meta_np", None)
+                    if _fb_cached is not None and _fb_cached[0] == _fb_key:
+                        t2r_chk, qpos_chk, sl_chk = _fb_cached[1]
+                    else:
+                        if _fb_t2r is not None and hasattr(_fb_t2r, "numpy"):
+                            t2r_chk = _np.asarray(_fb_t2r.numpy()).reshape(-1)
+                        if _fb_qp is not None and hasattr(_fb_qp, "numpy"):
+                            qpos_chk = _np.asarray(_fb_qp.numpy()).reshape(-1)
+                        if _fb_sl is not None and hasattr(_fb_sl, "numpy"):
+                            sl_chk = _np.asarray(_fb_sl.numpy()).reshape(-1)
+                        try:
+                            compressed_metadata._acl_qsa_fb_meta_np = (_fb_key, (t2r_chk, qpos_chk, sl_chk))
+                        except Exception:
+                            pass
+                    _hm_gen = ("fb", _fb_key)
+
+                non_pad = None
+                if (t2r_chk is not None and qpos_chk is not None
+                        and len(qpos_chk) >= num_tokens and len(t2r_chk) >= num_tokens and num_tokens > 0):
+                    t2r_s = t2r_chk[:num_tokens]
+                    qp_s = qpos_chk[:num_tokens]
+                    # Trailing padding emitted by the builder has contiguous suffix (t2r==0, qpos==-1)
+                    # or explicit t2r==-1; interior rows with t2r>=0 are ALWAYS active (never silently skipped).
+                    eff_t = num_tokens
+                    while eff_t > 0 and (int(t2r_s[eff_t - 1]) == -1 or (int(t2r_s[eff_t - 1]) == 0 and int(qp_s[eff_t - 1]) == -1)):
+                        eff_t -= 1
+                    non_pad = _np.zeros(num_tokens, dtype=_np.bool_)
+                    if eff_t > 0:
+                        non_pad[:eff_t] = (t2r_s[:eff_t] != -1)
+                    if bool(non_pad.any()):
+                        act_req = t2r_s[non_pad]
+                        r_min = int(act_req.min())
+                        r_max = int(act_req.max())
+                        if sl_chk is not None:
+                            if r_min < 0 or r_max >= len(sl_chk):
+                                raise ValueError(
+                                    f"QSA indexer token_to_req [{r_min}, {r_max}] out of range [0, {len(sl_chk)})"
+                                )
+                        elif r_min < 0:
+                            raise ValueError(f"QSA indexer negative token_to_req {r_min}")
+                        act_qp = qp_s[non_pad]
+                        qp_min = int(act_qp.min())
+                        qp_max = int(act_qp.max())
+                        if qp_min < 0 or qp_max >= cs_rows_chk:
+                            raise ValueError(
+                                f"QSA indexer positions [{qp_min}, {qp_max}] out of cos_sin_cache rows [0, {cs_rows_chk})"
+                            )
+                        if sl_chk is not None and bool((act_qp >= sl_chk[act_req]).any()):
+                            raise ValueError("QSA indexer logical position exceeds request seq_len")
+                if sl_chk is not None and len(sl_chk) > 0 and int(sl_chk.max()) > cs_rows_chk:
+                    raise ValueError(
+                        f"QSA indexer max seq_len {int(sl_chk.max())} exceeds cos_sin_cache rows {cs_rows_chk}"
+                    )
+                # Also validate actual 1D/2D pos_slice coordinates (cached once per step on compressed_metadata,
+                # keyed by parent `positions` identity/var_ptr+version so per-layer slices never re-read D2H).
+                if num_tokens > 0 and hasattr(pos_slice, "numpy"):
+                    pos_ver_fn = getattr(positions, "_saved_storage_version", None) or getattr(pos_slice, "_saved_storage_version", None)
+                    pos_ver = tuple(pos_ver_fn()) if callable(pos_ver_fn) else getattr(positions, "_version", getattr(pos_slice, "_version", None))
+                    pos_key_id = getattr(positions, "var_ptr", None)
+                    if pos_key_id is None:
+                        pos_key_id = id(positions)
+                    ps_sig = (pos_key_id, tuple(int(d) for d in positions.shape), pos_ver, num_tokens, _hm_gen)
+                    cached_pb = getattr(compressed_metadata, "_acl_qsa_pos_bounds", None)
+                    if cached_pb is not None and cached_pb[0] == ps_sig:
+                        ps_min, ps_max = cached_pb[1], cached_pb[2]
+                    else:
+                        ps_np = pos_slice.numpy()
+                        if ps_np.ndim == 2 and ps_np.shape[1] >= num_tokens:
+                            act_p = ps_np[:, :num_tokens][:, non_pad] if non_pad is not None else ps_np[:, :num_tokens]
+                        elif ps_np.ndim == 1 and ps_np.shape[0] >= num_tokens:
+                            act_p = ps_np[:num_tokens][non_pad] if non_pad is not None else ps_np[:num_tokens]
+                        else:
+                            act_p = ps_np
+                        if act_p.size > 0:
+                            ps_min, ps_max = int(act_p.min()), int(act_p.max())
+                        else:
+                            ps_min, ps_max = 0, -1
+                        try:
+                            compressed_metadata._acl_qsa_pos_bounds = (ps_sig, ps_min, ps_max)
+                        except Exception:
+                            pass
+                    if ps_max >= ps_min and (ps_min < 0 or ps_max >= cs_rows_chk):
+                        raise ValueError(
+                            f"QSA indexer RoPE positions [{ps_min}, {ps_max}] out of cos_sin_cache rows [0, {cs_rows_chk})"
+                        )
                 acl_qsa_prefill_uac(
                     qk,
                     cs_cache,
@@ -5478,6 +5680,8 @@ def patch_qsa_indexer_acl(module):
                     B_comp = int(compressed_metadata.block_table.shape[0])
                     plan = _get_or_build_qsa_li_plan(
                         hm, compressed_metadata.block_table, num_tokens, B_comp, block_topk, 4, H_idx,
+                        comp_page_size=int(comp_kc.shape[1]),
+                        num_comp_blocks=int(comp_kc.shape[0]),
                     )
                     if plan is not None and not plan.get("has_fallback", True):
                         total_q = plan["total_q"]

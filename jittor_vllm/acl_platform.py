@@ -1261,6 +1261,57 @@ def patch_qwen3_next_attn_acl(module):
     from .acl_qk_rope import acl_fused_qk_rmsnorm_rope_gate
     orig_init = cls.__init__
     orig_proj = cls._project_qkv_gate
+    # Share the FP32 cos_sin_cache table across all full-attention layers on the same device
+    # (saves 15x32 MiB = 480 MiB @ 128K and 960 MiB @ 256K), invalidated on ptr/shape/version change.
+    _shared_cs_f32: dict[tuple, tuple] = {}
+
+    def _tensor_sig(t):
+        dev = getattr(t, "device_id", None)
+        if dev is None:
+            dev = str(getattr(t, "device", ""))
+        vptr = getattr(t, "var_ptr", None)
+        if vptr is None and hasattr(t, "data_ptr"):
+            try:
+                vptr = int(t.data_ptr())
+            except Exception:
+                vptr = None
+        ver_fn = getattr(t, "_saved_storage_version", None)
+        if callable(ver_fn):
+            try:
+                ver = tuple(ver_fn())
+            except Exception:
+                ver = None
+        else:
+            ver = getattr(t, "_version", None)
+        return (dev, id(t), vptr, tuple(int(d) for d in t.shape), str(t.dtype), ver)
+
+    def _get_shared_cs_f32(raw_cs):
+        cs_key = _tensor_sig(raw_cs)
+        entry = _shared_cs_f32.get(cs_key)
+        if entry is not None and entry[0] is raw_cs:
+            return entry[1], cs_key
+        if len(_shared_cs_f32) >= 16:
+            _shared_cs_f32.clear()
+        cs_f32 = raw_cs.float32().contiguous().stop_grad()
+        jt.sync([cs_f32])
+        _shared_cs_f32[cs_key] = (raw_cs, cs_f32)
+        return cs_f32, cs_key
+
+    def _resolve_layer_attn_meta(layer):
+        try:
+            from vllm.forward_context import get_forward_context
+            fc = get_forward_context()
+            am = getattr(fc, "attn_metadata", None) if fc is not None else None
+            if am is None:
+                return None
+            if isinstance(am, dict):
+                pref = getattr(layer, "prefix", None)
+                if pref is None:
+                    return None
+                return am.get(pref)
+            return am
+        except Exception:
+            return None
 
     def acl_init(self, *args, **kwargs):
         orig_init(self, *args, **kwargs)
@@ -1274,23 +1325,42 @@ def patch_qwen3_next_attn_acl(module):
                 and getattr(self.rotary_emb, "is_neox_style", True)
                 and isinstance(qkv, jt.Var)
                 and str(qkv.dtype).removeprefix("torch.") == "bfloat16"):
+            raw_cs = self.rotary_emb.cos_sin_cache
+            raw_qw = self.q_norm.weight
+            raw_kw = self.k_norm.weight
+            cs_f32, cs_key = _get_shared_cs_f32(raw_cs)
+            qw_key = _tensor_sig(raw_qw)
+            kw_key = _tensor_sig(raw_kw)
             cache_tup = getattr(self, "_acl_qk_rope_cache", None)
-            if cache_tup is None:
-                cs_f32 = self.rotary_emb.cos_sin_cache.float32().contiguous().stop_grad()
-                qw_bf = self.q_norm.weight.bfloat16().contiguous().stop_grad()
-                kw_bf = self.k_norm.weight.bfloat16().contiguous().stop_grad()
-                jt.sync([cs_f32, qw_bf, kw_bf])
+            if cache_tup is None or cache_tup[0] != (cs_key, qw_key, kw_key):
+                qw_bf = raw_qw.bfloat16().contiguous().stop_grad()
+                kw_bf = raw_kw.bfloat16().contiguous().stop_grad()
+                jt.sync([qw_bf, kw_bf])
                 mrope_sec = getattr(self.rotary_emb, "mrope_section", None) or (11, 11, 10)
                 mrope_inter = bool(getattr(self.rotary_emb, "mrope_interleaved", True))
                 eps = float(self.q_norm.variance_epsilon)
-                cache_tup = (cs_f32, qw_bf, kw_bf, mrope_sec, mrope_inter, eps)
+                cache_tup = ((cs_key, qw_key, kw_key), cs_f32, qw_bf, kw_bf, mrope_sec, mrope_inter, eps)
                 self._acl_qk_rope_cache = cache_tup
-            cs_f32, qw_bf, kw_bf, mrope_sec, mrope_inter, eps = cache_tup
+            _, cs_f32, qw_bf, kw_bf, mrope_sec, mrope_inter, eps = cache_tup
+            meta = _resolve_layer_attn_meta(self)
+            max_pos_hint = None
+            if meta is not None and len(positions.shape) == 1:
+                sl_ex = getattr(meta, "_jittor_acl_seq_lens_exact", None)
+                if sl_ex is not None and len(sl_ex) > 0:
+                    ms = max(int(v) for v in sl_ex)
+                    if ms > 0:
+                        max_pos_hint = ms - 1
+                else:
+                    ms = getattr(meta, "max_seq_len", None)
+                    if ms is not None and int(ms) > 0:
+                        max_pos_hint = int(ms) - 1
             return acl_fused_qk_rmsnorm_rope_gate(
                 qkv, qw_bf, kw_bf, cs_f32, positions,
                 int(self.num_heads), int(self.num_kv_heads),
                 head_dim=256, rotary_dim=64, eps=eps,
                 mrope_section=mrope_sec, mrope_interleaved=mrope_inter,
+                max_position_hint=max_pos_hint,
+                pos_bounds_cache_owner=meta,
             )
         return orig_proj(self, qkv, positions)
 

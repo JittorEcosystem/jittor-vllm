@@ -117,6 +117,17 @@ def patch_qwen4_pkg_getattr(module):
     return True
 
 
+def _acl_qsa_mfia_max_len(hq: int) -> int:
+    """Resolve masked FA_V2 max KV length shared by fresh prefill and Path 2b."""
+    default_mfia_max = 65536 if int(hq) <= 4 else 36864
+    try:
+        val = int(os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA_MAX_LEN", str(default_mfia_max)))
+    except ValueError:
+        val = default_mfia_max
+    # Clamp to the single-buffer blk513->mask UB capacity (131072 bytes < 192 KiB).
+    return max(0, min(val, 131072))
+
+
 def patch_qwen4_qsa_backend(module):
     """Enable Qwen4ExpQSAFlashAttentionBackend/Impl on ACL with 5D contiguous KV & dense-FIA fast path."""
     if getattr(module, "_jittor_acl_qsa_backend_patched", False):
@@ -605,9 +616,10 @@ def patch_qwen4_qsa_backend(module):
             blk513_j = _as_jt(blk513)
             kv_512_native = _as_jt(kv_cache).reshape(int(kv_cache.shape[1]), int(kv_cache.shape[2]), 1, 512) if native_kv512 else None
             _use_mfia = (os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA", "1") != "0")
+            _mfia_max_len = _acl_qsa_mfia_max_len(int(query.shape[1]))
 
             def _run_fresh_sparse_tail(q_tail, k_full, v_full, blk_tail, Lr):
-                if Lr <= 65536 and _use_mfia:
+                if Lr <= _mfia_max_len and _use_mfia:
                     return acl_qsa_sparse_masked_fia_prefill(
                         q_tail, k_full, v_full, blk_tail, budget, self.scale, compress_ratio=4,
                     )
@@ -822,15 +834,6 @@ def patch_qwen4_qsa_backend(module):
                 if sl_list is not None and qsl_list is not None:
                     bt_j = _as_jt(attn_metadata.block_table).int32()
                     max_kv_cap = int(bt_j.shape[1]) * BS_kv
-                    HQ_cur = int(query.shape[1])
-                    default_mfia_max = 65536 if HQ_cur <= 4 else 36864
-                    try:
-                        _mfia_max_len = int(os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA_MAX_LEN", str(default_mfia_max)))
-                    except ValueError:
-                        _mfia_max_len = default_mfia_max
-                    # Clamp to the single-buffer blk513->mask UB capacity (131072 bytes < 192 KiB).
-                    _mfia_max_len = max(0, min(_mfia_max_len, 131072))
-
                     segments = []
                     has_fa = False
                     for r in range(B_req):
