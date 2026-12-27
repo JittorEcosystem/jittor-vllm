@@ -86,18 +86,27 @@ def _scope(module, targets):
     from vllm.model_executor.layers.vocab_parallel_embedding import (
         ParallelLMHead, UnquantizedEmbeddingMethod,
     )
-    from vllm.model_executor.models.qwen3_vl import Qwen3VLForConditionalGeneration
-    from vllm.model_executor.models.qwen3 import Qwen3ForCausalLM
     config = get_current_vllm_config_or_none()
     if (targets != (LogitsProcessor, ParallelLMHead)
             or config is None or config.model_config is None
             or config.model_config.runner_type != 'pooling'
-            or config.quant_config is not None):
+            or config.quant_config is not None
+            or getattr(config.model_config, 'quantization', None) is not None):
         return None
+    # Keep the existing reward and two-token loader contracts fail-closed
+    # even if either the model type or the architecture has drifted.
+    hf = getattr(config.model_config, 'hf_config', None)
+    architectures = getattr(hf, 'architectures', None) or ()
+    if (getattr(hf, 'model_type', None) not in ('qwen3', 'internlm2', 'qwen3_vl')
+            and 'Qwen3ForSequenceClassification' not in architectures
+            and 'InternLM2ForRewardModel' not in architectures):
+        return LogitsProcessor, ParallelLMHead, UnquantizedEmbeddingMethod
+
+    from vllm.model_executor.models.qwen3_vl import Qwen3VLForConditionalGeneration
+    from vllm.model_executor.models.qwen3 import Qwen3ForCausalLM
     model_config = config.model_config
     vision = (isinstance(module, Qwen3VLForConditionalGeneration)
               and model_config.convert_type == 'embed')
-    hf = model_config.hf_config
     reward = (isinstance(module, Qwen3ForCausalLM)
               and model_config.convert_type == 'classify'
               and str(model_config.dtype) == 'torch.float32'
@@ -110,7 +119,16 @@ def _scope(module, targets):
               and getattr(hf, 'classifier_from_token', None) is None
               and getattr(hf, 'method', None) is None)
     reranker = _qwen_reranker_scope(module, config, Qwen3ForCausalLM)
-    if not (vision or reward or reranker):
+    # Embedding conversion discards only the original causal output head.
+    # Keep classifier and token-derived score loaders on their guarded paths.
+    embedding = (model_config.convert_type == 'embed'
+                 and isinstance(module, Qwen3ForCausalLM)
+                 and getattr(hf, 'model_type', None) == 'qwen3'
+                 and architectures == ['Qwen3ForCausalLM']
+                 and not getattr(hf, 'is_original_qwen3_reranker', False)
+                 and getattr(hf, 'classifier_from_token', None) is None
+                 and getattr(hf, 'method', None) is None)
+    if not (vision or embedding or reward or reranker):
         # This built-in token reward architecture discards the same causal-LM
         # head while retaining its real token embedding and scalar v_head.
         if (getattr(hf, 'model_type', None) != 'internlm2'
