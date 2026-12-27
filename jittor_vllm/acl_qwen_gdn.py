@@ -95,14 +95,28 @@ def patch_qwen_gdn_acl(module):
         return False
 
     from vllm.forward_context import get_forward_context
+    orig_fwd_cuda = getattr(cls, "forward_cuda", None)
+    orig_fwd_native = getattr(cls, "forward_native", None)
 
     def acl_gdn_forward(self, hidden_states):
-        mixed_qkvz, _ = self.in_proj_qkvz(hidden_states)
-        ba, _ = self.in_proj_ba(hidden_states)
-
         forward_context = get_forward_context()
         attn_metadata_raw = forward_context.attn_metadata
         attn_metadata = attn_metadata_raw.get(self.prefix) if isinstance(attn_metadata_raw, dict) else None
+
+        if attn_metadata is not None:
+            _nd = int(attn_metadata.num_decodes)
+            if int(getattr(attn_metadata, "num_decode_tokens", _nd)) != _nd:
+                if orig_fwd_cuda is not None:
+                    return orig_fwd_cuda(self, hidden_states)
+                if orig_fwd_native is not None:
+                    return orig_fwd_native(self, hidden_states)
+                raise ValueError(
+                    f"acl_gdn_forward does not support multi-token decode per request: "
+                    f"num_decodes={_nd}, num_decode_tokens={int(attn_metadata.num_decode_tokens)}"
+                )
+
+        mixed_qkvz, _ = self.in_proj_qkvz(hidden_states)
+        ba, _ = self.in_proj_ba(hidden_states)
 
         h_k = int(self.num_k_heads // self.tp_size)
         h_v = int(self.num_v_heads // self.tp_size)
@@ -169,6 +183,7 @@ def patch_qwen_gdn_acl(module):
                 bool(is_mixed),
                 id(qsl_src),
                 id(idx_src),
+                id(state_indices),
                 id(init_src),
                 int(num_prefills),
                 int(num_decodes),
@@ -193,9 +208,16 @@ def patch_qwen_gdn_acl(module):
 
             if pf_idx is not None:
                 idx_list = [int(v) for v in pf_idx.numpy().reshape(-1).tolist()][:num_prefills]
+                dec_idx_list = (
+                    [int(v) for v in state_indices[:num_decodes].numpy().reshape(-1).tolist()]
+                    if is_mixed else None
+                )
             elif is_mixed:
-                idx_list = [int(v) for v in state_indices[num_decodes:num_decodes + num_prefills].numpy().reshape(-1).tolist()]
+                all_idx = [int(v) for v in state_indices[:num_decodes + num_prefills].numpy().reshape(-1).tolist()]
+                dec_idx_list = all_idx[:num_decodes]
+                idx_list = all_idx[num_decodes:num_decodes + num_prefills]
             else:
+                dec_idx_list = None
                 idx_list = [int(v) for v in state_indices[:num_prefills].numpy().reshape(-1).tolist()]
 
             if pf_init is not None:
@@ -206,10 +228,17 @@ def patch_qwen_gdn_acl(module):
             else:
                 init_list = [0] * num_prefills
 
-            plan_sig = (bool(is_mixed), tuple(cu_list), tuple(idx_list), tuple(init_list))
+            plan_sig = (
+                bool(is_mixed),
+                tuple(cu_list),
+                tuple(idx_list),
+                tuple(init_list),
+                tuple(dec_idx_list) if dec_idx_list is not None else None,
+            )
             if cached_plan is not None and cached_sig == plan_sig:
                 attn_metadata._jittor_acl_pf_fast_key = fast_key
                 attn_metadata._jittor_acl_pf_seen_layers = {id(self)}
+                attn_metadata._jittor_acl_dec_idx_list = dec_idx_list
                 return cached_plan
 
             plan = jtk.acl_gdn_build_prefill_plan(cu_list, idx_list, init_list)
@@ -217,6 +246,7 @@ def patch_qwen_gdn_acl(module):
             attn_metadata._jittor_acl_pf_plan_sig = plan_sig
             attn_metadata._jittor_acl_pf_fast_key = fast_key
             attn_metadata._jittor_acl_pf_seen_layers = {id(self)}
+            attn_metadata._jittor_acl_dec_idx_list = dec_idx_list
             return plan
 
         # Case 2: Pure Prefill
@@ -235,21 +265,36 @@ def patch_qwen_gdn_acl(module):
 
         # Case 3: Mixed Decode + Prefill
         n_dec_tok = int(attn_metadata.num_decode_tokens)
-        idx_dec = state_indices[:num_decodes].int32().contiguous()
-        dec_out = jtk.acl_gdn_decode_fused(
-            qkvz_act[:n_dec_tok].contiguous(), ba_act[:n_dec_tok].contiguous(),
-            conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state, idx_dec,
-            h_k, h_v, eps=eps, gate_sigmoid=gate_sigmoid,
-        ).reshape((n_dec_tok, h_v * 128))
-
+        idx_dec = state_indices[:num_decodes]
+        if str(idx_dec.dtype).removeprefix("torch.") != "int32":
+            idx_dec = idx_dec.int32()
+        if not idx_dec._storage_is_contiguous():
+            idx_dec = idx_dec.contiguous()
         plan = _get_pf_plan(True)
-        pf_out = jtk.acl_gdn_prefill_chunked(
-            qkvz_act[n_dec_tok:].contiguous(), ba_act[n_dec_tok:].contiguous(),
-            conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state,
-            None, None, None, h_k, h_v, eps=eps, plan=plan, gate_sigmoid=gate_sigmoid,
-        ).reshape((num_actual - n_dec_tok, h_v * 128))
+        _mixed_fn = getattr(jtk, "acl_gdn_mixed_forward", None)
+        if callable(_mixed_fn) and n_dec_tok == num_decodes:
+            dec_idx_list = getattr(attn_metadata, "_jittor_acl_dec_idx_list", None)
+            core_out = _mixed_fn(
+                qkvz_act.contiguous(), ba_act.contiguous(),
+                conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state,
+                n_dec_tok, idx_dec, None, None, None, h_k, h_v,
+                eps=eps, plan=plan, gate_sigmoid=gate_sigmoid,
+                decode_state_idx_list=dec_idx_list,
+            ).reshape((num_actual, h_v * 128))
+        else:
+            dec_out = jtk.acl_gdn_decode_fused(
+                qkvz_act[:n_dec_tok].contiguous(), ba_act[:n_dec_tok].contiguous(),
+                conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state, idx_dec,
+                h_k, h_v, eps=eps, gate_sigmoid=gate_sigmoid,
+            ).reshape((n_dec_tok, h_v * 128))
 
-        core_out = jt.concat([dec_out, pf_out], dim=0)
+            pf_out = jtk.acl_gdn_prefill_chunked(
+                qkvz_act[n_dec_tok:].contiguous(), ba_act[n_dec_tok:].contiguous(),
+                conv_state, conv_w_4d, a_log, dt_bias, norm_w, ssm_state,
+                None, None, None, h_k, h_v, eps=eps, plan=plan, gate_sigmoid=gate_sigmoid,
+            ).reshape((num_actual - n_dec_tok, h_v * 128))
+
+            core_out = jt.concat([dec_out, pf_out], dim=0)
         if num_actual < num_tokens:
             core_out = jt.concat([core_out, jt.zeros((num_tokens - num_actual, h_v * 128), dtype=core_out.dtype)], dim=0)
         _record_gdn_state_side_effect(conv_state, ssm_state)

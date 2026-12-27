@@ -27,6 +27,7 @@ _ASCENDC_SRC = r"""
 using namespace AscendC;
 
 // 1. QSA partial NeoX M-RoPE: x [T, H, D] (D=128, ROT=64, HALF=32) -> out [T, H, D]
+// Token-parallel burst load across all H heads + fast p0==p1==p2 text path (~9x faster).
 extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     GM_ADDR x_gm,
     GM_ADDR cs_gm,
@@ -35,6 +36,7 @@ extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     int32_t T,
     int32_t H,
     int32_t D,
+    int32_t cs_rows,
     int32_t pos_ndim,
     int32_t S1,
     int32_t S2,
@@ -45,12 +47,6 @@ extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     constexpr int HALF = 32;
     int32_t bid = GetBlockIdx();
     int32_t nblk = GetBlockNum();
-    int32_t total = T * H;
-    int32_t per = (total + nblk - 1) / nblk;
-    int32_t s = bid * per;
-    int32_t e = s + per;
-    if (e > total) e = total;
-    if (s >= e) return;
 
     GlobalTensor<bfloat16_t> gx, go, gcs_bf;
     GlobalTensor<float> gcs;
@@ -62,10 +58,11 @@ extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     go.SetGlobalBuffer((__gm__ bfloat16_t*)out_gm);
 
     TPipe pipe;
-    int32_t d_pad = ((D + 15) / 16) * 16;
+    bool burst_h = (D == 128 && H >= 1 && H <= 8);
+    int32_t buf_elems = burst_h ? (H * 128) : (((D + 15) / 16) * 16);
     TBuf<TPosition::VECCALC> ub_xbf, ub_x1, ub_x2, ub_y1, ub_y2, ub_t1, ub_t2;
     TBuf<TPosition::VECCALC> ub_cs0, ub_cs1, ub_cs2, ub_csbf0, ub_csbf1, ub_csbf2, ub_cos, ub_sin;
-    pipe.InitBuffer(ub_xbf, d_pad * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_xbf, buf_elems * sizeof(bfloat16_t));
     pipe.InitBuffer(ub_x1, HALF * sizeof(float));
     pipe.InitBuffer(ub_x2, HALF * sizeof(float));
     pipe.InitBuffer(ub_y1, HALF * sizeof(float));
@@ -97,65 +94,112 @@ extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
     LocalTensor<float> lcos = ub_cos.Get<float>();
     LocalTensor<float> lsin = ub_sin.Get<float>();
 
+    #define JT_ROPE_LOAD_CS(TOK_T) do { \
+        int64_t _maxp = (int64_t)cs_rows - 1; \
+        if (_maxp < 0) _maxp = 0; \
+        int64_t _p0 = gpos.GetValue((TOK_T)); \
+        int64_t _p1 = (pos_ndim == 1) ? _p0 : gpos.GetValue((int64_t)T + (TOK_T)); \
+        int64_t _p2 = (pos_ndim == 1) ? _p0 : gpos.GetValue((int64_t)2 * T + (TOK_T)); \
+        _p0 = (_p0 < 0) ? 0 : ((_p0 > _maxp) ? _maxp : _p0); \
+        _p1 = (_p1 < 0) ? 0 : ((_p1 > _maxp) ? _maxp : _p1); \
+        _p2 = (_p2 < 0) ? 0 : ((_p2 > _maxp) ? _maxp : _p2); \
+        if (pos_ndim == 1 || (S1 == 0 && S2 == 0) || (_p0 == _p1 && _p0 == _p2)) { \
+            if (cs_is_bf16) { \
+                DataCopy(lcsbf0, gcs_bf[_p0 * ROT], ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+            } else { \
+                DataCopy(lcs0, gcs[_p0 * ROT], ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+            } \
+            DataCopy(lcos, lcs0[0], HALF); \
+            DataCopy(lsin, lcs0[HALF], HALF); \
+            PipeBarrier<PIPE_ALL>(); \
+        } else { \
+            if (cs_is_bf16) { \
+                DataCopy(lcsbf0, gcs_bf[_p0 * ROT], ROT); \
+                DataCopy(lcsbf1, gcs_bf[_p1 * ROT], ROT); \
+                DataCopy(lcsbf2, gcs_bf[_p2 * ROT], ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT); \
+                Cast(lcs1, lcsbf1, RoundMode::CAST_NONE, ROT); \
+                Cast(lcs2, lcsbf2, RoundMode::CAST_NONE, ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+            } else { \
+                DataCopy(lcs0, gcs[_p0 * ROT], ROT); \
+                DataCopy(lcs1, gcs[_p1 * ROT], ROT); \
+                DataCopy(lcs2, gcs[_p2 * ROT], ROT); \
+                PipeBarrier<PIPE_ALL>(); \
+            } \
+            for (int _i = 0; _i < HALF; ++_i) { \
+                int _ax = 0; \
+                if (interleaved) { \
+                    if (_i % 3 == 1 && _i < 3 * S1) _ax = 1; \
+                    else if (_i % 3 == 2 && _i < 3 * S2) _ax = 2; \
+                } else { \
+                    int _s0 = HALF - S1 - S2; \
+                    if (_i >= _s0 + S1) _ax = 2; \
+                    else if (_i >= _s0) _ax = 1; \
+                } \
+                float _cv = (_ax == 0) ? lcs0.GetValue(_i) : ((_ax == 1) ? lcs1.GetValue(_i) : lcs2.GetValue(_i)); \
+                float _sv = (_ax == 0) ? lcs0.GetValue(HALF + _i) : ((_ax == 1) ? lcs1.GetValue(HALF + _i) : lcs2.GetValue(HALF + _i)); \
+                lcos.SetValue(_i, _cv); \
+                lsin.SetValue(_i, _sv); \
+            } \
+            PipeBarrier<PIPE_ALL>(); \
+        } \
+    } while (0)
+
+    if (burst_h) {
+        int32_t per = (T + nblk - 1) / nblk;
+        int32_t ts = bid * per;
+        int32_t te = ts + per;
+        if (te > T) te = T;
+        int32_t row_el = H * 128;
+        for (int32_t t = ts; t < te; ++t) {
+            JT_ROPE_LOAD_CS(t);
+            int64_t toff = (int64_t)t * row_el;
+            DataCopy(lxbf, gx[toff], row_el);
+            PipeBarrier<PIPE_ALL>();
+            for (int32_t h = 0; h < H; ++h) {
+                int32_t ho = h * 128;
+                Cast(lx1, lxbf[ho], RoundMode::CAST_NONE, HALF);
+                Cast(lx2, lxbf[ho + HALF], RoundMode::CAST_NONE, HALF);
+                PipeBarrier<PIPE_V>();
+                Mul(ly1, lx1, lcos, HALF);
+                Mul(lt1, lx2, lsin, HALF);
+                Mul(ly2, lx2, lcos, HALF);
+                Mul(lt2, lx1, lsin, HALF);
+                PipeBarrier<PIPE_V>();
+                Sub(ly1, ly1, lt1, HALF);
+                Add(ly2, ly2, lt2, HALF);
+                PipeBarrier<PIPE_V>();
+                Cast(lxbf[ho], ly1, RoundMode::CAST_RINT, HALF);
+                Cast(lxbf[ho + HALF], ly2, RoundMode::CAST_RINT, HALF);
+                PipeBarrier<PIPE_V>();
+            }
+            PipeBarrier<PIPE_ALL>();
+            DataCopy(go[toff], lxbf, row_el);
+            PipeBarrier<PIPE_ALL>();
+        }
+        return;
+    }
+
+    int32_t total = T * H;
+    int32_t per = (total + nblk - 1) / nblk;
+    int32_t s = bid * per;
+    int32_t e = s + per;
+    if (e > total) e = total;
+    if (s >= e) {
+        return;
+    }
     int32_t last_t = -1;
     for (int32_t idx = s; idx < e; ++idx) {
         int32_t t = idx / H;
         if (t != last_t) {
             last_t = t;
-            if (pos_ndim == 1) {
-                int64_t p0 = gpos.GetValue(t);
-                if (p0 < 0) p0 = 0;
-                if (cs_is_bf16) {
-                    DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
-                    PipeBarrier<PIPE_ALL>();
-                    Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
-                    PipeBarrier<PIPE_ALL>();
-                } else {
-                    DataCopy(lcs0, gcs[p0 * ROT], ROT);
-                    PipeBarrier<PIPE_ALL>();
-                }
-                DataCopy(lcos, lcs0[0], HALF);
-                DataCopy(lsin, lcs0[HALF], HALF);
-                PipeBarrier<PIPE_ALL>();
-            } else {
-                int64_t p0 = gpos.GetValue(t);
-                int64_t p1 = gpos.GetValue(T + t);
-                int64_t p2 = gpos.GetValue(2 * T + t);
-                if (p0 < 0) p0 = 0;
-                if (p1 < 0) p1 = 0;
-                if (p2 < 0) p2 = 0;
-                if (cs_is_bf16) {
-                    DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
-                    DataCopy(lcsbf1, gcs_bf[p1 * ROT], ROT);
-                    DataCopy(lcsbf2, gcs_bf[p2 * ROT], ROT);
-                    PipeBarrier<PIPE_ALL>();
-                    Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
-                    Cast(lcs1, lcsbf1, RoundMode::CAST_NONE, ROT);
-                    Cast(lcs2, lcsbf2, RoundMode::CAST_NONE, ROT);
-                    PipeBarrier<PIPE_ALL>();
-                } else {
-                    DataCopy(lcs0, gcs[p0 * ROT], ROT);
-                    DataCopy(lcs1, gcs[p1 * ROT], ROT);
-                    DataCopy(lcs2, gcs[p2 * ROT], ROT);
-                    PipeBarrier<PIPE_ALL>();
-                }
-                for (int i = 0; i < HALF; ++i) {
-                    int src_axis = 0;
-                    if (interleaved) {
-                        if (i % 3 == 1 && i < 3 * S1) src_axis = 1;
-                        else if (i % 3 == 2 && i < 3 * S2) src_axis = 2;
-                    } else {
-                        int s0 = HALF - S1 - S2;
-                        if (i >= s0 + S1) src_axis = 2;
-                        else if (i >= s0) src_axis = 1;
-                    }
-                    float cv = (src_axis == 0) ? lcs0.GetValue(i) : ((src_axis == 1) ? lcs1.GetValue(i) : lcs2.GetValue(i));
-                    float sv = (src_axis == 0) ? lcs0.GetValue(HALF + i) : ((src_axis == 1) ? lcs1.GetValue(HALF + i) : lcs2.GetValue(HALF + i));
-                    lcos.SetValue(i, cv);
-                    lsin.SetValue(i, sv);
-                }
-                PipeBarrier<PIPE_ALL>();
-            }
+            JT_ROPE_LOAD_CS(t);
         }
         int64_t off = (int64_t)idx * D;
         DataCopy(lxbf, gx[off], D);
@@ -177,6 +221,7 @@ extern "C" __global__ __aicore__ void acl_qsa_rope_r64_kernel(
         DataCopy(go[off], lxbf, D);
         PipeBarrier<PIPE_ALL>();
     }
+    #undef JT_ROPE_LOAD_CS
 }
 
 // 2a. Store BF16 rows [T, D] into cache [num_blocks, page_size, 1, D]
@@ -248,16 +293,17 @@ extern "C" __global__ __aicore__ void acl_qsa_store_i64_kernel(
     if (e > T) e = T;
     if (s >= e) return;
 
-    GlobalTensor<int64_t> gc, gr, gs;
-    gc.SetGlobalBuffer((__gm__ int64_t*)((__gm__ uint8_t*)cache_gm + cache_byte_off));
+    GlobalTensor<uint8_t> gc_u8, gr_u8;
+    GlobalTensor<int64_t> gs;
+    gc_u8.SetGlobalBuffer((__gm__ uint8_t*)cache_gm + cache_byte_off);
     gs.SetGlobalBuffer((__gm__ int64_t*)slots_gm);
-    gr.SetGlobalBuffer((__gm__ int64_t*)rows_gm);
+    gr_u8.SetGlobalBuffer((__gm__ uint8_t*)rows_gm);
     TPipe pipe;
     TBuf<TPosition::VECCALC> ub_buf;
     pipe.InitBuffer(ub_buf, 32);
-    LocalTensor<int64_t> lbuf = ub_buf.Get<int64_t>();
+    LocalTensor<uint8_t> lbuf = ub_buf.Get<uint8_t>();
     DataCopyExtParams cp_in{(uint16_t)1, (uint32_t)(3 * sizeof(int64_t)), 0, 0, 0};
-    DataCopyPadExtParams<int64_t> pad_in{false, 0, 0, 0};
+    DataCopyPadExtParams<uint8_t> pad_in{false, 0, 0, 0};
     DataCopyExtParams cp_out{(uint16_t)1, (uint32_t)(3 * sizeof(int64_t)), 0, 0, 0};
     for (int32_t r = s; r < e; ++r) {
         int64_t slot = gs.GetValue(r);
@@ -265,11 +311,11 @@ extern "C" __global__ __aicore__ void acl_qsa_store_i64_kernel(
         int64_t blk = slot / page_size;
         int64_t tok = slot % page_size;
         if (blk < 0 || blk >= num_blocks) continue;
-        int64_t dst = blk * st_c_blk + tok * st_c_tok;
-        int64_t src = (int64_t)r * st_r_row;
-        DataCopyPad(lbuf, gr[src], cp_in, pad_in);
+        int64_t dst_b = (blk * st_c_blk + tok * st_c_tok) * (int64_t)sizeof(int64_t);
+        int64_t src_b = ((int64_t)r * st_r_row) * (int64_t)sizeof(int64_t);
+        DataCopyPad(lbuf, gr_u8[src_b], cp_in, pad_in);
         PipeBarrier<PIPE_ALL>();
-        DataCopyPad(gc[dst], lbuf, cp_out);
+        DataCopyPad(gc_u8[dst_b], lbuf, cp_out);
         PipeBarrier<PIPE_ALL>();
     }
 }
@@ -326,8 +372,8 @@ extern "C" __global__ __aicore__ void acl_qsa_compress_groups_kernel(
 
     TPipe pipe;
     int32_t d_pad = ((D + 15) / 16) * 16;
-    GlobalTensor<int64_t> gfpos;
-    gfpos.SetGlobalBuffer((__gm__ int64_t*)first_pos_gm);
+    GlobalTensor<uint8_t> gfpos_u8;
+    gfpos_u8.SetGlobalBuffer((__gm__ uint8_t*)first_pos_gm);
     TBuf<TPosition::VECCALC> ub_bf, ub_f, ub_acc, ub_obf, ub_fp;
     pipe.InitBuffer(ub_bf, d_pad * sizeof(bfloat16_t));
     pipe.InitBuffer(ub_f, d_pad * sizeof(float));
@@ -363,7 +409,7 @@ extern "C" __global__ __aicore__ void acl_qsa_compress_groups_kernel(
             PipeBarrier<PIPE_ALL>();
             lfp.SetValue(0, (int64_t)0); lfp.SetValue(1, (int64_t)0); lfp.SetValue(2, (int64_t)0);
             PipeBarrier<PIPE_ALL>();
-            DataCopyPad(gfpos[(int64_t)row * 3], lfp, cp_fp);
+            DataCopyPad(gfpos_u8[(int64_t)row * 3 * (int64_t)sizeof(int64_t)], lfp.ReinterpretCast<uint8_t>(), cp_fp);
             PipeBarrier<PIPE_ALL>();
             continue;
         }
@@ -424,7 +470,7 @@ extern "C" __global__ __aicore__ void acl_qsa_compress_groups_kernel(
         }
         lfp.SetValue(0, p0); lfp.SetValue(1, p1); lfp.SetValue(2, p2);
         PipeBarrier<PIPE_ALL>();
-        DataCopyPad(gfpos[(int64_t)row * 3], lfp, cp_fp);
+        DataCopyPad(gfpos_u8[(int64_t)row * 3 * (int64_t)sizeof(int64_t)], lfp.ReinterpretCast<uint8_t>(), cp_fp);
         PipeBarrier<PIPE_ALL>();
     }
 }
@@ -731,12 +777,12 @@ extern "C" __global__ __aicore__ void acl_qsa_gather_kv_kernel(
 
 extern "C" void acl_qsa_rope_r64_launch(
     void* x, void* cs, void* pos, void* out,
-    int32_t T, int32_t H, int32_t D, int32_t pos_ndim, int32_t S1, int32_t S2, int32_t interleaved, int32_t cs_is_bf16,
+    int32_t T, int32_t H, int32_t D, int32_t cs_rows, int32_t pos_ndim, int32_t S1, int32_t S2, int32_t interleaved, int32_t cs_is_bf16,
     uint32_t nblk, void* stream
 ) {
     acl_qsa_rope_r64_kernel<<<nblk, nullptr, stream>>>(
         (GM_ADDR)x, (GM_ADDR)cs, (GM_ADDR)pos, (GM_ADDR)out,
-        T, H, D, pos_ndim, S1, S2, interleaved, cs_is_bf16);
+        T, H, D, cs_rows, pos_ndim, S1, S2, interleaved, cs_is_bf16);
 }
 
 extern "C" void acl_qsa_store_bf16_launch(
@@ -831,16 +877,16 @@ extern "C" __global__ __aicore__ void acl_qsa_build_metadata_kernel(
     GlobalTensor<int64_t> g_cslot;
     GlobalTensor<int32_t> g_bt;
     GlobalTensor<int32_t> g_t2r;
-    GlobalTensor<int64_t> g_lpos;
-    GlobalTensor<int64_t> g_slot;
+    GlobalTensor<uint8_t> g_lpos_u8;
+    GlobalTensor<uint8_t> g_slot_u8;
     GlobalTensor<int32_t> g_kw;
     g_qsl.SetGlobalBuffer((__gm__ int32_t*)qsl_gm);
     g_sl.SetGlobalBuffer((__gm__ int32_t*)seqlens_gm);
     g_cslot.SetGlobalBuffer((__gm__ int64_t*)cslot_gm);
     g_bt.SetGlobalBuffer((__gm__ int32_t*)bt_gm);
     g_t2r.SetGlobalBuffer((__gm__ int32_t*)t2r_gm);
-    g_lpos.SetGlobalBuffer((__gm__ int64_t*)lpos_gm);
-    g_slot.SetGlobalBuffer((__gm__ int64_t*)slot_gm);
+    g_lpos_u8.SetGlobalBuffer((__gm__ uint8_t*)lpos_gm);
+    g_slot_u8.SetGlobalBuffer((__gm__ uint8_t*)slot_gm);
     g_kw.SetGlobalBuffer((__gm__ int32_t*)kwork_gm);
 
     TPipe pipe;
@@ -920,9 +966,9 @@ extern "C" __global__ __aicore__ void acl_qsa_build_metadata_kernel(
             DataCopyExtParams cp_i32{1, (uint32_t)(clen * (int32_t)sizeof(int32_t)), 0, 0, 0};
             DataCopyExtParams cp_i64{1, (uint32_t)(clen * (int32_t)sizeof(int64_t)), 0, 0, 0};
             DataCopyPad(g_t2r[c0], lt2r, cp_i32);
-            DataCopyPad(g_lpos[c0], llpos, cp_i64);
+            DataCopyPad(g_lpos_u8[(int64_t)c0 * (int64_t)sizeof(int64_t)], llpos.ReinterpretCast<uint8_t>(), cp_i64);
             if (need_slot) {
-                DataCopyPad(g_slot[c0], lslot, cp_i64);
+                DataCopyPad(g_slot_u8[(int64_t)c0 * (int64_t)sizeof(int64_t)], lslot.ReinterpretCast<uint8_t>(), cp_i64);
             }
             PipeBarrier<PIPE_ALL>();
         }
@@ -1126,11 +1172,12 @@ extern "C" __global__ __aicore__ void acl_qsa_make_blk513_kernel(
     int32_t in_pad = ((block_topk + 7) / 8) * 8;
     int32_t ow_pad = ((out_w + 7) / 8) * 8;
     TPipe pipe;
-    TBuf<TPosition::VECCALC> ub_in, ub_out, ub_iota, ub_f, ub_neg, ub_min, ub_max;
+    TBuf<TPosition::VECCALC> ub_in, ub_out, ub_iota, ub_f, ub_work, ub_neg, ub_min, ub_max;
     pipe.InitBuffer(ub_in, in_pad * sizeof(int32_t));
     pipe.InitBuffer(ub_out, ow_pad * sizeof(int32_t));
     pipe.InitBuffer(ub_iota, ow_pad * sizeof(int32_t));
     pipe.InitBuffer(ub_f, in_pad * sizeof(float));
+    pipe.InitBuffer(ub_work, in_pad * sizeof(float));
     pipe.InitBuffer(ub_neg, ow_pad * sizeof(int32_t));
     pipe.InitBuffer(ub_min, 64 * sizeof(float));
     pipe.InitBuffer(ub_max, 64 * sizeof(float));
@@ -1138,6 +1185,7 @@ extern "C" __global__ __aicore__ void acl_qsa_make_blk513_kernel(
     LocalTensor<int32_t> lout = ub_out.Get<int32_t>();
     LocalTensor<int32_t> liota = ub_iota.Get<int32_t>();
     LocalTensor<float> lf = ub_f.Get<float>();
+    LocalTensor<float> lwork = ub_work.Get<float>();
     LocalTensor<int32_t> lneg = ub_neg.Get<int32_t>();
     LocalTensor<float> lmin = ub_min.Get<float>();
     LocalTensor<float> lmax = ub_max.Get<float>();
@@ -1194,8 +1242,9 @@ extern "C" __global__ __aicore__ void acl_qsa_make_blk513_kernel(
             // Vector fast bounds check via float ReduceMin/ReduceMax (exact for all idx < 2^24)
             Cast(lf, lin, RoundMode::CAST_NONE, block_topk);
             PipeBarrier<PIPE_V>();
-            ReduceMin<float>(lmin, lf, lf, block_topk, false);
-            ReduceMax<float>(lmax, lf, lf, block_topk, false);
+            ReduceMin<float>(lmin, lf, lwork, block_topk, false);
+            PipeBarrier<PIPE_V>();
+            ReduceMax<float>(lmax, lf, lwork, block_topk, false);
             PipeBarrier<PIPE_ALL>();
             float bmin = lmin.GetValue(0);
             float bmax = lmax.GetValue(0);
@@ -1786,7 +1835,8 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
 
     GlobalTensor<bfloat16_t> gqk, gcs_bf, gqw, gkw, grkc, gckc, gqout;
     GlobalTensor<float> gcs;
-    GlobalTensor<int64_t> gpos, grpc, glpos, grslot, gcslot;
+    GlobalTensor<int64_t> gpos, glpos, grslot, gcslot;
+    GlobalTensor<uint8_t> grpc_u8;
     gqk.SetGlobalBuffer((__gm__ bfloat16_t*)qk_gm);
     gcs.SetGlobalBuffer((__gm__ float*)cs_gm);
     gcs_bf.SetGlobalBuffer((__gm__ bfloat16_t*)cs_gm);
@@ -1795,9 +1845,9 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
     gkw.SetGlobalBuffer((__gm__ bfloat16_t*)kw_gm);
     grkc.SetGlobalBuffer((__gm__ bfloat16_t*)rk_cache_gm);
     if (rp_in_rk_byte_off >= 0) {
-        grpc.SetGlobalBuffer((__gm__ int64_t*)((__gm__ uint8_t*)rk_cache_gm + rp_in_rk_byte_off));
+        grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rk_cache_gm + rp_in_rk_byte_off);
     } else {
-        grpc.SetGlobalBuffer((__gm__ int64_t*)rp_cache_gm);
+        grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rp_cache_gm);
     }
     gckc.SetGlobalBuffer((__gm__ bfloat16_t*)ck_cache_gm);
     glpos.SetGlobalBuffer((__gm__ int64_t*)lpos_gm);
@@ -1865,7 +1915,7 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
     DataCopyExtParams cp_bf128{(uint16_t)1, (uint32_t)(D * sizeof(bfloat16_t)), 0, 0, 0};
     DataCopyPadExtParams<bfloat16_t> pad_bf{false, 0, 0, (bfloat16_t)0};
     DataCopyExtParams cp_i64_3{(uint16_t)1, (uint32_t)(3 * sizeof(int64_t)), 0, 0, 0};
-    DataCopyPadExtParams<int64_t> pad_i64{false, 0, 0, (int64_t)0};
+    DataCopyPadExtParams<uint8_t> pad_u8{false, 0, 0, 0};
 
     // Preload GemmaRMSNorm weights (1.0 + w) and zero buffer once per core
     Duplicate<float>(lxf, 0.0f, D);
@@ -2046,7 +2096,8 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
                 int64_t fp0, fp1, fp2;
                 if (has_rope_cache) {
                     int64_t fslot = (lp - 3) % PS_r;
-                    DataCopyPad(lfp, grpc[(int64_t)sblk * st_rp_blk + fslot * st_rp_tok], cp_i64_3, pad_i64);
+                    int64_t rp_b = ((int64_t)sblk * st_rp_blk + fslot * st_rp_tok) * (int64_t)sizeof(int64_t);
+                    DataCopyPad(lfp.ReinterpretCast<uint8_t>(), grpc_u8[rp_b], cp_i64_3, pad_u8);
                     PipeBarrier<PIPE_ALL>();
                     fp0 = lfp.GetValue(0);
                     fp1 = lfp.GetValue(1);
@@ -2073,7 +2124,8 @@ extern "C" __global__ __aicore__ void acl_qsa_pre_indexer_decode_kernel(
                 lfp.SetValue(1, p1);
                 lfp.SetValue(2, p2);
                 PipeBarrier<PIPE_ALL>();
-                DataCopyPad(grpc[rblk * st_rp_blk + roff * st_rp_tok], lfp, cp_i64_3);
+                int64_t rp_b = (rblk * st_rp_blk + roff * st_rp_tok) * (int64_t)sizeof(int64_t);
+                DataCopyPad(grpc_u8[rp_b], lfp.ReinterpretCast<uint8_t>(), cp_i64_3);
             }
             PipeBarrier<PIPE_ALL>();
         }
@@ -2102,6 +2154,835 @@ extern "C" void acl_qsa_pre_indexer_decode_launch(
         st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, st_ck_blk, st_ck_tok, st_bt_req,
         rp_in_rk_byte_off);
 }
+
+// 14a. Fused Prefill/Mixed QSA update_and_compress Phase 1:
+// Pool 4-token groups (both in-step & cross-step from raw ring cache) -> GemmaRMSNorm -> M-RoPE -> scatter comp_key_cache.
+// Replaces ~15 separate Python/Jittor ops per layer with ONE 40-AIV AscendC launch!
+extern "C" __global__ __aicore__ void acl_qsa_prefill_uac_comp_kernel(
+    GM_ADDR qk_gm,
+    GM_ADDR cs_gm,
+    GM_ADDR pos_gm,
+    GM_ADDR kw_gm,
+    GM_ADDR rk_cache_gm,
+    GM_ADDR rp_cache_gm,
+    GM_ADDR ck_cache_gm,
+    GM_ADDR raw_bt_gm,
+    GM_ADDR t2r_gm,
+    GM_ADDR qsl_gm,
+    GM_ADDR lpos_gm,
+    GM_ADDR cslot_gm,
+    int32_t T,
+    int32_t row_stride,
+    int32_t k_col_off,
+    int32_t num_reqs,
+    int32_t NB_r,
+    int32_t NB_c,
+    int32_t PS_c,
+    int32_t cs_rows,
+    int32_t pos_ndim,
+    int32_t S1,
+    int32_t S2,
+    int32_t interleaved,
+    int32_t cs_is_bf16,
+    int32_t has_rope_cache,
+    float eps,
+    int64_t st_rk_blk,
+    int64_t st_rk_tok,
+    int64_t st_rp_blk,
+    int64_t st_rp_tok,
+    int64_t st_ck_blk,
+    int64_t st_ck_tok,
+    int64_t st_bt_req,
+    int64_t rp_in_rk_byte_off
+) {
+    constexpr int D = 128;
+    constexpr int ROT = 64;
+    constexpr int HALF = 32;
+    constexpr int PS_r = 4;
+
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    int32_t per = (T + nblk - 1) / nblk;
+    int32_t s = bid * per;
+    int32_t e = s + per;
+    if (e > T) e = T;
+    if (s >= e) return;
+
+    GlobalTensor<bfloat16_t> gqk, gkw, grkc, gckc, gcs_bf;
+    GlobalTensor<float> gcs;
+    GlobalTensor<int64_t> gpos, glpos, gcslot;
+    GlobalTensor<uint8_t> grpc_u8;
+    gqk.SetGlobalBuffer((__gm__ bfloat16_t*)qk_gm);
+    gcs.SetGlobalBuffer((__gm__ float*)cs_gm);
+    gcs_bf.SetGlobalBuffer((__gm__ bfloat16_t*)cs_gm);
+    gpos.SetGlobalBuffer((__gm__ int64_t*)pos_gm);
+    gkw.SetGlobalBuffer((__gm__ bfloat16_t*)kw_gm);
+    grkc.SetGlobalBuffer((__gm__ bfloat16_t*)rk_cache_gm);
+    if (has_rope_cache) {
+        if (rp_in_rk_byte_off >= 0) {
+            grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rk_cache_gm + rp_in_rk_byte_off);
+        } else {
+            grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rp_cache_gm);
+        }
+    }
+    gckc.SetGlobalBuffer((__gm__ bfloat16_t*)ck_cache_gm);
+    glpos.SetGlobalBuffer((__gm__ int64_t*)lpos_gm);
+    gcslot.SetGlobalBuffer((__gm__ int64_t*)cslot_gm);
+    const __gm__ int32_t* grbt = (const __gm__ int32_t*)raw_bt_gm;
+    const __gm__ int32_t* gt2r = (const __gm__ int32_t*)t2r_gm;
+    const __gm__ int32_t* gqsl = (const __gm__ int32_t*)qsl_gm;
+
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> ub_k4, ub_bf, ub_xf, ub_acc, ub_sq, ub_kw, ub_sum, ub_work;
+    TBuf<TPosition::VECCALC> ub_x1, ub_x2, ub_y1, ub_y2, ub_t1, ub_t2;
+    TBuf<TPosition::VECCALC> ub_cs0, ub_cs1, ub_cs2, ub_csbf0, ub_csbf1, ub_csbf2, ub_cos, ub_sin, ub_fp;
+    pipe.InitBuffer(ub_k4, 4 * D * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_bf, D * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_xf, D * sizeof(float));
+    pipe.InitBuffer(ub_acc, D * sizeof(float));
+    pipe.InitBuffer(ub_sq, D * sizeof(float));
+    pipe.InitBuffer(ub_kw, D * sizeof(float));
+    pipe.InitBuffer(ub_sum, 64 * sizeof(float));
+    pipe.InitBuffer(ub_work, D * sizeof(float));
+    pipe.InitBuffer(ub_x1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_x2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_y1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_y2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_t1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_t2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_cs0, ROT * sizeof(float));
+    pipe.InitBuffer(ub_cs1, ROT * sizeof(float));
+    pipe.InitBuffer(ub_cs2, ROT * sizeof(float));
+    pipe.InitBuffer(ub_csbf0, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_csbf1, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_csbf2, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_cos, HALF * sizeof(float));
+    pipe.InitBuffer(ub_sin, HALF * sizeof(float));
+    pipe.InitBuffer(ub_fp, 32);
+
+    LocalTensor<bfloat16_t> lk4 = ub_k4.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lbf = ub_bf.Get<bfloat16_t>();
+    LocalTensor<float> lxf = ub_xf.Get<float>();
+    LocalTensor<float> lacc = ub_acc.Get<float>();
+    LocalTensor<float> lsq = ub_sq.Get<float>();
+    LocalTensor<float> lkw = ub_kw.Get<float>();
+    LocalTensor<float> lsum = ub_sum.Get<float>();
+    LocalTensor<float> lwork = ub_work.Get<float>();
+    LocalTensor<float> lx1 = ub_x1.Get<float>();
+    LocalTensor<float> lx2 = ub_x2.Get<float>();
+    LocalTensor<float> ly1 = ub_y1.Get<float>();
+    LocalTensor<float> ly2 = ub_y2.Get<float>();
+    LocalTensor<float> lt1 = ub_t1.Get<float>();
+    LocalTensor<float> lt2 = ub_t2.Get<float>();
+    LocalTensor<float> lcs0 = ub_cs0.Get<float>();
+    LocalTensor<float> lcs1 = ub_cs1.Get<float>();
+    LocalTensor<float> lcs2 = ub_cs2.Get<float>();
+    LocalTensor<bfloat16_t> lcsbf0 = ub_csbf0.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lcsbf1 = ub_csbf1.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lcsbf2 = ub_csbf2.Get<bfloat16_t>();
+    LocalTensor<float> lcos = ub_cos.Get<float>();
+    LocalTensor<float> lsin = ub_sin.Get<float>();
+    LocalTensor<int64_t> lfp = ub_fp.Get<int64_t>();
+
+    DataCopyExtParams cp_bf128{(uint16_t)1, (uint32_t)(D * sizeof(bfloat16_t)), 0, 0, 0};
+    DataCopyPadExtParams<bfloat16_t> pad_bf{false, 0, 0, (bfloat16_t)0};
+    DataCopyExtParams cp_i64_3{(uint16_t)1, (uint32_t)(3 * sizeof(int64_t)), 0, 0, 0};
+    DataCopyPadExtParams<uint8_t> pad_u8{false, 0, 0, 0};
+
+    // Preload K GemmaRMSNorm weight (1 + w) once per core
+    DataCopy(lbf, gkw[0], D);
+    PipeBarrier<PIPE_ALL>();
+    Cast(lkw, lbf, RoundMode::CAST_NONE, D);
+    PipeBarrier<PIPE_V>();
+    Adds(lkw, lkw, 1.0f, D);
+    PipeBarrier<PIPE_ALL>();
+
+    bool use_2d_k4 = (row_stride > D && (row_stride % 16 == 0) && ((row_stride - D) / 16) <= 65535);
+    DataCopyParams cp_2d_k4{
+        (uint16_t)4, (uint16_t)8,
+        (uint16_t)(use_2d_k4 ? ((row_stride - D) / 16) : 0),
+        (uint16_t)0
+    };
+
+    for (int32_t t = s; t < e; ++t) {
+        int64_t cslot = gcslot.GetValue(t);
+        if (cslot < 0) continue;
+        int64_t lp = glpos.GetValue(t);
+        if (lp < 3) continue;
+        int64_t cblk = cslot / (int64_t)PS_c;
+        int64_t coff = cslot % (int64_t)PS_c;
+        if (cblk < 0 || cblk >= (int64_t)NB_c) continue;
+        int32_t req = gt2r[t];
+        if (req < 0 || req >= num_reqs) continue;
+        int32_t qstart = gqsl[req];
+        if (qstart < 0 || qstart > t) continue;
+
+        bool in_step = (
+            t - 3 >= qstart
+            && gt2r[t - 3] == req
+            && glpos.GetValue(t - 3) == lp - 3
+            && glpos.GetValue(t - 2) == lp - 2
+            && glpos.GetValue(t - 1) == lp - 1
+        );
+        int64_t fp0, fp1, fp2;
+        if (in_step) {
+            int64_t base_k = (int64_t)(t - 3) * row_stride + k_col_off;
+            if (row_stride == D && k_col_off == 0) {
+                DataCopy(lk4, gqk[base_k], 4 * D);
+            } else if (use_2d_k4) {
+                DataCopy(lk4, gqk[base_k], cp_2d_k4);
+            } else {
+                for (int32_t o = 0; o < 4; ++o) {
+                    DataCopy(lk4[o * D], gqk[(int64_t)(t - 3 + o) * row_stride + k_col_off], D);
+                }
+            }
+            PipeBarrier<PIPE_ALL>();
+            if (has_rope_cache) {
+                int32_t t0 = t - 3;
+                fp0 = gpos.GetValue(t0);
+                if (pos_ndim == 1) {
+                    fp1 = fp0;
+                    fp2 = fp0;
+                } else {
+                    fp1 = gpos.GetValue((int64_t)T + t0);
+                    fp2 = gpos.GetValue((int64_t)2 * T + t0);
+                }
+            } else {
+                fp0 = lp - 3;
+                fp1 = fp0;
+                fp2 = fp0;
+            }
+        } else {
+            int32_t sblk = grbt[(int64_t)req * st_bt_req];
+            if (sblk < 0 || sblk >= NB_r) continue;
+            for (int32_t o = 0; o < 4; ++o) {
+                int32_t src_t = t - 3 + o;
+                if (src_t >= qstart && gt2r[src_t] == req && glpos.GetValue(src_t) == lp - 3 + o) {
+                    DataCopy(lk4[o * D], gqk[(int64_t)src_t * row_stride + k_col_off], D);
+                } else {
+                    int64_t slot_j = (lp - 3 + o) % PS_r;
+                    DataCopyPad(lk4[o * D], grkc[(int64_t)sblk * st_rk_blk + slot_j * st_rk_tok], cp_bf128, pad_bf);
+                }
+            }
+            PipeBarrier<PIPE_ALL>();
+            if (has_rope_cache) {
+                int64_t fslot = (lp - 3) % PS_r;
+                int64_t rp_b = ((int64_t)sblk * st_rp_blk + fslot * st_rp_tok) * (int64_t)sizeof(int64_t);
+                DataCopyPad(lfp.ReinterpretCast<uint8_t>(), grpc_u8[rp_b], cp_i64_3, pad_u8);
+                PipeBarrier<PIPE_ALL>();
+                fp0 = lfp.GetValue(0);
+                fp1 = lfp.GetValue(1);
+                fp2 = lfp.GetValue(2);
+            } else {
+                fp0 = lp - 3;
+                fp1 = fp0;
+                fp2 = fp0;
+            }
+        }
+
+        // Exact FP32 4-token mean + BF16 rounding (matches k_span.float().mean(1).to(bf16))
+        Cast(lacc, lk4[0], RoundMode::CAST_NONE, D);
+        Cast(lxf, lk4[D], RoundMode::CAST_NONE, D);
+        PipeBarrier<PIPE_V>();
+        Add(lacc, lacc, lxf, D);
+        Cast(lxf, lk4[2 * D], RoundMode::CAST_NONE, D);
+        PipeBarrier<PIPE_V>();
+        Add(lacc, lacc, lxf, D);
+        Cast(lxf, lk4[3 * D], RoundMode::CAST_NONE, D);
+        PipeBarrier<PIPE_V>();
+        Add(lacc, lacc, lxf, D);
+        PipeBarrier<PIPE_V>();
+        Muls(lacc, lacc, 0.25f, D);
+        PipeBarrier<PIPE_V>();
+        Cast(lbf, lacc, RoundMode::CAST_RINT, D);
+        PipeBarrier<PIPE_V>();
+        Cast(lacc, lbf, RoundMode::CAST_NONE, D);
+        PipeBarrier<PIPE_V>();
+
+        // Load cos/sin with fast p0==p1==p2 path
+        int64_t maxp = (int64_t)cs_rows - 1;
+        if (maxp < 0) maxp = 0;
+        int64_t p0 = fp0 < 0 ? 0 : (fp0 > maxp ? maxp : fp0);
+        int64_t p1 = fp1 < 0 ? 0 : (fp1 > maxp ? maxp : fp1);
+        int64_t p2 = fp2 < 0 ? 0 : (fp2 > maxp ? maxp : fp2);
+        bool use3d = (S1 > 0 || S2 > 0) && (has_rope_cache || pos_ndim == 2);
+        if (!use3d || (p0 == p1 && p0 == p2)) {
+            if (cs_is_bf16) {
+                DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
+                PipeBarrier<PIPE_ALL>();
+            } else {
+                DataCopy(lcs0, gcs[p0 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+            }
+            DataCopy(lcos, lcs0[0], HALF);
+            DataCopy(lsin, lcs0[HALF], HALF);
+            PipeBarrier<PIPE_ALL>();
+        } else {
+            if (cs_is_bf16) {
+                DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
+                DataCopy(lcsbf1, gcs_bf[p1 * ROT], ROT);
+                DataCopy(lcsbf2, gcs_bf[p2 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
+                Cast(lcs1, lcsbf1, RoundMode::CAST_NONE, ROT);
+                Cast(lcs2, lcsbf2, RoundMode::CAST_NONE, ROT);
+                PipeBarrier<PIPE_ALL>();
+            } else {
+                DataCopy(lcs0, gcs[p0 * ROT], ROT);
+                DataCopy(lcs1, gcs[p1 * ROT], ROT);
+                DataCopy(lcs2, gcs[p2 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+            }
+            for (int _i = 0; _i < HALF; ++_i) {
+                int _ax = 0;
+                if (interleaved) {
+                    if (_i % 3 == 1 && _i < 3 * S1) _ax = 1;
+                    else if (_i % 3 == 2 && _i < 3 * S2) _ax = 2;
+                } else {
+                    int _s0 = HALF - S1 - S2;
+                    if (_i >= _s0 + S1) _ax = 2;
+                    else if (_i >= _s0) _ax = 1;
+                }
+                float _cv = (_ax == 0) ? lcs0.GetValue(_i) : ((_ax == 1) ? lcs1.GetValue(_i) : lcs2.GetValue(_i));
+                float _sv = (_ax == 0) ? lcs0.GetValue(HALF + _i) : ((_ax == 1) ? lcs1.GetValue(HALF + _i) : lcs2.GetValue(HALF + _i));
+                lcos.SetValue(_i, _cv);
+                lsin.SetValue(_i, _sv);
+            }
+            PipeBarrier<PIPE_ALL>();
+        }
+
+        // GemmaRMSNorm + NeoX RoPE -> comp_key_cache
+        Mul(lsq, lacc, lacc, D);
+        PipeBarrier<PIPE_V>();
+        ReduceSum<float>(lsum, lsq, lwork, D);
+        PipeBarrier<PIPE_V>();
+        Muls(lsum, lsum, 1.0f / (float)D, 8);
+        PipeBarrier<PIPE_V>();
+        Adds(lsum, lsum, eps, 8);
+        PipeBarrier<PIPE_V>();
+        Sqrt(lsum, lsum, 8);
+        PipeBarrier<PIPE_ALL>();
+        float inv_rms = 1.0f / lsum.GetValue(0);
+        Muls(lacc, lacc, inv_rms, D);
+        PipeBarrier<PIPE_V>();
+        Mul(lacc, lacc, lkw, D);
+        PipeBarrier<PIPE_V>();
+        Cast(lbf, lacc, RoundMode::CAST_RINT, D);
+        PipeBarrier<PIPE_V>();
+        Cast(lx1, lbf[0], RoundMode::CAST_NONE, HALF);
+        Cast(lx2, lbf[HALF], RoundMode::CAST_NONE, HALF);
+        PipeBarrier<PIPE_V>();
+        Mul(ly1, lx1, lcos, HALF);
+        Mul(lt1, lx2, lsin, HALF);
+        Mul(ly2, lx2, lcos, HALF);
+        Mul(lt2, lx1, lsin, HALF);
+        PipeBarrier<PIPE_V>();
+        Sub(ly1, ly1, lt1, HALF);
+        Add(ly2, ly2, lt2, HALF);
+        PipeBarrier<PIPE_V>();
+        Cast(lbf[0], ly1, RoundMode::CAST_RINT, HALF);
+        Cast(lbf[HALF], ly2, RoundMode::CAST_RINT, HALF);
+        PipeBarrier<PIPE_ALL>();
+        DataCopy(gckc[cblk * st_ck_blk + coff * st_ck_tok], lbf, D);
+        PipeBarrier<PIPE_ALL>();
+    }
+}
+
+extern "C" void acl_qsa_prefill_uac_comp_launch(
+    void* qk, void* cs, void* pos, void* kw,
+    void* rk_cache, void* rp_cache, void* ck_cache,
+    void* raw_bt, void* t2r, void* qsl, void* lpos, void* cslot,
+    int32_t T, int32_t row_stride, int32_t k_col_off, int32_t num_reqs,
+    int32_t NB_r, int32_t NB_c, int32_t PS_c, int32_t cs_rows,
+    int32_t pos_ndim, int32_t S1, int32_t S2, int32_t interleaved,
+    int32_t cs_is_bf16, int32_t has_rope_cache, float eps,
+    int64_t st_rk_blk, int64_t st_rk_tok, int64_t st_rp_blk, int64_t st_rp_tok,
+    int64_t st_ck_blk, int64_t st_ck_tok, int64_t st_bt_req, int64_t rp_in_rk_byte_off,
+    uint32_t nblk, void* stream
+) {
+    acl_qsa_prefill_uac_comp_kernel<<<nblk, nullptr, stream>>>(
+        (GM_ADDR)qk, (GM_ADDR)cs, (GM_ADDR)pos, (GM_ADDR)kw,
+        (GM_ADDR)rk_cache, (GM_ADDR)rp_cache, (GM_ADDR)ck_cache,
+        (GM_ADDR)raw_bt, (GM_ADDR)t2r, (GM_ADDR)qsl, (GM_ADDR)lpos, (GM_ADDR)cslot,
+        T, row_stride, k_col_off, num_reqs, NB_r, NB_c, PS_c, cs_rows,
+        pos_ndim, S1, S2, interleaved, cs_is_bf16, has_rope_cache, eps,
+        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, st_ck_blk, st_ck_tok, st_bt_req,
+        rp_in_rk_byte_off);
+}
+
+// 14b. Fused Prefill/Mixed QSA update_and_compress Phase 2:
+// Scatter request tail raw keys + RoPE positions (where raw_slots[t] >= 0) into ring buffer.
+// Runs on same ACL stream strictly after Phase 1 so cross-step reads never race with tail writes.
+extern "C" __global__ __aicore__ void acl_qsa_prefill_uac_tail_kernel(
+    GM_ADDR qk_gm,
+    GM_ADDR pos_gm,
+    GM_ADDR rk_cache_gm,
+    GM_ADDR rp_cache_gm,
+    GM_ADDR rslot_gm,
+    int32_t T,
+    int32_t row_stride,
+    int32_t k_col_off,
+    int32_t NB_r,
+    int32_t pos_ndim,
+    int32_t has_rope_cache,
+    int64_t st_rk_blk,
+    int64_t st_rk_tok,
+    int64_t st_rp_blk,
+    int64_t st_rp_tok,
+    int64_t rp_in_rk_byte_off
+) {
+    constexpr int D = 128;
+    constexpr int PS_r = 4;
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    int32_t per = (T + nblk - 1) / nblk;
+    int32_t s = bid * per;
+    int32_t e = s + per;
+    if (e > T) e = T;
+    if (s >= e) return;
+
+    GlobalTensor<bfloat16_t> gqk, grkc;
+    GlobalTensor<int64_t> gpos, grslot;
+    GlobalTensor<uint8_t> grpc_u8;
+    gqk.SetGlobalBuffer((__gm__ bfloat16_t*)qk_gm);
+    gpos.SetGlobalBuffer((__gm__ int64_t*)pos_gm);
+    grkc.SetGlobalBuffer((__gm__ bfloat16_t*)rk_cache_gm);
+    if (has_rope_cache) {
+        if (rp_in_rk_byte_off >= 0) {
+            grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rk_cache_gm + rp_in_rk_byte_off);
+        } else {
+            grpc_u8.SetGlobalBuffer((__gm__ uint8_t*)rp_cache_gm);
+        }
+    }
+    grslot.SetGlobalBuffer((__gm__ int64_t*)rslot_gm);
+
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> ub_rk, ub_fp;
+    pipe.InitBuffer(ub_rk, D * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_fp, 32);
+    LocalTensor<bfloat16_t> lrk = ub_rk.Get<bfloat16_t>();
+    LocalTensor<int64_t> lfp = ub_fp.Get<int64_t>();
+    DataCopyExtParams cp_bf128{(uint16_t)1, (uint32_t)(D * sizeof(bfloat16_t)), 0, 0, 0};
+    DataCopyExtParams cp_i64_3{(uint16_t)1, (uint32_t)(3 * sizeof(int64_t)), 0, 0, 0};
+
+    for (int32_t t = s; t < e; ++t) {
+        int64_t rslot = grslot.GetValue(t);
+        if (rslot < 0) continue;
+        int64_t rblk = rslot / (int64_t)PS_r;
+        int64_t roff = rslot % (int64_t)PS_r;
+        if (rblk < 0 || rblk >= (int64_t)NB_r) continue;
+        DataCopy(lrk, gqk[(int64_t)t * row_stride + k_col_off], D);
+        PipeBarrier<PIPE_ALL>();
+        DataCopyPad(grkc[rblk * st_rk_blk + roff * st_rk_tok], lrk, cp_bf128);
+        if (has_rope_cache) {
+            int64_t p0 = gpos.GetValue(t);
+            int64_t p1 = (pos_ndim == 1) ? p0 : gpos.GetValue((int64_t)T + t);
+            int64_t p2 = (pos_ndim == 1) ? p0 : gpos.GetValue((int64_t)2 * T + t);
+            lfp.SetValue(0, p0);
+            lfp.SetValue(1, p1);
+            lfp.SetValue(2, p2);
+            PipeBarrier<PIPE_ALL>();
+            int64_t rp_b = (rblk * st_rp_blk + roff * st_rp_tok) * (int64_t)sizeof(int64_t);
+            DataCopyPad(grpc_u8[rp_b], lfp.ReinterpretCast<uint8_t>(), cp_i64_3);
+        }
+        PipeBarrier<PIPE_ALL>();
+    }
+}
+
+extern "C" void acl_qsa_prefill_uac_tail_launch(
+    void* qk, void* pos, void* rk_cache, void* rp_cache, void* rslot,
+    int32_t T, int32_t row_stride, int32_t k_col_off, int32_t NB_r,
+    int32_t pos_ndim, int32_t has_rope_cache,
+    int64_t st_rk_blk, int64_t st_rk_tok, int64_t st_rp_blk, int64_t st_rp_tok,
+    int64_t rp_in_rk_byte_off, uint32_t nblk, void* stream
+) {
+    acl_qsa_prefill_uac_tail_kernel<<<nblk, nullptr, stream>>>(
+        (GM_ADDR)qk, (GM_ADDR)pos, (GM_ADDR)rk_cache, (GM_ADDR)rp_cache, (GM_ADDR)rslot,
+        T, row_stride, k_col_off, NB_r, pos_ndim, has_rope_cache,
+        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, rp_in_rk_byte_off);
+}
+
+// 15. Fused Q GemmaRMSNorm + M-RoPE + optional sparse LightningIndexer gather.
+// When use_map != 0, reads only sparse token indices q_map[0..M_out-1] directly into
+// LightningIndexer's strided query layout, skipping dense prefix tokens & q_perm completely!
+extern "C" __global__ __aicore__ void acl_qsa_qnorm_rope_gather_r64_kernel(
+    GM_ADDR qk_gm,
+    GM_ADDR cs_gm,
+    GM_ADDR pos_gm,
+    GM_ADDR qw_gm,
+    GM_ADDR qmap_gm,
+    GM_ADDR qout_gm,
+    int32_t T,
+    int32_t M_out,
+    int32_t H_idx,
+    int32_t qk_stride,
+    int32_t cs_rows,
+    int32_t pos_ndim,
+    int32_t S1,
+    int32_t S2,
+    int32_t interleaved,
+    int32_t cs_is_bf16,
+    int32_t use_map,
+    float eps
+) {
+    constexpr int D = 128;
+    constexpr int ROT = 64;
+    constexpr int HALF = 32;
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    int32_t per = (M_out + nblk - 1) / nblk;
+    int32_t s = bid * per;
+    int32_t e = s + per;
+    if (e > M_out) e = M_out;
+    if (s >= e) return;
+
+    GlobalTensor<bfloat16_t> gqk, gqw, gqout, gcs_bf;
+    GlobalTensor<float> gcs;
+    GlobalTensor<int64_t> gpos;
+    gqk.SetGlobalBuffer((__gm__ bfloat16_t*)qk_gm);
+    gcs.SetGlobalBuffer((__gm__ float*)cs_gm);
+    gcs_bf.SetGlobalBuffer((__gm__ bfloat16_t*)cs_gm);
+    gpos.SetGlobalBuffer((__gm__ int64_t*)pos_gm);
+    gqw.SetGlobalBuffer((__gm__ bfloat16_t*)qw_gm);
+    gqout.SetGlobalBuffer((__gm__ bfloat16_t*)qout_gm);
+    const __gm__ int32_t* gmap = (const __gm__ int32_t*)qmap_gm;
+
+    int32_t h_elems = H_idx * D;
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> ub_qall, ub_bf, ub_xf, ub_sq, ub_qw, ub_sum, ub_work, ub_zero;
+    TBuf<TPosition::VECCALC> ub_x1, ub_x2, ub_y1, ub_y2, ub_t1, ub_t2;
+    TBuf<TPosition::VECCALC> ub_cs0, ub_cs1, ub_cs2, ub_csbf0, ub_csbf1, ub_csbf2, ub_cos, ub_sin;
+    pipe.InitBuffer(ub_qall, h_elems * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_bf, D * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_xf, D * sizeof(float));
+    pipe.InitBuffer(ub_sq, D * sizeof(float));
+    pipe.InitBuffer(ub_qw, D * sizeof(float));
+    pipe.InitBuffer(ub_sum, 64 * sizeof(float));
+    pipe.InitBuffer(ub_work, D * sizeof(float));
+    pipe.InitBuffer(ub_zero, h_elems * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_x1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_x2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_y1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_y2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_t1, HALF * sizeof(float));
+    pipe.InitBuffer(ub_t2, HALF * sizeof(float));
+    pipe.InitBuffer(ub_cs0, ROT * sizeof(float));
+    pipe.InitBuffer(ub_cs1, ROT * sizeof(float));
+    pipe.InitBuffer(ub_cs2, ROT * sizeof(float));
+    pipe.InitBuffer(ub_csbf0, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_csbf1, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_csbf2, ROT * sizeof(bfloat16_t));
+    pipe.InitBuffer(ub_cos, HALF * sizeof(float));
+    pipe.InitBuffer(ub_sin, HALF * sizeof(float));
+
+    LocalTensor<bfloat16_t> lqall = ub_qall.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lbf = ub_bf.Get<bfloat16_t>();
+    LocalTensor<float> lxf = ub_xf.Get<float>();
+    LocalTensor<float> lsq = ub_sq.Get<float>();
+    LocalTensor<float> lqw = ub_qw.Get<float>();
+    LocalTensor<float> lsum = ub_sum.Get<float>();
+    LocalTensor<float> lwork = ub_work.Get<float>();
+    LocalTensor<bfloat16_t> lzero = ub_zero.Get<bfloat16_t>();
+    LocalTensor<float> lx1 = ub_x1.Get<float>();
+    LocalTensor<float> lx2 = ub_x2.Get<float>();
+    LocalTensor<float> ly1 = ub_y1.Get<float>();
+    LocalTensor<float> ly2 = ub_y2.Get<float>();
+    LocalTensor<float> lt1 = ub_t1.Get<float>();
+    LocalTensor<float> lt2 = ub_t2.Get<float>();
+    LocalTensor<float> lcs0 = ub_cs0.Get<float>();
+    LocalTensor<float> lcs1 = ub_cs1.Get<float>();
+    LocalTensor<float> lcs2 = ub_cs2.Get<float>();
+    LocalTensor<bfloat16_t> lcsbf0 = ub_csbf0.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lcsbf1 = ub_csbf1.Get<bfloat16_t>();
+    LocalTensor<bfloat16_t> lcsbf2 = ub_csbf2.Get<bfloat16_t>();
+    LocalTensor<float> lcos = ub_cos.Get<float>();
+    LocalTensor<float> lsin = ub_sin.Get<float>();
+
+    Duplicate<int16_t>(lzero.ReinterpretCast<int16_t>(), (int16_t)0, h_elems);
+    DataCopy(lbf, gqw[0], D);
+    PipeBarrier<PIPE_ALL>();
+    Cast(lqw, lbf, RoundMode::CAST_NONE, D);
+    PipeBarrier<PIPE_V>();
+    Adds(lqw, lqw, 1.0f, D);
+    PipeBarrier<PIPE_ALL>();
+
+    int64_t maxp = (int64_t)cs_rows - 1;
+    if (maxp < 0) maxp = 0;
+
+    for (int32_t out_i = s; out_i < e; ++out_i) {
+        int32_t t = use_map ? gmap[out_i] : out_i;
+        if (t < 0 || t >= T) {
+            DataCopy(gqout[(int64_t)out_i * h_elems], lzero, h_elems);
+            PipeBarrier<PIPE_ALL>();
+            continue;
+        }
+        int64_t p0 = gpos.GetValue(t);
+        int64_t p1 = (pos_ndim == 1) ? p0 : gpos.GetValue((int64_t)T + t);
+        int64_t p2 = (pos_ndim == 1) ? p0 : gpos.GetValue((int64_t)2 * T + t);
+        p0 = p0 < 0 ? 0 : (p0 > maxp ? maxp : p0);
+        p1 = p1 < 0 ? 0 : (p1 > maxp ? maxp : p1);
+        p2 = p2 < 0 ? 0 : (p2 > maxp ? maxp : p2);
+
+        if (pos_ndim == 1 || (S1 == 0 && S2 == 0) || (p0 == p1 && p0 == p2)) {
+            if (cs_is_bf16) {
+                DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
+                PipeBarrier<PIPE_ALL>();
+            } else {
+                DataCopy(lcs0, gcs[p0 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+            }
+            DataCopy(lcos, lcs0[0], HALF);
+            DataCopy(lsin, lcs0[HALF], HALF);
+            PipeBarrier<PIPE_ALL>();
+        } else {
+            if (cs_is_bf16) {
+                DataCopy(lcsbf0, gcs_bf[p0 * ROT], ROT);
+                DataCopy(lcsbf1, gcs_bf[p1 * ROT], ROT);
+                DataCopy(lcsbf2, gcs_bf[p2 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+                Cast(lcs0, lcsbf0, RoundMode::CAST_NONE, ROT);
+                Cast(lcs1, lcsbf1, RoundMode::CAST_NONE, ROT);
+                Cast(lcs2, lcsbf2, RoundMode::CAST_NONE, ROT);
+                PipeBarrier<PIPE_ALL>();
+            } else {
+                DataCopy(lcs0, gcs[p0 * ROT], ROT);
+                DataCopy(lcs1, gcs[p1 * ROT], ROT);
+                DataCopy(lcs2, gcs[p2 * ROT], ROT);
+                PipeBarrier<PIPE_ALL>();
+            }
+            for (int _i = 0; _i < HALF; ++_i) {
+                int _ax = 0;
+                if (interleaved) {
+                    if (_i % 3 == 1 && _i < 3 * S1) _ax = 1;
+                    else if (_i % 3 == 2 && _i < 3 * S2) _ax = 2;
+                } else {
+                    int _s0 = HALF - S1 - S2;
+                    if (_i >= _s0 + S1) _ax = 2;
+                    else if (_i >= _s0) _ax = 1;
+                }
+                float _cv = (_ax == 0) ? lcs0.GetValue(_i) : ((_ax == 1) ? lcs1.GetValue(_i) : lcs2.GetValue(_i));
+                float _sv = (_ax == 0) ? lcs0.GetValue(HALF + _i) : ((_ax == 1) ? lcs1.GetValue(HALF + _i) : lcs2.GetValue(HALF + _i));
+                lcos.SetValue(_i, _cv);
+                lsin.SetValue(_i, _sv);
+            }
+            PipeBarrier<PIPE_ALL>();
+        }
+
+        // Burst load all H_idx heads for token t in 1 MTE2 transaction
+        DataCopy(lqall, gqk[(int64_t)t * qk_stride], h_elems);
+        PipeBarrier<PIPE_ALL>();
+        for (int32_t h = 0; h < H_idx; ++h) {
+            int32_t ho = h * D;
+            Cast(lxf, lqall[ho], RoundMode::CAST_NONE, D);
+            PipeBarrier<PIPE_V>();
+            Mul(lsq, lxf, lxf, D);
+            PipeBarrier<PIPE_V>();
+            ReduceSum<float>(lsum, lsq, lwork, D);
+            PipeBarrier<PIPE_V>();
+            Muls(lsum, lsum, 1.0f / (float)D, 8);
+            PipeBarrier<PIPE_V>();
+            Adds(lsum, lsum, eps, 8);
+            PipeBarrier<PIPE_V>();
+            Sqrt(lsum, lsum, 8);
+            PipeBarrier<PIPE_ALL>();
+            float inv_rms = 1.0f / lsum.GetValue(0);
+            Muls(lxf, lxf, inv_rms, D);
+            PipeBarrier<PIPE_V>();
+            Mul(lxf, lxf, lqw, D);
+            PipeBarrier<PIPE_V>();
+            Cast(lqall[ho], lxf, RoundMode::CAST_RINT, D);
+            PipeBarrier<PIPE_V>();
+            Cast(lx1, lqall[ho], RoundMode::CAST_NONE, HALF);
+            Cast(lx2, lqall[ho + HALF], RoundMode::CAST_NONE, HALF);
+            PipeBarrier<PIPE_V>();
+            Mul(ly1, lx1, lcos, HALF);
+            Mul(lt1, lx2, lsin, HALF);
+            Mul(ly2, lx2, lcos, HALF);
+            Mul(lt2, lx1, lsin, HALF);
+            PipeBarrier<PIPE_V>();
+            Sub(ly1, ly1, lt1, HALF);
+            Add(ly2, ly2, lt2, HALF);
+            PipeBarrier<PIPE_V>();
+            Cast(lqall[ho], ly1, RoundMode::CAST_RINT, HALF);
+            Cast(lqall[ho + HALF], ly2, RoundMode::CAST_RINT, HALF);
+            PipeBarrier<PIPE_V>();
+        }
+        PipeBarrier<PIPE_ALL>();
+        DataCopy(gqout[(int64_t)out_i * h_elems], lqall, h_elems);
+        PipeBarrier<PIPE_ALL>();
+    }
+}
+
+extern "C" void acl_qsa_qnorm_rope_gather_r64_launch(
+    void* qk, void* cs, void* pos, void* qw, void* qmap, void* qout,
+    int32_t T, int32_t M_out, int32_t H_idx, int32_t qk_stride, int32_t cs_rows,
+    int32_t pos_ndim, int32_t S1, int32_t S2, int32_t interleaved,
+    int32_t cs_is_bf16, int32_t use_map, float eps,
+    uint32_t nblk, void* stream
+) {
+    acl_qsa_qnorm_rope_gather_r64_kernel<<<nblk, nullptr, stream>>>(
+        (GM_ADDR)qk, (GM_ADDR)cs, (GM_ADDR)pos, (GM_ADDR)qw, (GM_ADDR)qmap, (GM_ADDR)qout,
+        T, M_out, H_idx, qk_stride, cs_rows, pos_ndim, S1, S2, interleaved,
+        cs_is_bf16, use_map, eps);
+}
+
+// 16. Fused LightningIndexer output un-permute + dense prefix fill + make_blk513 in ONE pass!
+// Eliminates oi.transpose(), jt.full(-1), jt.concat(), and separate make_blk513 pass completely.
+extern "C" __global__ __aicore__ void acl_qsa_oi_to_blk513_kernel(
+    GM_ADDR oi_gm,
+    GM_ADDR src_map_gm,
+    GM_ADDR logpos_gm,
+    GM_ADDR seqlens_gm,
+    GM_ADDR tok2req_gm,
+    GM_ADDR out_blk_gm,
+    int32_t T,
+    int32_t M_oi,
+    int32_t num_reqs,
+    int32_t block_topk,
+    int32_t compress_ratio
+) {
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    int32_t per = (T + nblk - 1) / nblk;
+    int32_t s = bid * per;
+    int32_t e = s + per;
+    if (e > T) e = T;
+    if (s >= e) return;
+
+    GlobalTensor<int32_t> goi, gout;
+    goi.SetGlobalBuffer((__gm__ int32_t*)oi_gm);
+    gout.SetGlobalBuffer((__gm__ int32_t*)out_blk_gm);
+    const __gm__ int32_t* smap = (const __gm__ int32_t*)src_map_gm;
+    const __gm__ int32_t* lpos = (const __gm__ int32_t*)logpos_gm;
+    const __gm__ int32_t* slen = (const __gm__ int32_t*)seqlens_gm;
+    const __gm__ int32_t* t2r = (const __gm__ int32_t*)tok2req_gm;
+
+    int32_t out_w = block_topk + 1;
+    int32_t in_pad = ((block_topk + 7) / 8) * 8;
+    int32_t ow_pad = ((out_w + 7) / 8) * 8;
+    TPipe pipe;
+    TBuf<TPosition::VECCALC> ub_in, ub_out, ub_iota, ub_f, ub_work, ub_neg, ub_min, ub_max;
+    pipe.InitBuffer(ub_in, in_pad * sizeof(int32_t));
+    pipe.InitBuffer(ub_out, ow_pad * sizeof(int32_t));
+    pipe.InitBuffer(ub_iota, ow_pad * sizeof(int32_t));
+    pipe.InitBuffer(ub_f, in_pad * sizeof(float));
+    pipe.InitBuffer(ub_work, in_pad * sizeof(float));
+    pipe.InitBuffer(ub_neg, ow_pad * sizeof(int32_t));
+    pipe.InitBuffer(ub_min, 64 * sizeof(float));
+    pipe.InitBuffer(ub_max, 64 * sizeof(float));
+    LocalTensor<int32_t> lin = ub_in.Get<int32_t>();
+    LocalTensor<int32_t> lout = ub_out.Get<int32_t>();
+    LocalTensor<int32_t> liota = ub_iota.Get<int32_t>();
+    LocalTensor<float> lf = ub_f.Get<float>();
+    LocalTensor<float> lwork = ub_work.Get<float>();
+    LocalTensor<int32_t> lneg = ub_neg.Get<int32_t>();
+    LocalTensor<float> lmin = ub_min.Get<float>();
+    LocalTensor<float> lmax = ub_max.Get<float>();
+
+    for (int32_t j = 0; j < out_w; ++j) {
+        liota.SetValue(j, j);
+    }
+    Duplicate<int32_t>(lneg, -1, ow_pad);
+    PipeBarrier<PIPE_ALL>();
+
+    DataCopyExtParams cp_in{(uint16_t)1, (uint32_t)(block_topk * sizeof(int32_t)), 0, 0, 0};
+    DataCopyPadExtParams<int32_t> pad_in{false, 0, 0, -1};
+    DataCopyExtParams cp_out{(uint16_t)1, (uint32_t)(out_w * sizeof(int32_t)), 0, 0, 0};
+
+    for (int32_t r = s; r < e; ++r) {
+        int32_t req = t2r[r];
+        int32_t qpos = lpos[r];
+        int32_t sl = (req >= 0 && req < num_reqs) ? slen[req] : 0;
+        int32_t max_tok = (qpos + 1 < sl) ? (qpos + 1) : sl;
+        if (max_tok < 0) max_tok = 0;
+        int32_t vis = max_tok / compress_ratio;
+        int32_t has_tail = (max_tok > vis * compress_ratio) ? 1 : 0;
+        int32_t tail = has_tail ? vis : -1;
+
+        if (vis <= block_topk) {
+            int32_t nvalid = vis + has_tail;
+            if (nvalid > out_w) nvalid = out_w;
+            if (nvalid > 0) {
+                int32_t nv_pad = ((nvalid + 7) / 8) * 8;
+                Adds(lout, liota, 0, nv_pad);
+                PipeBarrier<PIPE_ALL>();
+            }
+            if (nvalid < out_w) {
+                int32_t nv_up = ((nvalid + 7) / 8) * 8;
+                if (nv_up > out_w) nv_up = out_w;
+                for (int32_t j = nvalid; j < nv_up; ++j) {
+                    lout.SetValue(j, -1);
+                }
+                PipeBarrier<PIPE_ALL>();
+                if (nv_up < ow_pad) {
+                    Duplicate<int32_t>(lout[nv_up], -1, ow_pad - nv_up);
+                    PipeBarrier<PIPE_ALL>();
+                }
+            }
+        } else {
+            int32_t src = smap[r];
+            if (src < 0 || src >= M_oi) {
+                Duplicate<int32_t>(lout, -1, ow_pad);
+                PipeBarrier<PIPE_ALL>();
+                if (has_tail) {
+                    lout.SetValue(0, vis);
+                    PipeBarrier<PIPE_ALL>();
+                }
+            } else {
+                if (block_topk % 8 == 0) {
+                    DataCopy(lin, goi[(int64_t)src * block_topk], block_topk);
+                } else {
+                    DataCopyPad(lin, goi[(int64_t)src * block_topk], cp_in, pad_in);
+                }
+                PipeBarrier<PIPE_ALL>();
+                Cast(lf, lin, RoundMode::CAST_NONE, block_topk);
+                PipeBarrier<PIPE_V>();
+                ReduceMin<float>(lmin, lf, lwork, block_topk, false);
+                PipeBarrier<PIPE_V>();
+                ReduceMax<float>(lmax, lf, lwork, block_topk, false);
+                PipeBarrier<PIPE_ALL>();
+                float bmin = lmin.GetValue(0);
+                float bmax = lmax.GetValue(0);
+                if (bmin >= 0.0f && bmax < (float)vis) {
+                    Adds(lout, lin, 0, in_pad);
+                    PipeBarrier<PIPE_ALL>();
+                    lout.SetValue(block_topk, tail);
+                } else {
+                    int32_t w = 0;
+                    for (int32_t j = 0; j < block_topk; ++j) {
+                        int32_t b = lin.GetValue(j);
+                        if (b >= 0 && b < vis) {
+                            lout.SetValue(w++, b);
+                        }
+                    }
+                    if (has_tail && w < out_w) {
+                        lout.SetValue(w++, vis);
+                    }
+                    while (w < out_w) {
+                        lout.SetValue(w++, -1);
+                    }
+                }
+                PipeBarrier<PIPE_ALL>();
+            }
+        }
+        DataCopyPad(gout[(int64_t)r * out_w], lout, cp_out);
+        PipeBarrier<PIPE_ALL>();
+    }
+}
+
+extern "C" void acl_qsa_oi_to_blk513_launch(
+    void* oi, void* src_map, void* logpos, void* seqlens, void* tok2req, void* out_blk,
+    int32_t T, int32_t M_oi, int32_t num_reqs, int32_t block_topk, int32_t compress_ratio,
+    uint32_t nblk, void* stream
+) {
+    acl_qsa_oi_to_blk513_kernel<<<nblk, nullptr, stream>>>(
+        (GM_ADDR)oi, (GM_ADDR)src_map, (GM_ADDR)logpos, (GM_ADDR)seqlens, (GM_ADDR)tok2req, (GM_ADDR)out_blk,
+        T, M_oi, num_reqs, block_topk, compress_ratio);
+}
 """
 
 _HOST_HEADER = (r"""
@@ -2112,7 +2993,7 @@ _HOST_HEADER = (r"""
 #include "acl_workspace.h"
 
 namespace jittor { namespace {
-using RopeFn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
+using RopeFn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, uint32_t, void*);
 using StoreBfFn = void (*)(void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int64_t, int64_t, int64_t, int64_t, uint32_t, void*);
 using StoreI64Fn = void (*)(void*, void*, void*, int32_t, int32_t, int32_t, int64_t, int64_t, int64_t, int64_t, uint32_t, void*);
 using CompressFn = void (*)(void*, void*, void*, void*, void*, void*, void*, void*, void*, void*, void*,
@@ -2137,6 +3018,23 @@ using PreIdxDecodeFn = void (*)(void*, void*, void*, void*, void*, void*, void*,
                                 int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, float,
                                 int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t,
                                 uint32_t, void*);
+using PrefillUacCompFn = void (*)(void*, void*, void*, void*, void*, void*, void*,
+                                  void*, void*, void*, void*, void*,
+                                  int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t,
+                                  int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, float,
+                                  int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t, int64_t,
+                                  uint32_t, void*);
+using PrefillUacTailFn = void (*)(void*, void*, void*, void*, void*,
+                                  int32_t, int32_t, int32_t, int32_t, int32_t, int32_t,
+                                  int64_t, int64_t, int64_t, int64_t, int64_t,
+                                  uint32_t, void*);
+using QNormRopeGatherFn = void (*)(void*, void*, void*, void*, void*, void*,
+                                   int32_t, int32_t, int32_t, int32_t, int32_t,
+                                   int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, float,
+                                   uint32_t, void*);
+using OiToBlk513Fn = void (*)(void*, void*, void*, void*, void*, void*,
+                              int32_t, int32_t, int32_t, int32_t, int32_t,
+                              uint32_t, void*);
 
 static const string& jt_qsa_src() {
     static const string s =
@@ -2147,77 +3045,97 @@ static const string& jt_qsa_src() {
 }
 static RopeFn jt_qsa_rope_fn() {
     static RopeFn fn = reinterpret_cast<RopeFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_rope_r64_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_rope_r64_launch"));
     return fn;
 }
 static StoreBfFn jt_qsa_store_bf_fn() {
     static StoreBfFn fn = reinterpret_cast<StoreBfFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_store_bf16_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_store_bf16_launch"));
     return fn;
 }
 static StoreI64Fn jt_qsa_store_i64_fn() {
     static StoreI64Fn fn = reinterpret_cast<StoreI64Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_store_i64_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_store_i64_launch"));
     return fn;
 }
 static CompressFn jt_qsa_compress_fn() {
     static CompressFn fn = reinterpret_cast<CompressFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_compress_groups_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_compress_groups_launch"));
     return fn;
 }
 static ExpandFn jt_qsa_expand_fn() {
     static ExpandFn fn = reinterpret_cast<ExpandFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_expand_indices_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_expand_indices_launch"));
     return fn;
 }
 static GatherKvFn jt_qsa_gather_kv_fn() {
     static GatherKvFn fn = reinterpret_cast<GatherKvFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_gather_kv_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_gather_kv_launch"));
     return fn;
 }
 static BuildMetaFn jt_qsa_build_meta_fn() {
     static BuildMetaFn fn = reinterpret_cast<BuildMetaFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_build_metadata_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_build_metadata_launch"));
     return fn;
 }
 static ScoreReduceFn jt_qsa_score_reduce_fn() {
     static ScoreReduceFn fn = reinterpret_cast<ScoreReduceFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_score_reduce_mask_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_score_reduce_mask_launch"));
     return fn;
 }
 static MakeBlk513Fn jt_qsa_make_blk513_fn() {
     static MakeBlk513Fn fn = reinterpret_cast<MakeBlk513Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_make_blk513_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_make_blk513_launch"));
     return fn;
 }
 static PackKv512Fn jt_qsa_pack_kv512_fn() {
     static PackKv512Fn fn = reinterpret_cast<PackKv512Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_pack_kv512_paged_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_pack_kv512_paged_launch"));
     return fn;
 }
 static UnpackKv512Fn jt_qsa_unpack_kv512_fn() {
     static UnpackKv512Fn fn = reinterpret_cast<UnpackKv512Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_unpack_kv512_paged_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_unpack_kv512_paged_launch"));
     return fn;
 }
 static Blk513MaskFn jt_qsa_blk513_to_mask_fn() {
     static Blk513MaskFn fn = reinterpret_cast<Blk513MaskFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_blk513_to_mask_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_blk513_to_mask_launch"));
     return fn;
 }
 static ScatterKv512Fn jt_qsa_scatter_kv512_fn() {
     static ScatterKv512Fn fn = reinterpret_cast<ScatterKv512Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_scatter_kv512_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_scatter_kv512_launch"));
     return fn;
 }
 static DenseBlk513Fn jt_qsa_dense_blk513_fn() {
     static DenseBlk513Fn fn = reinterpret_cast<DenseBlk513Fn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_dense_blk513_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_dense_blk513_launch"));
     return fn;
 }
 static PreIdxDecodeFn jt_qsa_pre_idx_decode_fn() {
     static PreIdxDecodeFn fn = reinterpret_cast<PreIdxDecodeFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v17", jt_qsa_src(), "acl_qsa_pre_indexer_decode_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_pre_indexer_decode_launch"));
+    return fn;
+}
+static PrefillUacCompFn jt_qsa_prefill_uac_comp_fn() {
+    static PrefillUacCompFn fn = reinterpret_cast<PrefillUacCompFn>(
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_prefill_uac_comp_launch"));
+    return fn;
+}
+static PrefillUacTailFn jt_qsa_prefill_uac_tail_fn() {
+    static PrefillUacTailFn fn = reinterpret_cast<PrefillUacTailFn>(
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_prefill_uac_tail_launch"));
+    return fn;
+}
+static QNormRopeGatherFn jt_qsa_qnorm_rope_gather_fn() {
+    static QNormRopeGatherFn fn = reinterpret_cast<QNormRopeGatherFn>(
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_qnorm_rope_gather_r64_launch"));
+    return fn;
+}
+static OiToBlk513Fn jt_qsa_oi_to_blk513_fn() {
+    static OiToBlk513Fn fn = reinterpret_cast<OiToBlk513Fn>(
+        acl_compile_ascendc_kernel("acl_asc_qwen4_qsa_v20", jt_qsa_src(), "acl_qsa_oi_to_blk513_launch"));
     return fn;
 }
 static inline uint32_t jt_qsa_nblk(int32_t total) {
@@ -2292,34 +3210,57 @@ def _contig(v: jt.Var) -> jt.Var:
 
 def acl_qsa_rope_r64(x, cos_sin_f32, positions, mrope_section=(11, 11, 10), mrope_interleaved=True):
     xv = _contig(_as_jt(x))
+    if xv.ndim != 3 or str(xv.dtype).removeprefix("torch.") != "bfloat16":
+        raise ValueError(f"acl_qsa_rope_r64 requires 3D bfloat16 tensor, got {xv.shape} {xv.dtype}")
+    T, H, D = int(xv.shape[0]), int(xv.shape[1]), int(xv.shape[2])
+    if H <= 0 or D < 64 or (D % 16) != 0:
+        raise ValueError(f"acl_qsa_rope_r64 requires H>0 and D>=64 divisible by 16, got shape={(T, H, D)}")
     csv_raw = _as_jt(cos_sin_f32)
-    cs_dt = str(csv_raw.dtype)
-    if "bfloat16" in cs_dt:
+    if csv_raw.ndim != 2 or int(csv_raw.shape[0]) <= 0 or int(csv_raw.shape[1]) != 64:
+        raise ValueError(f"acl_qsa_rope_r64 requires non-empty [*, 64] cos_sin_cache, got {csv_raw.shape}")
+    cs_dt = str(csv_raw.dtype).removeprefix("torch.")
+    if cs_dt == "bfloat16":
         csv = _contig(csv_raw)
         cs_is_bf16 = 1
+    elif cs_dt == "float32":
+        csv = _contig(csv_raw)
+        cs_is_bf16 = 0
     else:
-        csv = _contig(csv_raw if cs_dt == "float32" else csv_raw.float32())
+        csv = _contig(csv_raw.float32())
         cs_is_bf16 = 0
     pv = _as_jt(positions)
-    if str(pv.dtype) != "int64":
+    if pv.ndim == 1:
+        if int(pv.shape[0]) < T:
+            raise ValueError(f"acl_qsa_rope_r64 positions too short: {pv.shape} < {T}")
+        if int(pv.shape[0]) != T:
+            pv = pv[:T]
+    elif pv.ndim == 2 and int(pv.shape[0]) == 3:
+        if int(pv.shape[1]) < T:
+            raise ValueError(f"acl_qsa_rope_r64 2D positions too short: {pv.shape} < {T}")
+        if int(pv.shape[1]) != T:
+            pv = pv[:, :T]
+    else:
+        raise ValueError(f"acl_qsa_rope_r64 unsupported positions shape: {pv.shape}")
+    if str(pv.dtype).removeprefix("torch.") != "int64":
         pv = pv.int64()
     pv = _contig(pv)
-    T, H, D = int(xv.shape[0]), int(xv.shape[1]), int(xv.shape[2])
     if T == 0:
         return x
     pos_ndim = int(pv.ndim)
     s1 = int(mrope_section[1]) if mrope_section else 0
     s2 = int(mrope_section[2]) if mrope_section else 0
     inter = 1 if mrope_interleaved else 0
-    key = ("rope", H, D, pos_ndim, s1, s2, inter, cs_is_bf16)
+    key = ("rope_v2", H, D, pos_ndim, s1, s2, inter, cs_is_bf16)
     src = _SRC_CACHE.get(key)
     if src is None:
+        nblk_expr = "jt_qsa_nblk(T)" if (D == 128 and 1 <= H <= 8) else f"jt_qsa_nblk(T * {H})"
         src = f"""
             auto fn = jt_qsa_rope_fn();
             CHECK(fn != nullptr) << "acl_qsa_rope_r64 compile failed";
             int32_t T = static_cast<int32_t>(in0->shape[0]);
-            fn(in0_p, in1_p, in2_p, out0_p, T, {H}, {D}, {pos_ndim}, {s1}, {s2}, {inter}, {cs_is_bf16},
-               jt_qsa_nblk(T * {H}), acl_current_stream());
+            int32_t cs_rows = static_cast<int32_t>(in1->shape[0]);
+            fn(in0_p, in1_p, in2_p, out0_p, T, {H}, {D}, cs_rows, {pos_ndim}, {s1}, {s2}, {inter}, {cs_is_bf16},
+               {nblk_expr}, acl_current_stream());
             acl_ascendc_maybe_sync();
         """
         _SRC_CACHE[key] = src
@@ -2341,9 +3282,12 @@ def acl_qsa_store_cache_rows(cache, slot_mapping, rows) -> None:
     page_size = int(cache.shape[1])
     width = int(cache.shape[3])
     backing, byte_off = _resolve_qsa_contiguous_backing(cache)
-    if backing is None:
-        # Unknown non-contiguous view: jt.code would compact inputs into a temp copy.
-        # Fall back to safe PyTorch indexed scatter into the original strided view.
+    _cache_dt_s = str(_as_jt(cache).dtype)
+    is_i64 = ("int64" in _cache_dt_s)
+    is_bf16 = ("bfloat16" in _cache_dt_s)
+    if backing is None or not (is_i64 or is_bf16):
+        # Unknown non-contiguous view or unsupported dtype: jt.code would compact inputs
+        # into a temp copy or mismatch element width. Fall back to safe PyTorch scatter.
         slots_cpu = [int(v) for v in slot_mapping[:T].tolist()]
         rows_cast = rows[:T].to(dtype=cache.dtype)
         for idx_i, sl in enumerate(slots_cpu):
@@ -2363,7 +3307,6 @@ def acl_qsa_store_cache_rows(cache, slot_mapping, rows) -> None:
     st_c_blk = int(cache.stride(0))
     st_c_tok = int(cache.stride(1))
     st_r_row = width
-    is_i64 = ("int64" in str(_as_jt(cache).dtype))
     nb_dyn = (int(cv.shape[0]) == num_blocks)
     nb_expr = "static_cast<int32_t>(in0->shape[0])" if nb_dyn else str(num_blocks)
     key = ("store", is_i64, -1 if nb_dyn else num_blocks, page_size, width, st_c_blk, st_c_tok, st_r_row, byte_off)
@@ -2511,18 +3454,20 @@ _QSA_DEC_CONST_CACHE: dict[tuple, jt.Var] = {}
 
 def _get_qsa_ones_bf16(T: int, H: int) -> jt.Var:
     dev_id = int(getattr(getattr(jt, "flags", None), "cuda_device", 0) or 0)
-    k = ("ones", dev_id, T, H)
-    v = _QSA_DEC_CONST_CACHE.get(k)
-    if v is not None:
-        return v
-    v = jt.ones((T, H), dtype="bfloat16")
-    if isinstance(v, jt.Var) and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 0:
-        v = v.stop_grad()
-        jt.sync([v])
-        if len(_QSA_DEC_CONST_CACHE) > 64:
-            _QSA_DEC_CONST_CACHE.clear()
-        _QSA_DEC_CONST_CACHE[k] = v
-    return v
+    k = ("ones_buf", dev_id, H)
+    buf = _QSA_DEC_CONST_CACHE.get(k)
+    need = int(T)
+    if buf is None or int(buf.shape[0]) < need:
+        in_cap = getattr(getattr(jt, "flags", None), "keep_graph", 0) != 0
+        alloc_n = need if in_cap else max(need, 8192)
+        buf = jt.ones((alloc_n, H), dtype="bfloat16")
+        if isinstance(buf, jt.Var) and not in_cap:
+            buf = buf.stop_grad()
+            jt.sync([buf], False)
+            if len(_QSA_DEC_CONST_CACHE) > 64:
+                _QSA_DEC_CONST_CACHE.clear()
+            _QSA_DEC_CONST_CACHE[k] = buf
+    return buf if int(buf.shape[0]) == need else buf[:need]
 
 
 def _get_qsa_arange1_i32(B: int) -> jt.Var:
@@ -2565,6 +3510,144 @@ def acl_qsa_lightning_indexer_decode(q_bf16: jt.Var, k_cache_bf16: jt.Var, block
     return oi.reshape(T, int(block_topk))
 
 
+def _qsa_group_runs_np(t2r_np, T: int, B: int, label: str = "acl_qsa_select_paged_tokens"):
+    """Vectorized NumPy run-length grouping of token_to_req[:T] with bounds validation."""
+    import numpy as _np
+    if T <= 0:
+        return []
+    t2r_flat = _np.asarray(t2r_np, dtype=_np.int64).reshape(-1)
+    if int(t2r_flat.size) < T:
+        raise ValueError(f"{label}: token_to_req length {int(t2r_flat.size)} < T={T}")
+    t2r_1d = t2r_flat[:T]
+    if int(t2r_1d.min()) < -1 or int(t2r_1d.max()) >= B:
+        bad = int(_np.flatnonzero((t2r_1d < -1) | (t2r_1d >= B))[0])
+        raise ValueError(f"{label}: token_to_req[{bad}]={int(t2r_1d[bad])} out of bounds for B={B}")
+    chg = _np.flatnonzero(t2r_1d[1:] != t2r_1d[:-1]) + 1
+    n_runs = int(chg.size) + 1
+    starts = _np.empty(n_runs, dtype=_np.int64)
+    ends = _np.empty(n_runs, dtype=_np.int64)
+    starts[0] = 0
+    if chg.size:
+        starts[1:] = chg
+        ends[:-1] = chg
+    ends[-1] = T
+    return list(zip(t2r_1d[starts].tolist(), starts.tolist(), ends.tolist()))
+
+
+def acl_qsa_lightning_indexer_batched(
+    items,
+    k_cache_bf16: jt.Var,
+    pt: jt.Var,
+    pt_np,
+    block_topk: int,
+    compress_ratio: int = 4,
+    dep_tok: jt.Var | None = None,
+):
+    """Execute sparse decodes and contiguous sparse prefill runs in ONE aclnnLightningIndexer call.
+
+    Each prefill run of length ``M = cr * k + rem`` is split into ``cr``
+    zero-stride transposed buckets of length ``k`` plus ``rem`` 1-token buckets,
+    eliminating strided ``q[r::cr]`` slices and ``inv_perm`` gathers completely.
+    """
+    import numpy as _np
+    cr = int(compress_ratio)
+    btk = int(block_topk)
+    q_chunks = []
+    aq_list = []
+    ak_list = []
+    b_reqs = []
+    out_specs = []
+    aq_acc = 0
+    out_off = 0
+    H = None
+    D = None
+
+    for item in items:
+        kind = item[0]
+        q_slice = item[1]
+        req_id = int(item[2])
+        if H is None:
+            H = int(q_slice.shape[1])
+            D = int(q_slice.shape[2])
+        if kind == "dec":
+            ak_val = int(item[3])
+            q_chunks.append(q_slice)
+            aq_acc += 1
+            aq_list.append(aq_acc)
+            ak_list.append(ak_val)
+            b_reqs.append(req_id)
+            out_specs.append(("dec", out_off, 1, 0))
+            out_off += 1
+        else:
+            vis_sp = item[3]
+            M = int(q_slice.shape[0])
+            k = M // cr
+            rem = M - k * cr
+            if k > 0:
+                q_main = q_slice[: k * cr].reshape((k, cr, H, D)).transpose(0, 1).reshape((k * cr, H, D))
+                q_chunks.append(q_main)
+                for r in range(cr):
+                    aq_acc += k
+                    aq_list.append(aq_acc)
+                    ak_list.append(int(vis_sp[r + cr * (k - 1)]))
+                    b_reqs.append(req_id)
+            if rem > 0:
+                q_chunks.append(q_slice[k * cr : M])
+                for j in range(k * cr, M):
+                    aq_acc += 1
+                    aq_list.append(aq_acc)
+                    ak_list.append(int(vis_sp[j]))
+                    b_reqs.append(req_id)
+            out_specs.append(("pf", out_off, k, rem))
+            out_off += M
+
+    total_q = out_off
+    if total_q == 0:
+        return [
+            jt.empty((0, btk), dtype="int32") if item[0] == "dec" else []
+            for item in items
+        ]
+    from jittor.kernels import acl_lightning_indexer
+    q_all = q_chunks[0].contiguous() if len(q_chunks) == 1 else jt.concat(q_chunks, dim=0).contiguous()
+    w_ones = _get_qsa_ones_bf16(total_q, H)
+    aq_j = jt.array(_np.asarray(aq_list, dtype=_np.int32))
+    ak_j = jt.array(_np.asarray(ak_list, dtype=_np.int32))
+    if pt_np is not None:
+        pt_all = jt.array(_np.ascontiguousarray(pt_np[b_reqs], dtype=_np.int32))
+    else:
+        pt_all = pt[jt.array(_np.asarray(b_reqs, dtype=_np.int32))].contiguous()
+
+    oi = acl_lightning_indexer(
+        sparse_count=btk,
+        sparse_mode=3,
+        layout_query="TND",
+        layout_key="PA_BSND",
+    )(
+        q_all,
+        _contig(k_cache_bf16),
+        w_ones,
+        aq_j,
+        ak_j,
+        block_table=pt_all,
+        dep_token=dep_tok,
+    ).reshape((total_q, btk))
+
+    results = []
+    for kind, pos, k, rem in out_specs:
+        if kind == "dec":
+            results.append([oi[pos : pos + 1]])
+        else:
+            parts = []
+            if k > 0:
+                parts.append(
+                    oi[pos : pos + k * cr].reshape((cr, k, btk)).transpose(0, 1).reshape((k * cr, btk))
+                )
+            if rem > 0:
+                parts.append(oi[pos + k * cr : pos + k * cr + rem])
+            results.append(parts)
+    return results
+
+
 def acl_qsa_lightning_indexer_prefill_strided(
     q_sp: jt.Var,
     k_cache_bf16: jt.Var,
@@ -2574,61 +3657,22 @@ def acl_qsa_lightning_indexer_prefill_strided(
     compress_ratio: int = 4,
     dep_tok: jt.Var | None = None,
 ) -> jt.Var:
-    """Exact CANN 8.5+ hardware aclnnLightningIndexer for contiguous prefill slices.
-
-    Partitions tokens by ``k % compress_ratio`` into up to ``compress_ratio``
-    strided buckets so compressed-key visibility increments by exactly +1 per
-    query step inside each bucket, making ``sparseMode=3`` bottom-right causal
-    masking exact for arbitrary starting positions and slice lengths.
-    """
-    import numpy as _np
-    from jittor.kernels import acl_lightning_indexer
-    M, H, D = int(q_sp.shape[0]), int(q_sp.shape[1]), int(q_sp.shape[2])
-    cr = int(compress_ratio)
-    nb = min(cr, M)
-    m_counts = [(M - 1 - r) // cr + 1 for r in range(nb)]
-    aq_list = []
-    ak_list = []
-    acc = 0
-    for r in range(nb):
-        mr = m_counts[r]
-        acc += mr
-        aq_list.append(acc)
-        k_last = r + cr * (mr - 1)
-        ak_list.append(int(vis_sp[k_last]))
-
-    if nb == cr and (M % cr) == 0:
-        q_b = q_sp.reshape((M // cr, cr, H, D)).transpose(0, 1).reshape((M, H, D)).contiguous()
-        inv_perm = None
-    else:
-        q_b = jt.concat([q_sp[r::cr] for r in range(nb)], dim=0).contiguous()
-        inv_perm = _np.empty(M, dtype=_np.int32)
-        off = 0
-        for r in range(nb):
-            inv_perm[r::cr] = _np.arange(off, off + m_counts[r], dtype=_np.int32)
-            off += m_counts[r]
-
-    w_ones = _get_qsa_ones_bf16(M, H)
-    aq_j = jt.array(_np.array(aq_list, dtype=_np.int32))
-    ak_j = jt.array(_np.array(ak_list, dtype=_np.int32))
-    pt_b = pt_row.reshape((1, int(pt_row.shape[-1]))).broadcast((nb, int(pt_row.shape[-1]))).contiguous()
-    oi = acl_lightning_indexer(
-        sparse_count=int(block_topk),
-        sparse_mode=3,
-        layout_query="TND",
-        layout_key="PA_BSND",
-    )(
-        q_b,
-        _contig(k_cache_bf16),
-        w_ones,
-        aq_j,
-        ak_j,
-        block_table=pt_b,
-        dep_token=dep_tok,
-    ).reshape((M, int(block_topk)))
-    if inv_perm is None:
-        return oi.reshape((cr, M // cr, int(block_topk))).transpose(0, 1).reshape((M, int(block_topk))).contiguous()
-    return oi[jt.array(inv_perm)].contiguous()
+    """Exact CANN 8.5+ hardware aclnnLightningIndexer for a single contiguous prefill slice."""
+    if int(q_sp.shape[0]) == 0:
+        return jt.empty((0, int(block_topk)), dtype="int32")
+    pt_1 = pt_row.reshape((1, int(pt_row.shape[-1])))
+    parts = acl_qsa_lightning_indexer_batched(
+        [("pf", q_sp, 0, vis_sp)],
+        k_cache_bf16,
+        pt_1,
+        None,
+        block_topk,
+        compress_ratio=compress_ratio,
+        dep_tok=dep_tok,
+    )[0]
+    if not parts:
+        return jt.empty((0, int(block_topk)), dtype="int32")
+    return parts[0].contiguous() if len(parts) == 1 else jt.concat(parts, dim=0).contiguous()
 
 
 def acl_qsa_expand_indices(blk_idx: jt.Var, logpos: jt.Var, seqlens: jt.Var, tok2req: jt.Var, block_topk: int, compress_ratio: int, out_width: int) -> jt.Var:
@@ -2664,12 +3708,15 @@ def _get_sfa_zero(kind: str, shape: tuple[int, ...]) -> jt.Var:
     buf = _SFA_ZERO_CACHE.get(key)
     need_n = int(shape[0])
     if buf is None or int(buf.shape[0]) < need_n:
-        alloc_n = max(need_n, 16) if need_n <= 16 else need_n
+        in_cap = getattr(getattr(jt, "flags", None), "keep_graph", 0) != 0
+        min_n = 256 if kind in ("qpad", "qrope") else 16
+        alloc_n = need_n if in_cap else (max(need_n, min_n) if need_n <= min_n else need_n)
         buf = jt.zeros((alloc_n, *shape[1:]), dtype="bfloat16").stop_grad()
-        jt.sync([buf])
-        if len(_SFA_ZERO_CACHE) > 24:
-            _SFA_ZERO_CACHE.clear()
-        _SFA_ZERO_CACHE[key] = buf
+        if not in_cap:
+            jt.sync([buf], False)
+            if len(_SFA_ZERO_CACHE) > 24:
+                _SFA_ZERO_CACHE.clear()
+            _SFA_ZERO_CACHE[key] = buf
     return buf if int(buf.shape[0]) == need_n else buf[:need_n]
 
 
@@ -2986,6 +4033,37 @@ def acl_qsa_dense_blk513(
     )[0]
 
 
+def _validate_qsa_backing_views(raw_kc, raw_rpc, raw_backing, off_bf16: int) -> bool:
+    """Verify raw_kc and optional raw_rpc match exact non-overlapping view strides inside raw_backing."""
+    if raw_backing is None or not _is_contiguous_tensor(raw_backing):
+        return False
+    if not (callable(getattr(raw_backing, "stride", None)) and callable(getattr(raw_kc, "stride", None))):
+        return False
+    if (getattr(raw_backing, "ndim", 0) < 2
+            or int(raw_backing.shape[0]) < int(raw_kc.shape[0])
+            or int(raw_backing.shape[1]) < 4
+            or int(raw_backing.stride(1)) < 128):
+        return False
+    st_b0 = int(raw_backing.stride(0))
+    st_b1 = int(raw_backing.stride(1))
+    if (int(raw_kc.stride(0)) != st_b0
+            or int(raw_kc.stride(1)) != st_b1
+            or int(raw_kc.stride(3)) != 1):
+        return False
+    if raw_rpc is not None:
+        if not callable(getattr(raw_rpc, "stride", None)):
+            return False
+        off = int(off_bf16)
+        if (off < 128 or (off % 4) != 0 or off + 12 > int(raw_backing.shape[-1])
+                or (st_b0 % 4) != 0 or (st_b1 % 4) != 0):
+            return False
+        if (int(raw_rpc.stride(0)) != st_b0 // 4
+                or int(raw_rpc.stride(1)) != st_b1 // 4
+                or int(raw_rpc.stride(3)) != 1):
+            return False
+    return True
+
+
 def acl_qsa_pre_indexer_decode(
     qk,
     cos_sin_cache,
@@ -3047,21 +4125,12 @@ def acl_qsa_pre_indexer_decode(
                     raise ValueError("acl_qsa_pre_indexer_decode raw_key_cache does not alias raw_backing_cache")
                 if has_rc and int(rope_position_cache.data_ptr()) != int(raw_backing_cache.data_ptr()) + int(rope_pos_offset_bf16) * 2:
                     raise ValueError("acl_qsa_pre_indexer_decode rope_position_cache does not alias raw_backing_cache")
-        if (getattr(raw_backing_cache, "ndim", 0) < 2
-                or int(raw_backing_cache.shape[0]) < int(raw_key_cache.shape[0])
-                or int(raw_backing_cache.shape[1]) < 4
-                or int(raw_backing_cache.stride(1)) < 128):
-            raise ValueError(f"acl_qsa_pre_indexer_decode invalid raw_backing_cache: {getattr(raw_backing_cache, 'shape', None)}")
+        if not _validate_qsa_backing_views(raw_key_cache, rope_position_cache, raw_backing_cache, rope_pos_offset_bf16):
+            raise ValueError("acl_qsa_pre_indexer_decode raw view strides/offset do not match raw_backing_cache")
         rk_backing = raw_backing_cache
         st_rk_blk = int(raw_backing_cache.stride(0))
         st_rk_tok = int(raw_backing_cache.stride(1))
         if has_rc:
-            if rope_pos_offset_bf16 < 0 or (rope_pos_offset_bf16 % 4) != 0:
-                raise ValueError("acl_qsa_pre_indexer_decode invalid rope_pos_offset_bf16")
-            if (st_rk_blk % 4) != 0 or (st_rk_tok % 4) != 0:
-                raise ValueError("acl_qsa_pre_indexer_decode raw_backing_cache stride not int64-aligned")
-            if rope_pos_offset_bf16 + 12 > int(raw_backing_cache.shape[-1]):
-                raise ValueError("acl_qsa_pre_indexer_decode rope_pos_offset_bf16 out of bounds")
             rp_in_rk_byte_off = int(rope_pos_offset_bf16) * 2
             rp_backing = None
             st_rp_blk = st_rk_blk // 4
@@ -3305,6 +4374,11 @@ def acl_qsa_select_paged_tokens(
     qpos = _contig(_as_jt(query_positions).int32())
     sl = _contig(_as_jt(sequence_lengths).int32())
     B = int(pt.shape[0])
+    if int(t2r.numel()) < T or int(qpos.numel()) < T or int(sl.numel()) < B:
+        raise ValueError(
+            f"acl_qsa_select_paged_tokens metadata too short: "
+            f"t2r={int(t2r.numel())}, qpos={int(qpos.numel())} (need T={T}), sl={int(sl.numel())} (need B={B})"
+        )
 
     hm = getattr(token_to_req, "_acl_qsa_host_meta", None)
     _pt_vptr = getattr(_as_jt(page_table), "var_ptr", None)
@@ -3360,159 +4434,132 @@ def acl_qsa_select_paged_tokens(
             sl_np = sl.numpy()
             qpos_np = qpos.numpy()
             pt_np = pt.numpy()
+        import numpy as _np
         page_size = int(kv.shape[1])
         D = int(kv.shape[3])
         H = int(qv.shape[1])
-        # Group runs first so all decode tokens (Tq==1, qpos==sl-1) in a mixed batch
-        # execute in ONE hardware aclnnLightningIndexer call (~13 us) instead of
-        # per-request Python index_select + matmul + topk loops!
-        runs = []
-        r_start = 0
-        while r_start < T:
-            req = int(t2r_np[r_start])
-            if req < -1 or req >= B:
-                raise ValueError(f"acl_qsa_select_paged_tokens: token_to_req[{r_start}]={req} out of bounds for B={B}")
-            r_end = r_start + 1
-            while r_end < T and int(t2r_np[r_end]) == req:
-                r_end += 1
-            runs.append((req, r_start, r_end))
-            r_start = r_end
+        cr = int(compress_ratio)
+        # Vectorized run-length grouping replaces per-token Python scanning (~250ms -> <0.5ms),
+        # and packs all sparse decodes + contiguous sparse prefill runs into ONE hardware
+        # aclnnLightningIndexer call per layer with zero strided slices or inv_perm gathers.
+        runs = _qsa_group_runs_np(t2r_np, T, B, "acl_qsa_select_paged_tokens")
+        _has_li_fn = getattr(jtk, "has_acl_lightning_indexer", None)
+        can_hw_li = bool(callable(_has_li_fn) and _has_li_fn() and cr == 4 and H == 4)
 
-        # Fast-path contiguous decode prefix (vLLM V1 always places decode reqs 0..n_dec-1 first)
-        n_dec_prefix = 0
-        any_dec_sparse = False
-        for _ri, (req, rs, re) in enumerate(runs):
-            if (0 <= req < B and re - rs == 1 and rs == _ri and req == _ri
-                    and int(qpos_np[rs]) == int(sl_np[req]) - 1):
-                n_dec_prefix += 1
-                if (int(sl_np[req]) // int(compress_ratio)) > block_topk:
-                    any_dec_sparse = True
+        plan_entries = []
+        li_items = []
+        has_fallback = False
+
+        def _append_pad(cnt: int):
+            if cnt <= 0:
+                return
+            if plan_entries and plan_entries[-1][0] == "pad":
+                plan_entries[-1] = ("pad", plan_entries[-1][1] + cnt)
             else:
-                break
+                plan_entries.append(("pad", cnt))
 
-        req_parts = []
-        run_idx0 = 0
-        if n_dec_prefix > 0:
-            if any_dec_sparse:
-                sl_comp_dec = jt.maximum((sl[:n_dec_prefix] // int(compress_ratio)).int32(), 1)
-                dec_blk = acl_qsa_lightning_indexer_decode(
-                    qv[:n_dec_prefix].contiguous(), kv,
-                    pt[:n_dec_prefix].contiguous(), sl_comp_dec, block_topk,
-                    dep_tok=_CACHE_DEP_TOKENS.get(id(k_cache)),
-                )
-                req_parts.append(dec_blk)
-            else:
-                req_parts.append(jt.full((n_dec_prefix, block_topk), -1, dtype="int32"))
-            run_idx0 = n_dec_prefix
-
-        # Collect any remaining non-prefix single-token sparse decodes (e.g. interleaved batches)
-        extra_dec_pos = {}
-        extra_dec_toks = []
-        extra_dec_reqs = []
-        for _ri in range(run_idx0, len(runs)):
-            req, rs, re = runs[_ri]
-            if (0 <= req < B and re - rs == 1 and int(qpos_np[rs]) == int(sl_np[req]) - 1
-                    and (int(sl_np[req]) // int(compress_ratio)) > block_topk):
-                extra_dec_pos[_ri] = len(extra_dec_toks)
-                extra_dec_toks.append(rs)
-                extra_dec_reqs.append(req)
-        extra_dec_blk = None
-        if extra_dec_toks:
-            tok_i = jt.array(extra_dec_toks, dtype="int32")
-            req_i = jt.array(extra_dec_reqs, dtype="int32")
-            sl_comp_ex = (sl[req_i] // int(compress_ratio)).int32()
-            extra_dec_blk = acl_qsa_lightning_indexer_decode(
-                qv[tok_i].contiguous(), kv,
-                pt[req_i].contiguous(), sl_comp_ex, block_topk,
-                dep_tok=_CACHE_DEP_TOKENS.get(id(k_cache)),
-            )
-
-        _pf_dep_tok = _CACHE_DEP_TOKENS.get(id(k_cache))
-        if _pf_dep_tok is not None and int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0) == 0:
-            jt.sync([_pf_dep_tok], False)
-            _pf_dep_tok = None
-        for _ri in range(run_idx0, len(runs)):
-            req, r_start, r_end = runs[_ri]
-            if _ri in extra_dec_pos:
-                pos_k = extra_dec_pos[_ri]
-                req_parts.append(extra_dec_blk[pos_k:pos_k + 1])
-                continue
+        for req, r_start, r_end in runs:
             Tq = r_end - r_start
             if req == -1:
-                req_parts.append(jt.full((Tq, block_topk), -1, dtype="int32"))
+                _append_pad(Tq)
                 continue
-            n_comp = int(sl_np[req]) // int(compress_ratio)
-            if n_comp > block_topk:
-                q_req = qv[r_start:r_end]
-                qpos_req = qpos_np[r_start:r_end]
-                vis_all = (qpos_req + 1) // int(compress_ratio)
-                sparse_mask = vis_all > block_topk
-                if not bool(sparse_mask.any()):
-                    req_parts.append(jt.full((Tq, block_topk), -1, dtype="int32"))
+            n_comp = int(sl_np[req]) // cr
+            if n_comp <= block_topk:
+                _append_pad(Tq)
+                continue
+            if Tq == 1 and int(qpos_np[r_start]) == int(sl_np[req]) - 1:
+                if can_hw_li:
+                    li_idx = len(li_items)
+                    li_items.append(("dec", qv[r_start:r_end], req, n_comp))
+                    plan_entries.append(("li", li_idx))
                 else:
-                    import numpy as _np
-                    first_sp = int(sparse_mask.argmax())
-                    if first_sp > 0:
-                        req_parts.append(jt.full((first_sp, block_topk), -1, dtype="int32"))
-                    qpos_sp = qpos_req[first_sp:]
-                    vis_sp = vis_all[first_sp:]
-                    M_sp = Tq - first_sp
-                    from jittor.kernels import has_acl_lightning_indexer
-                    _contig_qpos = (
-                        M_sp > 0
-                        and int(qpos_sp[-1]) - int(qpos_sp[0]) == M_sp - 1
-                        and bool(_np.array_equal(qpos_sp, _np.arange(int(qpos_sp[0]), int(qpos_sp[0]) + M_sp, dtype=qpos_sp.dtype)))
-                    )
-                    if (has_acl_lightning_indexer()
-                            and _contig_qpos
-                            and int(compress_ratio) == 4
-                            and H == 4
-                            and int(vis_sp[-1]) <= n_comp
-                            and int(vis_sp[0]) > block_topk):
-                        req_parts.append(
-                            acl_qsa_lightning_indexer_prefill_strided(
-                                q_req[first_sp:],
-                                kv,
-                                pt[req],
-                                vis_sp,
-                                block_topk,
-                                compress_ratio=int(compress_ratio),
-                                dep_tok=_pf_dep_tok,
-                            )
-                        )
-                    else:
-                        n_pages = (n_comp + page_size - 1) // page_size
-                        if _pf_dep_tok is not None:
-                            # Enforce explicit write-before-read ordering under graph capture.
-                            pages_jt = jt.array(pt_np[req, :n_pages], dtype="int64")
-                            pages_jt = jt.code(
-                                [pages_jt.shape], ["int64"], [pages_jt, _pf_dep_tok],
-                                cuda_header="#include \"acl_jittor.h\"\n#include \"acl_runtime.h\"",
-                                cuda_src="CHECK(aclrtMemcpyAsync(out0_p, in0->size, in0_p, in0->size, ACL_MEMCPY_DEVICE_TO_DEVICE, acl_current_stream()) == ACL_SUCCESS);",
-                                backend="acl",
-                            )[0]
-                            pages_t = torch.Tensor(pages_jt)
-                        else:
-                            pages_t = torch.as_tensor(pt_np[req, :n_pages], dtype=torch.int64, device=q.device)
-                        k_req = _as_jt(torch.index_select(k_cache, 0, pages_t)).reshape(n_pages * page_size, D)[:n_comp]
-                        kt = k_req.transpose(1, 0).contiguous()
-                        max_elems = 32 * 1024 * 1024
-                        idx_chunk = max(256, min(6144, max_elems // max(1, H * n_comp)))
-                        for cs in range(first_sp, Tq, idx_chunk):
-                            ce = min(Tq, cs + idx_chunk)
-                            vis = vis_all[cs:ce]
-                            if int(vis.max()) <= block_topk:
-                                req_parts.append(jt.full((ce - cs, block_topk), -1, dtype="int32"))
-                                continue
-                            C_q = ce - cs
-                            qc = q_req[cs:ce].contiguous()
-                            s_all = jt.matmul(qc.reshape(C_q * H, D), kt)
-                            vis_jt = jt.array(vis.astype("int32"))
-                            scores = acl_qsa_score_reduce_mask(s_all, vis_jt, H, n_comp)
-                            top_idx = jt.topk(scores, block_topk, dim=-1, sorted=False)[1].int32()
-                            req_parts.append(top_idx)
+                    has_fallback = True
+                    qpos_req = qpos_np[r_start:r_end]
+                    vis_all = (qpos_req + 1) // cr
+                    plan_entries.append(("fallback", req, r_start, r_end, 0, vis_all, n_comp))
+                continue
+
+            qpos_req = qpos_np[r_start:r_end]
+            vis_all = (qpos_req + 1) // cr
+            sparse_mask = vis_all > block_topk
+            if not bool(sparse_mask.any()):
+                _append_pad(Tq)
+                continue
+            first_sp = int(sparse_mask.argmax())
+            if first_sp > 0:
+                _append_pad(first_sp)
+            qpos_sp = qpos_req[first_sp:]
+            vis_sp = vis_all[first_sp:]
+            M_sp = Tq - first_sp
+            _contig_qpos = (
+                M_sp > 0
+                and int(qpos_sp[-1]) - int(qpos_sp[0]) == M_sp - 1
+                and bool(_np.array_equal(qpos_sp, _np.arange(int(qpos_sp[0]), int(qpos_sp[0]) + M_sp, dtype=qpos_sp.dtype)))
+            )
+            if (can_hw_li
+                    and _contig_qpos
+                    and int(vis_sp[-1]) <= n_comp
+                    and int(vis_sp[0]) > block_topk):
+                li_idx = len(li_items)
+                li_items.append(("pf", qv[r_start + first_sp : r_end], req, vis_sp))
+                plan_entries.append(("li", li_idx))
             else:
-                req_parts.append(jt.full((Tq, block_topk), -1, dtype="int32"))
+                has_fallback = True
+                plan_entries.append(("fallback", req, r_start, r_end, first_sp, vis_all, n_comp))
+
+        _dep_tok = _CACHE_DEP_TOKENS.get(id(k_cache))
+        li_outputs = None
+        if li_items:
+            li_outputs = acl_qsa_lightning_indexer_batched(
+                li_items, kv, pt, pt_np, block_topk, compress_ratio=cr, dep_tok=_dep_tok,
+            )
+
+        _pf_dep_tok = _dep_tok
+        if has_fallback and _pf_dep_tok is not None and int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0) == 0:
+            jt.sync([_pf_dep_tok], False)
+            _pf_dep_tok = None
+
+        req_parts = []
+        for entry in plan_entries:
+            kind = entry[0]
+            if kind == "pad":
+                req_parts.append(jt.full((entry[1], block_topk), -1, dtype="int32"))
+            elif kind == "li":
+                req_parts.extend(li_outputs[entry[1]])
+            else:
+                _, req, r_start, r_end, first_sp, vis_all, n_comp = entry
+                Tq = r_end - r_start
+                q_req = qv[r_start:r_end]
+                n_pages = (n_comp + page_size - 1) // page_size
+                if _pf_dep_tok is not None:
+                    # Enforce explicit write-before-read ordering under graph capture.
+                    pages_jt = jt.array(pt_np[req, :n_pages], dtype="int64")
+                    pages_jt = jt.code(
+                        [pages_jt.shape], ["int64"], [pages_jt, _pf_dep_tok],
+                        cuda_header="#include \"acl_jittor.h\"\n#include \"acl_runtime.h\"",
+                        cuda_src="CHECK(aclrtMemcpyAsync(out0_p, in0->size, in0_p, in0->size, ACL_MEMCPY_DEVICE_TO_DEVICE, acl_current_stream()) == ACL_SUCCESS);",
+                        backend="acl",
+                    )[0]
+                    pages_t = torch.Tensor(pages_jt)
+                else:
+                    pages_t = torch.as_tensor(pt_np[req, :n_pages], dtype=torch.int64, device=q.device)
+                k_req = _as_jt(torch.index_select(k_cache, 0, pages_t)).reshape(n_pages * page_size, D)[:n_comp]
+                kt = k_req.transpose(1, 0).contiguous()
+                max_elems = 32 * 1024 * 1024
+                idx_chunk = max(256, min(6144, max_elems // max(1, H * n_comp)))
+                for cs in range(first_sp, Tq, idx_chunk):
+                    ce = min(Tq, cs + idx_chunk)
+                    vis = vis_all[cs:ce]
+                    if int(vis.max()) <= block_topk:
+                        req_parts.append(jt.full((ce - cs, block_topk), -1, dtype="int32"))
+                        continue
+                    C_q = ce - cs
+                    qc = q_req[cs:ce].contiguous()
+                    s_all = jt.matmul(qc.reshape(C_q * H, D), kt)
+                    vis_jt = jt.array(vis.astype("int32"))
+                    scores = acl_qsa_score_reduce_mask(s_all, vis_jt, H, n_comp)
+                    top_idx = jt.topk(scores, block_topk, dim=-1, sorted=False)[1].int32()
+                    req_parts.append(top_idx)
         blk_idx = req_parts[0] if len(req_parts) == 1 else jt.concat(req_parts, dim=0)
 
     if _QSA_SFA_BLK513_ONLY_FLAG[0]:
@@ -3633,6 +4680,549 @@ def patch_qsa_ops_acl(module):
     return True
 
 
+_QSA_STEP_LI_PLAN_CACHE: dict[int, tuple] = {}
+_SFA_NEG1_I32_CACHE: dict[tuple, jt.Var] = {}
+
+
+def _get_sfa_neg1_i32(rows: int, cols: int) -> jt.Var:
+    dev = int(jt.flags.cuda_device) if hasattr(jt.flags, "cuda_device") else 0
+    key = (dev, int(cols))
+    buf = _SFA_NEG1_I32_CACHE.get(key)
+    need = max(1, int(rows))
+    if buf is None or int(buf.shape[0]) < need:
+        alloc = max(need, 16) if need <= 16 else need
+        buf = jt.full((alloc, int(cols)), -1, dtype="int32").stop_grad()
+        jt.sync([buf], False)
+        if len(_SFA_NEG1_I32_CACHE) > 16:
+            _SFA_NEG1_I32_CACHE.clear()
+        _SFA_NEG1_I32_CACHE[key] = buf
+    return buf if int(buf.shape[0]) == need else buf[:need]
+
+
+def acl_qsa_prefill_uac(
+    qk_or_tok_k,
+    cos_sin_cache,
+    positions,
+    k_norm_w,
+    raw_key_cache,
+    rope_position_cache,
+    comp_key_cache,
+    raw_bt,
+    t2r,
+    qsl,
+    raw_lpos,
+    raw_slots,
+    comp_slots,
+    *,
+    row_stride: int = 128,
+    k_col_off: int = 0,
+    eps: float = 1e-6,
+    mrope_section=None,
+    mrope_interleaved: bool = False,
+    raw_backing_cache=None,
+    rope_pos_offset_bf16: int = -1,
+    verified_backing: bool = False,
+):
+    """Fused 2-kernel prefill/mixed QSA update_and_compress (zero index_select/stack/cat)."""
+    if not _is_contiguous_tensor(comp_key_cache):
+        raise ValueError("acl_qsa_prefill_uac requires contiguous comp_key_cache")
+    if (getattr(raw_key_cache, "ndim", 0) != 4
+            or int(raw_key_cache.shape[0]) <= 0
+            or tuple(int(d) for d in raw_key_cache.shape[1:]) != (4, 1, 128)):
+        raise ValueError(f"acl_qsa_prefill_uac invalid raw_key_cache shape: {getattr(raw_key_cache, 'shape', None)}")
+    if (getattr(comp_key_cache, "ndim", 0) != 4
+            or int(comp_key_cache.shape[0]) <= 0
+            or int(comp_key_cache.shape[1]) <= 0
+            or tuple(int(d) for d in comp_key_cache.shape[2:]) != (1, 128)):
+        raise ValueError(f"acl_qsa_prefill_uac invalid comp_key_cache shape: {getattr(comp_key_cache, 'shape', None)}")
+    has_rc = rope_position_cache is not None
+    if has_rc:
+        if (getattr(rope_position_cache, "ndim", 0) != 4
+                or int(rope_position_cache.shape[0]) < int(raw_key_cache.shape[0])
+                or tuple(int(d) for d in rope_position_cache.shape[1:]) != (4, 1, 3)
+                or str(rope_position_cache.dtype).removeprefix("torch.") != "int64"):
+            raise ValueError(
+                f"acl_qsa_prefill_uac invalid rope_position_cache: "
+                f"{getattr(rope_position_cache, 'shape', None)} {getattr(rope_position_cache, 'dtype', None)}"
+            )
+    rp_in_rk_byte_off = -1
+    if raw_backing_cache is not None:
+        if not _is_contiguous_tensor(raw_backing_cache):
+            raise ValueError("acl_qsa_prefill_uac requires contiguous raw_backing_cache")
+        if not verified_backing:
+            _rk_b, _rk_off = _resolve_qsa_contiguous_backing(raw_key_cache)
+            _rp_ok = True
+            if has_rc:
+                _rp_b, _rp_off = _resolve_qsa_contiguous_backing(rope_position_cache)
+                _rp_ok = (_rp_b is raw_backing_cache and _rp_off == int(rope_pos_offset_bf16) * 2)
+            if not (_rk_b is raw_backing_cache and _rk_off == 0 and _rp_ok):
+                if int(raw_key_cache.data_ptr()) != int(raw_backing_cache.data_ptr()):
+                    raise ValueError("acl_qsa_prefill_uac raw_key_cache does not alias raw_backing_cache")
+                if has_rc and int(rope_position_cache.data_ptr()) != int(raw_backing_cache.data_ptr()) + int(rope_pos_offset_bf16) * 2:
+                    raise ValueError("acl_qsa_prefill_uac rope_position_cache does not alias raw_backing_cache")
+        if not _validate_qsa_backing_views(raw_key_cache, rope_position_cache, raw_backing_cache, rope_pos_offset_bf16):
+            raise ValueError("acl_qsa_prefill_uac raw view strides/offset do not match raw_backing_cache")
+        rk_backing = raw_backing_cache
+        st_rk_blk = int(raw_backing_cache.stride(0))
+        st_rk_tok = int(raw_backing_cache.stride(1))
+        if has_rc:
+            rp_in_rk_byte_off = int(rope_pos_offset_bf16) * 2
+            rp_backing = None
+            st_rp_blk = st_rk_blk // 4
+            st_rp_tok = st_rk_tok // 4
+        else:
+            rp_backing = None
+            st_rp_blk = 0
+            st_rp_tok = 0
+    else:
+        rk_backing, rk_boff = _resolve_qsa_contiguous_backing(raw_key_cache)
+        if rk_backing is None or rk_boff != 0:
+            raise ValueError("acl_qsa_prefill_uac requires contiguous raw_key_cache or raw_backing_cache")
+        st_rk_blk = int(raw_key_cache.stride(0))
+        st_rk_tok = int(raw_key_cache.stride(1))
+        if has_rc:
+            rp_backing, rp_boff = _resolve_qsa_contiguous_backing(rope_position_cache)
+            if rp_backing is None:
+                raise ValueError("acl_qsa_prefill_uac requires contiguous rope_position_cache or raw_backing_cache")
+            st_rp_blk = int(rope_position_cache.stride(0))
+            st_rp_tok = int(rope_position_cache.stride(1))
+            if rp_backing is rk_backing:
+                rp_in_rk_byte_off = int(rp_boff)
+                rp_backing = None
+            elif rp_boff != 0:
+                raise ValueError("acl_qsa_prefill_uac separate rope_position_cache must have 0 byte offset")
+        else:
+            rp_backing = None
+            st_rp_blk = 0
+            st_rp_tok = 0
+
+    qkv = _contig(_as_jt(qk_or_tok_k))
+    if qkv.ndim != 2 or str(qkv.dtype).removeprefix("torch.") != "bfloat16":
+        raise ValueError(f"acl_qsa_prefill_uac requires 2D bfloat16 qk/k, got {qkv.shape} {qkv.dtype}")
+    T = int(qkv.shape[0])
+    if T == 0:
+        return None
+    if int(qkv.shape[1]) != int(row_stride) or int(k_col_off) < 0 or int(k_col_off) + 128 > int(row_stride) or (int(k_col_off) % 16) != 0 or (int(row_stride) % 16) != 0:
+        raise ValueError(f"acl_qsa_prefill_uac invalid row_stride={row_stride} k_col_off={k_col_off} for shape={qkv.shape}")
+    csv = _contig(_as_jt(cos_sin_cache))
+    cs_dt = str(csv.dtype).removeprefix("torch.")
+    if csv.ndim != 2 or int(csv.shape[0]) <= 0 or int(csv.shape[1]) != 64 or cs_dt not in ("float32", "bfloat16"):
+        raise ValueError(f"acl_qsa_prefill_uac invalid cos_sin_cache: {csv.shape} {csv.dtype}")
+    pv = _as_jt(positions)
+    if pv.ndim == 1:
+        if int(pv.shape[0]) < T:
+            raise ValueError(f"acl_qsa_prefill_uac positions too short: {pv.shape} < {T}")
+        if int(pv.shape[0]) != T:
+            pv = pv[:T]
+    elif pv.ndim == 2 and int(pv.shape[0]) == 3:
+        if int(pv.shape[1]) < T:
+            raise ValueError(f"acl_qsa_prefill_uac 2D positions too short: {pv.shape} < {T}")
+        if int(pv.shape[1]) != T:
+            pv = pv[:, :T]
+    else:
+        raise ValueError(f"acl_qsa_prefill_uac unsupported positions shape: {pv.shape}")
+    if str(pv.dtype).removeprefix("torch.") != "int64":
+        pv = pv.int64()
+    pv = _contig(pv)
+    kwv = _contig(_as_jt(k_norm_w))
+    if str(kwv.dtype).removeprefix("torch.") != "bfloat16" or int(kwv.numel()) != 128:
+        raise ValueError(f"acl_qsa_prefill_uac invalid k_weight: {kwv.shape} {kwv.dtype}")
+    rkv = _as_jt(rk_backing)
+    if has_rc and rp_in_rk_byte_off < 0:
+        rpv = _as_jt(rp_backing)
+        if str(rpv.dtype).removeprefix("torch.") != "int64":
+            raise ValueError("acl_qsa_prefill_uac separate rope_position_cache must be int64")
+    else:
+        rpv = _get_sfa_zero("rp_dummy_i64", (3,))
+    ckv = _as_jt(comp_key_cache)
+    if str(rkv.dtype).removeprefix("torch.") != "bfloat16" or str(ckv.dtype).removeprefix("torch.") != "bfloat16":
+        raise ValueError(f"acl_qsa_prefill_uac caches must be bfloat16, got {rkv.dtype} / {ckv.dtype}")
+
+    rbt = _contig(_as_jt(raw_bt).int32())
+    t2r_v = _contig(_as_jt(t2r).int32().reshape((-1,)))
+    qsl_v = _contig(_as_jt(qsl).int32().reshape((-1,)))
+    lpos_v = _as_jt(raw_lpos).reshape((-1,))
+    if str(lpos_v.dtype).removeprefix("torch.") != "int64":
+        lpos_v = lpos_v.int64()
+    lpos_v = _contig(lpos_v)
+    rsl_v = _as_jt(raw_slots).reshape((-1,))
+    if str(rsl_v.dtype).removeprefix("torch.") != "int64":
+        rsl_v = rsl_v.int64()
+    rsl_v = _contig(rsl_v)
+    csl_v = _as_jt(comp_slots).reshape((-1,))
+    if str(csl_v.dtype).removeprefix("torch.") != "int64":
+        csl_v = csl_v.int64()
+    csl_v = _contig(csl_v)
+
+    num_reqs = int(rbt.shape[0]) if rbt.ndim == 2 else 0
+    if (rbt.ndim != 2 or num_reqs <= 0 or int(rbt.shape[1]) < 1
+            or int(qsl_v.shape[0]) < num_reqs + 1
+            or int(t2r_v.shape[0]) < T or int(lpos_v.shape[0]) < T
+            or int(rsl_v.shape[0]) < T or int(csl_v.shape[0]) < T):
+        raise ValueError("acl_qsa_prefill_uac invalid metadata shapes")
+
+    NB_r = int(raw_key_cache.shape[0])
+    pos_ndim = int(pv.ndim)
+    if mrope_section is not None and len(mrope_section) >= 3:
+        S1, S2 = int(mrope_section[1]), int(mrope_section[2])
+    else:
+        S1, S2 = 0, 0
+    inter = 1 if mrope_interleaved else 0
+    cs_is_bf16 = 1 if cs_dt == "bfloat16" else 0
+    st_ck_blk = int(comp_key_cache.stride(0))
+    st_ck_tok = int(comp_key_cache.stride(1))
+    nbr_dyn = (int(rkv.shape[0]) == NB_r)
+    nbr_expr_c = "static_cast<int32_t>(in4->shape[0])" if nbr_dyn else str(NB_r)
+    nbr_expr_t = "static_cast<int32_t>(in2->shape[0])" if nbr_dyn else str(NB_r)
+
+    kkey_c = (
+        "pf_uac_comp", int(row_stride), int(k_col_off), -1 if nbr_dyn else NB_r,
+        pos_ndim, S1, S2, inter, cs_is_bf16, int(has_rc), float(eps),
+        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, st_ck_blk, st_ck_tok, rp_in_rk_byte_off,
+    )
+    src_c = _SRC_CACHE.get(kkey_c)
+    if src_c is None:
+        src_c = f"""
+            auto fn = jt_qsa_prefill_uac_comp_fn();
+            CHECK(fn != nullptr);
+            int32_t T = static_cast<int32_t>(in0->shape[0]);
+            int32_t cs_rows = static_cast<int32_t>(in1->shape[0]);
+            int32_t NB_r = {nbr_expr_c};
+            int32_t NB_c = static_cast<int32_t>(in6->shape[0]);
+            int32_t PS_c = static_cast<int32_t>(in6->shape[1]);
+            int32_t num_reqs = static_cast<int32_t>(in7->shape[0]);
+            int64_t st_bt_req = static_cast<int64_t>(in7->shape[1]);
+            fn(in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
+               in7_p, in8_p, in9_p, in10_p, in11_p,
+               T, {int(row_stride)}, {int(k_col_off)}, num_reqs, NB_r, NB_c, PS_c, cs_rows,
+               {pos_ndim}, {S1}, {S2}, {inter}, {cs_is_bf16}, {int(has_rc)}, {float(eps):.9g}f,
+               {st_rk_blk}LL, {st_rk_tok}LL, {st_rp_blk}LL, {st_rp_tok}LL,
+               {st_ck_blk}LL, {st_ck_tok}LL, st_bt_req, {rp_in_rk_byte_off}LL,
+               jt_qsa_nblk(T), acl_current_stream());
+            acl_ascendc_maybe_sync();
+        """
+        _SRC_CACHE[kkey_c] = src_c
+
+    dep_comp = jt.code(
+        [(1,)], ["int8"],
+        [qkv, csv, pv, kwv, rkv, rpv, ckv, rbt, t2r_v, qsl_v, lpos_v, csl_v],
+        cuda_header=_HOST_HEADER, cuda_src=src_c, backend="acl",
+    )[0]
+
+    kkey_t = (
+        "pf_uac_tail", int(row_stride), int(k_col_off), -1 if nbr_dyn else NB_r,
+        pos_ndim, int(has_rc),
+        st_rk_blk, st_rk_tok, st_rp_blk, st_rp_tok, rp_in_rk_byte_off,
+    )
+    src_t = _SRC_CACHE.get(kkey_t)
+    if src_t is None:
+        src_t = f"""
+            auto fn = jt_qsa_prefill_uac_tail_fn();
+            CHECK(fn != nullptr);
+            int32_t T = static_cast<int32_t>(in0->shape[0]);
+            int32_t NB_r = {nbr_expr_t};
+            fn(in0_p, in1_p, in2_p, in3_p, in4_p,
+               T, {int(row_stride)}, {int(k_col_off)}, NB_r, {pos_ndim}, {int(has_rc)},
+               {st_rk_blk}LL, {st_rk_tok}LL, {st_rp_blk}LL, {st_rp_tok}LL, {rp_in_rk_byte_off}LL,
+               jt_qsa_nblk(T), acl_current_stream());
+            acl_ascendc_maybe_sync();
+        """
+        _SRC_CACHE[kkey_t] = src_t
+
+    dep_raw = jt.code(
+        [(1,)], ["int8"],
+        [qkv, pv, rkv, rpv, rsl_v, dep_comp],
+        cuda_header=_HOST_HEADER, cuda_src=src_t, backend="acl",
+    )[0]
+
+    from .triton_attn import _record_captured_side_effect
+    if _record_captured_side_effect(dep_raw):
+        _record_captured_side_effect(dep_comp)
+        _CACHE_DEP_TOKENS[id(comp_key_cache)] = dep_comp
+        _CACHE_DEP_TOKENS[id(raw_key_cache)] = dep_raw
+        _CACHE_DEP_TOKENS[id(rk_backing)] = dep_raw
+        if has_rc:
+            _CACHE_DEP_TOKENS[id(rope_position_cache)] = dep_raw
+    else:
+        _CACHE_DEP_TOKENS.pop(id(comp_key_cache), None)
+        _CACHE_DEP_TOKENS.pop(id(raw_key_cache), None)
+        _CACHE_DEP_TOKENS.pop(id(rk_backing), None)
+        if has_rc:
+            _CACHE_DEP_TOKENS.pop(id(rope_position_cache), None)
+        # Single non-blocking async submit flushes Phase 1 (comp) then Phase 2 (tail) in stream order!
+        jt.sync([dep_raw], False)
+    return dep_comp
+
+
+def acl_qsa_qnorm_rope_gather_r64(
+    qk,
+    cos_sin_cache,
+    positions,
+    q_norm_w,
+    q_src_map=None,
+    *,
+    H_idx: int = 4,
+    eps: float = 1e-6,
+    mrope_section=None,
+    mrope_interleaved: bool = False,
+) -> jt.Var:
+    """Fused Q GemmaRMSNorm + M-RoPE + optional sparse LightningIndexer gather."""
+    qkv = _contig(_as_jt(qk))
+    if qkv.ndim != 2 or str(qkv.dtype).removeprefix("torch.") != "bfloat16":
+        raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 requires 2D bfloat16 qk, got {qkv.shape} {qkv.dtype}")
+    T = int(qkv.shape[0])
+    H = int(H_idx)
+    qk_stride = int(qkv.shape[1])
+    if H < 1 or H > 8 or qk_stride < H * 128 or (qk_stride % 16) != 0:
+        raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 invalid H={H} qk_stride={qk_stride}")
+    csv = _contig(_as_jt(cos_sin_cache))
+    cs_dt = str(csv.dtype).removeprefix("torch.")
+    if csv.ndim != 2 or int(csv.shape[0]) <= 0 or int(csv.shape[1]) != 64 or cs_dt not in ("float32", "bfloat16"):
+        raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 invalid cos_sin_cache: {csv.shape} {csv.dtype}")
+    pv = _as_jt(positions)
+    if pv.ndim == 1:
+        if int(pv.shape[0]) < T:
+            raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 positions too short: {pv.shape} < {T}")
+        if int(pv.shape[0]) != T:
+            pv = pv[:T]
+    elif pv.ndim == 2 and int(pv.shape[0]) == 3:
+        if int(pv.shape[1]) < T:
+            raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 2D positions too short: {pv.shape} < {T}")
+        if int(pv.shape[1]) != T:
+            pv = pv[:, :T]
+    else:
+        raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 unsupported positions shape: {pv.shape}")
+    if str(pv.dtype).removeprefix("torch.") != "int64":
+        pv = pv.int64()
+    pv = _contig(pv)
+    qwv = _contig(_as_jt(q_norm_w))
+    if str(qwv.dtype).removeprefix("torch.") != "bfloat16" or int(qwv.numel()) != 128:
+        raise ValueError(f"acl_qsa_qnorm_rope_gather_r64 invalid q_weight: {qwv.shape} {qwv.dtype}")
+
+    if q_src_map is not None:
+        qmap_v = _contig(_as_jt(q_src_map).int32().reshape((-1,)))
+        M_out = int(qmap_v.shape[0])
+        use_map = 1
+    else:
+        qmap_v = _get_sfa_neg1_i32(1, 1).reshape((1,))
+        M_out = T
+        use_map = 0
+    if M_out == 0:
+        return jt.empty((0, H, 128), dtype="bfloat16")
+
+    pos_ndim = int(pv.ndim)
+    if mrope_section is not None and len(mrope_section) >= 3:
+        S1, S2 = int(mrope_section[1]), int(mrope_section[2])
+    else:
+        S1, S2 = 0, 0
+    inter = 1 if mrope_interleaved else 0
+    cs_is_bf16 = 1 if cs_dt == "bfloat16" else 0
+
+    kkey = ("qnorm_rope_gather", H, qk_stride, pos_ndim, S1, S2, inter, cs_is_bf16, use_map, float(eps))
+    src = _SRC_CACHE.get(kkey)
+    if src is None:
+        src = f"""
+            auto fn = jt_qsa_qnorm_rope_gather_fn();
+            CHECK(fn != nullptr);
+            int32_t T = static_cast<int32_t>(in0->shape[0]);
+            int32_t M_out = static_cast<int32_t>(out0->shape[0]);
+            int32_t cs_rows = static_cast<int32_t>(in1->shape[0]);
+            fn(in0_p, in1_p, in2_p, in3_p, in4_p, out0_p,
+               T, M_out, {H}, {qk_stride}, cs_rows,
+               {pos_ndim}, {S1}, {S2}, {inter}, {cs_is_bf16}, {use_map}, {float(eps):.9g}f,
+               jt_qsa_nblk(M_out), acl_current_stream());
+            acl_ascendc_maybe_sync();
+        """
+        _SRC_CACHE[kkey] = src
+    return jt.code(
+        [(M_out, H, 128)], ["bfloat16"],
+        [qkv, csv, pv, qwv, qmap_v],
+        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+    )[0]
+
+
+def acl_qsa_oi_to_blk513(
+    oi: jt.Var,
+    src_map: jt.Var,
+    logpos: jt.Var,
+    seqlens: jt.Var,
+    tok2req: jt.Var,
+    block_topk: int,
+    compress_ratio: int,
+) -> jt.Var:
+    """Fused LightningIndexer un-permute + dense fill + make_blk513 in ONE 40-AIV pass."""
+    btk = int(block_topk)
+    cr = int(compress_ratio)
+    if btk <= 0 or btk > 2048 or cr <= 0:
+        raise ValueError(f"acl_qsa_oi_to_blk513 invalid block_topk={btk} compress_ratio={cr}")
+    oi_j = _contig(_as_jt(oi).int32())
+    if oi_j.ndim != 2 or int(oi_j.shape[1]) != btk:
+        raise ValueError(f"acl_qsa_oi_to_blk513 invalid oi shape {oi_j.shape} for block_topk={btk}")
+    sm_j = _contig(_as_jt(src_map).int32().reshape((-1,)))
+    lp_j = _contig(_as_jt(logpos).int32().reshape((-1,)))
+    sl_j = _contig(_as_jt(seqlens).int32().reshape((-1,)))
+    t2r_j = _contig(_as_jt(tok2req).int32().reshape((-1,)))
+    T = int(sm_j.shape[0])
+    out_w = btk + 1
+    if T == 0:
+        return jt.empty((0, out_w), dtype="int32")
+    if int(lp_j.shape[0]) < T or int(t2r_j.shape[0]) < T or int(sl_j.shape[0]) <= 0:
+        raise ValueError("acl_qsa_oi_to_blk513 metadata shorter than src_map")
+    kkey = ("oi_to_blk513", btk, cr)
+    src = _SRC_CACHE.get(kkey)
+    if src is None:
+        src = f"""
+            auto fn = jt_qsa_oi_to_blk513_fn();
+            CHECK(fn != nullptr);
+            int32_t T = static_cast<int32_t>(in1->shape[0]);
+            int32_t M_oi = static_cast<int32_t>(in0->shape[0]);
+            int32_t num_reqs = static_cast<int32_t>(in3->shape[0]);
+            fn(in0_p, in1_p, in2_p, in3_p, in4_p, out0_p,
+               T, M_oi, num_reqs, {btk}, {cr},
+               jt_qsa_nblk(T), acl_current_stream());
+            acl_ascendc_maybe_sync();
+        """
+        _SRC_CACHE[kkey] = src
+    return jt.code(
+        [(T, out_w)], ["int32"],
+        [oi_j, sm_j, lp_j, sl_j, t2r_j],
+        cuda_header=_HOST_HEADER, cuda_src=src, backend="acl",
+    )[0]
+
+
+def _get_or_build_qsa_li_plan(hm, page_table, T: int, B: int, block_topk: int, cr: int, H: int):
+    """Build and cache step-invariant LightningIndexer routing tensors across all QSA layers."""
+    import numpy as _np
+    if T <= 0 or B <= 0 or block_topk <= 0 or cr <= 0:
+        return None
+    if hm is None or len(hm) < 8 or hm[4] is None:
+        return None
+    buf_id = hm[7]
+    gen = hm[0]
+    if _QSA_BUF_GEN.get(buf_id) != gen:
+        return None
+    pt_vptr = getattr(_as_jt(page_table), "var_ptr", None)
+    pt_bt_obj = getattr(page_table, "_acl_bt_obj", None)
+    pt_id_ok = (
+        hm[5] == id(page_table)
+        or (len(hm) >= 9 and hm[8] is not None and pt_vptr is not None and hm[8] == pt_vptr)
+        or (len(hm) >= 10 and hm[9] is not None and pt_bt_obj is not None and hm[9] is pt_bt_obj)
+    )
+    if not pt_id_ok:
+        return None
+    t2r_np, qpos_np, sl_np, pt_np = hm[1:5]
+    if (len(t2r_np) != T or len(qpos_np) != T or len(sl_np) != B
+            or int(pt_np.shape[0]) != B or int(pt_np.shape[1]) != int(page_table.shape[1])):
+        return None
+
+    sig = (gen, id(page_table), pt_vptr, int(T), int(B), int(block_topk), int(cr), int(H))
+    cached = _QSA_STEP_LI_PLAN_CACHE.get(buf_id)
+    if cached is not None and cached[0] == sig:
+        return cached[1]
+
+    try:
+        runs = _qsa_group_runs_np(t2r_np, T, B, "_get_or_build_qsa_li_plan")
+    except ValueError:
+        return None
+
+    oi_src_map = _np.full(T, -1, dtype=_np.int32)
+    q_src_parts = []
+    aq_list = []
+    ak_list = []
+    b_reqs = []
+    aq_acc = 0
+    out_off = 0
+    has_fallback = False
+
+    for req, r_start, r_end in runs:
+        Tq = r_end - r_start
+        if req == -1:
+            continue
+        n_comp = int(sl_np[req]) // cr
+        if n_comp <= block_topk:
+            continue
+        if Tq == 1 and int(qpos_np[r_start]) == int(sl_np[req]) - 1:
+            q_src_parts.append(_np.array([r_start], dtype=_np.int32))
+            oi_src_map[r_start] = out_off
+            aq_acc += 1
+            aq_list.append(aq_acc)
+            ak_list.append(n_comp)
+            b_reqs.append(req)
+            out_off += 1
+            continue
+
+        qpos_req = qpos_np[r_start:r_end]
+        vis_all = (qpos_req + 1) // cr
+        sparse_mask = vis_all > block_topk
+        if not bool(sparse_mask.any()):
+            continue
+        first_sp = int(sparse_mask.argmax())
+        qpos_sp = qpos_req[first_sp:]
+        vis_sp = vis_all[first_sp:]
+        M_sp = Tq - first_sp
+        contig_qpos = (
+            M_sp > 0
+            and int(qpos_sp[-1]) - int(qpos_sp[0]) == M_sp - 1
+            and bool(_np.array_equal(qpos_sp, _np.arange(int(qpos_sp[0]), int(qpos_sp[0]) + M_sp, dtype=qpos_sp.dtype)))
+        )
+        if not (contig_qpos and int(vis_sp[-1]) <= n_comp and int(vis_sp[0]) > block_topk):
+            has_fallback = True
+            break
+        base_tok = r_start + first_sp
+        k = M_sp // cr
+        rem = M_sp - k * cr
+        if k > 0:
+            idx_grid = (base_tok + _np.arange(k * cr, dtype=_np.int32).reshape((k, cr))).T.reshape(-1)
+            q_src_parts.append(_np.ascontiguousarray(idx_grid, dtype=_np.int32))
+            m_ar = _np.arange(k * cr, dtype=_np.int32)
+            oi_src_map[base_tok : base_tok + k * cr] = out_off + (m_ar % cr) * k + (m_ar // cr)
+            for r_mod in range(cr):
+                aq_acc += k
+                aq_list.append(aq_acc)
+                ak_list.append(int(vis_sp[r_mod + cr * (k - 1)]))
+                b_reqs.append(req)
+            out_off += k * cr
+        if rem > 0:
+            rem_base = base_tok + k * cr
+            q_src_parts.append(_np.arange(rem_base, rem_base + rem, dtype=_np.int32))
+            oi_src_map[rem_base : rem_base + rem] = _np.arange(out_off, out_off + rem, dtype=_np.int32)
+            for j in range(k * cr, M_sp):
+                aq_acc += 1
+                aq_list.append(aq_acc)
+                ak_list.append(int(vis_sp[j]))
+                b_reqs.append(req)
+            out_off += rem
+
+    if has_fallback:
+        plan = {"has_fallback": True}
+    else:
+        oi_src_j = jt.array(oi_src_map)
+        to_sync = [oi_src_j]
+        if out_off > 0:
+            q_src_np = q_src_parts[0] if len(q_src_parts) == 1 else _np.concatenate(q_src_parts, axis=0)
+            q_src_j = jt.array(_np.ascontiguousarray(q_src_np, dtype=_np.int32))
+            aq_j = jt.array(_np.asarray(aq_list, dtype=_np.int32))
+            ak_j = jt.array(_np.asarray(ak_list, dtype=_np.int32))
+            pt_all_j = jt.array(_np.ascontiguousarray(pt_np[b_reqs], dtype=_np.int32))
+            to_sync.extend([q_src_j, aq_j, ak_j, pt_all_j])
+        else:
+            q_src_j = aq_j = ak_j = pt_all_j = None
+        jt.sync(to_sync, False)
+        plan = {
+            "has_fallback": False,
+            "total_q": int(out_off),
+            "q_src_map": q_src_j,
+            "oi_src_map": oi_src_j,
+            "aq": aq_j,
+            "ak": ak_j,
+            "pt_all": pt_all_j,
+        }
+    if len(_QSA_STEP_LI_PLAN_CACHE) > 8:
+        _QSA_STEP_LI_PLAN_CACHE.clear()
+    _QSA_STEP_LI_PLAN_CACHE[buf_id] = (sig, plan)
+    return plan
+
+
 def patch_qsa_indexer_acl(module):
     if getattr(module, "_jittor_acl_qsa_idx_patched", False):
         return False
@@ -3657,53 +5247,110 @@ def patch_qsa_indexer_acl(module):
                 kc = getattr(self, "key_cache", None)
                 rpc = getattr(self, "rope_position_cache", None)
                 off_bf16 = int(getattr(self, "rope_position_offset", 0))
-                kc_ok = _register_qsa_cache_backing(kc, backing, 0) if kc is not None else False
-                rp_ok = True if rpc is None else _register_qsa_cache_backing(rpc, backing, off_bf16 * 2)
-                if kc_ok and rp_ok:
-                    self._acl_backing_verified = (backing, kc, rpc, off_bf16)
+                if kc is not None and _validate_qsa_backing_views(kc, rpc, backing, off_bf16):
+                    kc_ok = _register_qsa_cache_backing(kc, backing, 0)
+                    rp_ok = True if rpc is None else _register_qsa_cache_backing(rpc, backing, off_bf16 * 2)
+                    if kc_ok and rp_ok:
+                        self._acl_backing_verified = (backing, kc, rpc, off_bf16)
         set_attr(key_state_cls, "bind_kv_cache", acl_bind_kv_cache)
+
+    def _check_fused_cache_eligibility(self, raw_kc, raw_rpc, raw_backing, comp_kc, cs_cache, pos_slice, num_tokens):
+        _use_direct_contig = (
+            _is_contiguous_tensor(raw_kc)
+            and (raw_rpc is None or _is_contiguous_tensor(raw_rpc))
+        )
+        _use_backing = False
+        if not _use_direct_contig:
+            _cur_off = int(getattr(self.raw_key_cache, "rope_position_offset", 0))
+            _bv = getattr(self.raw_key_cache, "_acl_backing_verified", None)
+            if (isinstance(_bv, tuple) and len(_bv) == 4
+                    and _bv[0] is raw_backing and _bv[1] is raw_kc and _bv[2] is raw_rpc
+                    and _bv[3] == _cur_off
+                    and _validate_qsa_backing_views(raw_kc, raw_rpc, raw_backing, _cur_off)):
+                _use_backing = True
+            elif (_bv is not False
+                    and _validate_qsa_backing_views(raw_kc, raw_rpc, raw_backing, _cur_off)):
+                from .triton_attn import _CAPTURED_SIDE_EFFECTS
+                if _CAPTURED_SIDE_EFFECTS is None:
+                    if (_register_qsa_cache_backing(raw_kc, raw_backing, 0)
+                            and (raw_rpc is None or _register_qsa_cache_backing(raw_rpc, raw_backing, _cur_off * 2))):
+                        self.raw_key_cache._acl_backing_verified = (raw_backing, raw_kc, raw_rpc, _cur_off)
+                        _use_backing = True
+                    else:
+                        self.raw_key_cache._acl_backing_verified = False
+        base_ok = (
+            num_tokens > 0
+            and int(self.compress_ratio) == 4
+            and int(self.index_head_dim) == 128
+            and int(self.index_kv_heads) == 1
+            and int(getattr(self.rotary_emb, "rotary_dim", 0)) == 64
+            and getattr(self.rotary_emb, "is_neox_style", True)
+            and cs_cache is not None and int(cs_cache.shape[-1]) == 64
+            and ((pos_slice.ndim == 1 and int(pos_slice.shape[0]) >= num_tokens)
+                 or (pos_slice.ndim == 2 and int(pos_slice.shape[0]) == 3 and int(pos_slice.shape[1]) >= num_tokens))
+            and str(cs_cache.dtype).removeprefix("torch.") in ("float32", "bfloat16")
+            and str(self.k_layernorm.weight.dtype).removeprefix("torch.") == "bfloat16"
+            and str(raw_kc.dtype).removeprefix("torch.") == "bfloat16"
+            and str(comp_kc.dtype).removeprefix("torch.") == "bfloat16"
+            and raw_kc.ndim == 4 and int(raw_kc.shape[0]) > 0 and tuple(int(d) for d in raw_kc.shape[1:]) == (4, 1, 128)
+            and comp_kc.ndim == 4 and int(comp_kc.shape[0]) > 0 and int(comp_kc.shape[1]) > 0 and tuple(int(d) for d in comp_kc.shape[2:]) == (1, 128)
+            and (raw_rpc is None or (raw_rpc.ndim == 4 and int(raw_rpc.shape[0]) >= int(raw_kc.shape[0]) and tuple(int(d) for d in raw_rpc.shape[1:]) == (4, 1, 3) and str(raw_rpc.dtype).removeprefix("torch.") == "int64"))
+            and (_use_direct_contig or _use_backing)
+            and _is_contiguous_tensor(comp_kc)
+        )
+        return base_ok, _use_backing
 
     idx_cls = getattr(module, "QSAIndexer", None) or getattr(module, "Qwen4ExpQSAIndexer", None)
     if idx_cls is not None and hasattr(idx_cls, "_update_and_compress"):
         orig_uac = idx_cls._update_and_compress
         def acl_update_and_compress(self, token_k, positions, raw_metadata, compressed_metadata):
-            import numpy as _np
             num_tokens = int(raw_metadata.num_actual_tokens)
-            cr = int(self.compress_ratio)
-            hm = getattr(raw_metadata.token_to_req, "_acl_qsa_host_meta", None)
-            _q0 = int(hm[2][0]) if (hm is not None and len(hm) >= 8 and len(hm[2]) == num_tokens and num_tokens > 0) else -1
-            _single_aligned_pf = (
-                num_tokens >= 256 and cr > 1
-                and hm is not None and len(hm) >= 8
-                and _QSA_BUF_GEN.get(hm[7]) == hm[0]
-                and not hm[6]
-                and len(hm[3]) == 1
-                and _q0 >= 0 and (_q0 % cr == 0)
-                and int(hm[2][-1]) == _q0 + num_tokens - 1
-                and int(hm[3][0]) >= _q0 + num_tokens
-                and bool(_np.array_equal(hm[2], _np.arange(_q0, _q0 + num_tokens, dtype=hm[2].dtype)))
+            raw_kc = self.raw_key_cache.key_cache
+            raw_rpc = self.raw_key_cache.rope_position_cache
+            raw_backing = getattr(self.raw_key_cache, "kv_cache", None)
+            comp_kc = self.compressed_key_cache.kv_cache
+            cs_cache = getattr(self.rotary_emb, "cos_sin_cache", None)
+            pos_slice = positions[..., :num_tokens]
+            base_ok, _use_backing = _check_fused_cache_eligibility(
+                self, raw_kc, raw_rpc, raw_backing, comp_kc, cs_cache, pos_slice, num_tokens,
             )
-            if not _single_aligned_pf:
-                return orig_uac(self, token_k, positions, raw_metadata, compressed_metadata)
-            raw_key_cache = self.raw_key_cache.key_cache
-            rope_position_cache = self.raw_key_cache.rope_position_cache
-            if rope_position_cache is None:
-                position_rows = raw_metadata.logical_positions.view(-1, 1, 1).expand(-1, 1, 3)
-            else:
-                position_rows = module.canonical_qsa_rope_positions(positions)[:num_tokens].to(device=raw_key_cache.device)
-            n_grp = num_tokens // cr
-            if n_grp > 0:
-                k_valid = token_k[:n_grp * cr].reshape(n_grp, cr, 1, self.index_head_dim)
-                pooled_v = k_valid.float().mean(dim=1).to(dtype=token_k.dtype)
-                fp_v = position_rows[:n_grp * cr : cr, 0, :].contiguous()
-                norm_v = self.normalize_compressed_keys(pooled_v, fp_v)
-                comp_slots_v = compressed_metadata.slot_mapping[cr - 1 : n_grp * cr : cr].contiguous()
-                acl_qsa_store_cache_rows(self.compressed_key_cache.kv_cache, comp_slots_v, norm_v)
-            tail_n = min(num_tokens, max(1, cr - 1))
-            raw_slots_tail = raw_metadata.slot_mapping[num_tokens - tail_n : num_tokens].contiguous()
-            acl_qsa_store_cache_rows(raw_key_cache, raw_slots_tail, token_k[num_tokens - tail_n : num_tokens])
-            if rope_position_cache is not None:
-                acl_qsa_store_cache_rows(rope_position_cache, raw_slots_tail, position_rows[num_tokens - tail_n : num_tokens])
+            if (os.environ.get("JITTOR_VLLM_ACL_QSA_FUSED_PREFILL", "1") != "0"
+                    and base_ok
+                    and str(token_k.dtype).removeprefix("torch.") == "bfloat16"
+                    and int(token_k.shape[0]) >= num_tokens
+                    and raw_metadata.block_table.ndim == 2
+                    and int(raw_metadata.block_table.shape[0]) > 0
+                    and int(raw_metadata.block_table.shape[1]) >= 1
+                    and int(raw_metadata.query_start_loc.numel()) >= int(raw_metadata.block_table.shape[0]) + 1
+                    and int(raw_metadata.token_to_req.numel()) >= num_tokens
+                    and int(raw_metadata.logical_positions.numel()) >= num_tokens
+                    and int(raw_metadata.slot_mapping.numel()) >= num_tokens
+                    and int(compressed_metadata.slot_mapping.numel()) >= num_tokens):
+                acl_qsa_prefill_uac(
+                    token_k[:num_tokens].reshape(num_tokens, 128),
+                    cs_cache,
+                    pos_slice,
+                    self.k_layernorm.weight,
+                    raw_kc,
+                    raw_rpc,
+                    comp_kc,
+                    raw_metadata.block_table,
+                    raw_metadata.token_to_req[:num_tokens],
+                    raw_metadata.query_start_loc,
+                    raw_metadata.logical_positions[:num_tokens],
+                    raw_metadata.slot_mapping[:num_tokens],
+                    compressed_metadata.slot_mapping[:num_tokens],
+                    row_stride=128,
+                    k_col_off=0,
+                    eps=float(self.k_layernorm.variance_epsilon),
+                    mrope_section=getattr(self.rotary_emb, "mrope_section", None),
+                    mrope_interleaved=bool(getattr(self.rotary_emb, "mrope_interleaved", False)),
+                    raw_backing_cache=raw_backing if _use_backing else None,
+                    rope_pos_offset_bf16=int(getattr(self.raw_key_cache, "rope_position_offset", -1)) if _use_backing else -1,
+                    verified_backing=_use_backing,
+                )
+                return
+            return orig_uac(self, token_k, positions, raw_metadata, compressed_metadata)
         set_attr(idx_cls, "_update_and_compress", acl_update_and_compress)
 
         orig_idx_fwd = idx_cls.forward
@@ -3713,61 +5360,45 @@ def patch_qsa_indexer_acl(module):
                 return orig_idx_fwd(self, hidden_states, positions, out=out)
             raw_metadata, compressed_metadata = metadata
             num_tokens = int(raw_metadata.num_actual_tokens)
-            # 1-kernel fused decode pre-indexer (eliminates 100 kernel launches/step across 10 QSA layers!)
             raw_kc = self.raw_key_cache.key_cache
             raw_rpc = self.raw_key_cache.rope_position_cache
             raw_backing = getattr(self.raw_key_cache, "kv_cache", None)
             comp_kc = self.compressed_key_cache.kv_cache
             cs_cache = getattr(self.rotary_emb, "cos_sin_cache", None)
             pos_slice = positions[..., :num_tokens]
-            _use_direct_contig = (
-                _is_contiguous_tensor(raw_kc)
-                and (raw_rpc is None or _is_contiguous_tensor(raw_rpc))
+            base_ok, _use_backing = _check_fused_cache_eligibility(
+                self, raw_kc, raw_rpc, raw_backing, comp_kc, cs_cache, pos_slice, num_tokens,
             )
-            _use_backing = False
-            if not _use_direct_contig:
-                _bv = getattr(self.raw_key_cache, "_acl_backing_verified", None)
-                if (isinstance(_bv, tuple) and len(_bv) == 4
-                        and _bv[0] is raw_backing and _bv[1] is raw_kc and _bv[2] is raw_rpc):
-                    _use_backing = True
-                elif _bv is not False and raw_backing is not None and _is_contiguous_tensor(raw_backing):
-                    from .triton_attn import _CAPTURED_SIDE_EFFECTS
-                    if _CAPTURED_SIDE_EFFECTS is None:
-                        _off_bf16 = int(getattr(self.raw_key_cache, "rope_position_offset", 0))
-                        if (_register_qsa_cache_backing(raw_kc, raw_backing, 0)
-                                and (raw_rpc is None or _register_qsa_cache_backing(raw_rpc, raw_backing, _off_bf16 * 2))):
-                            self.raw_key_cache._acl_backing_verified = (raw_backing, raw_kc, raw_rpc, _off_bf16)
-                            _use_backing = True
-                        else:
-                            self.raw_key_cache._acl_backing_verified = False
+            q_norm_bf16 = (str(self.q_layernorm.weight.dtype).removeprefix("torch.") == "bfloat16")
+            raw_bt_ok = (
+                raw_metadata.block_table.ndim == 2
+                and int(raw_metadata.block_table.shape[0]) > 0
+                and int(raw_metadata.block_table.shape[1]) >= 1
+                and int(raw_metadata.logical_positions.numel()) >= num_tokens
+                and int(raw_metadata.slot_mapping.numel()) >= num_tokens
+                and int(compressed_metadata.slot_mapping.numel()) >= num_tokens
+            )
+            # 1-kernel fused decode pre-indexer (100% ACLGraph-capturable!)
+            # Require positive pure-decode confirmation: either active ACLGraph capture
+            # (where _ReplayModel verified pure decode) or fresh host metadata with hm[6]==True.
+            # Missing/stale metadata outside capture falls through safely to the fused mixed/prefill path.
+            _kg_pre = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
+            _hm_pure_dec_ok = (_kg_pre == 2)
+            if not _hm_pure_dec_ok:
+                for _m_chk in (raw_metadata, compressed_metadata):
+                    _hm_c = getattr(getattr(_m_chk, "token_to_req", None), "_acl_qsa_host_meta", None)
+                    if (isinstance(_hm_c, tuple) and len(_hm_c) >= 8
+                            and _hm_c[0] == _QSA_BUF_GEN.get(_hm_c[7])
+                            and len(_hm_c[1]) == num_tokens):
+                        _hm_pure_dec_ok = bool(_hm_c[6])
+                        break
             if (os.environ.get("JITTOR_VLLM_ACL_QSA_FUSED_PRE_IDX", "1") != "0"
-                    and num_tokens > 0
-                    and int(self.compress_ratio) == 4
-                    and int(self.index_head_dim) == 128
-                    and int(self.index_kv_heads) == 1
-                    and int(getattr(self.rotary_emb, "rotary_dim", 0)) == 64
-                    and getattr(self.rotary_emb, "is_neox_style", True)
-                    and cs_cache is not None and int(cs_cache.shape[-1]) == 64
-                    and ((pos_slice.ndim == 1 and int(pos_slice.shape[0]) >= num_tokens)
-                         or (pos_slice.ndim == 2 and int(pos_slice.shape[0]) == 3 and int(pos_slice.shape[1]) >= num_tokens))
-                    and str(cs_cache.dtype).removeprefix("torch.") in ("float32", "bfloat16")
-                    and str(self.q_layernorm.weight.dtype).removeprefix("torch.") == "bfloat16"
-                    and str(self.k_layernorm.weight.dtype).removeprefix("torch.") == "bfloat16"
-                    and str(raw_kc.dtype).removeprefix("torch.") == "bfloat16"
-                    and str(comp_kc.dtype).removeprefix("torch.") == "bfloat16"
+                    and _hm_pure_dec_ok
+                    and base_ok and q_norm_bf16 and raw_bt_ok
                     and float(self.q_layernorm.variance_epsilon) == float(self.k_layernorm.variance_epsilon)
-                    and raw_kc.ndim == 4 and int(raw_kc.shape[0]) > 0 and tuple(int(d) for d in raw_kc.shape[1:]) == (4, 1, 128)
-                    and comp_kc.ndim == 4 and int(comp_kc.shape[0]) > 0 and int(comp_kc.shape[1]) > 0 and tuple(int(d) for d in comp_kc.shape[2:]) == (1, 128)
-                    and (raw_rpc is None or (raw_rpc.ndim == 4 and int(raw_rpc.shape[0]) >= int(raw_kc.shape[0]) and tuple(int(d) for d in raw_rpc.shape[1:]) == (4, 1, 3) and str(raw_rpc.dtype).removeprefix("torch.") == "int64"))
-                    and (_use_direct_contig or _use_backing)
-                    and _is_contiguous_tensor(comp_kc)
-                    and raw_metadata.block_table.ndim == 2
                     and int(raw_metadata.block_table.shape[0]) == num_tokens
-                    and int(raw_metadata.block_table.shape[1]) >= 1
                     and int(raw_metadata.query_start_loc.numel()) == num_tokens + 1
-                    and int(raw_metadata.logical_positions.numel()) == num_tokens
-                    and int(raw_metadata.slot_mapping.numel()) >= num_tokens
-                    and int(compressed_metadata.slot_mapping.numel()) >= num_tokens):
+                    and int(raw_metadata.logical_positions.numel()) == num_tokens):
                 qk, _ = self.index_qk_proj(hidden_states[:num_tokens])
                 need_q = not bool(self.skip_topk)
                 q = acl_qsa_pre_indexer_decode(
@@ -3797,7 +5428,112 @@ def patch_qsa_indexer_acl(module):
                         raise RuntimeError("QSA top-k reuse requires an output buffer")
                     return out
                 return self._select(q, compressed_metadata, out)
-            # Prefill/mixed with skip_topk=True: skip wasted Q GemmaRMSNorm + Q M-RoPE!
+
+            # Fused prefill/mixed indexer path (replaces ~30 ops/layer with 5 AscendC/CANN launches!)
+            H_idx = int(self.index_n_heads)
+            if (os.environ.get("JITTOR_VLLM_ACL_QSA_FUSED_PREFILL", "1") != "0"
+                    and base_ok and q_norm_bf16 and raw_bt_ok
+                    and 1 <= H_idx <= 8
+                    and int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0) == 0
+                    and int(raw_metadata.query_start_loc.numel()) >= int(raw_metadata.block_table.shape[0]) + 1
+                    and int(raw_metadata.token_to_req.numel()) >= num_tokens):
+                import torch as _torch
+                qk, _ = self.index_qk_proj(hidden_states[:num_tokens])
+                mrope_sec = getattr(self.rotary_emb, "mrope_section", None)
+                mrope_inter = bool(getattr(self.rotary_emb, "mrope_interleaved", False))
+                acl_qsa_prefill_uac(
+                    qk,
+                    cs_cache,
+                    pos_slice,
+                    self.k_layernorm.weight,
+                    raw_kc,
+                    raw_rpc,
+                    comp_kc,
+                    raw_metadata.block_table,
+                    raw_metadata.token_to_req[:num_tokens],
+                    raw_metadata.query_start_loc,
+                    raw_metadata.logical_positions[:num_tokens],
+                    raw_metadata.slot_mapping[:num_tokens],
+                    compressed_metadata.slot_mapping[:num_tokens],
+                    row_stride=(H_idx + 1) * 128,
+                    k_col_off=H_idx * 128,
+                    eps=float(self.k_layernorm.variance_epsilon),
+                    mrope_section=mrope_sec,
+                    mrope_interleaved=mrope_inter,
+                    raw_backing_cache=raw_backing if _use_backing else None,
+                    rope_pos_offset_bf16=int(getattr(self.raw_key_cache, "rope_position_offset", -1)) if _use_backing else -1,
+                    verified_backing=_use_backing,
+                )
+                if self.skip_topk:
+                    if out is None:
+                        raise RuntimeError("QSA top-k reuse requires an output buffer")
+                    return out
+                if (_QSA_SFA_BLK513_ONLY_FLAG[0]
+                        and H_idx == 4
+                        and jtk is not None
+                        and callable(getattr(jtk, "has_acl_lightning_indexer", None))
+                        and jtk.has_acl_lightning_indexer()):
+                    hm = getattr(compressed_metadata.token_to_req, "_acl_qsa_host_meta", None)
+                    block_topk = int(self.token_topk) // int(self.compress_ratio)
+                    B_comp = int(compressed_metadata.block_table.shape[0])
+                    plan = _get_or_build_qsa_li_plan(
+                        hm, compressed_metadata.block_table, num_tokens, B_comp, block_topk, 4, H_idx,
+                    )
+                    if plan is not None and not plan.get("has_fallback", True):
+                        total_q = plan["total_q"]
+                        if total_q > 0:
+                            q_all = acl_qsa_qnorm_rope_gather_r64(
+                                qk,
+                                cs_cache,
+                                pos_slice,
+                                self.q_layernorm.weight,
+                                plan["q_src_map"],
+                                H_idx=H_idx,
+                                eps=float(self.q_layernorm.variance_epsilon),
+                                mrope_section=mrope_sec,
+                                mrope_interleaved=mrope_inter,
+                            )
+                            w_ones = _get_qsa_ones_bf16(total_q, H_idx)
+                            oi = jtk.acl_lightning_indexer(
+                                sparse_count=block_topk,
+                                sparse_mode=3,
+                                layout_query="TND",
+                                layout_key="PA_BSND",
+                            )(
+                                q_all,
+                                _contig(_as_jt(comp_kc)),
+                                w_ones,
+                                plan["aq"],
+                                plan["ak"],
+                                block_table=plan["pt_all"],
+                                dep_token=_CACHE_DEP_TOKENS.get(id(comp_kc)),
+                            ).reshape((total_q, block_topk))
+                        else:
+                            oi = _get_sfa_neg1_i32(1, block_topk)
+                        blk513 = acl_qsa_oi_to_blk513(
+                            oi,
+                            plan["oi_src_map"],
+                            _as_jt(compressed_metadata.logical_positions),
+                            _as_jt(compressed_metadata.seq_lens),
+                            _as_jt(compressed_metadata.token_to_req),
+                            block_topk,
+                            4,
+                        )
+                        return _torch.Tensor(blk513)
+                q_full = acl_qsa_qnorm_rope_gather_r64(
+                    qk,
+                    cs_cache,
+                    pos_slice,
+                    self.q_layernorm.weight,
+                    None,
+                    H_idx=H_idx,
+                    eps=float(self.q_layernorm.variance_epsilon),
+                    mrope_section=mrope_sec,
+                    mrope_interleaved=mrope_inter,
+                )
+                return self._select(_torch.Tensor(q_full), compressed_metadata, out)
+
+            # Prefill/mixed fallback with skip_topk=True: skip wasted Q GemmaRMSNorm + Q M-RoPE!
             if self.skip_topk:
                 if out is None:
                     raise RuntimeError("QSA top-k reuse requires an output buffer")

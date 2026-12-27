@@ -689,20 +689,59 @@ def patch_qwen4_qsa_backend(module):
                                 _nf_end = nonfresh_reqs[-1][2]
                                 q_nf = _as_jt(query[:_nf_end])
                                 blk_nf = blk513_j[:_nf_end]
-                                bt_nf = _as_jt(attn_metadata.block_table[:_n_nf]).int32()
-                                sl_nf = _as_jt(attn_metadata.seq_lens[:_n_nf]).int32()
+                                bt_nf = _as_jt(attn_metadata.block_table[:_n_nf])
+                                if str(bt_nf.dtype).removeprefix("torch.") != "int32":
+                                    bt_nf = bt_nf.int32()
+                                sl_nf = _as_jt(attn_metadata.seq_lens[:_n_nf])
+                                if str(sl_nf.dtype).removeprefix("torch.") != "int32":
+                                    sl_nf = sl_nf.int32()
+                                _qsl_dev = getattr(attn_metadata, "query_start_loc", None)
+                                if _qsl_dev is not None and int(_qsl_dev.numel()) >= _n_nf + 1:
+                                    aq_nf = _as_jt(_qsl_dev[1 : _n_nf + 1])
+                                    if str(aq_nf.dtype).removeprefix("torch.") != "int32":
+                                        aq_nf = aq_nf.int32()
+                                else:
+                                    aq_nf = None
                             else:
                                 q_nf = jt.concat([_as_jt(query[s0:e0]) for _, s0, e0, _, _ in nonfresh_reqs], dim=0)
                                 blk_nf = jt.concat([blk513_j[s0:e0] for _, s0, e0, _, _ in nonfresh_reqs], dim=0)
-                                r_idx = jt.array([r for r, _, _, _, _ in nonfresh_reqs], dtype="int32")
-                                bt_nf = _as_jt(attn_metadata.block_table).int32()[r_idx]
-                                sl_nf = _as_jt(attn_metadata.seq_lens).int32()[r_idx]
-                            aq_list = []
-                            cum = 0
-                            for _, _, _, ql_r, _ in nonfresh_reqs:
-                                cum += ql_r
-                                aq_list.append(cum)
-                            aq_nf = jt.array(aq_list, dtype="int32")
+                                _nf_cache = getattr(attn_metadata, "_acl_nf_idx_cache", None)
+                                _r_key = tuple(r for r, _, _, _, _ in nonfresh_reqs)
+                                if _nf_cache is not None and _nf_cache[0] == _r_key:
+                                    r_idx = _nf_cache[1]
+                                else:
+                                    r_idx = jt.array(list(_r_key), dtype="int32")
+                                    jt.sync([r_idx], False)
+                                    try:
+                                        attn_metadata._acl_nf_idx_cache = (_r_key, r_idx)
+                                    except Exception:
+                                        pass
+                                bt_nf = _as_jt(attn_metadata.block_table)
+                                if str(bt_nf.dtype).removeprefix("torch.") != "int32":
+                                    bt_nf = bt_nf.int32()
+                                bt_nf = bt_nf[r_idx]
+                                sl_nf = _as_jt(attn_metadata.seq_lens)
+                                if str(sl_nf.dtype).removeprefix("torch.") != "int32":
+                                    sl_nf = sl_nf.int32()
+                                sl_nf = sl_nf[r_idx]
+                                aq_nf = None
+                            if aq_nf is None:
+                                aq_list = []
+                                cum = 0
+                                for _, _, _, ql_r, _ in nonfresh_reqs:
+                                    cum += ql_r
+                                    aq_list.append(cum)
+                                _aq_key = tuple(aq_list)
+                                _aq_cache = getattr(attn_metadata, "_acl_nf_aq_cache", None)
+                                if _aq_cache is not None and _aq_cache[0] == _aq_key:
+                                    aq_nf = _aq_cache[1]
+                                else:
+                                    aq_nf = jt.array(aq_list, dtype="int32")
+                                    jt.sync([aq_nf], False)
+                                    try:
+                                        attn_metadata._acl_nf_aq_cache = (_aq_key, aq_nf)
+                                    except Exception:
+                                        pass
                             if kv_512_native is not None:
                                 o_nf = acl_qsa_sfa_kv512(
                                     q_nf, kv_512_native, blk_nf, bt_nf, aq_nf, sl_nf,
@@ -755,25 +794,113 @@ def patch_qwen4_qsa_backend(module):
                     )
                 output[:num_tokens].copy_(_torch.Tensor(o_dec))
                 return output
-            # 2b. Single-request chunked prefill (B_req == 1, L <= 65536, T >= 256):
-            # Unpack paged KV512 (~0.09 ms) + 40-AIV double-buffered blk513->mask + 1-shot FA_V2!
-            if (B_req == 1 and max_q > 1 and _use_mfia
+            # 2b. Multi-request & mixed prefill+decode fast path (FA_V2 for prefill runs, PA_BSND SFA for decode/tail):
+            # On Ascend 910B3 with HQ=4, unpacked KV512 + blk513->mask + FA_V2 is 4.5-5.2x faster
+            # than PA_BSND SFA for prefill runs (e.g. 2x4096: 4.95 ms vs 22.58 ms/layer, and wins
+            # through L=65536 for HQ<=4), while PA_BSND SFA stays ~0.10 ms for small/decode requests.
+            if (max_q > 1 and _use_mfia
                     and num_tokens >= 256 and kv_512_native is not None
                     and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 0):
                 sl_ex = getattr(attn_metadata, "_jittor_acl_seq_lens_exact", None)
-                if sl_ex is not None and len(sl_ex) == 1:
-                    L_req = int(sl_ex[0])
+                qsl_ex = getattr(attn_metadata, "_jittor_acl_query_start_loc_cpu", None)
+                if B_req == 1:
+                    if sl_ex is not None and len(sl_ex) == 1:
+                        sl_list = (int(sl_ex[0]),)
+                    else:
+                        sl_list = (int(_as_jt(attn_metadata.seq_lens).int32().numpy().reshape(-1)[0]),)
+                    qsl_list = (0, num_tokens)
+                elif (sl_ex is not None and len(sl_ex) == B_req
+                        and qsl_ex is not None and len(qsl_ex) == B_req + 1
+                        and int(qsl_ex[0]) == 0 and int(qsl_ex[-1]) == num_tokens
+                        and all(0 <= int(qsl_ex[i]) <= int(qsl_ex[i + 1]) <= num_tokens for i in range(B_req))):
+                    sl_list = sl_ex
+                    qsl_list = qsl_ex
                 else:
-                    L_req = int(_as_jt(attn_metadata.seq_lens).int32().numpy().reshape(-1)[0])
-                bt_j = _as_jt(attn_metadata.block_table).int32()
-                if num_tokens <= L_req <= 65536 and L_req <= int(bt_j.shape[1]) * BS_kv:
-                    k_u, v_u = acl_qsa_unpack_kv512_paged(kv_512_native, bt_j[0], L_req, dep_tok=dep_tok)
-                    o_sp = acl_qsa_sparse_masked_fia_prefill(
-                        _as_jt(query[:num_tokens]), k_u, v_u, blk513_j,
-                        L_req - num_tokens, self.scale, compress_ratio=4,
-                    )
-                    output[:num_tokens].copy_(_torch.Tensor(o_sp))
-                    return output
+                    sl_list = None
+                    qsl_list = None
+
+                if sl_list is not None and qsl_list is not None:
+                    bt_j = _as_jt(attn_metadata.block_table).int32()
+                    max_kv_cap = int(bt_j.shape[1]) * BS_kv
+                    HQ_cur = int(query.shape[1])
+                    default_mfia_max = 65536 if HQ_cur <= 4 else 36864
+                    try:
+                        _mfia_max_len = int(os.environ.get("JITTOR_VLLM_ACL_QSA_MASKED_FIA_MAX_LEN", str(default_mfia_max)))
+                    except ValueError:
+                        _mfia_max_len = default_mfia_max
+                    # Clamp to the single-buffer blk513->mask UB capacity (131072 bytes < 192 KiB).
+                    _mfia_max_len = max(0, min(_mfia_max_len, 131072))
+
+                    segments = []
+                    has_fa = False
+                    for r in range(B_req):
+                        s0 = int(qsl_list[r])
+                        e0 = int(qsl_list[r + 1])
+                        ql_r = e0 - s0
+                        L_r = int(sl_list[r])
+                        if ql_r <= 0:
+                            continue
+                        if ql_r >= 256 and ql_r <= L_r <= _mfia_max_len and L_r <= max_kv_cap:
+                            segments.append(("fa", r, s0, e0, L_r))
+                            has_fa = True
+                        else:
+                            if segments and segments[-1][0] == "sfa" and segments[-1][2] == r and segments[-1][4] == s0:
+                                prev = segments[-1]
+                                segments[-1] = ("sfa", prev[1], r + 1, prev[3], e0)
+                            else:
+                                segments.append(("sfa", r, r + 1, s0, e0))
+
+                    if has_fa:
+                        q_jt = _as_jt(query[:num_tokens])
+                        sl_j = None
+                        out_parts = []
+                        for seg in segments:
+                            if seg[0] == "fa":
+                                _, r, s0, e0, L_r = seg
+                                ql_r = e0 - s0
+                                q_r = q_jt if (s0 == 0 and e0 == num_tokens) else q_jt[s0:e0]
+                                blk_r = blk513_j if (s0 == 0 and e0 == num_tokens) else blk513_j[s0:e0]
+                                k_u, v_u = acl_qsa_unpack_kv512_paged(kv_512_native, bt_j[r], L_r, dep_tok=dep_tok)
+                                o_r = acl_qsa_sparse_masked_fia_prefill(
+                                    q_r, k_u, v_u, blk_r, L_r - ql_r, self.scale, compress_ratio=4,
+                                )
+                                out_parts.append(o_r)
+                            else:
+                                _, r0, r1, ts, te = seg
+                                if sl_j is None:
+                                    sl_j = _as_jt(attn_metadata.seq_lens)
+                                    if str(sl_j.dtype).removeprefix("torch.") != "int32":
+                                        sl_j = sl_j.int32()
+                                _qsl_dev = getattr(attn_metadata, "query_start_loc", None)
+                                if r0 == 0 and ts == 0 and _qsl_dev is not None and int(_qsl_dev.numel()) >= r1 + 1:
+                                    aq_seg = _as_jt(_qsl_dev[1 : r1 + 1])
+                                    if str(aq_seg.dtype).removeprefix("torch.") != "int32":
+                                        aq_seg = aq_seg.int32()
+                                else:
+                                    aq_seg_list = [int(qsl_list[i + 1]) - ts for i in range(r0, r1)]
+                                    _seg_cache = getattr(attn_metadata, "_acl_seg_aq_cache", None)
+                                    _sk = (r0, r1, ts, tuple(aq_seg_list))
+                                    if _seg_cache is not None and _sk in _seg_cache:
+                                        aq_seg = _seg_cache[_sk]
+                                    else:
+                                        aq_seg = jt.array(aq_seg_list, dtype="int32")
+                                        jt.sync([aq_seg], False)
+                                        try:
+                                            if _seg_cache is None:
+                                                _seg_cache = {}
+                                                attn_metadata._acl_seg_aq_cache = _seg_cache
+                                            _seg_cache[_sk] = aq_seg
+                                        except Exception:
+                                            pass
+                                o_seg = acl_qsa_sfa_kv512(
+                                    q_jt[ts:te], kv_512_native, blk513_j[ts:te],
+                                    bt_j[r0:r1], aq_seg, sl_j[r0:r1], self.scale,
+                                    compress_ratio=4, kv_layout="PA_BSND", dep_tok=dep_tok,
+                                )
+                                out_parts.append(o_seg)
+                        o_all = out_parts[0] if len(out_parts) == 1 else jt.concat(out_parts, dim=0)
+                        output[:num_tokens].copy_(_torch.Tensor(o_all))
+                        return output
             # 3. General multi-request / chunked prefill / mixed batch (PA_BSND SFA)
             qsl_t = getattr(attn_metadata, "query_start_loc", None)
             if qsl_t is not None and int(qsl_t.numel()) == B_req + 1:
