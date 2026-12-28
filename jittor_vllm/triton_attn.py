@@ -3618,13 +3618,69 @@ def _metadata_binding_sig(metadata, values):
     return (kind, tuple(sig_groups))
 
 
+def _has_active_deepstack_state(model) -> bool:
+    """Return True if a multimodal model carries active DeepStack visual buffers."""
+    for obj in (model, getattr(model, "model", None), getattr(model, "language_model", None)):
+        if obj is None:
+            continue
+        ntok = getattr(obj, "deepstack_input_embeds_num_tokens", None)
+        if ntok is not None:
+            if int(ntok) > 0:
+                return True
+        elif getattr(obj, "deepstack_input_embeds", None) is not None:
+            return True
+    return False
+
+
+def _is_acl_pure_decode_metadata(metadata, shape: int) -> bool:
+    """Reject single-token prefills and mismatched decode counters before ACL replay."""
+    groups = (
+        [metadata]
+        if isinstance(metadata, dict)
+        else (metadata if isinstance(metadata, list) else [])
+    )
+    if not groups:
+        return False
+    seen = set()
+    for g in groups:
+        if not isinstance(g, dict):
+            return False
+        for m in g.values():
+            mid = id(m)
+            if mid in seen:
+                continue
+            seen.add(mid)
+            if getattr(m, "_jittor_acl_uniform_prefill", None) is not None:
+                return False
+            npf = getattr(m, "num_prefills", None)
+            nd = getattr(m, "num_decodes", None)
+            if int(npf or 0) > 0:
+                return False
+            if int(getattr(m, "num_prefill_reqs", 0) or 0) > 0:
+                return False
+            if int(getattr(m, "num_prefill_tokens", 0) or 0) > 0:
+                return False
+            if nd is not None and int(nd) != shape:
+                return False
+            ndt = getattr(m, "num_decode_tokens", None)
+            if (ndt is not None
+                    and (nd is not None or npf is not None or int(ndt) > 0)
+                    and int(ndt) != shape):
+                return False
+    return True
+
+
 def _acl_padded_key(key, shape: int, target_b: int, value_roles, extra_kw_names):
     """Compute the canonical ACL replay key for batch size `target_b`."""
     if len(key) < 9 or target_b <= shape:
         return None
     ids_sh, pos_sh, val_shs, ekw_names, ekw_shs, qsa_sparse, bkt, dec_bkt, slot_sig = key[:9]
     extra_tail = key[9:]
-    if ids_sh != (shape,):
+    if len(ids_sh) == 1 and ids_sh[0] == shape:
+        new_primary_sh = (target_b,)
+    elif len(ids_sh) == 2 and ids_sh[0] == shape and ids_sh[1] > 0:
+        new_primary_sh = (target_b, ids_sh[1])
+    else:
         return None
     if len(pos_sh) == 1 and pos_sh[0] == shape:
         new_pos_sh = (target_b,)
@@ -3657,7 +3713,7 @@ def _acl_padded_key(key, shape: int, target_b: int, value_roles, extra_kw_names)
                 return None
             new_ekw_shs.append((target_b, *sh[1:]))
     return (
-        (target_b,),
+        new_primary_sh,
         new_pos_sh,
         tuple(new_val_shs),
         ekw_names,
@@ -4349,21 +4405,41 @@ class _ReplayModel:
             prefill = self._prefill_call(args, kwargs)
             if prefill is not None:
                 return prefill
+        _in_ids = kwargs.get("input_ids")
+        _in_embeds = kwargs.get("inputs_embeds")
+        _input_mode = None
+        if _in_ids is not None and _in_embeds is None:
+            _input_mode = "ids"
+        elif (_acl_on and _in_ids is None and _in_embeds is not None
+              and isinstance(_in_embeds, jt.Var) and _in_embeds.ndim == 2
+              and int(_in_embeds.shape[1]) > 0):
+            _input_mode = "embeds"
+        elif (_acl_on and _in_ids is not None and _in_embeds is not None
+              and isinstance(_in_ids, jt.Var) and isinstance(_in_embeds, jt.Var)
+              and _in_ids.ndim == 1 and _in_embeds.ndim == 2
+              and int(_in_embeds.shape[1]) > 0
+              and int(_in_ids.shape[0]) == int(_in_embeds.shape[0])):
+            _input_mode = "ids_embeds"
+        if (_input_mode in ("embeds", "ids_embeds")
+                and _has_active_deepstack_state(object.__getattribute__(self, "_model"))):
+            _input_mode = None
         if (not args
                 and (_acl_on or object.__getattribute__(self, "_decode_scope"))
                 and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
                 and os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") != "0"
-                and kwargs.get("input_ids") is not None
+                and _input_mode is not None
                 and kwargs.get("positions") is not None
-                and kwargs.get("inputs_embeds") is None
                 and kwargs.get("intermediate_tensors") is None
                 and not any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors", "query_start_loc", "ngram_context"}
                             and value is not None for name, value in kwargs.items())):
             metadata = _decode_metadata_now()
             if metadata is not None:
-                ids = kwargs["input_ids"]
+                primary = _in_embeds if _input_mode == "embeds" else _in_ids
                 positions = kwargs["positions"]
-                shape = int(ids.numel())
+                shape = int(primary.shape[0]) if _input_mode == "embeds" else int(primary.numel())
+                if _input_mode in ("embeds", "ids_embeds") and not _is_acl_pure_decode_metadata(metadata, shape):
+                    metadata = None
+            if metadata is not None:
                 if _acl_on:
                     values, value_roles = _metadata_tensors_with_roles(metadata)
                 else:
@@ -4414,11 +4490,13 @@ class _ReplayModel:
                     skip = int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "2" if _acl_on else "6"))
                     dummy = False
                     if not object.__getattribute__(self, "_real"):
-                        if shape > 0:
-                            ids_np = ids.numpy().reshape(-1)
+                        if shape > 0 and _in_ids is not None:
+                            ids_np = _in_ids.numpy().reshape(-1)
                             dummy = bool((ids_np <= 1).all())
                             if not dummy:
                                 object.__setattr__(self, "_real", True)
+                    if _in_ids is None and getattr(self, "_in_dummy_run", False):
+                        dummy = True
                     if calls < skip or dummy:
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
@@ -4498,8 +4576,13 @@ class _ReplayModel:
                         # Explicit opt-out: keep shrunk decode batches on eager.
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
+                    _kw_candidates = (
+                        ("inputs_embeds", "query_start_loc", "ngram_context")
+                        if _input_mode == "ids_embeds"
+                        else ("query_start_loc", "ngram_context")
+                    )
                     _extra_kw_names = tuple(
-                        name for name in ("query_start_loc", "ngram_context")
+                        name for name in _kw_candidates
                         if kwargs.get(name) is not None
                     )
                     _extra_kw_vals = tuple(kwargs[name] for name in _extra_kw_names)
@@ -4568,7 +4651,7 @@ class _ReplayModel:
                         _dec_buckets_key = None if _dec_buckets is False else _dec_buckets
                         _meta_bind_sig = _metadata_binding_sig(metadata, values)
                         key = (
-                            tuple(int(d) for d in ids.shape),
+                            tuple(int(d) for d in primary.shape),
                             tuple(int(d) for d in positions.shape),
                             tuple(tuple(int(d) for d in v.shape) for v in values),
                             _extra_kw_names,
@@ -4578,10 +4661,11 @@ class _ReplayModel:
                             _dec_buckets_key,
                             _slot_sig,
                             _meta_bind_sig,
+                            _input_mode,
                         )
                     else:
                         key = (
-                            tuple(int(d) for d in ids.shape),
+                            tuple(int(d) for d in primary.shape),
                             tuple(int(d) for d in positions.shape),
                             tuple(tuple(int(d) for d in v.shape) for v in values),
                             _extra_kw_names,
@@ -4592,13 +4676,15 @@ class _ReplayModel:
                     prev_template = object.__getattribute__(self, "_template")
                     prev_template_slots = self.__dict__.get("_template_slots", None)
                     prev_kw_names = self.__dict__.get("_step_kw_names", ())
+                    prev_input_mode = self.__dict__.get("_step_input_mode", "ids")
                     object.__setattr__(self, "_template", metadata)
                     object.__setattr__(self, "_template_slots", _cslots_ctx)
                     object.__setattr__(self, "_step_kw_names", _extra_kw_names)
+                    object.__setattr__(self, "_step_input_mode", _input_mode)
                     try:
                         _padded_unpadded_b = 0
                         _padded_target_b = 0
-                        _call_ids = ids
+                        _call_primary = primary
                         _call_positions = positions
                         _call_values = values
                         _call_extra_kw = _extra_kw_vals
@@ -4618,7 +4704,7 @@ class _ReplayModel:
                                 _inner_m = getattr(_raw_m, "model", _raw_m)
                                 if getattr(_inner_m, "_mtp_hidden_buffer", None) is not None:
                                     _can_acl_pad = False
-                            _orig_all = (ids, positions, *values, *_extra_kw_vals)
+                            _orig_all = (primary, positions, *values, *_extra_kw_vals)
                             _orig_roles = (
                                 "zero", "pos", *value_roles,
                                 *("qsl" if nm == "query_start_loc" else "zero" for nm in _extra_kw_names),
@@ -4641,7 +4727,7 @@ class _ReplayModel:
                                 )
                                 if _p_tuple is not None:
                                     _n_vals = len(values)
-                                    _call_ids = _p_tuple[0]
+                                    _call_primary = _p_tuple[0]
                                     _call_positions = _p_tuple[1]
                                     _call_values = _p_tuple[2:2 + _n_vals]
                                     _call_extra_kw = tuple(_p_tuple[2 + _n_vals:])
@@ -4681,9 +4767,10 @@ class _ReplayModel:
                                                 or _rk[6] != _bkt
                                                 or _rk[7] != _dec_buckets_key
                                                 or _rk[8] != _slot_sig
-                                                or (len(_rk) > 9 and _rk[9] != _meta_bind_sig)):
+                                                or (len(_rk) > 9 and _rk[9] != _meta_bind_sig)
+                                                or (len(_rk) > 10 and _rk[10] != _input_mode)):
                                             continue
-                                        _cand_b = int(_rk[0][0]) if len(_rk[0]) == 1 else 0
+                                        _cand_b = int(_rk[0][0]) if len(_rk[0]) in (1, 2) else 0
                                         if _cand_b <= shape or _cand_b > max(16, shape * 2):
                                             continue
                                         if _acl_padded_key(key, shape, _cand_b, value_roles, _extra_kw_names) == _rk:
@@ -4697,7 +4784,7 @@ class _ReplayModel:
                                         if _p_tuple is None:
                                             continue
                                         _n_vals = len(values)
-                                        _call_ids = _p_tuple[0]
+                                        _call_primary = _p_tuple[0]
                                         _call_positions = _p_tuple[1]
                                         _call_values = _p_tuple[2:2 + _n_vals]
                                         _call_extra_kw = tuple(_p_tuple[2 + _n_vals:])
@@ -4754,7 +4841,7 @@ class _ReplayModel:
                             elif key != object.__getattribute__(self, "_replay_key"):
                                 return object.__getattribute__(self, "_model")(
                                     *args, **kwargs)
-                        result = self._invoke_step(replay, _call_ids, _call_positions, *_call_values, *_call_extra_kw)
+                        result = self._invoke_step(replay, _call_primary, _call_positions, *_call_values, *_call_extra_kw)
                         if _padded_unpadded_b:
                             def _slice_padded(obj):
                                 if isinstance(obj, tuple):
@@ -4769,13 +4856,19 @@ class _ReplayModel:
                         object.__setattr__(self, "_template", prev_template)
                         object.__setattr__(self, "_template_slots", prev_template_slots)
                         object.__setattr__(self, "_step_kw_names", prev_kw_names)
+                        object.__setattr__(self, "_step_input_mode", prev_input_mode)
                     if (os.environ.get("JITTOR_VLLM_REPLAY_STATS") == "1"
                             and calls % 8 == 0):
                         print("REPLAY_STATS", calls, replay.stats,
                               replay._graph_refused, flush=True)
                     return result
         # Bounded ACLGraph replay for small uniform fresh prefills (tokens <= 2048).
-        if (not args and "input_ids" in kwargs and _acl_active(jt)
+        if (not args and kwargs.get("input_ids") is not None
+                and kwargs.get("inputs_embeds") is None
+                and kwargs.get("intermediate_tensors") is None
+                and not any(name not in {"input_ids", "positions", "inputs_embeds", "intermediate_tensors"}
+                            and value is not None for name, value in kwargs.items())
+                and _acl_active(jt)
                 and os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") != "0"):
             max_pf_toks = int(os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_MAX_TOKENS", "256"))
             pf = _uniform_prefill_metadata_now(max_tokens=max_pf_toks)
@@ -5070,9 +5163,16 @@ class _ReplayModel:
         _CAPTURED_SCATTER_TOKENS = scatter_tokens
         try:
             with jt.flag_scope(auto_graph_replay=0):
-                out = object.__getattribute__(self, "_model")(
-                    input_ids=input_ids, positions=positions,
-                    intermediate_tensors=None, **call_kw)
+                _step_mode = self.__dict__.get("_step_input_mode", "ids")
+                if _step_mode == "embeds":
+                    out = object.__getattribute__(self, "_model")(
+                        input_ids=None, positions=positions,
+                        intermediate_tensors=None, inputs_embeds=input_ids,
+                        **call_kw)
+                else:
+                    out = object.__getattribute__(self, "_model")(
+                        input_ids=input_ids, positions=positions,
+                        intermediate_tensors=None, **call_kw)
                 if kv_toks:
                     effects.append(jt.concat(kv_toks, dim=0))
                 if effects:

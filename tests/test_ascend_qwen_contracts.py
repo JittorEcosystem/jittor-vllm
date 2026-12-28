@@ -3763,3 +3763,449 @@ def test_w4_acl_int8_linear_opt_in_and_moe_mode_validation(monkeypatch):
     monkeypatch.delenv("JITTOR_ACL_LINEAR_MODE", raising=False)
     monkeypatch.delenv("JITTOR_ACL_LINEAR_SCOPE", raising=False)
     monkeypatch.delenv("JITTOR_ACL_LINEAR_W8A16_MAX_M", raising=False)
+
+
+def test_w5_acl_vlm_multimodal_replay_and_vit_ops(monkeypatch):
+    """W5: ACL multimodal decode replay (embeds / ids_embeds), prefill safety,
+    flash_attn ViT RoPE & D=72 varlen attention guards, and bilinear pos_embed."""
+    import contextlib
+    import jittor as jt
+    import jittor_vllm.triton_attn as ta
+    import jittor_vllm.flash_attn as fa
+    import jittor_vllm.multimodal as mm
+    import numpy as np
+
+    class _SimVar:
+        def __init__(self, arr, dtype_str=None, dev="cuda", pb=None, dev_idx=None):
+            self._arr = np.asarray(arr).copy()
+            self.shape = tuple(self._arr.shape)
+            self.dtype = dtype_str or str(self._arr.dtype)
+            self.ndim = self._arr.ndim
+            self.device = types.SimpleNamespace(type=dev, index=dev_idx)
+            if pb is not None:
+                self.placement_backend = pb
+        def numel(self):
+            return int(self._arr.size)
+        def numpy(self):
+            return self._arr.copy()
+        def clone(self):
+            return _SimVar(self._arr.copy(), self.dtype, self.device.type)
+        def contiguous(self):
+            return self
+        def _storage_is_contiguous(self):
+            return True
+        def __getitem__(self, item):
+            return _SimVar(self._arr[item], self.dtype, self.device.type)
+
+    monkeypatch.setattr(jt, "Var", _SimVar, raising=False)
+    monkeypatch.setattr(jt, "zeros", lambda sh, dtype="int32": _SimVar(np.zeros(sh, dtype=np.bool_ if dtype == "bool" else (np.float32 if dtype in ("bfloat16", "float16") else dtype)), dtype), raising=False)
+    monkeypatch.setattr(jt, "ones", lambda sh, dtype="int32": _SimVar(np.ones(sh, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "full", lambda sh, val, dtype="int32": _SimVar(np.full(sh, val, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "arange", lambda s, e=None, dtype="int32": _SimVar(np.arange(s, e, dtype=dtype) if e is not None else np.arange(s, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "concat", lambda xs, dim=0: _SimVar(np.concatenate([x._arr for x in xs], axis=dim), xs[0].dtype), raising=False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(jt, "gc", lambda: None, raising=False)
+    monkeypatch.setattr(jt, "flag_scope", lambda **kw: contextlib.nullcontext(), raising=False)
+    monkeypatch.setattr(jt, "flags", types.SimpleNamespace(no_grad=1, keep_graph=0, cuda_device=0), raising=False)
+    monkeypatch.setattr(jt, "core", types.SimpleNamespace(), raising=False)
+    ta._ACL_PAD_TAIL_CACHE.clear()
+
+    # 1. _acl_padded_key supports 2D embeds primary shape and preserves trailing input_mode tag
+    emb_key = (
+        (3, 64),
+        (3, 3),
+        ((3,), (3, 16), (3,), (4,)),
+        (),
+        (),
+        False,
+        36,
+        None,
+        ("dict", ()),
+        ("dict", ()),
+        "embeds",
+    )
+    pk_emb = ta._acl_padded_key(emb_key, 3, 4, ["one", "zero", "neg1", "qsl"], ())
+    assert pk_emb is not None and pk_emb[0] == (4, 64) and pk_emb[1] == (3, 4) and pk_emb[-1] == "embeds"
+
+    ie_key = (
+        (3,),
+        (3, 3),
+        ((3,), (3, 16), (3,), (4,)),
+        ("inputs_embeds", "query_start_loc", "ngram_context"),
+        ((3, 64), (4,), (3, 2)),
+        False,
+        0,
+        None,
+        ("dict", ()),
+        ("dict", ()),
+        "ids_embeds",
+    )
+    pk_ie = ta._acl_padded_key(
+        ie_key, 3, 4, ["one", "zero", "neg1", "qsl"],
+        ("inputs_embeds", "query_start_loc", "ngram_context"),
+    )
+    assert pk_ie is not None and pk_ie[0] == (4,) and pk_ie[4] == ((4, 64), (5,), (4, 2)) and pk_ie[-1] == "ids_embeds"
+
+    # 2. _ReplayModel multimodal ACL decode admission, padding, consecutive replay,
+    #    DeepStack internal-state guard, single-token prefill guard, and non-ACL isolation
+    class _FakeReplay:
+        def __init__(self, fn):
+            self._fn = fn
+            self._cuda_graph = 1
+            self._capture = types.SimpleNamespace(constant_inputs=None, signature=None)
+            self.stats = {"graph": 0}
+            self._graph_refused = None
+        def __call__(self, *a):
+            if self._capture.signature is None:
+                self._capture.signature = self._call_signature(a, {})
+            self.stats["graph"] += 1
+            return self._fn(*a)
+        def _call_signature(self, a, k):
+            seen = {}
+            specs = []
+            for x in a:
+                if id(x) in seen:
+                    specs.append(("var_alias", seen[id(x)]))
+                else:
+                    seen[id(x)] = len(seen)
+                    specs.append(("var", type(x), tuple(int(d) for d in x.shape), str(x.dtype)))
+            return tuple(specs)
+        def invalidate(self):
+            pass
+
+    monkeypatch.setattr(jt, "capture_step", lambda fn, record=True: _FakeReplay(fn), raising=False)
+    monkeypatch.setattr(ta, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(ta, "_decode_layer_caches", lambda _m: [])
+    monkeypatch.setenv("JITTOR_VLLM_REPLAY_SKIP", "1")
+    monkeypatch.delenv("JITTOR_VLLM_ACL_DECODE_PAD", raising=False)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_DECODE_BATCH_BUCKETS", raising=False)
+
+    model_calls = []
+    class _RecVlmModel:
+        def __init__(self):
+            self.deepstack_input_embeds = []
+            self.deepstack_input_embeds_num_tokens = 0
+        def __call__(self, **kw):
+            model_calls.append({
+                "has_ids": kw.get("input_ids") is not None,
+                "ids_sh": kw["input_ids"].shape if kw.get("input_ids") is not None else None,
+                "has_emb": kw.get("inputs_embeds") is not None,
+                "emb_sh": kw["inputs_embeds"].shape if kw.get("inputs_embeds") is not None else None,
+                "pos_sh": kw["positions"].shape,
+                "extra": sorted(k for k in kw if k not in ("input_ids", "inputs_embeds", "positions", "intermediate_tensors")),
+            })
+            src = kw["inputs_embeds"] if kw.get("inputs_embeds") is not None else kw["input_ids"]
+            return _SimVar(np.ones((src.shape[0], 16), dtype=np.float32), "float32")
+
+    def _make_meta(b, *, num_prefills=0, num_decodes=None, num_decode_tokens=None):
+        nd = b if num_decodes is None else num_decodes
+        ndt = b if num_decode_tokens is None else num_decode_tokens
+        return {
+            "l0": types.SimpleNamespace(
+                seq_lens=_SimVar(np.full((b,), 8, dtype=np.int32), "int32"),
+                block_table=_SimVar(np.zeros((b, 4), dtype=np.int32), "int32"),
+                slot_mapping=_SimVar(np.arange(b, dtype=np.int64), "int64"),
+                query_start_loc=_SimVar(np.arange(b + 1, dtype=np.int32), "int32"),
+                num_actual_tokens=b,
+                num_decodes=nd,
+                num_decode_tokens=ndt,
+                num_reqs=b,
+                num_prefills=num_prefills,
+                max_query_len=1,
+                max_seq_len=64,
+                block_size=16,
+                causal=True,
+                use_cascade=False,
+            )
+        }
+
+    # Use REAL production _decode_metadata_now and _decode_metadata_matches_shape!
+    ncl = {"l0": types.SimpleNamespace(impl=types.SimpleNamespace(attn_type="decoder", sliding_window=(-1, -1)))}
+    meta3 = _make_meta(3)
+    fc_holder = [types.SimpleNamespace(attn_metadata=meta3, slot_mapping=None, no_compile_layers=ncl)]
+    monkeypatch.setitem(sys.modules, "vllm.forward_context", types.SimpleNamespace(get_forward_context=lambda: fc_holder[0]))
+
+    vlm_mod = _RecVlmModel()
+    rm = ta._ReplayModel(vlm_mod)
+    emb3 = _SimVar(np.ones((3, 64), dtype=np.float32), "bfloat16")
+    pos3 = _SimVar(np.zeros((3, 3), dtype=np.int64), "int64")
+
+    # 2a. Mode "embeds": capture + consecutive replay hit (verifies _capture.signature & staging reuse)
+    out_emb1 = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    out_emb2 = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_emb1.shape == (3, 16) and out_emb2.shape == (3, 16)
+    assert len(model_calls) == 2
+    assert model_calls[-1]["has_ids"] is False and model_calls[-1]["emb_sh"] == (4, 64) and model_calls[-1]["pos_sh"] == (3, 4)
+    emb_replays = [rv for rk, rv in object.__getattribute__(rm, "_replays").items() if rk[-1] == "embeds"]
+    assert len(emb_replays) == 1 and emb_replays[0].stats["graph"] == 2
+    # Embeds-only call must NOT have prematurely poisoned _real=True for subsequent all-zero IDs dummy calls!
+    assert object.__getattribute__(rm, "_real") is False
+
+    # 2b. R1 P1-1 regression: DeepStack internal state empty -> active (3) -> empty
+    vlm_mod.deepstack_input_embeds_num_tokens = 3
+    out_ds_active = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_ds_active.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64)  # stayed eager unpadded!
+    assert emb_replays[0].stats["graph"] == 2  # replay NOT invoked while DeepStack active!
+    vlm_mod.deepstack_input_embeds_num_tokens = 0
+    out_ds_cleared = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_ds_cleared.shape == (3, 16) and model_calls[-1]["emb_sh"] == (4, 64)
+    assert emb_replays[0].stats["graph"] == 3  # replay cleanly resumes when DeepStack cleared!
+
+    # 2c. R1 P1-2 regression: single-token prefill (max_query_len=1, num_prefills=3, num_decodes=0)
+    #     must stay eager BOTH with an existing B=4 decode replay cached AND on cold replay!
+    meta_pf1 = _make_meta(3, num_prefills=3, num_decodes=0, num_decode_tokens=0)
+    fc_holder[0] = types.SimpleNamespace(attn_metadata=meta_pf1, slot_mapping=None, no_compile_layers=ncl)
+    out_pf1_cached = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_pf1_cached.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64)
+    assert emb_replays[0].stats["graph"] == 3  # cached decode replay NOT reused for prefill!
+    rm_cold_pf1 = ta._ReplayModel(_RecVlmModel())
+    out_pf1_cold = rm_cold_pf1(input_ids=None, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_pf1_cold.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64)
+    assert len(object.__getattribute__(rm_cold_pf1, "_replays")) == 0
+    # FlashAttentionMetadata / QSA pure decode leaves DCP num_decode_tokens=0 (no num_decodes/num_prefills) -> MUST admit!
+    meta_fa_dec = {"qsa": types.SimpleNamespace(max_query_len=1, num_decode_tokens=0, num_prefill_reqs=0, num_prefill_tokens=0)}
+    meta_fa_pf = {"qsa": types.SimpleNamespace(max_query_len=1, num_decode_tokens=0, num_prefill_reqs=1, num_prefill_tokens=3)}
+    assert ta._is_acl_pure_decode_metadata(meta_fa_dec, 3) is True
+    assert ta._is_acl_pure_decode_metadata(meta_fa_pf, 3) is False
+    fc_holder[0] = types.SimpleNamespace(attn_metadata=meta3, slot_mapping=None, no_compile_layers=ncl)
+
+    # 2d. Mode "ids_embeds": capture + consecutive replay hit + rank-2 input_ids (1, 3) rejection (R1 P2-1)
+    ids3 = _SimVar(np.array([10, 20, 30], dtype=np.int64), "int64")
+    qsl3 = _SimVar(np.arange(4, dtype=np.int32), "int32")
+    nctx3 = _SimVar(np.zeros((3, 2), dtype=np.int32), "int32")
+    out_ie1 = rm(
+        input_ids=ids3, positions=pos3, inputs_embeds=emb3,
+        intermediate_tensors=None, query_start_loc=qsl3, ngram_context=nctx3,
+    )
+    out_ie2 = rm(
+        input_ids=ids3, positions=pos3, inputs_embeds=emb3,
+        intermediate_tensors=None, query_start_loc=qsl3, ngram_context=nctx3,
+    )
+    assert out_ie1.shape == (3, 16) and out_ie2.shape == (3, 16)
+    assert model_calls[-1]["has_ids"] is True and model_calls[-1]["ids_sh"] == (4,)
+    assert model_calls[-1]["has_emb"] is True and model_calls[-1]["emb_sh"] == (4, 64)
+    assert model_calls[-1]["extra"] == ["ngram_context", "query_start_loc"]
+    ie_replays = [rv for rk, rv in object.__getattribute__(rm, "_replays").items() if rk[-1] == "ids_embeds"]
+    assert len(ie_replays) == 1 and ie_replays[0].stats["graph"] == 2
+    # Rank-2 input_ids (1, 3) with embeds (3, 64) must stay eager!
+    ids_2d = _SimVar(np.array([[10, 20, 30]], dtype=np.int64), "int64")
+    out_2d = rm(input_ids=ids_2d, positions=pos3, inputs_embeds=emb3, intermediate_tensors=None)
+    assert out_2d.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64) and ie_replays[0].stats["graph"] == 2
+
+    # 2e. Deepstack kwarg & ACL uniform prefill replay with inputs_embeds must stay eager
+    prev_keys = set(object.__getattribute__(rm, "_replays").keys())
+    out_ds = rm(input_ids=None, positions=pos3, inputs_embeds=emb3, deepstack_visual_embeds=[emb3])
+    assert out_ds.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64)
+    assert set(object.__getattribute__(rm, "_replays").keys()) == prev_keys
+
+    fc_holder[0] = types.SimpleNamespace(attn_metadata=None, slot_mapping=None, no_compile_layers=ncl)
+    pf_called = []
+    monkeypatch.setattr(ta, "_uniform_prefill_metadata_now", lambda max_tokens=256: pf_called.append(True) or (meta3, (1, 3)))
+    out_pf = rm(input_ids=ids3, positions=pos3, inputs_embeds=emb3)
+    assert out_pf.shape == (3, 16) and pf_called == []
+
+    # 2f. Non-ACL (CUDA/ROCm): embeds and ids_embeds must NOT enter replay
+    fc_holder[0] = types.SimpleNamespace(attn_metadata=meta3, slot_mapping=None, no_compile_layers=ncl)
+    monkeypatch.setattr(ta, "_acl_active", lambda _jt: False)
+    rm_cuda = ta._ReplayModel(_RecVlmModel(), decode_scope=True)
+    out_c = rm_cuda(input_ids=None, positions=pos3, inputs_embeds=emb3)
+    assert out_c.shape == (3, 16) and model_calls[-1]["emb_sh"] == (3, 64)
+    assert len(object.__getattribute__(rm_cuda, "_replays")) == 0
+
+    # 3. flash_attn: ViT RoPE & D=72 varlen attention capability guards, dynamic env toggle,
+    #    non-positive scale fallback, and old-Core fallback (without new Core PR H APIs)
+    import jittor_vllm.buffers as bufs
+    monkeypatch.setattr(bufs, "_acl_active", lambda _jt: True)
+    rope_calls = []
+    varlen_calls = []
+    sdpa_calls = []
+    rope_enabled = [True]
+
+    class _FakeTorchTensor(_SimVar):
+        def to(self, dtype): return _FakeTorchTensor(self._arr, dtype, self.device.type)
+        def unsqueeze(self, d): return _FakeTorchTensor(np.expand_dims(self._arr, axis=d), self.dtype, self.device.type)
+        def squeeze(self, d): return _FakeTorchTensor(np.squeeze(self._arr, axis=d), self.dtype, self.device.type)
+        def transpose(self, d0, d1):
+            axes = list(range(self._arr.ndim))
+            axes[d0], axes[d1] = axes[d1], axes[d0]
+            return _FakeTorchTensor(self._arr.transpose(axes), self.dtype, self.device.type)
+        def chunk(self, n, dim=-1):
+            half = self._arr.shape[dim] // 2
+            return (_FakeTorchTensor(self._arr[..., :half], self.dtype), _FakeTorchTensor(self._arr[..., half:], self.dtype))
+        def __mul__(self, o): return _FakeTorchTensor(self._arr * o._arr, self.dtype)
+        def __sub__(self, o): return _FakeTorchTensor(self._arr - o._arr, self.dtype)
+        def __add__(self, o): return _FakeTorchTensor(self._arr + o._arr, self.dtype)
+        def __getitem__(self, item): return _FakeTorchTensor(self._arr[item], self.dtype, self.device.type)
+
+    def _fake_sdpa(q, k, v, is_causal=False, scale=None, enable_gqa=False):
+        sdpa_calls.append((q.shape, scale))
+        return _FakeTorchTensor(np.zeros((q.shape[0], q.shape[1], q.shape[2], v.shape[3]), dtype=np.float32), q.dtype, q.device.type)
+
+    fake_f = types.SimpleNamespace(scaled_dot_product_attention=_fake_sdpa)
+    fake_nn = types.SimpleNamespace(functional=fake_f)
+    fake_torch = types.SimpleNamespace(
+        Tensor=_FakeTorchTensor,
+        nn=fake_nn,
+        as_tensor=lambda v: v if isinstance(v, _FakeTorchTensor) else _FakeTorchTensor(v._arr, v.dtype),
+        cat=lambda xs, dim=-1: _FakeTorchTensor(np.concatenate([x._arr for x in xs], axis=dim), xs[0].dtype),
+        stack=lambda xs, dim=-1: _FakeTorchTensor(np.stack([x._arr for x in xs], axis=dim), xs[0].dtype),
+    )
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "torch.nn", fake_nn)
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", fake_f)
+    monkeypatch.setitem(
+        sys.modules, "jittor.kernels",
+        types.SimpleNamespace(
+            has_acl_apply_rotary_emb=lambda: rope_enabled[0],
+            acl_apply_rotary_emb=lambda x, c, s, interleaved=False: (rope_calls.append((x.shape, c.shape)) or _SimVar(x._arr, x.dtype)),
+            has_acl_varlen_attention=lambda: True,
+            acl_varlen_attention=lambda q, k, v, cq, ck, scale=None: (varlen_calls.append((q.shape, list(cq), scale)) or _SimVar(q._arr, q.dtype)),
+        ),
+    )
+    x_vit = _FakeTorchTensor(np.ones((2, 16, 8, 72), dtype=np.float32), "bfloat16")
+    cos_v = _FakeTorchTensor(np.ones((16, 36), dtype=np.float32), "bfloat16")
+    sin_v = _FakeTorchTensor(np.zeros((16, 36), dtype=np.float32), "bfloat16")
+    r_out = fa.apply_rotary_emb(x_vit, cos_v, sin_v)
+    assert isinstance(r_out, _FakeTorchTensor) and rope_calls == [((2, 16, 8, 72), (16, 36))]
+    # Explicit ACL placement (placement_backend=2 -> device.type=="npu") must also hit ACL fast paths (R3 P1)
+    x_npu = _FakeTorchTensor(np.ones((2, 16, 8, 72), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    cos_npu = _FakeTorchTensor(np.ones((16, 36), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    sin_npu = _FakeTorchTensor(np.zeros((16, 36), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    r_npu = fa.apply_rotary_emb(x_npu, cos_npu, sin_npu)
+    assert isinstance(r_npu, _FakeTorchTensor) and len(rope_calls) == 2
+    # CPU / CUDA explicit placement (pb=0 or pb=1) must NOT enter ACL RoPE
+    x_cpu = _FakeTorchTensor(np.ones((2, 16, 8, 72), dtype=np.float32), "bfloat16", dev="cpu", pb=0)
+    r_cpu = fa.apply_rotary_emb(x_cpu, cos_npu, sin_npu)
+    assert r_cpu.shape == (2, 16, 8, 72) and len(rope_calls) == 2
+    # Dynamic 1 -> 0 toggle must immediately fall back without stale cache (R1 P2-3)
+    rope_enabled[0] = False
+    r_fb = fa.apply_rotary_emb(x_vit, cos_v, sin_v)
+    assert isinstance(r_fb, _FakeTorchTensor) and r_fb.shape == (2, 16, 8, 72) and len(rope_calls) == 2
+
+    q_vit = _FakeTorchTensor(np.ones((32, 8, 72), dtype=np.float32), "bfloat16")
+    cu_v = [0, 16, 32]
+    a_out = fa.flash_attn_varlen_func(q_vit, q_vit, q_vit, cu_v, cu_v, causal=False)
+    assert isinstance(a_out, _FakeTorchTensor) and len(varlen_calls) == 1 and varlen_calls[0][0] == (32, 8, 72)
+    # Explicit ACL placement (device.type=="npu", pb=2) hits acl_varlen_attention for D=72 and D=128 (R3 P1)
+    q_npu72 = _FakeTorchTensor(np.ones((32, 8, 72), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    a_npu72 = fa.flash_attn_varlen_func(q_npu72, q_npu72, q_npu72, cu_v, cu_v, causal=False)
+    q_npu128 = _FakeTorchTensor(np.ones((32, 8, 128), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    a_npu128 = fa.flash_attn_varlen_func(q_npu128, q_npu128, q_npu128, cu_v, cu_v, causal=False)
+    assert isinstance(a_npu72, _FakeTorchTensor) and isinstance(a_npu128, _FakeTorchTensor) and len(varlen_calls) == 3
+    # Non-positive scale must fall back to SDPA rather than raising Core ValueError (R1 P2-4)
+    a_zero = fa.flash_attn_varlen_func(q_vit, q_vit, q_vit, cu_v, cu_v, softmax_scale=0.0, causal=False)
+    assert isinstance(a_zero, _FakeTorchTensor) and len(varlen_calls) == 3 and len(sdpa_calls) == 2
+    # Mismatched V head_dim (Q/K=72, V=64) must fall back to SDPA with V's dim rather than raising ValueError (R2 P2)
+    v_d64 = _FakeTorchTensor(np.ones((32, 8, 64), dtype=np.float32), "bfloat16")
+    a_vd64 = fa.flash_attn_varlen_func(q_vit, q_vit, v_d64, cu_v, cu_v, causal=False)
+    assert isinstance(a_vd64, _FakeTorchTensor) and a_vd64.shape == (32, 8, 64) and len(varlen_calls) == 3 and len(sdpa_calls) == 4
+    # Zero query_heads (hq=0, hk=8) must bypass acl_varlen_attention (R3 P2)
+    q_h0 = _FakeTorchTensor(np.ones((32, 0, 72), dtype=np.float32), "bfloat16", dev="npu", pb=2, dev_idx=0)
+    _ = fa.flash_attn_varlen_func(q_h0, q_npu72, q_npu72, cu_v, cu_v, causal=False)
+    assert len(varlen_calls) == 3 and len(sdpa_calls) == 6
+    # Old Core missing acl_varlen_attention & acl_apply_rotary_emb falls back cleanly
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace())
+    r_old = fa.apply_rotary_emb(x_vit, cos_v, sin_v)
+    a_old = fa.flash_attn_varlen_func(q_vit, q_vit, q_vit, cu_v, cu_v, causal=False)
+    assert r_old.shape == (2, 16, 8, 72) and a_old.shape == (32, 8, 72) and len(sdpa_calls) == 8
+
+    # 4. multimodal: acl_pos_embed_interpolate_native exact spatial-merge permutation,
+    #    resized numerical parity vs reference, dtype preservation, t>1 repeat & non-ACL fallback
+    orig_called = []
+    def _orig_pos(w, t, h, w_sz, g, m, dt):
+        orig_called.append((t, h, w_sz))
+        return "ORIG"
+    class _PosTensor:
+        def __init__(self, arr, dtype="float32", dev="cuda", pb=None):
+            self._arr = np.asarray(arr, dtype=np.float32)
+            self.shape = self._arr.shape
+            self.ndim = self._arr.ndim
+            self.dtype = dtype
+            self.device = types.SimpleNamespace(type=dev)
+            if pb is not None:
+                self.placement_backend = pb
+        def reshape(self, *s): return _PosTensor(self._arr.reshape(*s), self.dtype, self.device.type)
+        def permute(self, *dims): return _PosTensor(self._arr.transpose(*dims), self.dtype, self.device.type)
+        def unsqueeze(self, d): return _PosTensor(np.expand_dims(self._arr, axis=d), self.dtype, self.device.type)
+        def squeeze(self, d): return _PosTensor(np.squeeze(self._arr, axis=d), self.dtype, self.device.type)
+        def float(self): return _PosTensor(self._arr.astype(np.float32), "float32", self.device.type)
+        def to(self, dtype=None):
+            dt = dtype or self.dtype
+            arr = self._arr.astype(np.float16).astype(np.float32) if dt == "float16" else self._arr
+            return _PosTensor(arr, dt, self.device.type)
+        def expand(self, *s):
+            target = tuple(self._arr.shape[i] if v == -1 else v for i, v in enumerate(s))
+            return _PosTensor(np.broadcast_to(self._arr, target).copy(), self.dtype, self.device.type)
+        def contiguous(self): return self
+
+    interp_calls = []
+    def _mock_interpolate(src, size, mode="nearest", align_corners=False):
+        interp_calls.append((tuple(src.shape), tuple(size), mode, align_corners))
+        assert mode == "bilinear" and align_corners is True
+        arr = src._arr[0]  # [D, G, G]
+        d_c, gh, gw = arr.shape
+        nh, nw = size
+        ys = np.linspace(0.0, gh - 1.0, nh, dtype=np.float64)
+        xs = np.linspace(0.0, gw - 1.0, nw, dtype=np.float64)
+        out = np.zeros((1, d_c, nh, nw), dtype=np.float32)
+        for iy, y in enumerate(ys):
+            y0 = int(np.floor(y)); y1 = min(y0 + 1, gh - 1); dy = y - y0
+            for ix, x in enumerate(xs):
+                x0 = int(np.floor(x)); x1 = min(x0 + 1, gw - 1); dx = x - x0
+                out[0, :, iy, ix] = (
+                    (1.0 - dy) * (1.0 - dx) * arr[:, y0, x0]
+                    + (1.0 - dy) * dx * arr[:, y0, x1]
+                    + dy * (1.0 - dx) * arr[:, y1, x0]
+                    + dy * dx * arr[:, y1, x1]
+                )
+        return _PosTensor(out, "float32", src.device.type)
+
+    fake_f.interpolate = _mock_interpolate
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", fake_f)
+    monkeypatch.setitem(sys.modules, "vllm.model_executor.models.utils", types.SimpleNamespace(_flatten_embeddings=lambda x: x))
+    fake_q3vl = types.SimpleNamespace(
+        _merge_multimodal_embeddings=lambda *a, **k: None,
+        Qwen3_VisionTransformer=type("Qwen3_VisionTransformer", (), {}),
+        pos_embed_interpolate_native=_orig_pos,
+    )
+    assert mm.patch_qwen3_vl(fake_q3vl) is True
+    rng = np.random.default_rng(55)
+    w_grid = _PosTensor(rng.standard_normal((16, 8)).astype(np.float32), "bfloat16", dev="cuda")  # G=4, D=8
+    # Exact grid match (h=w=G=4, t=2, m=2) bypasses interpolate
+    out_exact = fake_q3vl.pos_embed_interpolate_native(w_grid, 2, 4, 4, 4, 2, "bfloat16")
+    ref_exact = w_grid._arr.reshape(2, 2, 2, 2, 8).transpose(0, 2, 1, 3, 4).reshape(16, 8)
+    assert out_exact.shape == (32, 8) and out_exact.dtype == "bfloat16" and interp_calls == []
+    assert np.allclose(out_exact._arr[:16], ref_exact) and np.allclose(out_exact._arr[16:], ref_exact)
+    # Resized grid (G=4 -> h=6, w=4, t=2, m=2): independently compute upstream 4-corner formula!
+    out_res = fake_q3vl.pos_embed_interpolate_native(w_grid, 2, 6, 4, 4, 2, "float16")
+    assert interp_calls == [((1, 8, 4, 4), (6, 4), "bilinear", True)]
+    h_idx = np.linspace(0, 3, 6, dtype=np.float32)
+    w_idx = np.linspace(0, 3, 4, dtype=np.float32)
+    hf, wf = np.floor(h_idx).astype(np.int64), np.floor(w_idx).astype(np.int64)
+    hc, wc = np.minimum(hf + 1, 3), np.minimum(wf + 1, 3)
+    dh, dw = h_idx - hf, w_idx - wf
+    dh_g, dw_g = np.meshgrid(dh, dw, indexing="ij")
+    hf_g, wf_g = np.meshgrid(hf, wf, indexing="ij")
+    hc_g, wc_g = np.meshgrid(hc, wc, indexing="ij")
+    w11 = dh_g * dw_g
+    w10 = dh_g - w11
+    w01 = dw_g - w11
+    w00 = 1.0 - dh_g - w01
+    idx4 = np.stack([hf_g * 4 + wf_g, hf_g * 4 + wc_g, hc_g * 4 + wf_g, hc_g * 4 + wc_g]).reshape(4, -1)
+    wts4 = np.stack([w00, w01, w10, w11]).reshape(4, -1, 1)
+    ref_flat = (w_grid._arr[idx4] * wts4).sum(axis=0)
+    ref_res = ref_flat.reshape(3, 2, 2, 2, 8).transpose(0, 2, 1, 3, 4).reshape(24, 8).astype(np.float16).astype(np.float32)
+    assert out_res.shape == (48, 8) and out_res.dtype == "float16" and orig_called == []
+    assert np.allclose(out_res._arr[:24], ref_res, atol=2e-3) and np.allclose(out_res._arr[24:], ref_res, atol=2e-3)
+    # Explicit ACL placement (device.type=="npu", pb=2) also hits native bilinear fast path (R3 P1)
+    w_npu = _PosTensor(w_grid._arr, "bfloat16", dev="npu", pb=2)
+    out_npu = fake_q3vl.pos_embed_interpolate_native(w_npu, 2, 6, 4, 4, 2, "float16")
+    assert out_npu.shape == (48, 8) and orig_called == [] and np.allclose(out_npu._arr[:24], ref_res, atol=2e-3)
+    # CPU placement falls back cleanly even when ACL is active
+    w_cpu = _PosTensor(w_grid._arr, "bfloat16", dev="cpu", pb=0)
+    assert fake_q3vl.pos_embed_interpolate_native(w_cpu, 1, 6, 4, 4, 2, "bfloat16") == "ORIG"
+    assert orig_called == [(1, 6, 4)]
+    # Non-ACL falls back cleanly to original native implementation
+    monkeypatch.setattr(bufs, "_acl_active", lambda _jt: False)
+    assert fake_q3vl.pos_embed_interpolate_native(w_grid, 1, 6, 4, 4, 2, "bfloat16") == "ORIG"
+    assert orig_called == [(1, 6, 4), (1, 6, 4)]
