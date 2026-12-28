@@ -1062,16 +1062,14 @@ def _acl_block_bucket(max_seq_len, block_size, max_blocks):
                     return min(max_blocks, bkt)
             return min(max_blocks, ((need + 7) // 8) * 8)
         toks = need * block_size
-        if toks <= 128:
-            b_toks = 128
-        elif toks <= 256:
-            b_toks = 256
-        elif toks <= 512:
-            b_toks = 512
-        elif toks <= 1024:
-            b_toks = 1024
-        else:
-            b_toks = ((toks + 511) // 512) * 512
+        b_toks = None
+        for cand in (128, 256, 512, 1024, 2048, 3072, 4608, 6144, 8704, 12288, 16384):
+            if toks <= cand:
+                b_toks = cand
+                break
+        if b_toks is None:
+            step = 4096 if toks <= 32768 else 8192
+            b_toks = ((toks + step - 1) // step) * step
         bucket = (b_toks + block_size - 1) // block_size
         min_blks = 1 if block_size >= 128 else 8
         return min(max_blocks, max(min_blks, bucket))
@@ -1087,7 +1085,7 @@ def _acl_decode_bucket_lens(sl_cpu, kv_len):
     otherwise returns None so uniform batches keep a single uniform graph key.
     """
     if (sl_cpu is None or len(sl_cpu) <= 1 or kv_len <= 256
-            or os.environ.get("JITTOR_VLLM_ACL_DECODE_BUCKETS", "1") == "0"):
+            or os.environ.get("JITTOR_VLLM_ACL_DECODE_BUCKETS", "0") == "0"):
         return None
     buckets = []
     for s in sl_cpu:
@@ -3561,6 +3559,127 @@ def _acl_get_pad_const(kind: str, shape: tuple[int, ...], dtype_str: str, slot_i
     return v
 
 
+_DEFAULT_ACL_DECODE_BATCH_BUCKETS = (1, 2, 4, 8, 12, 16, 24, 32, 48, 64)
+
+
+def _acl_decode_batch_bucket(b: int) -> int:
+    """Map an ACL decode batch size to its canonical capture bucket."""
+    b = int(b)
+    if b <= 1:
+        return max(1, b)
+    env = os.environ.get("JITTOR_VLLM_ACL_DECODE_BATCH_BUCKETS", "").strip()
+    if env == "0" or env.lower() == "off":
+        return b
+    if env:
+        buckets = tuple(sorted(int(x) for x in env.split(",") if x.strip() and int(x) > 0))
+    else:
+        buckets = _DEFAULT_ACL_DECODE_BATCH_BUCKETS
+    for cand in buckets:
+        if b <= cand:
+            return cand
+    return ((b + 15) // 16) * 16
+
+
+def _metadata_binding_sig(metadata, values):
+    """Deterministic per-layer metadata field -> replay arg index binding signature."""
+    if isinstance(metadata, dict):
+        kind = "dict"
+        groups = [metadata]
+    elif isinstance(metadata, list):
+        kind = "list"
+        groups = metadata
+    else:
+        return None
+    val_idx = {id(v): i for i, v in enumerate(values)}
+    var_cls = getattr(jt, "Var", ())
+    sig_groups = []
+    for g in groups:
+        if not isinstance(g, dict):
+            sig_groups.append(None)
+            continue
+        entries = []
+        for name in sorted(g.keys()):
+            m = g[name]
+            if getattr(m, "non_spec_state_indices_tensor", None) is not None:
+                m_kind, fields = "gdn", _GDN_REPLAY_FIELDS
+            elif _is_ple_short_conv_decode_meta(m):
+                m_kind, fields = "ple", _PLE_SC_FIELDS
+            elif _is_qsa_side_decode_meta(m):
+                m_kind, fields = "qsa", _QSA_SIDE_FIELDS
+            else:
+                m_kind, fields = "attn", _METADATA_FIELDS
+            binds = []
+            for fname in fields:
+                v = getattr(m, fname, None)
+                if isinstance(v, var_cls) and int(v.numel()) > 0:
+                    binds.append((fname, val_idx.get(id(v), -1)))
+            entries.append((name, m_kind, tuple(binds)))
+        sig_groups.append(tuple(entries))
+    return (kind, tuple(sig_groups))
+
+
+def _acl_padded_key(key, shape: int, target_b: int, value_roles, extra_kw_names):
+    """Compute the canonical ACL replay key for batch size `target_b`."""
+    if len(key) < 9 or target_b <= shape:
+        return None
+    ids_sh, pos_sh, val_shs, ekw_names, ekw_shs, qsa_sparse, bkt, dec_bkt, slot_sig = key[:9]
+    extra_tail = key[9:]
+    if ids_sh != (shape,):
+        return None
+    if len(pos_sh) == 1 and pos_sh[0] == shape:
+        new_pos_sh = (target_b,)
+    elif len(pos_sh) == 2 and 1 <= pos_sh[0] <= 16 and pos_sh[1] == shape:
+        new_pos_sh = (pos_sh[0], target_b)
+    else:
+        return None
+    new_val_shs = []
+    for sh, rl in zip(val_shs, value_roles):
+        if rl == "const":
+            new_val_shs.append(sh)
+        elif rl == "qsl":
+            if len(sh) != 1 or sh[0] != shape + 1:
+                return None
+            new_val_shs.append((target_b + 1,))
+        elif rl in ("zero", "one", "neg1", "false", "arange"):
+            if len(sh) < 1 or sh[0] != shape:
+                return None
+            new_val_shs.append((target_b, *sh[1:]))
+        else:
+            return None
+    new_ekw_shs = []
+    for nm, sh in zip(extra_kw_names, ekw_shs):
+        if nm == "query_start_loc":
+            if len(sh) != 1 or sh[0] != shape + 1:
+                return None
+            new_ekw_shs.append((target_b + 1,))
+        else:
+            if len(sh) < 1 or sh[0] != shape:
+                return None
+            new_ekw_shs.append((target_b, *sh[1:]))
+    return (
+        (target_b,),
+        new_pos_sh,
+        tuple(new_val_shs),
+        ekw_names,
+        tuple(new_ekw_shs),
+        qsa_sparse,
+        bkt,
+        dec_bkt,
+        slot_sig,
+        *extra_tail,
+    )
+
+
+def _acl_wrap_var_type(v, exp_cls):
+    if type(v) is exp_cls:
+        return v
+    if issubclass(exp_cls, jt.Var) and exp_cls is not jt.Var:
+        return exp_cls(v)
+    if exp_cls is jt.Var and hasattr(v, "_var"):
+        return v._var
+    return v
+
+
 def _acl_pad_decode_arg(v: jt.Var, role: str, B: int, B_pad: int, slot_id: int = 0):
     if role == "const":
         return v
@@ -3922,16 +4041,24 @@ class _ReplayModel:
     def _capture(self, metadata=None):
         # KV mirrors are mutable state. The public step API records their
         # writes and preserves readers when those buffers are refreshed.
-        cap = jt.capture_step(
-            self._step,
-            record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
-        if _acl_active(jt) and hasattr(cap, "_specialize_inputs"):
-            # Do not version-pin decode metadata buffers (query_start_loc,
-            # token_to_req, has_initial_state, etc.) as constant_inputs so
-            # DECODE_PAD and buffer swaps hit fast ACLGraph replay directly.
-            # Model weights (guarded_leaves) remain folded.
-            cap._specialize_inputs = False
-        return cap
+        _record = os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1"
+        _acl_on = _acl_active(jt)
+        if _acl_on:
+            _delay = max(0, int(os.environ.get("JITTOR_VLLM_ACL_RECORD_DELAY", "0")))
+            try:
+                cap = jt.capture_step(self._step, record=_record, record_delay=_delay)
+            except TypeError:
+                cap = jt.capture_step(self._step, record=_record)
+                if hasattr(cap, "_record_delay"):
+                    cap._record_delay = _delay
+            if hasattr(cap, "_specialize_inputs"):
+                # Do not version-pin decode metadata buffers (query_start_loc,
+                # token_to_req, has_initial_state, etc.) as constant_inputs so
+                # DECODE_PAD and buffer swaps hit fast ACLGraph replay directly.
+                # Model weights (guarded_leaves) remain folded.
+                cap._specialize_inputs = False
+            return cap
+        return jt.capture_step(self._step, record=_record)
 
     def _capture_acl_prefill(self, metadata, call_args=None):
         replay = self._capture(metadata)
@@ -3983,6 +4110,9 @@ class _ReplayModel:
         _rt = self.__dict__.get("_replay_templates")
         if _rt is not None:
             _rt.clear()
+        _sb = self.__dict__.get("_acl_stage_bufs")
+        if _sb is not None:
+            _sb.clear()
         pf_replays = self.__dict__.get("_prefill_replays")
         if pf_replays:
             for old_rep, _ in pf_replays.values():
@@ -4027,6 +4157,191 @@ class _ReplayModel:
         object.__setattr__(self, "_decode_cache_refs", tuple(refs))
         object.__setattr__(self, "_decode_cache_sig", cache_sig)
         object.__setattr__(self, "_decode_cache_ptrs", _fast_cache_ptrs(caches))
+
+    def _acl_stage_padded_args(self, target_key, orig_all, orig_roles, shape: int,
+                               target_b: int, replay_obj=None):
+        """Stage unpadded decode inputs (batch=`shape`) into canonical bucket `target_b`.
+
+        Uses Jittor core's zero-alloc `_try_stage_padded_step_inputs` into persistent
+        per-bucket staging buffers when available, falling back to `_acl_pad_decode_arg`
+        concatenation on older Core builds or unsupported inputs.
+        """
+        _cap = getattr(replay_obj, "_capture", None) if replay_obj is not None else None
+        _cap_sig = _cap.signature if _cap is not None else None
+        if _cap_sig is not None:
+            _arg_specs = (
+                _cap_sig[0]
+                if getattr(replay_obj, "_guard_external_backward", False)
+                else _cap_sig
+            )
+            if not isinstance(_arg_specs, tuple) or len(_arg_specs) != len(orig_all):
+                return None
+        else:
+            _arg_specs = None
+
+        # Build canonical slot plan preserving exact input aliasing (matching _cap_sig when present).
+        unique_plan = []   # (slot_idx, orig_v, role, exp_cls, pad_sh, dt_str, axis)
+        slot_map = []      # index into unique_plan for each position in orig_all
+        orig_id_to_u = {}
+        for _idx, (_v, _rl) in enumerate(zip(orig_all, orig_roles)):
+            _sh = tuple(int(d) for d in _v.shape)
+            _dt = str(_v.dtype).removeprefix("torch.")
+            if _arg_specs is not None:
+                _sp = _arg_specs[_idx]
+                if not isinstance(_sp, tuple) or not _sp:
+                    return None
+                if _sp[0] == "var_alias":
+                    _ref_i = _sp[1]
+                    if _ref_i >= len(unique_plan):
+                        return None
+                    _, _u_orig, _u_rl, _, _, _, _ = unique_plan[_ref_i]
+                    if _v is not _u_orig:
+                        if not (_rl == _u_rl and _rl in ("qsl", "arange")):
+                            return None
+                    slot_map.append(_ref_i)
+                    continue
+                if _sp[0] != "var":
+                    return None
+                _, _exp_cls, _exp_sh, _exp_dt = _sp
+                if _exp_dt != str(_v.dtype):
+                    return None
+            else:
+                _prev_u = orig_id_to_u.get(id(_v))
+                if _prev_u is not None:
+                    slot_map.append(_prev_u)
+                    continue
+                _exp_cls = type(_v)
+                _exp_sh = None
+
+            if _rl == "const":
+                _pad_sh = _sh
+                _axis = 0
+            elif _rl == "qsl":
+                if len(_sh) != 1 or _sh[0] != shape + 1:
+                    return None
+                _pad_sh = (target_b + 1,)
+                _axis = 0
+            elif _rl == "arange":
+                if len(_sh) != 1 or _sh[0] != shape:
+                    return None
+                _pad_sh = (target_b,)
+                _axis = 0
+            elif _rl == "pos":
+                if len(_sh) == 2 and 1 <= _sh[0] <= 16 and _sh[1] == shape:
+                    _pad_sh = (_sh[0], target_b)
+                    _axis = 1
+                elif len(_sh) == 1 and _sh[0] == shape:
+                    _pad_sh = (target_b,)
+                    _axis = 0
+                else:
+                    return None
+            elif _rl in ("zero", "one", "neg1", "false"):
+                if not _sh or _sh[0] != shape:
+                    return None
+                _pad_sh = (target_b, *_sh[1:])
+                _axis = 0
+            else:
+                return None
+
+            if _exp_sh is not None and _pad_sh != _exp_sh:
+                return None
+            _u_idx = len(unique_plan)
+            unique_plan.append((_idx, _v, _rl, _exp_cls, _pad_sh, _dt, _axis))
+            orig_id_to_u[id(_v)] = _u_idx
+            slot_map.append(_u_idx)
+
+        # Fast zero-alloc path via Core PR F `_try_stage_padded_step_inputs`
+        _stage_fn = getattr(getattr(jt, "core", None), "_try_stage_padded_step_inputs", None)
+        if callable(_stage_fn):
+            _dev_id = int(getattr(getattr(jt, "flags", None), "cuda_device", 0) or 0)
+            _buf_sig = (
+                _dev_id,
+                tuple((_rl, _exp_cls, _pad_sh, _dt) for _, _, _rl, _exp_cls, _pad_sh, _dt, _ in unique_plan),
+                tuple(slot_map),
+            )
+            _sb_map = self.__dict__.setdefault("_acl_stage_bufs", {})
+            _cached = _sb_map.get(target_key)
+            if _cached is not None and _cached[0] == _buf_sig:
+                _u_bufs = _cached[1]
+            else:
+                _u_bufs = []
+                _to_init = []
+                for _idx, _, _rl, _exp_cls, _pad_sh, _dt, _ in unique_plan:
+                    if _rl in ("qsl", "arange"):
+                        _b = _acl_get_pad_const(_rl, _pad_sh, _dt, slot_id=_idx)
+                        if _b is None:
+                            _u_bufs = None
+                            break
+                        _b = _b.clone()
+                        _to_init.append(_b)
+                    else:
+                        _b = jt.zeros(_pad_sh, dtype=_dt)
+                        _to_init.append(_b)
+                    _b = _acl_wrap_var_type(_b, _exp_cls)
+                    if type(_b) is not _exp_cls:
+                        _u_bufs = None
+                        break
+                    _u_bufs.append(_b)
+                if _u_bufs is not None:
+                    if _to_init:
+                        jt.sync(_to_init, False)
+                    _sb_map[target_key] = (_buf_sig, _u_bufs)
+
+            if _u_bufs is not None:
+                _targets, _sources, _tails, _axes = [], [], [], []
+                _tails_ok = True
+                for (_idx, _v, _rl, _, _pad_sh, _dt, _axis), _dst in zip(unique_plan, _u_bufs):
+                    if _rl in ("qsl", "arange"):
+                        continue
+                    _dst_raw = _dst._var if (not isinstance(_dst, jt.Var) and hasattr(_dst, "_var")) else _dst
+                    _src_raw = _v._var if (not isinstance(_v, jt.Var) and hasattr(_v, "_var")) else _v
+                    if _rl == "const":
+                        _tail_raw = _src_raw
+                    else:
+                        _sh = tuple(int(d) for d in _v.shape)
+                        _t_sh = (_sh[0], target_b - shape) if _axis == 1 else (target_b - shape, *_sh[1:])
+                        _t_kind = "zero" if _rl == "pos" else _rl
+                        _tv = _acl_get_pad_const(_t_kind, _t_sh, _dt, slot_id=_idx)
+                        if _tv is None:
+                            _tails_ok = False
+                            break
+                        _tail_raw = _tv._var if (not isinstance(_tv, jt.Var) and hasattr(_tv, "_var")) else _tv
+                    _targets.append(_dst_raw)
+                    _sources.append(_src_raw)
+                    _tails.append(_tail_raw)
+                    _axes.append(_axis)
+                if _tails_ok and (not _targets or _stage_fn(_targets, _sources, _tails, _axes, True)):
+                    _p_tuple = tuple(_u_bufs[u] for u in slot_map)
+                    if _cap_sig is None or replay_obj._call_signature(_p_tuple, {}) == _cap_sig:
+                        return _p_tuple
+
+        # Fallback: concat padding via `_acl_pad_decode_arg` (old Core or non-contiguous source)
+        _u_padded = []
+        _used_ids = set()
+        _to_sync = []
+        for _idx, _v, _rl, _exp_cls, _pad_sh, _dt, _ in unique_plan:
+            _pv = _acl_pad_decode_arg(_v, _rl, shape, target_b, slot_id=_idx)
+            if _pv is None:
+                return None
+            _need_sync = _rl not in ("qsl", "arange", "const")
+            if id(_pv) in _used_ids:
+                _pv = _pv.clone()
+                _need_sync = True
+            _pv = _acl_wrap_var_type(_pv, _exp_cls)
+            if (type(_pv) is not _exp_cls
+                    or tuple(int(d) for d in _pv.shape) != _pad_sh
+                    or str(_pv.dtype).removeprefix("torch.") != _dt):
+                return None
+            _used_ids.add(id(_pv))
+            _u_padded.append(_pv)
+            if _need_sync:
+                _to_sync.append(_pv)
+        if _to_sync:
+            jt.sync(_to_sync, False)
+        _p_tuple = tuple(_u_padded[u] for u in slot_map)
+        if _cap_sig is not None and replay_obj._call_signature(_p_tuple, {}) != _cap_sig:
+            return None
+        return _p_tuple
 
     def __call__(self, *args, **kwargs):
         _acl_on = _acl_active(jt)
@@ -4247,8 +4562,11 @@ class _ReplayModel:
                                 )
                         for _m in _uniq_metas:
                             if hasattr(_m, "block_table") and not _is_qsa_side_decode_meta(_m):
-                                _m._jittor_acl_decode_buckets = _dec_buckets
+                                _m._jittor_acl_decode_buckets = (
+                                    False if _dec_buckets is None else _dec_buckets
+                                )
                         _dec_buckets_key = None if _dec_buckets is False else _dec_buckets
+                        _meta_bind_sig = _metadata_binding_sig(metadata, values)
                         key = (
                             tuple(int(d) for d in ids.shape),
                             tuple(int(d) for d in positions.shape),
@@ -4259,6 +4577,7 @@ class _ReplayModel:
                             _bkt,
                             _dec_buckets_key,
                             _slot_sig,
+                            _meta_bind_sig,
                         )
                     else:
                         key = (
@@ -4284,21 +4603,67 @@ class _ReplayModel:
                         _call_values = values
                         _call_extra_kw = _extra_kw_vals
                         if multi:
-                            # One capture per unpadded decode input shape tuple:
-                            # the decode batch shrinks as requests finish, and a
-                            # replay cannot change shape. A fresh shape costs one
-                            # eager step and is then reused until cache binding
-                            # or shutdown invalidates it.
+                            # One capture per canonical decode batch bucket on ACL
+                            # (proactive padding into (1,2,4,8,12,16,24,32,48,64)) or
+                            # per unpadded shape on CUDA/ROCm.
                             replays = object.__getattribute__(self, "_replays")
-                            replay = replays.get(key)
-                            if ((replay is None or not getattr(replay, "_cuda_graph", 0))
-                                    and _acl_on and shape >= 1
-                                    and os.environ.get("JITTOR_VLLM_ACL_DECODE_PAD", "1") != "0"
-                                    and _dec_buckets_key is None
-                                    and "unknown" not in value_roles):
+                            _can_acl_pad = (
+                                _acl_on and shape >= 1
+                                and os.environ.get("JITTOR_VLLM_ACL_DECODE_PAD", "1") != "0"
+                                and _dec_buckets_key is None
+                                and "unknown" not in value_roles
+                            )
+                            if _can_acl_pad:
                                 _raw_m = object.__getattribute__(self, "_model")
                                 _inner_m = getattr(_raw_m, "model", _raw_m)
-                                if getattr(_inner_m, "_mtp_hidden_buffer", None) is None:
+                                if getattr(_inner_m, "_mtp_hidden_buffer", None) is not None:
+                                    _can_acl_pad = False
+                            _orig_all = (ids, positions, *values, *_extra_kw_vals)
+                            _orig_roles = (
+                                "zero", "pos", *value_roles,
+                                *("qsl" if nm == "query_start_loc" else "zero" for nm in _extra_kw_names),
+                            )
+                            _proactive_key = None
+                            _proactive_b = 0
+                            if _can_acl_pad:
+                                _tb = _acl_decode_batch_bucket(shape)
+                                if _tb > shape:
+                                    _pk = _acl_padded_key(key, shape, _tb, value_roles, _extra_kw_names)
+                                    if _pk is not None:
+                                        _proactive_key = _pk
+                                        _proactive_b = _tb
+                            replay = None
+                            if _proactive_key is not None:
+                                _cand_rv = replays.get(_proactive_key)
+                                _p_tuple = self._acl_stage_padded_args(
+                                    _proactive_key, _orig_all, _orig_roles, shape, _proactive_b,
+                                    replay_obj=_cand_rv,
+                                )
+                                if _p_tuple is not None:
+                                    _n_vals = len(values)
+                                    _call_ids = _p_tuple[0]
+                                    _call_positions = _p_tuple[1]
+                                    _call_values = _p_tuple[2:2 + _n_vals]
+                                    _call_extra_kw = tuple(_p_tuple[2 + _n_vals:])
+                                    key = _proactive_key
+                                    replay = _cand_rv
+                                    _padded_unpadded_b = shape
+                                    _padded_target_b = _proactive_b
+                                    if replay is not None:
+                                        replays[key] = replays.pop(key)
+                                        if getattr(replay, "_cuda_graph", 0):
+                                            _rt = self.__dict__.get("_replay_templates")
+                                            if _rt is not None and key in _rt:
+                                                _t_m, _t_s = _rt[key]
+                                                object.__setattr__(self, "_template", _t_m)
+                                                object.__setattr__(self, "_template_slots", _t_s)
+                            if not _padded_unpadded_b:
+                                replay = replays.get(key)
+                                _batch_bkt_env = os.environ.get("JITTOR_VLLM_ACL_DECODE_BATCH_BUCKETS", "").strip().lower()
+                                if ((replay is None or not getattr(replay, "_cuda_graph", 0))
+                                        and _can_acl_pad
+                                        and _batch_bkt_env in ("0", "off")):
+                                    # Passive fallback when canonical buckets are explicitly disabled.
                                     _cands = []
                                     _pos_sh = tuple(int(d) for d in positions.shape)
                                     _val_shs = tuple(tuple(int(d) for d in v.shape) for v in values)
@@ -4315,129 +4680,27 @@ class _ReplayModel:
                                                 or _rk[5] != _qsa_sparse
                                                 or _rk[6] != _bkt
                                                 or _rk[7] != _dec_buckets_key
-                                                or _rk[8] != _slot_sig):
+                                                or _rk[8] != _slot_sig
+                                                or (len(_rk) > 9 and _rk[9] != _meta_bind_sig)):
                                             continue
                                         _cand_b = int(_rk[0][0]) if len(_rk[0]) == 1 else 0
                                         if _cand_b <= shape or _cand_b > max(16, shape * 2):
                                             continue
-                                        # Verify exact compatible shapes on positions, values, and extra_kw
-                                        _r_pos = _rk[1]
-                                        if len(_r_pos) != len(_pos_sh):
-                                            continue
-                                        if len(_pos_sh) == 2 and (_r_pos[0] != _pos_sh[0] or _r_pos[1] != _cand_b):
-                                            continue
-                                        if len(_pos_sh) == 1 and _r_pos[0] != _cand_b:
-                                            continue
-                                        _r_vals = _rk[2]
-                                        if len(_r_vals) != len(_val_shs):
-                                            continue
-                                        _ok_sh = True
-                                        for _sh, _rsh, _rl in zip(_val_shs, _r_vals, value_roles):
-                                            if _rl == "const":
-                                                if _sh != _rsh:
-                                                    _ok_sh = False
-                                                    break
-                                                continue
-                                            if len(_sh) != len(_rsh) or _sh[1:] != _rsh[1:]:
-                                                _ok_sh = False
-                                                break
-                                            _exp0 = (_cand_b + 1) if _rl == "qsl" else _cand_b
-                                            if _rsh[0] != _exp0:
-                                                _ok_sh = False
-                                                break
-                                        if not _ok_sh:
-                                            continue
-                                        _r_ekws = _rk[4]
-                                        if len(_r_ekws) != len(_ekw_shs):
-                                            continue
-                                        for _nm, _sh, _rsh in zip(_extra_kw_names, _ekw_shs, _r_ekws):
-                                            if len(_sh) != len(_rsh) or _sh[1:] != _rsh[1:]:
-                                                _ok_sh = False
-                                                break
-                                            _exp0 = (_cand_b + 1) if _nm == "query_start_loc" else _cand_b
-                                            if _rsh[0] != _exp0:
-                                                _ok_sh = False
-                                                break
-                                        if _ok_sh:
-                                            _cands.append((_cand_b, _rk, _rv, _cap))
+                                        if _acl_padded_key(key, shape, _cand_b, value_roles, _extra_kw_names) == _rk:
+                                            _cands.append((_cand_b, _rk, _rv))
                                     _cands.sort(key=lambda x: x[0])
-                                    _orig_all = (ids, positions, *values, *_extra_kw_vals)
-                                    _orig_roles = (
-                                        "zero", "pos", *value_roles,
-                                        *("qsl" if nm == "query_start_loc" else "zero" for nm in _extra_kw_names),
-                                    )
-                                    for _cand_b, _cand_rk, _cand_rv, _cand_cap in _cands:
-                                        _cap_sig = _cand_cap.signature
-                                        _arg_specs = (
-                                            _cap_sig[0]
-                                            if getattr(_cand_rv, "_guard_external_backward", False)
-                                            else _cap_sig
+                                    for _cand_b, _cand_rk, _cand_rv in _cands:
+                                        _p_tuple = self._acl_stage_padded_args(
+                                            _cand_rk, _orig_all, _orig_roles, shape, _cand_b,
+                                            replay_obj=_cand_rv,
                                         )
-                                        if not isinstance(_arg_specs, tuple) or len(_arg_specs) != len(_orig_all):
-                                            continue
-                                        _p_all = []
-                                        _p_unique = []
-                                        _orig_unique = []
-                                        _orig_unique_roles = []
-                                        _used_ids = set()
-                                        _to_sync = []
-                                        _ok_pad = True
-                                        for _idx, (_v, _rl, _sp) in enumerate(zip(_orig_all, _orig_roles, _arg_specs)):
-                                            if not isinstance(_sp, tuple) or not _sp:
-                                                _ok_pad = False
-                                                break
-                                            if _sp[0] == "var_alias":
-                                                _ref_i = _sp[1]
-                                                if _ref_i >= len(_p_unique):
-                                                    _ok_pad = False
-                                                    break
-                                                if _v is not _orig_unique[_ref_i]:
-                                                    if not (_rl == _orig_unique_roles[_ref_i] and _rl in ("qsl", "arange")):
-                                                        _ok_pad = False
-                                                        break
-                                                _p_all.append(_p_unique[_ref_i])
-                                            elif _sp[0] == "var":
-                                                _, _exp_cls, _exp_sh, _exp_dt = _sp
-                                                _pv = _acl_pad_decode_arg(_v, _rl, shape, _cand_b, slot_id=_idx)
-                                                if _pv is None:
-                                                    _ok_pad = False
-                                                    break
-                                                _need_sync = _rl not in ("qsl", "arange", "const")
-                                                if id(_pv) in _used_ids:
-                                                    _pv = _pv.clone()
-                                                    _need_sync = True
-                                                if type(_pv) is not _exp_cls:
-                                                    if issubclass(_exp_cls, jt.Var) and _exp_cls is not jt.Var:
-                                                        _pv = _exp_cls(_pv)
-                                                    elif _exp_cls is jt.Var and hasattr(_pv, "_var"):
-                                                        _pv = _pv._var
-                                                if (type(_pv) is not _exp_cls
-                                                        or tuple(int(d) for d in _pv.shape) != _exp_sh
-                                                        or str(_pv.dtype) != _exp_dt):
-                                                    _ok_pad = False
-                                                    break
-                                                _used_ids.add(id(_pv))
-                                                _p_unique.append(_pv)
-                                                _orig_unique.append(_v)
-                                                _orig_unique_roles.append(_rl)
-                                                _p_all.append(_pv)
-                                                if _need_sync:
-                                                    _to_sync.append(_pv)
-                                            else:
-                                                _ok_pad = False
-                                                break
-                                        if not _ok_pad:
-                                            continue
-                                        if _to_sync:
-                                            jt.sync(_to_sync, False)
-                                        _p_tuple = tuple(_p_all)
-                                        if _cand_rv._call_signature(_p_tuple, {}) != _cap_sig:
+                                        if _p_tuple is None:
                                             continue
                                         _n_vals = len(values)
-                                        _call_ids = _p_all[0]
-                                        _call_positions = _p_all[1]
-                                        _call_values = _p_all[2:2 + _n_vals]
-                                        _call_extra_kw = tuple(_p_all[2 + _n_vals:])
+                                        _call_ids = _p_tuple[0]
+                                        _call_positions = _p_tuple[1]
+                                        _call_values = _p_tuple[2:2 + _n_vals]
+                                        _call_extra_kw = tuple(_p_tuple[2 + _n_vals:])
                                         replay = _cand_rv
                                         replays[_cand_rk] = replays.pop(_cand_rk)
                                         _rt = self.__dict__.get("_replay_templates")
@@ -4450,11 +4713,12 @@ class _ReplayModel:
                                         break
                             if replay is None:
                                 max_cache = (
-                                    max(2, int(os.environ.get("JITTOR_VLLM_ACL_DECODE_REPLAY_CACHE", "6")))
+                                    max(2, int(os.environ.get("JITTOR_VLLM_ACL_DECODE_REPLAY_CACHE", "16")))
                                     if _acl_on else 64
                                 )
                                 evicted_any = False
                                 _rt = self.__dict__.setdefault("_replay_templates", {})
+                                _sb_map = self.__dict__.get("_acl_stage_bufs")
                                 while len(replays) >= max_cache:
                                     oldest = None
                                     if _acl_on:
@@ -4467,6 +4731,8 @@ class _ReplayModel:
                                         oldest = next(iter(replays))
                                     evicted = replays.pop(oldest)
                                     _rt.pop(oldest, None)
+                                    if _sb_map is not None:
+                                        _sb_map.pop(oldest, None)
                                     object.__getattribute__(
                                         self, "_captured_arities").pop(id(evicted), None)
                                     evicted.invalidate()
@@ -4697,6 +4963,12 @@ class _ReplayModel:
                 f"Replay metadata tensor count mismatch: template={len(tmpl_tensors)} args={len(all_meta_args)}"
             )
         repl_map = {id(v): arg for v, arg in zip(tmpl_tensors, all_meta_args)}
+        step_b = int(input_ids.shape[0]) if getattr(input_ids, "ndim", 0) >= 1 else 0
+        _is_acl_pure_decode = (
+            _acl_active(jt)
+            and not any(getattr(m, "_jittor_acl_uniform_prefill", None) is not None for m in template_metas)
+            and not any(int(getattr(m, "num_prefills", 0) or 0) > 0 for m in template_metas)
+        )
         cloned = []
         meta_clones = {}
         for group in groups:
@@ -4730,6 +5002,25 @@ class _ReplayModel:
                         ):
                             v = getattr(meta, fname, None)
                             setattr(item, fname, repl_map.get(id(v), fallback) if isinstance(v, jt.Var) else fallback)
+                    if _is_acl_pure_decode:
+                        item._acl_replay_pure_decode = True
+                        if step_b > 0:
+                            _orig_nat = getattr(item, "num_actual_tokens", None)
+                            if _orig_nat is not None and int(_orig_nat) != step_b:
+                                item.num_actual_tokens = step_b
+                                if getattr(item, "num_decodes", None) is not None and int(item.num_decodes) > 0:
+                                    item.num_decodes = step_b
+                                if getattr(item, "num_decode_tokens", None) is not None and int(item.num_decode_tokens) > 0:
+                                    item.num_decode_tokens = step_b
+                                if getattr(item, "num_reqs", None) is not None and int(item.num_reqs) > 0:
+                                    item.num_reqs = step_b
+                                # Proactive padded capture only runs for uniform KV keys; forbid
+                                # _acl_decode_attention from re-deriving skewed per-request buckets
+                                # from padded length=1 dummy slots.
+                                if hasattr(item, "block_table") and not _is_qsa_side_decode_meta(item):
+                                    item._jittor_acl_decode_buckets = False
+                                if getattr(item, "_jittor_acl_seq_lens_upper", None) is not None:
+                                    item._jittor_acl_seq_lens_upper = None
                     meta_clones[mid] = item
                 layer_metadata[name] = item
             cloned.append(layer_metadata)
@@ -4777,8 +5068,8 @@ class _ReplayModel:
         scatter_tokens = {}
         _CAPTURED_SIDE_EFFECTS = effects
         _CAPTURED_SCATTER_TOKENS = scatter_tokens
-        with jt.flag_scope(auto_graph_replay=0):
-            try:
+        try:
+            with jt.flag_scope(auto_graph_replay=0):
                 out = object.__getattribute__(self, "_model")(
                     input_ids=input_ids, positions=positions,
                     intermediate_tensors=None, **call_kw)
@@ -4811,18 +5102,18 @@ class _ReplayModel:
                     if step_id is not None:
                         object.__getattribute__(self, "_captured_arities")[step_id] = arity
                 return packed
-            finally:
-                try:
-                    from . import acl_qwen4_qsa as _qsa_mod
-                    _qsa_mod._CACHE_DEP_TOKENS.clear()
-                except Exception:
-                    pass
-                _CAPTURED_SIDE_EFFECTS = prev_effects
-                _CAPTURED_SCATTER_TOKENS = prev_tokens
-                _PREFILL_KV_TOKENS[0] = prev_toks
-                context.attn_metadata = original_meta
-                if original_slots is not None:
-                    context.slot_mapping = original_slots
+        finally:
+            try:
+                from . import acl_qwen4_qsa as _qsa_mod
+                _qsa_mod._CACHE_DEP_TOKENS.clear()
+            except Exception:
+                pass
+            _CAPTURED_SIDE_EFFECTS = prev_effects
+            _CAPTURED_SCATTER_TOKENS = prev_tokens
+            _PREFILL_KV_TOKENS[0] = prev_toks
+            context.attn_metadata = original_meta
+            if original_slots is not None:
+                context.slot_mapping = original_slots
 
 
 def _install_decode_replay():

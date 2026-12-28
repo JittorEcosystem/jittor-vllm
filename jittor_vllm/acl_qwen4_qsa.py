@@ -5464,7 +5464,10 @@ def patch_qsa_indexer_acl(module):
             # (where _ReplayModel verified pure decode) or fresh host metadata with hm[6]==True.
             # Missing/stale metadata outside capture falls through safely to the fused mixed/prefill path.
             _kg_pre = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
-            _hm_pure_dec_ok = (_kg_pre == 2)
+            _hm_pure_dec_ok = (
+                _kg_pre == 2
+                or bool(getattr(raw_metadata, "_acl_replay_pure_decode", False))
+            )
             if not _hm_pure_dec_ok:
                 for _m_chk in (raw_metadata, compressed_metadata):
                     _hm_c = getattr(getattr(_m_chk, "token_to_req", None), "_acl_qsa_host_meta", None)

@@ -101,7 +101,7 @@ def test_decode_pad_and_replay_contracts():
     assert "values, value_roles = _metadata_tensors_with_roles(metadata)" in source
     assert "slot_id: int = 0" in source
     assert "cap._specialize_inputs = False" in source
-    assert "_cand_rv._call_signature(_p_tuple, {}) != _cap_sig" in source
+    assert "replay_obj._call_signature(_p_tuple, {})" in source
     assert "def _slice_padded(obj):" in source
     assert "slot_src = template_slots if template_slots is not None else original_slots" in source
     assert 'dev_id = int(getattr(getattr(jt, "flags", None), "cuda_device", 0) or 0)' in source
@@ -3039,3 +3039,509 @@ def test_w2_long_context_bounds_and_runtime_mask_contracts(monkeypatch):
     fb_qp._ver[0] += 1
     with pytest.raises(ValueError, match="exceeds request seq_len"):
         idx_fb.forward(hs_fb, fb_pos)
+
+
+def test_w3_acl_proactive_decode_buckets_and_zero_alloc_staging(monkeypatch):
+    """W3: canonical decode buckets, zero-alloc padded staging, proactive scalar updates,
+    and QSA _acl_replay_pure_decode confirmation on Call 1 warmup."""
+    import contextlib
+    import jittor as jt
+    import jittor_vllm.triton_attn as ta
+    import jittor_vllm.acl_qwen4_qsa as qsa
+    import numpy as np
+
+    monkeypatch.setattr(ta, "_acl_active", lambda _jt: True)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_DECODE_BATCH_BUCKETS", raising=False)
+    monkeypatch.delenv("JITTOR_VLLM_ACL_DECODE_BUCKETS", raising=False)
+
+    # 1. Canonical batch bucket ladder and coarse KV block bucket ladder
+    assert [ta._acl_decode_batch_bucket(b) for b in (1, 2, 3, 4, 5, 7, 8, 9, 12, 13, 16, 17, 24, 25, 32, 33, 48, 49, 64, 65)] == [
+        1, 2, 4, 4, 8, 8, 8, 12, 12, 16, 16, 24, 24, 32, 32, 48, 48, 64, 64, 80
+    ]
+    assert ta._acl_decode_bucket_lens([512, 4096], 4608) is None
+    assert ta._acl_block_bucket(4224, 128, 64) == 36  # 4608 / 128 = 36 blocks (0 transitions for P4096+128)
+    assert ta._acl_block_bucket(640, 128, 64) == 8    # 1024 / 128 = 8 blocks
+
+    # 2. _acl_padded_key matches exact target_b key including 2D M-RoPE positions
+    base_key = (
+        (3,),
+        (3, 3),
+        ((3,), (3, 16), (3,), (4,)),
+        ("query_start_loc", "ngram_context"),
+        ((4,), (3, 4)),
+        False,
+        36,
+        None,
+        ("dict", ()),
+    )
+    pk = ta._acl_padded_key(base_key, 3, 4, ["one", "zero", "neg1", "qsl"], ("query_start_loc", "ngram_context"))
+    assert pk == (
+        (4,),
+        (3, 4),
+        ((4,), (4, 16), (4,), (5,)),
+        ("query_start_loc", "ngram_context"),
+        ((5,), (4, 4)),
+        False,
+        36,
+        None,
+        ("dict", ()),
+    )
+
+    # 3. _acl_stage_padded_args invokes Core PR F _try_stage_padded_step_inputs and falls back cleanly
+    class _SimVar:
+        def __init__(self, arr, dtype_str=None):
+            self._arr = np.asarray(arr).copy()
+            self.shape = tuple(self._arr.shape)
+            self.dtype = dtype_str or str(self._arr.dtype)
+            self.ndim = self._arr.ndim
+        def numel(self):
+            return int(self._arr.size)
+        def clone(self):
+            return _SimVar(self._arr.copy(), self.dtype)
+        def __getitem__(self, item):
+            return _SimVar(self._arr[item], self.dtype)
+
+    monkeypatch.setattr(jt, "Var", _SimVar, raising=False)
+    monkeypatch.setattr(jt, "zeros", lambda sh, dtype="int32": _SimVar(np.zeros(sh, dtype=np.bool_ if dtype == "bool" else dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "ones", lambda sh, dtype="int32": _SimVar(np.ones(sh, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "full", lambda sh, val, dtype="int32": _SimVar(np.full(sh, val, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "arange", lambda s, e=None, dtype="int32": _SimVar(np.arange(s, e, dtype=dtype) if e is not None else np.arange(s, dtype=dtype), dtype), raising=False)
+    monkeypatch.setattr(jt, "concat", lambda xs, dim=0: _SimVar(np.concatenate([x._arr for x in xs], axis=dim), xs[0].dtype), raising=False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **k: None, raising=False)
+    ta._ACL_PAD_TAIL_CACHE.clear()
+
+    stage_calls = []
+    def _fake_stage_padded(targets, sources, tails, axes, resolve_pending=False):
+        stage_calls.append((len(targets), list(axes)))
+        for dst, src, tail, ax in zip(targets, sources, tails, axes):
+            if dst.shape == src.shape:
+                dst._arr[...] = src._arr
+            else:
+                dst._arr[...] = np.concatenate([src._arr, tail._arr], axis=ax)
+        return True
+
+    monkeypatch.setattr(jt, "core", types.SimpleNamespace(_try_stage_padded_step_inputs=_fake_stage_padded), raising=False)
+    rm = ta._ReplayModel(lambda **kw: kw["input_ids"])
+    ids = _SimVar(np.array([11, 22, 33], dtype=np.int64), "int64")
+    pos = _SimVar(np.array([[1, 2, 3], [4, 5, 6], [7, 8, 9]], dtype=np.int64), "int64")
+    sl = _SimVar(np.array([10, 20, 30], dtype=np.int32), "int32")
+    sm = _SimVar(np.array([100, 101, 102], dtype=np.int64), "int64")
+    qsl = _SimVar(np.array([0, 1, 2, 3], dtype=np.int32), "int32")
+    orig_all = (ids, pos, sl, sm, qsl, qsl)  # note aliased qsl!
+    orig_roles = ("zero", "pos", "one", "neg1", "qsl", "qsl")
+    staged = rm._acl_stage_padded_args(pk, orig_all, orig_roles, 3, 4)
+    assert staged is not None
+    assert len(stage_calls) == 1 and stage_calls[0] == (4, [0, 1, 0, 0])
+    assert staged[4] is staged[5]  # alias preserved!
+    assert staged[0]._arr.tolist() == [11, 22, 33, 0]
+    assert staged[1]._arr.tolist() == [[1, 2, 3, 0], [4, 5, 6, 0], [7, 8, 9, 0]]
+    assert staged[2]._arr.tolist() == [10, 20, 30, 1]
+    assert staged[3]._arr.tolist() == [100, 101, 102, -1]
+    assert staged[4]._arr.tolist() == [0, 1, 2, 3, 4]
+    # Second call with same bucket reuses identical persistent staging buffers (zero alloc!)
+    staged2 = rm._acl_stage_padded_args(pk, orig_all, orig_roles, 3, 4)
+    assert all(a is b for a, b in zip(staged, staged2))
+    # Fallback works cleanly when Core PR F API is absent (old Core)
+    monkeypatch.setattr(jt, "core", types.SimpleNamespace(), raising=False)
+    staged_fb = rm._acl_stage_padded_args(pk, orig_all, orig_roles, 3, 4)
+    assert staged_fb is not None and staged_fb[0]._arr.tolist() == [11, 22, 33, 0] and staged_fb[4] is staged_fb[5]
+
+    # 4. _ReplayModel._step updates scalar metadata fields, clears skewed KV buckets (P1-1),
+    #    and sets _acl_replay_pure_decode on proactive capture.
+    seen_meta = []
+    meta_tmpl = types.SimpleNamespace(
+        seq_lens=sl,
+        block_table=_SimVar(np.zeros((3, 4), dtype=np.int32), "int32"),
+        slot_mapping=sm,
+        query_start_loc=qsl,
+        num_actual_tokens=3,
+        num_decodes=3,
+        num_decode_tokens=3,
+        num_reqs=3,
+        num_prefills=0,
+        _jittor_acl_decode_buckets=None,
+        _jittor_acl_seq_lens_upper=(1700, 1700, 1700),
+    )
+    fc_obj = types.SimpleNamespace(attn_metadata={"l0": meta_tmpl}, slot_mapping=None)
+    monkeypatch.setitem(sys.modules, "vllm.forward_context", types.SimpleNamespace(get_forward_context=lambda: fc_obj))
+    monkeypatch.setattr(jt, "flag_scope", lambda **kw: contextlib.nullcontext(), raising=False)
+    def _rec_model(input_ids, positions, intermediate_tensors=None, **kw):
+        m = fc_obj.attn_metadata["l0"]
+        seen_meta.append((
+            m.num_actual_tokens, m.num_decodes, m.num_reqs,
+            m._acl_replay_pure_decode, m._jittor_acl_decode_buckets, m._jittor_acl_seq_lens_upper,
+        ))
+        return input_ids
+    rm2 = ta._ReplayModel(_rec_model)
+    object.__setattr__(rm2, "_template", {"l0": meta_tmpl})
+    out = rm2._step(
+        staged[0], staged[1], staged[2],
+        _SimVar(np.zeros((4, 4), dtype=np.int32), "int32"),
+        staged[3], staged[4],
+    )
+    assert out is staged[0]
+    assert seen_meta == [(4, 4, 4, True, False, None)]
+    assert meta_tmpl.num_actual_tokens == 3  # caller template untouched!
+    assert meta_tmpl._jittor_acl_seq_lens_upper == (1700, 1700, 1700)
+
+    # 4b. P1-1 regression: with JITTOR_VLLM_ACL_DECODE_BUCKETS=1, proactive 5->8 capture
+    #     must NOT re-derive skewed [2048]*5+[256]*3 buckets in _acl_decode_attention!
+    monkeypatch.setenv("JITTOR_VLLM_ACL_DECODE_BUCKETS", "1")
+    recorded_fia_lens = []
+    monkeypatch.setitem(
+        sys.modules, "jittor.kernels",
+        types.SimpleNamespace(
+            acl_paged_incre_flash_attention=lambda h, kvh, bsz, sc, alens, layout="BNSD": (
+                recorded_fia_lens.append(list(alens)) or (lambda q, kv, bt, atten_mask=None: q)
+            )
+        ),
+    )
+    monkeypatch.setattr(jt, "logical_not", lambda x: x, raising=False)
+    class _FiaVar(_SimVar):
+        def cast(self, dt):
+            return self
+        def reshape(self, sh):
+            return _FiaVar(np.zeros(sh, dtype=np.float32), self.dtype)
+    q8 = _FiaVar(np.zeros((8, 4, 128), dtype=np.float32), "bfloat16")
+    kv5d = _FiaVar(np.zeros((2, 32, 128, 1, 128), dtype=np.float32), "bfloat16")
+    bt8 = _FiaVar(np.zeros((8, 16), dtype=np.int32), "int32")
+    dm8 = _FiaVar(np.zeros((8, 1, 1, 2048), dtype=np.bool_), "bool")
+    # Cloned proactive metadata has _jittor_acl_decode_buckets=False, _jittor_acl_seq_lens_upper=None
+    proactive_meta8 = types.SimpleNamespace(_jittor_acl_decode_buckets=False, _jittor_acl_seq_lens_upper=(1700,)*5 + (1,)*3)
+    ta._acl_decode_attention(q8, kv5d, _FiaVar(np.ones((8,), dtype=np.int32), "int32"), bt8, 0.1, (bt8, None, dm8), attn_metadata=proactive_meta8)
+    assert recorded_fia_lens == [[2048] * 8]
+    monkeypatch.delenv("JITTOR_VLLM_ACL_DECODE_BUCKETS", raising=False)
+
+    # 4c. P2-1 regression: _metadata_binding_sig distinguishes [A,A,B] vs [A,B,B] across GDN layers
+    va = _SimVar(np.array([1, 2], dtype=np.int32), "int32")
+    vb = _SimVar(np.array([3, 4], dtype=np.int32), "int32")
+    m_aab = {
+        "g0": types.SimpleNamespace(non_spec_state_indices_tensor=va),
+        "g1": types.SimpleNamespace(non_spec_state_indices_tensor=va),
+        "g2": types.SimpleNamespace(non_spec_state_indices_tensor=vb),
+    }
+    m_abb = {
+        "g0": types.SimpleNamespace(non_spec_state_indices_tensor=va),
+        "g1": types.SimpleNamespace(non_spec_state_indices_tensor=vb),
+        "g2": types.SimpleNamespace(non_spec_state_indices_tensor=vb),
+    }
+    vals_aab, _ = ta._metadata_tensors_with_roles(m_aab)
+    vals_abb, _ = ta._metadata_tensors_with_roles(m_abb)
+    assert ta._metadata_binding_sig(m_aab, vals_aab) != ta._metadata_binding_sig(m_abb, vals_abb)
+
+    # 4d. P2-4 regression: Core _try_stage_padded_step_inputs returning False falls back cleanly
+    monkeypatch.setattr(jt, "core", types.SimpleNamespace(_try_stage_padded_step_inputs=lambda *a, **k: False), raising=False)
+    staged_false_fb = rm._acl_stage_padded_args(pk, orig_all, orig_roles, 3, 4)
+    assert staged_false_fb is not None and staged_false_fb[0]._arr.tolist() == [11, 22, 33, 0] and staged_false_fb[4] is staged_false_fb[5]
+
+    # 5. _capture passes record_delay=0 on ACL and falls back on old Core capture_step without record_delay
+    cap_calls = []
+    def _cap_new(fn, *, record=True, record_delay=2):
+        cap_calls.append(("new", record, record_delay))
+        return types.SimpleNamespace(_record_delay=record_delay, _specialize_inputs=True)
+    monkeypatch.setattr(jt, "capture_step", _cap_new, raising=False)
+    c1 = rm2._capture()
+    assert cap_calls[-1] == ("new", True, 0) and c1._specialize_inputs is False
+    def _cap_old(fn, *, record=True):
+        cap_calls.append(("old", record))
+        return types.SimpleNamespace(_record_delay=2, _specialize_inputs=True)
+    monkeypatch.setattr(jt, "capture_step", _cap_old, raising=False)
+    c2 = rm2._capture()
+    assert cap_calls[-1] == ("old", True) and c2._record_delay == 0
+
+    # 6. P2-4 regression: real QSA acl_idx_forward routes to acl_qsa_pre_indexer_decode on Call 1
+    #    (keep_graph=0, missing host_meta) when _acl_replay_pure_decode=True, and falls through when False.
+    dec_calls = []
+    monkeypatch.setattr(qsa, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+    monkeypatch.setattr(qsa, "acl_qsa_pre_indexer_decode", lambda *a, **k: (dec_calls.append(a[0].shape[0]), _SimVar(np.zeros((4, 4, 128), dtype=np.float32), "bfloat16"))[1])
+    class _QsaSimVar(_SimVar):
+        def _storage_is_contiguous(self):
+            return True
+    raw_q = types.SimpleNamespace(
+        num_actual_tokens=4,
+        block_table=_QsaSimVar(np.zeros((4, 4), dtype=np.int32), "int32"),
+        query_start_loc=_QsaSimVar(np.arange(5, dtype=np.int32), "int32"),
+        logical_positions=_QsaSimVar(np.zeros((4,), dtype=np.int64), "int64"),
+        slot_mapping=_QsaSimVar(np.array([0, 1, 2, -1], dtype=np.int64), "int64"),
+        token_to_req=_QsaSimVar(np.arange(4, dtype=np.int32), "int32"),
+        _acl_replay_pure_decode=True,
+    )
+    comp_q = types.SimpleNamespace(
+        num_actual_tokens=4,
+        slot_mapping=_QsaSimVar(np.array([0, 1, 2, -1], dtype=np.int64), "int64"),
+        token_to_req=raw_q.token_to_req,
+    )
+    class _IdxW3:
+        compress_ratio = 4
+        index_head_dim = 128
+        index_kv_heads = 1
+        index_n_heads = 4
+        token_topk = 2048
+        skip_topk = False
+        raw_key_cache = types.SimpleNamespace(key_cache=_QsaSimVar(np.zeros((4, 4, 1, 128), dtype=np.float32), "bfloat16"), rope_position_cache=None, kv_cache=None)
+        compressed_key_cache = types.SimpleNamespace(kv_cache=_QsaSimVar(np.zeros((4, 16, 1, 128), dtype=np.float32), "bfloat16"))
+        rotary_emb = types.SimpleNamespace(rotary_dim=64, is_neox_style=True, cos_sin_cache=_QsaSimVar(np.zeros((32, 64), dtype=np.float32), "float32"), mrope_section=None, mrope_interleaved=False)
+        q_layernorm = types.SimpleNamespace(weight=_QsaSimVar(np.zeros((128,), dtype=np.float32), "bfloat16"), variance_epsilon=1e-6)
+        k_layernorm = types.SimpleNamespace(weight=_QsaSimVar(np.zeros((128,), dtype=np.float32), "bfloat16"), variance_epsilon=1e-6)
+        def _metadata(self):
+            return (raw_q, comp_q)
+        def index_qk_proj(self, hs):
+            return _QsaSimVar(np.zeros((4, 640), dtype=np.float32), "bfloat16"), None
+        def _select(self, q, cm, out):
+            return "DEC_SEL"
+        def _update_and_compress(self, *a, **k):
+            return None
+        def forward(self, *a, **k):
+            return "ORIG"
+    mod_idx = types.SimpleNamespace(QSAIndexer=_IdxW3)
+    assert qsa.patch_qsa_indexer_acl(mod_idx) is True
+    idx_w3 = _IdxW3()
+    assert idx_w3.forward(_QsaSimVar(np.zeros((4, 256)), "bfloat16"), _QsaSimVar(np.zeros((4,), dtype=np.int64), "int64")) == "DEC_SEL"
+    assert dec_calls == [4]
+    # Without _acl_replay_pure_decode (and keep_graph=0, no host_meta), fused decode pre-indexer does NOT fire
+    monkeypatch.setenv("JITTOR_VLLM_ACL_QSA_FUSED_PREFILL", "0")
+    raw_q._acl_replay_pure_decode = False
+    assert idx_w3.forward(_QsaSimVar(np.zeros((4, 256)), "bfloat16"), _QsaSimVar(np.zeros((4,), dtype=np.int64), "int64")) == "ORIG"
+    assert dec_calls == [4]
+
+
+def test_w3_acl_mixed_gdn_cpu_metadata_and_mamba_apc_copy(monkeypatch):
+    """W3: mixed GDN skips .numpy() D2H stalls via version-tagged CPU metadata, and
+    Mamba/GDN/PLE APC copy handles temporal + conv (including overlap) without Triton."""
+    import contextlib
+    import jittor as jt
+    import jittor_vllm.acl_platform as ap
+    import jittor_vllm.acl_qwen_gdn as gdn
+    import numpy as np
+
+    # 1. Mixed GDN uses version-tagged CPU metadata (zero .numpy() calls) and invalidates on version bump
+    class _NoD2HVar:
+        def __init__(self, arr, dtype="int32", ver=1):
+            self._arr = np.asarray(arr)
+            self.shape = tuple(self._arr.shape)
+            self.dtype = dtype
+            self.ndim = self._arr.ndim
+            self._version = ver
+            self.d2h_calls = 0
+        def _storage_is_contiguous(self):
+            return True
+        def numel(self):
+            return int(self._arr.size)
+        def contiguous(self):
+            return self
+        def int32(self):
+            return self
+        def reshape(self, sh):
+            return _NoD2HVar(self._arr.reshape(sh), self.dtype, self._version)
+        def __getitem__(self, item):
+            return _NoD2HVar(self._arr[item], self.dtype, self._version)
+        def numpy(self):
+            self.d2h_calls += 1
+            return self._arr.copy()
+
+    built_plans = []
+    mixed_calls = []
+    monkeypatch.setattr(gdn, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(jt, "Var", _NoD2HVar, raising=False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(gdn, "jtk", types.SimpleNamespace(
+        acl_gdn_decode_fused=lambda *a, **k: None,
+        acl_gdn_prefill_chunked=lambda *a, **k: None,
+        acl_gdn_build_prefill_plan=lambda cu, idx, init: (built_plans.append((list(cu), list(idx), list(init))), ("PLAN", cu, idx, init))[1],
+        acl_gdn_mixed_forward=lambda *a, **k: (mixed_calls.append(k.get("decode_state_idx_list")), _NoD2HVar(np.zeros((a[0].shape[0], 256), dtype=np.float32), "bfloat16"))[1],
+    ), raising=False)
+
+    qsl_pf = _NoD2HVar(np.array([0, 4], dtype=np.int32), "int32", ver=7)
+    si_all = _NoD2HVar(np.array([10, 11, 20], dtype=np.int32), "int32", ver=8)
+    si_pf = _NoD2HVar(np.array([20], dtype=np.int32), "int32", ver=9)
+    init_pf = _NoD2HVar(np.array([1], dtype=np.int32), "int32", ver=10)
+    meta_mix = types.SimpleNamespace(
+        num_prefills=1,
+        num_decodes=2,
+        num_decode_tokens=2,
+        num_actual_tokens=6,
+        non_spec_state_indices_tensor=si_all,
+        non_spec_query_start_loc=_NoD2HVar(np.array([0, 1, 2, 6], dtype=np.int32), "int32"),
+        prefill_query_start_loc=qsl_pf,
+        prefill_state_indices=si_pf,
+        prefill_has_initial_state=init_pf,
+        has_initial_state=None,
+        _jittor_acl_pf_qsl_cpu=(id(qsl_pf), [0, 4], 7),
+        _jittor_acl_non_spec_si_cpu=(id(si_all), [10, 11, 20], 8),
+        _jittor_acl_pf_si_cpu=(id(si_pf), [20], 9),
+        _jittor_acl_pf_init_cpu=(id(init_pf), [1], 10),
+    )
+    fc_mix = types.SimpleNamespace(attn_metadata={"gdn0": meta_mix})
+    monkeypatch.setitem(sys.modules, "vllm.forward_context", types.SimpleNamespace(get_forward_context=lambda: fc_mix))
+
+    class _FakeGDN:
+        prefix = "gdn0"
+        num_k_heads = 2
+        num_v_heads = 2
+        tp_size = 1
+        kv_cache = (_NoD2HVar(np.zeros((32, 3, 256)), "bfloat16"), _NoD2HVar(np.zeros((32, 2, 128, 128)), "float32"))
+        _acl_conv_w_4d = _NoD2HVar(np.zeros((4, 256)), "bfloat16")
+        _acl_gdn_params = (_NoD2HVar(np.zeros((2,)), "float32"), _NoD2HVar(np.zeros((2,)), "bfloat16"), _NoD2HVar(np.zeros((128,)), "bfloat16"), 1e-6, 0)
+        def in_proj_qkvz(self, x):
+            return _NoD2HVar(np.zeros((x.shape[0], 512)), "bfloat16"), None
+        def in_proj_ba(self, x):
+            return _NoD2HVar(np.zeros((x.shape[0], 4)), "bfloat16"), None
+        def out_proj(self, x):
+            return x, None
+        def forward_cuda(self, x):
+            return "ORIG"
+
+    mod_gdn = types.SimpleNamespace(QwenGatedDeltaNetAttention=_FakeGDN)
+    assert gdn.patch_qwen_gdn_acl(mod_gdn) is True
+    layer0 = _FakeGDN()
+    layer1 = _FakeGDN()
+    hs = _NoD2HVar(np.zeros((6, 256)), "bfloat16")
+    layer0.forward_cuda(hs)
+    assert built_plans == [([0, 4], [20], [1])]
+    assert mixed_calls == [[10, 11]]
+    # ZERO D2H .numpy() calls on any GPU metadata tensor!
+    assert qsl_pf.d2h_calls == 0 and si_all.d2h_calls == 0 and si_pf.d2h_calls == 0 and init_pf.d2h_calls == 0
+    # P1-2 regression: cross-layer in-place mutation of prefill_state_indices bumping _version
+    # MUST invalidate fast_key WITHOUT manually clearing _jittor_acl_pf_fast_key!
+    si_pf._arr[0] = 23
+    si_pf._version = 99
+    layer1.forward_cuda(hs)
+    assert built_plans[-1] == ([0, 4], [23], [1])
+    assert si_pf.d2h_calls == 1
+
+    # 2. P1-3 + P2-3: patch_mamba_utils_acl copies temporal, overlapping conv, chained 0->1/1->2
+    #    with parallel semantics, and fails closed on Triton spec-decode / batch_memcpy paths.
+    monkeypatch.setattr(ap, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(jt, "no_grad", lambda: contextlib.nullcontext(), raising=False)
+    def _conv_fn(*a, **k): pass
+    def _temp_fn(*a, **k): pass
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm.model_executor.layers.mamba.mamba_utils",
+        types.SimpleNamespace(get_conv_copy_spec=_conv_fn, get_temporal_copy_spec=_temp_fn),
+    )
+
+    class _NpTensor:
+        def __init__(self, arr):
+            self.arr = arr
+            self.shape = arr.shape
+        def __getitem__(self, item):
+            return _NpTensor(self.arr[item])
+        def clone(self):
+            return _NpTensor(self.arr.copy())
+        def copy_(self, src):
+            self.arr[...] = src.arr
+
+    class _SpecCtx:
+        def run_fused_precopy(self, *a, **k):
+            return "TRITON"
+        def run_fused_postprocess(self, *a, **k):
+            return "TRITON"
+
+    conv_s = _NpTensor(np.arange(3 * 4 * 2, dtype=np.int32).reshape(3, 4, 2))
+    ssm_s = _NpTensor(np.arange(3 * 2 * 2, dtype=np.int32).reshape(3, 2, 2))
+    mod_mu = types.SimpleNamespace(
+        is_conv_state_dim_first=lambda: False,
+        _get_mamba_spec_for_layer=lambda grp, ln: types.SimpleNamespace(mamba_type="m2"),
+        collect_mamba_copy_meta=lambda *a, **k: None,
+        do_mamba_copy_block=lambda *a, **k: (_ for _ in ()).throw(AssertionError("Triton path must not run")),
+        batch_memcpy=lambda *a, **k: "TRITON",
+        MambaSpecDecodeGPUContext=_SpecCtx,
+    )
+    assert ap.patch_mamba_utils_acl(mod_mu) is True
+    cb = types.SimpleNamespace(offset=0)
+    kv_cfg = types.SimpleNamespace(kv_cache_groups=[types.SimpleNamespace(layer_names=["l0"])])
+    req_st = types.SimpleNamespace(block_ids=[[0, 1, 2]])
+    fwd_ctx = {"l0": types.SimpleNamespace(kv_cache=[conv_s, ssm_s])}
+    # Non-overlapping block 1 -> block 2 (temporal + conv)
+    mod_mu.collect_mamba_copy_meta(cb, kv_cfg, {"m2": (_conv_fn, _temp_fn)}, [0], 1, 2, 0, req_st, fwd_ctx)
+    assert cb.offset == 2
+    mod_mu.do_mamba_copy_block(cb)
+    assert cb.offset == 0
+    assert np.array_equal(conv_s.arr[2], conv_s.arr[1])
+    assert np.array_equal(ssm_s.arr[2], ssm_s.arr[1])
+    # Same-block left-shift overlap (conv_s[0, 1:] -> conv_s[0, :3]) must be memmove-safe
+    orig_b0 = conv_s.arr[0].copy()
+    mod_mu.collect_mamba_copy_meta(cb, kv_cfg, {"m2": (_conv_fn,)}, [0], 0, 0, 1, req_st, fwd_ctx)
+    mod_mu.do_mamba_copy_block(cb)
+    assert np.array_equal(conv_s.arr[0, :3], orig_b0[1:])
+    # P2-3 regression: chained 0->1 then 1->2 preserves parallel batch_memcpy semantics
+    ssm_s.arr[0].fill(10)
+    ssm_s.arr[1].fill(20)
+    ssm_s.arr[2].fill(30)
+    fwd_ctx_ssm = {"l0": types.SimpleNamespace(kv_cache=[ssm_s])}
+    mod_mu.collect_mamba_copy_meta(cb, kv_cfg, {"m2": (_temp_fn,)}, [0], 0, 1, 0, req_st, fwd_ctx_ssm)
+    mod_mu.collect_mamba_copy_meta(cb, kv_cfg, {"m2": (_temp_fn,)}, [0], 1, 2, 0, req_st, fwd_ctx_ssm)
+    mod_mu.do_mamba_copy_block(cb)
+    assert np.all(ssm_s.arr[0] == 10) and np.all(ssm_s.arr[1] == 10) and np.all(ssm_s.arr[2] == 20)
+    # P1-3 regression: speculative align fused paths and raw batch_memcpy fail closed cleanly
+    with pytest.raises(NotImplementedError):
+        mod_mu.batch_memcpy(None, None, None)
+    with pytest.raises(NotImplementedError):
+        _SpecCtx().run_fused_precopy()
+    with pytest.raises(NotImplementedError):
+        _SpecCtx().run_fused_postprocess()
+
+    # 3. P2-2 + P2-4 regression: real patch_gdn_attn_acl builder -> consumer zero-D2H and
+    #    padding-request (zero-length QSL) rejection of CPU snapshots.
+    class _CpuArr:
+        is_cuda = False
+        def __init__(self, arr):
+            self._arr = np.asarray(arr)
+        def numpy(self):
+            return self._arr
+    class _BuilderBase:
+        num_spec = 0
+        use_full_cuda_graph = False
+        use_replayssm = False
+        def __init__(self, vcfg):
+            self.vllm_config = vcfg
+        def build(self, common_prefix_len, common_attn_metadata, **kw):
+            qsl = common_attn_metadata.query_start_loc
+            si = _NoD2HVar(np.array([10, 11, 20], dtype=np.int32), "int32", ver=11)
+            hi = _NoD2HVar(np.array([0, 0, 1], dtype=np.int32), "int32", ver=12)
+            return types.SimpleNamespace(
+                num_prefills=1,
+                num_decodes=2,
+                num_decode_tokens=2,
+                num_actual_tokens=6,
+                spec_sequence_masks=None,
+                non_spec_query_start_loc=qsl,
+                non_spec_state_indices_tensor=si,
+                prefill_query_start_loc=_NoD2HVar(np.array([0, 4], dtype=np.int32), "int32", ver=13),
+                prefill_state_indices=_NoD2HVar(np.array([20], dtype=np.int32), "int32", ver=14),
+                prefill_has_initial_state=_NoD2HVar(np.array([1], dtype=np.int32), "int32", ver=15),
+                has_initial_state=hi,
+            )
+    gdn_mod_fake = types.SimpleNamespace(GDNAttentionMetadataBuilder=_BuilderBase, GDNAttentionMetadata=types.SimpleNamespace)
+    monkeypatch.setitem(sys.modules, "vllm.v1.attention.backends.gdn_attn", gdn_mod_fake)
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(int32="int32", zeros=lambda *a, **k: None, tensor=lambda *a, **k: None))
+    assert ap.patch_gdn_attn_acl(gdn_mod_fake) is True
+    vcfg_np = types.SimpleNamespace(cache_config=types.SimpleNamespace(mamba_cache_mode="none", enable_prefix_caching=False))
+    bldr = _BuilderBase(vcfg_np)
+    bt_clean = types.SimpleNamespace(_jittor_acl_bt_col0=np.array([10, 11, 20], dtype=np.int32))
+    qsl_gpu = _NoD2HVar(np.array([0, 1, 2, 6], dtype=np.int32), "int32", ver=16)
+    cm_clean = types.SimpleNamespace(
+        max_query_len=4,
+        query_start_loc=qsl_gpu,
+        query_start_loc_cpu=_CpuArr([0, 1, 2, 6]),
+        block_table_tensor=bt_clean,
+        _num_computed_tokens_cpu=_CpuArr([0, 0, 5]),
+    )
+    built_clean = bldr.build(0, cm_clean)
+    assert hasattr(built_clean, "_jittor_acl_pf_qsl_cpu") and built_clean._jittor_acl_pf_qsl_cpu[1] == [0, 4]
+    assert hasattr(built_clean, "_jittor_acl_pf_si_cpu") and built_clean._jittor_acl_pf_si_cpu[1] == [20]
+    assert hasattr(built_clean, "_jittor_acl_pf_init_cpu") and built_clean._jittor_acl_pf_init_cpu[1] == [1]
+    # Zero-length padding request in QSL ([0, 1, 2, 6, 6]) must refuse CPU snapshots!
+    cm_padded = types.SimpleNamespace(
+        max_query_len=4,
+        query_start_loc=qsl_gpu,
+        query_start_loc_cpu=_CpuArr([0, 1, 2, 6, 6]),
+        block_table_tensor=bt_clean,
+        _num_computed_tokens_cpu=_CpuArr([0, 0, 5, 9]),
+    )
+    built_padded = bldr.build(0, cm_padded)
+    assert not hasattr(built_padded, "_jittor_acl_pf_qsl_cpu")
+    assert not hasattr(built_padded, "_jittor_acl_pf_si_cpu")
+    assert not hasattr(built_padded, "_jittor_acl_pf_init_cpu")

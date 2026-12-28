@@ -178,52 +178,133 @@ def patch_qwen_gdn_acl(module):
             pf_init = attn_metadata.prefill_has_initial_state
             init_src = pf_init if pf_init is not None else attn_metadata.has_initial_state
 
+            def _t_ver(t):
+                if t is None:
+                    return None
+                vf = getattr(t, "_saved_storage_version", None)
+                if callable(vf):
+                    try:
+                        return tuple(vf())
+                    except Exception:
+                        pass
+                return getattr(t, "_version", None)
+
+            _v_qsl = _t_ver(qsl_src)
+            _v_idx = _t_ver(idx_src)
+            _v_si = _t_ver(state_indices)
+            _v_init = _t_ver(init_src)
+            _vers_reliable = (
+                (qsl_src is None or _v_qsl is not None)
+                and (idx_src is None or _v_idx is not None)
+                and (state_indices is None or _v_si is not None)
+                and (init_src is None or _v_init is not None)
+            )
             fast_key = (
-                id(forward_context),
-                bool(is_mixed),
-                id(qsl_src),
-                id(idx_src),
-                id(state_indices),
-                id(init_src),
-                int(num_prefills),
-                int(num_decodes),
+                (
+                    id(forward_context),
+                    bool(is_mixed),
+                    id(qsl_src), _v_qsl,
+                    id(idx_src), _v_idx,
+                    id(state_indices), _v_si,
+                    id(init_src), _v_init,
+                    int(num_prefills),
+                    int(num_decodes),
+                )
+                if _vers_reliable
+                else None
             )
             cached_plan = getattr(attn_metadata, "_jittor_acl_pf_plan", None)
             if (cached_plan is not None
+                    and fast_key is not None
                     and getattr(attn_metadata, "_jittor_acl_pf_fast_key", None) == fast_key):
                 seen = getattr(attn_metadata, "_jittor_acl_pf_seen_layers", None)
                 if seen is not None and id(self) not in seen:
                     seen.add(id(self))
                     return cached_plan
 
+            def _cpu_tagged(attr_name, tensor, min_len):
+                tag = getattr(attn_metadata, attr_name, None)
+                if not (isinstance(tag, tuple) and len(tag) == 3 and tag[0] == id(tensor) and len(tag[1]) >= min_len):
+                    return None
+                if tag[2] is None:
+                    return None
+                cur_ver = _t_ver(tensor)
+                return tag[1] if (cur_ver is not None and tag[2] == cur_ver) else None
+
             cached_sig = getattr(attn_metadata, "_jittor_acl_pf_plan_sig", None)
             if qsl is not None:
-                cu_list = [int(v) for v in qsl.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                _c = _cpu_tagged("_jittor_acl_pf_qsl_cpu", qsl, num_prefills + 1)
+                cu_list = (
+                    list(_c[:num_prefills + 1])
+                    if _c is not None
+                    else [int(v) for v in qsl.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                )
             elif is_mixed:
-                full_cu = [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()]
+                _c = _cpu_tagged("_jittor_acl_non_spec_qsl_cpu", attn_metadata.non_spec_query_start_loc, num_decodes + num_prefills + 1)
+                full_cu = (
+                    _c
+                    if _c is not None
+                    else [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()]
+                )
                 base = full_cu[num_decodes]
                 cu_list = [v - base for v in full_cu[num_decodes:num_decodes + num_prefills + 1]]
             else:
-                cu_list = [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                _c = _cpu_tagged("_jittor_acl_non_spec_qsl_cpu", attn_metadata.non_spec_query_start_loc, num_prefills + 1)
+                cu_list = (
+                    list(_c[:num_prefills + 1])
+                    if _c is not None
+                    else [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                )
 
             if pf_idx is not None:
-                idx_list = [int(v) for v in pf_idx.numpy().reshape(-1).tolist()][:num_prefills]
-                dec_idx_list = (
-                    [int(v) for v in state_indices[:num_decodes].numpy().reshape(-1).tolist()]
-                    if is_mixed else None
+                _cp = _cpu_tagged("_jittor_acl_pf_si_cpu", pf_idx, num_prefills)
+                idx_list = (
+                    list(_cp[:num_prefills])
+                    if _cp is not None
+                    else [int(v) for v in pf_idx.numpy().reshape(-1).tolist()][:num_prefills]
                 )
+                if is_mixed:
+                    _cd = _cpu_tagged("_jittor_acl_non_spec_si_cpu", state_indices, num_decodes)
+                    dec_idx_list = (
+                        list(_cd[:num_decodes])
+                        if _cd is not None
+                        else [int(v) for v in state_indices[:num_decodes].numpy().reshape(-1).tolist()]
+                    )
+                else:
+                    dec_idx_list = None
             elif is_mixed:
-                all_idx = [int(v) for v in state_indices[:num_decodes + num_prefills].numpy().reshape(-1).tolist()]
+                _ca = _cpu_tagged("_jittor_acl_non_spec_si_cpu", state_indices, num_decodes + num_prefills)
+                all_idx = (
+                    list(_ca[:num_decodes + num_prefills])
+                    if _ca is not None
+                    else [int(v) for v in state_indices[:num_decodes + num_prefills].numpy().reshape(-1).tolist()]
+                )
                 dec_idx_list = all_idx[:num_decodes]
                 idx_list = all_idx[num_decodes:num_decodes + num_prefills]
             else:
                 dec_idx_list = None
-                idx_list = [int(v) for v in state_indices[:num_prefills].numpy().reshape(-1).tolist()]
+                _ca = _cpu_tagged("_jittor_acl_non_spec_si_cpu", state_indices, num_prefills)
+                idx_list = (
+                    list(_ca[:num_prefills])
+                    if _ca is not None
+                    else [int(v) for v in state_indices[:num_prefills].numpy().reshape(-1).tolist()]
+                )
 
             if pf_init is not None:
-                init_list = [1 if bool(v) else 0 for v in pf_init.numpy().reshape(-1).tolist()][:num_prefills]
+                _ci = _cpu_tagged("_jittor_acl_pf_init_cpu", pf_init, num_prefills)
+                init_list = (
+                    list(_ci[:num_prefills])
+                    if _ci is not None
+                    else [1 if bool(v) else 0 for v in pf_init.numpy().reshape(-1).tolist()][:num_prefills]
+                )
             elif attn_metadata.has_initial_state is not None:
-                full_init = [1 if bool(v) else 0 for v in attn_metadata.has_initial_state.numpy().reshape(-1).tolist()]
+                _need = (num_decodes + num_prefills) if is_mixed else num_prefills
+                _ci = _cpu_tagged("_jittor_acl_has_init_cpu", attn_metadata.has_initial_state, _need)
+                full_init = (
+                    _ci
+                    if _ci is not None
+                    else [1 if bool(v) else 0 for v in attn_metadata.has_initial_state.numpy().reshape(-1).tolist()]
+                )
                 init_list = full_init[num_decodes:num_decodes + num_prefills] if is_mixed else full_init[:num_prefills]
             else:
                 init_list = [0] * num_prefills

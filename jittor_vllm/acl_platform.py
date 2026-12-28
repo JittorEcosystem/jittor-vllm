@@ -1834,20 +1834,26 @@ def patch_gdn_attn_acl(module):
                         prefill_has_initial_state=None,
                     )
         meta = orig_build(self, *args, **kwargs)
-        if not getattr(self, "_acl_compact_on", False):
-            return meta
+        def _t_ver(t):
+            vf = getattr(t, "_saved_storage_version", None)
+            if callable(vf):
+                try:
+                    return tuple(vf())
+                except Exception:
+                    pass
+            return getattr(t, "_version", None)
+
         si = getattr(meta, "non_spec_state_indices_tensor", None)
-        if si is not None and int(si.numel()) > 0:
-            import numpy as np
+        si_cpu_vals = None
+        m_mode = getattr(getattr(getattr(self, "vllm_config", None), "cache_config", None), "mamba_cache_mode", None)
+        no_spec = getattr(meta, "spec_sequence_masks", None) is None
+        bt = getattr(cm, "block_table_tensor", None) if cm is not None else None
+        col0 = getattr(bt, "_jittor_acl_bt_col0", None) if bt is not None else None
+
+        if getattr(self, "_acl_compact_on", False) and si is not None and int(si.numel()) > 0:
             n = int(si.numel())
             # Fast zero-D2H-sync path: read CPU block_table col 0 attached by BlockTable.get_device_tensor!
-            cm = args[1] if len(args) > 1 else kwargs.get("common_attn_metadata")
-            bt = getattr(cm, "block_table_tensor", None) if cm is not None else None
-            col0 = getattr(bt, "_jittor_acl_bt_col0", None) if bt is not None else None
-            if (col0 is not None and len(col0) == n
-                    and getattr(getattr(self, "vllm_config", None), "cache_config", None) is not None
-                    and self.vllm_config.cache_config.mamba_cache_mode == "none"
-                    and getattr(meta, "spec_sequence_masks", None) is None):
+            if col0 is not None and len(col0) == n and m_mode == "none" and no_spec:
                 phys_ids = [int(x) for x in col0.tolist()]
             else:
                 phys_ids = [int(x) for x in si.cpu().tolist()]
@@ -1857,12 +1863,64 @@ def patch_gdn_attn_acl(module):
                 cpv=_cpv_gdn, cpa=_cpa_gdn,
             )
             meta.non_spec_state_indices_tensor = remapped
+            si = remapped
+            si_cpu_vals = compact
             if getattr(meta, "prefill_state_indices", None) is not None:
                 nd = int(getattr(meta, "num_decodes", 0) or 0)
-                if nd > 0 and getattr(meta, "spec_sequence_masks", None) is None:
+                if nd > 0 and no_spec:
                     meta.prefill_state_indices = remapped[nd:]
                 else:
                     meta.prefill_state_indices = remapped
+        elif si is not None and int(si.numel()) > 0 and col0 is not None and len(col0) == int(si.numel()) and m_mode == "none" and no_spec:
+            si_cpu_vals = [int(x) for x in col0.tolist()]
+
+        # Attach version-tagged CPU copies for mixed/prefill GDN so acl_qwen_gdn avoids
+        # synchronous .numpy() D2H stream stalls on the first GDN layer.
+        # Only attach when QSL confirms zero padding requests (every request has len > 0
+        # and len(qsl) == nd + npf + 1), because upstream zeros padded device block-table
+        # rows separately from CPU arrays.
+        npf = int(getattr(meta, "num_prefills", 0) or 0)
+        nd = int(getattr(meta, "num_decodes", 0) or 0)
+        ndt = int(getattr(meta, "num_decode_tokens", 0) or 0)
+        if npf > 0 and cm is not None and no_spec:
+            qsl_cpu_t = getattr(cm, "query_start_loc_cpu", None)
+            qsl_vals = None
+            has_zero_len_pad = True
+            if qsl_cpu_t is not None and not getattr(qsl_cpu_t, "is_cuda", False):
+                qsl_vals = [int(v) for v in qsl_cpu_t.numpy().reshape(-1).tolist()]
+                if (len(qsl_vals) == nd + npf + 1
+                        and all(qsl_vals[i + 1] > qsl_vals[i] for i in range(nd + npf))):
+                    has_zero_len_pad = False
+            if not has_zero_len_pad and qsl_vals is not None:
+                ns_qsl = getattr(meta, "non_spec_query_start_loc", None)
+                if ns_qsl is getattr(cm, "query_start_loc", None) and ns_qsl is not None:
+                    meta._jittor_acl_non_spec_qsl_cpu = (id(ns_qsl), qsl_vals, _t_ver(ns_qsl))
+                pf_qsl = getattr(meta, "prefill_query_start_loc", None)
+                if pf_qsl is not None:
+                    pf_qsl_vals = (
+                        [v - ndt for v in qsl_vals[nd:nd + npf + 1]]
+                        if nd > 0 else qsl_vals[:npf + 1]
+                    )
+                    meta._jittor_acl_pf_qsl_cpu = (id(pf_qsl), pf_qsl_vals, _t_ver(pf_qsl))
+                if si_cpu_vals is not None and si is not None and len(si_cpu_vals) == nd + npf:
+                    meta._jittor_acl_non_spec_si_cpu = (id(si), list(si_cpu_vals), _t_ver(si))
+                    pf_si_t = getattr(meta, "prefill_state_indices", None)
+                    if pf_si_t is not None:
+                        pf_si_vals = si_cpu_vals[nd:nd + npf] if nd > 0 else si_cpu_vals[:npf]
+                        meta._jittor_acl_pf_si_cpu = (id(pf_si_t), list(pf_si_vals), _t_ver(pf_si_t))
+                nct_cpu_t = getattr(cm, "_num_computed_tokens_cpu", None)
+                if (nct_cpu_t is not None
+                        and not getattr(nct_cpu_t, "is_cuda", False)
+                        and int(getattr(self, "num_spec", 0) or 0) == 0):
+                    init_vals = [1 if int(v) > 0 else 0 for v in nct_cpu_t.numpy().reshape(-1).tolist()]
+                    if len(init_vals) == nd + npf:
+                        h_init = getattr(meta, "has_initial_state", None)
+                        if h_init is not None:
+                            meta._jittor_acl_has_init_cpu = (id(h_init), init_vals, _t_ver(h_init))
+                        pf_init = getattr(meta, "prefill_has_initial_state", None)
+                        if pf_init is not None:
+                            pf_init_vals = init_vals[nd:nd + npf] if nd > 0 else init_vals[:npf]
+                            meta._jittor_acl_pf_init_cpu = (id(pf_init), pf_init_vals, _t_ver(pf_init))
         return meta
 
     set_attr(cls, "__init__", acl_init)
@@ -1969,12 +2027,144 @@ def patch_vllm_torch_utils_npu_dispatch(module):
     return True
 
 
+def patch_mamba_utils_acl(module):
+    """Replace Triton `batch_memcpy` in vLLM Mamba/GDN/PLE prefix-cache copy on ACL."""
+    if getattr(module, "_jittor_acl_mamba_copy_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    orig_collect = getattr(module, "collect_mamba_copy_meta", None)
+    orig_do = getattr(module, "do_mamba_copy_block", None)
+    if orig_collect is None or orig_do is None:
+        return False
+
+    def acl_collect_mamba_copy_meta(
+        copy_bufs,
+        kv_cache_config,
+        mamba_state_copy_funcs,
+        mamba_group_ids,
+        src_block_idx,
+        dest_block_idx,
+        accept_token_bias,
+        req_state,
+        forward_context,
+    ):
+        if src_block_idx == dest_block_idx and accept_token_bias == 0:
+            return
+        from vllm.model_executor.layers.mamba.mamba_utils import (
+            get_conv_copy_spec,
+            get_temporal_copy_spec,
+        )
+        is_dim_first_fn = getattr(module, "is_conv_state_dim_first", None)
+        dim_first = bool(is_dim_first_fn()) if callable(is_dim_first_fn) else False
+        get_spec = getattr(module, "_get_mamba_spec_for_layer")
+
+        if copy_bufs.offset == 0 or not hasattr(copy_bufs, "_acl_ops"):
+            copy_bufs._acl_ops = []
+        ops = copy_bufs._acl_ops
+        offset = int(copy_bufs.offset)
+
+        for mamba_group_id in mamba_group_ids:
+            block_ids = req_state.block_ids[mamba_group_id]
+            dest_block_id = int(block_ids[dest_block_idx])
+            kv_cache_group = kv_cache_config.kv_cache_groups[mamba_group_id]
+            for layer_name in kv_cache_group.layer_names:
+                mamba_spec = get_spec(kv_cache_group, layer_name)
+                state_copy_funcs = mamba_state_copy_funcs[mamba_spec.mamba_type]
+                kv_caches = forward_context[layer_name].kv_cache
+                for state, state_copy_func in zip(kv_caches, state_copy_funcs):
+                    if state_copy_func is get_temporal_copy_spec:
+                        src_block_id = int(block_ids[src_block_idx + accept_token_bias])
+                        src_offset = 0
+                    elif state_copy_func is get_conv_copy_spec:
+                        src_block_id = int(block_ids[src_block_idx])
+                        src_offset = int(accept_token_bias)
+                        if dim_first and src_offset != 0:
+                            raise NotImplementedError(
+                                "ACL conv state copy with dim_first=True and accept_token_bias > 0 is unsupported"
+                            )
+                    else:
+                        raise NotImplementedError(
+                            f"ACL Mamba state copy does not support custom copy func: {state_copy_func!r}"
+                        )
+                    ops.append((state, src_block_id, dest_block_id, src_offset))
+                    offset += 1
+        copy_bufs.offset = offset
+
+    def acl_do_mamba_copy_block(copy_bufs):
+        n = int(copy_bufs.offset)
+        if n == 0:
+            if hasattr(copy_bufs, "_acl_ops"):
+                copy_bufs._acl_ops.clear()
+            return
+        ops = getattr(copy_bufs, "_acl_ops", None)
+        if ops is None or len(ops) != n:
+            raise RuntimeError(
+                f"ACL Mamba copy buffer mismatch: offset={n}, recorded_ops={None if ops is None else len(ops)}"
+            )
+        with jt.no_grad():
+            # Preserve parallel batch_memcpy semantics even if multiple ops in one
+            # batch form a write-before-read chain (e.g. 0->1 then 1->2 on the same
+            # state tensor) by snapshotting any source block written by an earlier op.
+            written_before = set()
+            snapshots = {}
+            for idx, (state, src_bid, dst_bid, src_off) in enumerate(ops):
+                if src_bid == dst_bid and src_off == 0:
+                    continue
+                if (id(state), src_bid) in written_before or (src_bid == dst_bid and src_off > 0):
+                    if src_off == 0:
+                        snapshots[idx] = state[src_bid].clone()
+                    else:
+                        n_keep = int(state.shape[1]) - src_off
+                        if n_keep > 0:
+                            snapshots[idx] = state[src_bid, src_off:].clone()
+                written_before.add((id(state), dst_bid))
+
+            for idx, (state, src_bid, dst_bid, src_off) in enumerate(ops):
+                if src_bid == dst_bid and src_off == 0:
+                    continue
+                if src_off == 0:
+                    src_val = snapshots.get(idx)
+                    if src_val is None:
+                        src_val = state[src_bid]
+                    state[dst_bid].copy_(src_val)
+                else:
+                    n_keep = int(state.shape[1]) - src_off
+                    if n_keep <= 0:
+                        continue
+                    src_val = snapshots.get(idx)
+                    if src_val is None:
+                        src_val = state[src_bid, src_off:]
+                    state[dst_bid, :n_keep].copy_(src_val)
+        ops.clear()
+        copy_bufs.offset = 0
+
+    def _acl_unsupported_triton_mamba(*_args, **_kwargs):
+        raise NotImplementedError(
+            "ACL hybrid Mamba align-mode speculative decode / Triton batch_memcpy is not "
+            "supported; disable speculative decoding when enabling prefix caching on ACL."
+        )
+
+    set_attr(module, "collect_mamba_copy_meta", acl_collect_mamba_copy_meta)
+    set_attr(module, "do_mamba_copy_block", acl_do_mamba_copy_block)
+    if getattr(module, "batch_memcpy", None) is not None:
+        set_attr(module, "batch_memcpy", _acl_unsupported_triton_mamba)
+    spec_ctx_cls = getattr(module, "MambaSpecDecodeGPUContext", None)
+    if spec_ctx_cls is not None:
+        for _mname in ("run_fused_precopy", "run_fused_postprocess"):
+            if hasattr(spec_ctx_cls, _mname):
+                set_attr(spec_ctx_cls, _mname, _acl_unsupported_triton_mamba)
+    set_attr(module, "_jittor_acl_mamba_copy_patched", True)
+    return True
+
+
 PATCHES = {
     "vllm.utils.torch_utils": patch_vllm_torch_utils_npu_dispatch,
     "vllm.v1.core.kv_cache_utils": patch_kv_cache_utils_acl,
     "vllm.model_executor.layers.mamba.abstract": patch_mamba_base_acl,
     "vllm.v1.attention.backends.gdn_attn": patch_gdn_attn_acl,
     "vllm.v1.worker.block_table": patch_block_table_acl_col0,
+    "vllm.v1.worker.mamba_utils": patch_mamba_utils_acl,
     "vllm.model_executor.warmup.qwen_triton_warmup": patch_qwen_triton_warmup_acl,
     "vllm.model_executor.layers.rotary_embedding.mrope": patch_mrope_acl,
     "vllm.model_executor.layers.layernorm": patch_gemma_rms_norm_acl,

@@ -313,10 +313,12 @@ extern "C" void acl_ple_ngram_hash_launch(
 }
 
 // 40-AIV dilated depthwise conv1d + SiLU + in-place state update (decode).
+// Parallelized across 2D (h_tile, b) tasks so BS=1 splits H across all cores
+// while high BS (BS=16..64) distributes requests across cores with wide contiguous DMA.
 // x_gm:     bfloat16 [B, H]
 // w_gm:     bfloat16 [K, H] (contiguous per tap)
 // state_gm: bfloat16 [num_slots, state_total, H] (updated in-place at t_offset..t_offset+S-1)
-// sidx_gm:  int64 [B] (NULL_BLOCK_ID = -1 or < 0 means invalid/padded)
+// sidx_gm:  int64 [B] (NULL_BLOCK_ID = -1 or < 0 means invalid/padded; valid slots distinct per batch)
 // hinit_gm: int32 [B] (1 = use initial state, 0 = zero initial state)
 // out_gm:   bfloat16 [B, H]
 extern "C" __global__ __aicore__ void acl_ple_short_conv_decode_kernel(
@@ -335,16 +337,31 @@ extern "C" __global__ __aicore__ void acl_ple_short_conv_decode_kernel(
     int32_t num_slots,
     int64_t null_block_id
 ) {
+    if (B <= 0 || H <= 0 || K <= 0) return;
     int32_t bid = GetBlockIdx();
     int32_t nblk = GetBlockNum();
     // Split H in units of 32 bf16 elements (64B cache line)
     int32_t nchunks = (H + 31) / 32;
-    int32_t per = (nchunks + nblk - 1) / nblk;
-    int32_t cs = bid * per * 32;
-    int32_t ce = cs + per * 32;
-    if (ce > H) ce = H;
-    int32_t clen = ce - cs;
-    if (clen <= 0) return;
+    int32_t max_ch_per = 512 / K;
+    if (max_ch_per < 1) max_ch_per = 1;
+    if (max_ch_per > 64) max_ch_per = 64;
+    int32_t min_hs = (nchunks + max_ch_per - 1) / max_ch_per;
+    int32_t want_hs = (nblk + B - 1) / B;
+    int32_t h_splits = (want_hs > min_hs) ? want_hs : min_hs;
+    if (h_splits > nchunks) h_splits = nchunks;
+    if (h_splits < 1) h_splits = 1;
+
+    int32_t ch_per = (nchunks + h_splits - 1) / h_splits;
+    int32_t max_clen = ch_per * 32;
+    if (max_clen > H) max_clen = H;
+    int32_t cpad = ((max_clen + 31) / 32) * 32;
+
+    int32_t total_tasks = h_splits * B;
+    int32_t t_per = (total_tasks + nblk - 1) / nblk;
+    int32_t ts = bid * t_per;
+    int32_t te = ts + t_per;
+    if (te > total_tasks) te = total_tasks;
+    if (ts >= te) return;
 
     int32_t S = (K - 1) * D;
     GlobalTensor<bfloat16_t> gx, gw, gst, gout;
@@ -356,7 +373,6 @@ extern "C" __global__ __aicore__ void acl_ple_short_conv_decode_kernel(
     __gm__ int32_t* hinit = (__gm__ int32_t*)hinit_gm;
 
     TPipe pipe;
-    int32_t cpad = ((clen + 31) / 32) * 32;
     TBuf<TPosition::VECCALC> ub_w, ub_bf, ub_x, ub_acc, ub_tmp, ub_zero;
     pipe.InitBuffer(ub_w, K * cpad * sizeof(float));
     pipe.InitBuffer(ub_bf, cpad * sizeof(bfloat16_t));
@@ -378,16 +394,30 @@ extern "C" __global__ __aicore__ void acl_ple_short_conv_decode_kernel(
     Cast(lzero, ltmp, RoundMode::CAST_RINT, cpad);
     PipeBarrier<PIPE_ALL>();
 
-    // Load all K weight slices [K, clen] into UB as float32
-    for (int32_t k = 0; k < K; ++k) {
-        DataCopy(lbf, gw[(int64_t)k * H + cs], clen);
-        PipeBarrier<PIPE_ALL>();
-        Cast(lw[k * cpad], lbf, RoundMode::CAST_NONE, clen);
-        PipeBarrier<PIPE_ALL>();
-    }
-
     int64_t slot_stride = (int64_t)state_total * H;
-    for (int32_t b = 0; b < B; ++b) {
+    int32_t loaded_hs = -1;
+    int32_t cs = 0;
+    int32_t clen = 0;
+
+    for (int32_t task = ts; task < te; ++task) {
+        int32_t hs = task / B;
+        int32_t b = task - hs * B;
+        if (hs != loaded_hs) {
+            cs = hs * ch_per * 32;
+            int32_t ce = cs + ch_per * 32;
+            if (ce > H) ce = H;
+            clen = ce - cs;
+            loaded_hs = hs;
+            if (clen <= 0) continue;
+            for (int32_t k = 0; k < K; ++k) {
+                DataCopy(lbf, gw[(int64_t)k * H + cs], clen);
+                PipeBarrier<PIPE_ALL>();
+                Cast(lw[k * cpad], lbf, RoundMode::CAST_NONE, clen);
+                PipeBarrier<PIPE_ALL>();
+            }
+        }
+        if (clen <= 0) continue;
+
         int64_t si = sidx[b];
         bool valid = (si != null_block_id && si >= 0 && si < (int64_t)num_slots);
         if (!valid) {
@@ -830,9 +860,10 @@ extern "C" void acl_ple_short_conv_prefill_launch(
         num_reqs, H, K, D, state_total, t_offset, num_slots, null_block_id);
 }
 
-// Single-launch stream-ordered in-place n-gram context shift for pure decode:
+// Multi-core stream-ordered in-place n-gram context shift for pure decode:
 // nctx[r, 0..ctx_len-2] = nctx[r, 1..ctx_len-1]; nctx[r, ctx_len-1] = (int32)ids[r].
-// Uses UB DataCopyPad so GM writes are 100% cache-coherent on Ascend 910B3.
+// Partitions requests on exact 32-byte GM sector boundaries so concurrent MTE3
+// DataCopyPad writes across AI Cores never share a 32-byte cache line.
 extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
     GM_ADDR nctx_gm,
     GM_ADDR ids_gm,
@@ -840,10 +871,25 @@ extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
     int32_t ctx_len,
     int32_t ids_is_i64
 ) {
-    if (GetBlockIdx() != 0 || num_reqs <= 0 || ctx_len <= 0) return;
-    int32_t total = num_reqs * ctx_len;
+    if (num_reqs <= 0 || ctx_len <= 0) return;
+    int32_t bid = GetBlockIdx();
+    int32_t nblk = GetBlockNum();
+    // Smallest row alignment such that (req_align * ctx_len * 4) % 32 == 0.
+    int32_t g = 8;
+    int32_t c = ctx_len;
+    while (c != 0) { int32_t t = g % c; g = c; c = t; }
+    int32_t req_align = 8 / g;
+    int32_t ngroups = (num_reqs + req_align - 1) / req_align;
+    int32_t g_per = (ngroups + nblk - 1) / nblk;
+    int32_t rs = bid * g_per * req_align;
+    int32_t re = rs + g_per * req_align;
+    if (re > num_reqs) re = num_reqs;
+    int32_t rcnt = re - rs;
+    if (rcnt <= 0) return;
+
+    int32_t total = rcnt * ctx_len;
     int32_t tot_pad = ((total + 7) / 8) * 8;
-    int32_t ids_pad = ((num_reqs + 7) / 8) * 8;
+    int32_t ids_pad = ((rcnt + 7) / 8) * 8;
 
     TPipe pipe;
     TBuf<TPosition::VECCALC> ub_ctx, ub_ids32, ub_ids64;
@@ -853,7 +899,7 @@ extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
     LocalTensor<int32_t> lctx = ub_ctx.Get<int32_t>();
 
     GlobalTensor<int32_t> gnctx;
-    gnctx.SetGlobalBuffer((__gm__ int32_t*)nctx_gm);
+    gnctx.SetGlobalBuffer((__gm__ int32_t*)nctx_gm + (int64_t)rs * ctx_len);
     DataCopyExtParams cp_ctx{(uint16_t)1, (uint32_t)(total * (int32_t)sizeof(int32_t)), 0, 0, 0};
     DataCopyPadExtParams<int32_t> pad_ctx{false, 0, 0, 0};
     DataCopyPad(lctx, gnctx, cp_ctx, pad_ctx);
@@ -861,12 +907,12 @@ extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
     if (ids_is_i64) {
         LocalTensor<int64_t> lids = ub_ids64.Get<int64_t>();
         GlobalTensor<int64_t> gids;
-        gids.SetGlobalBuffer((__gm__ int64_t*)ids_gm);
-        DataCopyExtParams cp_id{(uint16_t)1, (uint32_t)(num_reqs * (int32_t)sizeof(int64_t)), 0, 0, 0};
+        gids.SetGlobalBuffer((__gm__ int64_t*)ids_gm + rs);
+        DataCopyExtParams cp_id{(uint16_t)1, (uint32_t)(rcnt * (int32_t)sizeof(int64_t)), 0, 0, 0};
         DataCopyPadExtParams<int64_t> pad_id{false, 0, 0, 0};
         DataCopyPad(lids, gids, cp_id, pad_id);
         PipeBarrier<PIPE_ALL>();
-        for (int32_t r = 0; r < num_reqs; ++r) {
+        for (int32_t r = 0; r < rcnt; ++r) {
             int32_t base = r * ctx_len;
             for (int32_t j = 0; j + 1 < ctx_len; ++j) {
                 lctx.SetValue(base + j, lctx.GetValue(base + j + 1));
@@ -876,12 +922,12 @@ extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
     } else {
         LocalTensor<int32_t> lids = ub_ids32.Get<int32_t>();
         GlobalTensor<int32_t> gids;
-        gids.SetGlobalBuffer((__gm__ int32_t*)ids_gm);
-        DataCopyExtParams cp_id{(uint16_t)1, (uint32_t)(num_reqs * (int32_t)sizeof(int32_t)), 0, 0, 0};
+        gids.SetGlobalBuffer((__gm__ int32_t*)ids_gm + rs);
+        DataCopyExtParams cp_id{(uint16_t)1, (uint32_t)(rcnt * (int32_t)sizeof(int32_t)), 0, 0, 0};
         DataCopyPadExtParams<int32_t> pad_id{false, 0, 0, 0};
         DataCopyPad(lids, gids, cp_id, pad_id);
         PipeBarrier<PIPE_ALL>();
-        for (int32_t r = 0; r < num_reqs; ++r) {
+        for (int32_t r = 0; r < rcnt; ++r) {
             int32_t base = r * ctx_len;
             for (int32_t j = 0; j + 1 < ctx_len; ++j) {
                 lctx.SetValue(base + j, lctx.GetValue(base + j + 1));
@@ -895,9 +941,10 @@ extern "C" __global__ __aicore__ void acl_ple_ngram_shift_inplace_kernel(
 }
 
 extern "C" void acl_ple_ngram_shift_inplace_launch(
-    void* nctx, void* ids, int32_t num_reqs, int32_t ctx_len, int32_t ids_is_i64, void* stream
+    void* nctx, void* ids, int32_t num_reqs, int32_t ctx_len, int32_t ids_is_i64,
+    uint32_t nblk, void* stream
 ) {
-    acl_ple_ngram_shift_inplace_kernel<<<1, nullptr, stream>>>(
+    acl_ple_ngram_shift_inplace_kernel<<<nblk, nullptr, stream>>>(
         (GM_ADDR)nctx, (GM_ADDR)ids, num_reqs, ctx_len, ids_is_i64);
 }
 """
@@ -911,7 +958,7 @@ using GatherFn = void (*)(void*, void*, void*, void*, int32_t, int32_t, int64_t,
 using HashFn = void (*)(void*, void*, void*, void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int64_t, uint32_t, void*);
 using ConvDecFn = void (*)(void*, void*, void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int64_t, uint32_t, void*);
 using ConvPreFn = void (*)(void*, void*, void*, void*, void*, void*, void*, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int32_t, int64_t, uint32_t, void*);
-using ShiftNgramFn = void (*)(void*, void*, int32_t, int32_t, int32_t, void*);
+using ShiftNgramFn = void (*)(void*, void*, int32_t, int32_t, int32_t, uint32_t, void*);
 static const string& jt_ple_src() {
     static const string s =
         string("#") + "include \"kernel_operator.h\"\n"
@@ -921,27 +968,27 @@ static const string& jt_ple_src() {
 }
 static GatherFn jt_ple_gather_fn() {
     static GatherFn fn = reinterpret_cast<GatherFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v5", jt_ple_src(), "acl_fp8_embedding_gather_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v6", jt_ple_src(), "acl_fp8_embedding_gather_launch"));
     return fn;
 }
 static HashFn jt_ple_hash_fn() {
     static HashFn fn = reinterpret_cast<HashFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v5", jt_ple_src(), "acl_ple_ngram_hash_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v6", jt_ple_src(), "acl_ple_ngram_hash_launch"));
     return fn;
 }
 static ConvDecFn jt_ple_conv_dec_fn() {
     static ConvDecFn fn = reinterpret_cast<ConvDecFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v5", jt_ple_src(), "acl_ple_short_conv_decode_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v6", jt_ple_src(), "acl_ple_short_conv_decode_launch"));
     return fn;
 }
 static ConvPreFn jt_ple_conv_pre_fn() {
     static ConvPreFn fn = reinterpret_cast<ConvPreFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v5", jt_ple_src(), "acl_ple_short_conv_prefill_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v6", jt_ple_src(), "acl_ple_short_conv_prefill_launch"));
     return fn;
 }
 static ShiftNgramFn jt_ple_ngram_shift_fn() {
     static ShiftNgramFn fn = reinterpret_cast<ShiftNgramFn>(
-        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v5", jt_ple_src(), "acl_ple_ngram_shift_inplace_launch"));
+        acl_compile_ascendc_kernel("acl_asc_qwen4_ple_v6", jt_ple_src(), "acl_ple_ngram_shift_inplace_launch"));
     return fn;
 }
 static inline uint32_t jt_ple_nblk(int32_t M) {
@@ -979,7 +1026,11 @@ def acl_ple_ngram_shift_inplace(
             CHECK(fn != nullptr);
             int32_t R = static_cast<int32_t>(in1->shape[0]);
             int32_t C = static_cast<int32_t>(in0->shape[1]);
-            fn(in0_p, in1_p, R, C, {ids_is_i64}, acl_current_stream());
+            int32_t g = 8, c = C;
+            while (c != 0) {{ int32_t t = g % c; g = c; c = t; }}
+            int32_t req_align = 8 / g;
+            int32_t ngroups = (R + req_align - 1) / req_align;
+            fn(in0_p, in1_p, R, C, {ids_is_i64}, jt_ple_nblk(ngroups), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
         _SRC_CACHE[key] = src
@@ -1198,7 +1249,7 @@ def acl_ple_short_conv_decode(
             fn(in0_p, in1_p, in2_p, in3_p, in4_p, out0_p,
                B, {H}, {int(K)}, {int(D)}, {int(state_total)}, {int(t_offset)}, num_slots,
                static_cast<int64_t>({int(null_block_id)}LL),
-               jt_ple_nblk({H} / 32), acl_current_stream());
+               jt_ple_nblk(B * (({H} + 31) / 32)), acl_current_stream());
             acl_ascendc_maybe_sync();
         """
         _SRC_CACHE[key] = src
