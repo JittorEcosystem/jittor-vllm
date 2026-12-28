@@ -27,7 +27,7 @@ def _build_fp8_e4m3fn_lut() -> np.ndarray:
         if exp == 0:
             lut[u] = sign * (man / 8.0) * (2.0 ** -6)
         elif exp == 15 and man == 7:
-            lut[u] = 0.0
+            lut[u] = np.nan
         else:
             lut[u] = sign * (1.0 + man / 8.0) * (2.0 ** (exp - 7))
     return lut
@@ -153,10 +153,39 @@ def _iter_safetensors_with_fp8_as_uint8(st_file: str, local_expert_ids, should_s
                 yield name, f.get_tensor(name)
 
 
+_ACL_FP8_LINEAR_KERNELS = (
+    "acl_fp8_e4m3_to_bf16",
+    "acl_fp8_e4m3_to_w8a16_asym",
+    "acl_pack_linear_weight",
+    "acl_pack_int8_weight_nz",
+    "acl_weight_quant_matmul_nz",
+    "acl_packed_linear",
+)
+_ACL_FP8_MOE_KERNELS = (
+    "acl_pack_fp8_moe_weights_nz",
+    "acl_fused_moe_w8a8_nz",
+    "acl_fused_moe_bf16_nz",
+)
+
+
+def _has_acl_fp8_linear_kernels() -> bool:
+    return jtk is not None and all(
+        callable(getattr(jtk, name, None)) for name in _ACL_FP8_LINEAR_KERNELS
+    )
+
+
+def _has_acl_fp8_loader_kernels() -> bool:
+    return _has_acl_fp8_linear_kernels() and all(
+        callable(getattr(jtk, name, None)) for name in _ACL_FP8_MOE_KERNELS
+    )
+
+
 def patch_weight_utils_fp8(module):
     if getattr(module, "_jittor_acl_fp8_iter_patched", False):
         return False
     if not _acl_active(jt):
+        return False
+    if not _has_acl_fp8_loader_kernels():
         return False
     orig = getattr(module, "safetensors_weights_iterator", None)
     if orig is None:
@@ -208,17 +237,7 @@ def patch_fp8_linear_acl(module):
         return False
     if not _acl_active(jt):
         return False
-    if jtk is None or not all(
-        callable(getattr(jtk, name, None))
-        for name in (
-            "acl_fp8_e4m3_to_bf16",
-            "acl_fp8_e4m3_to_w8a16_asym",
-            "acl_pack_linear_weight",
-            "acl_pack_int8_weight_nz",
-            "acl_weight_quant_matmul_nz",
-            "acl_packed_linear",
-        )
-    ):
+    if not _has_acl_fp8_linear_kernels():
         return False
     cls = getattr(module, "Fp8LinearMethod", None)
     if cls is None:

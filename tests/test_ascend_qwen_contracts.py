@@ -4209,3 +4209,83 @@ def test_w5_acl_vlm_multimodal_replay_and_vit_ops(monkeypatch):
     monkeypatch.setattr(bufs, "_acl_active", lambda _jt: False)
     assert fake_q3vl.pos_embed_interpolate_native(w_grid, 1, 6, 4, 4, 2, "bfloat16") == "ORIG"
     assert orig_called == [(1, 6, 4), (1, 6, 4)]
+
+
+def test_old_core_fp8_loader_and_fia_import_guards(monkeypatch):
+    """Pinned/older Jittor core lacking Core PR A/B/C exports must not break
+    FP8 weight loading or D={64,128,192} non-causal varlen attention."""
+    import numpy as np
+    import jittor as jt
+    import jittor_vllm.acl_fp8 as af
+    import jittor_vllm.buffers as bufs
+    import jittor_vllm.flash_attn as fa
+
+    monkeypatch.setattr(af, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(bufs, "_acl_active", lambda _jt: True)
+
+    # 1. FP8 E4M3FN LUT must decode 0x7f / 0xff as NaN per OCP E4M3FN spec
+    assert np.isnan(af.FP8_E4M3_LUT[0x7F]) and np.isnan(af.FP8_E4M3_LUT[0xFF])
+    assert af.FP8_E4M3_LUT[56] == 1.0
+
+    # 2. patch_weight_utils_fp8 must stay disabled unless BOTH linear and MoE FP8 Core ops exist
+    orig_iter = lambda *a, **k: iter(())
+    mod_empty = types.SimpleNamespace(safetensors_weights_iterator=orig_iter)
+    monkeypatch.setattr(af, "jtk", types.SimpleNamespace(), raising=False)
+    assert af.patch_weight_utils_fp8(mod_empty) is False
+    assert mod_empty.safetensors_weights_iterator is orig_iter
+
+    # Linear-only (missing MoE ops) must still stay disabled so FP8 MoE weights are never delivered as uint8
+    lin_only = types.SimpleNamespace(**{name: (lambda *a, **k: None) for name in af._ACL_FP8_LINEAR_KERNELS})
+    monkeypatch.setattr(af, "jtk", lin_only, raising=False)
+    assert af.patch_weight_utils_fp8(mod_empty) is False
+
+    # Complete Core PR B + C exports enable loader cleanly
+    full_k = types.SimpleNamespace(
+        **{name: (lambda *a, **k: None) for name in (*af._ACL_FP8_LINEAR_KERNELS, *af._ACL_FP8_MOE_KERNELS)}
+    )
+    monkeypatch.setattr(af, "jtk", full_k, raising=False)
+    assert af.patch_weight_utils_fp8(mod_empty) is True
+    assert mod_empty.safetensors_weights_iterator is not orig_iter
+
+    # 3. flash_attn_varlen_func with D in (64, 128, 192) on pinned Core missing acl_fused_infer_attention
+    #    must fall back to SDPA cleanly without raising ImportError
+    sdpa_dims = []
+
+    class _MinTensor:
+        def __init__(self, arr, dtype="bfloat16"):
+            self._arr = np.asarray(arr, dtype=np.float32)
+            self.shape = self._arr.shape
+            self.ndim = self._arr.ndim
+            self.dtype = dtype
+            self.device = types.SimpleNamespace(type="cuda", index=0)
+        def unsqueeze(self, d): return _MinTensor(np.expand_dims(self._arr, axis=d), self.dtype)
+        def squeeze(self, d): return _MinTensor(np.squeeze(self._arr, axis=d), self.dtype)
+        def transpose(self, d0, d1):
+            axes = list(range(self._arr.ndim))
+            axes[d0], axes[d1] = axes[d1], axes[d0]
+            return _MinTensor(self._arr.transpose(axes), self.dtype)
+        def __getitem__(self, item): return _MinTensor(self._arr[item], self.dtype)
+
+    def _sdpa(q, k, v, is_causal=False, scale=None, enable_gqa=False):
+        sdpa_dims.append(int(q.shape[-1]))
+        return _MinTensor(np.zeros((q.shape[0], q.shape[1], q.shape[2], v.shape[3]), dtype=np.float32), q.dtype)
+
+    fake_f = types.SimpleNamespace(scaled_dot_product_attention=_sdpa)
+    fake_nn = types.SimpleNamespace(functional=fake_f)
+    fake_torch = types.SimpleNamespace(
+        Tensor=_MinTensor,
+        nn=fake_nn,
+        as_tensor=lambda v: v,
+        cat=lambda xs, dim=-1: _MinTensor(np.concatenate([x._arr for x in xs], axis=dim), xs[0].dtype),
+    )
+    monkeypatch.setattr(jt, "flags", types.SimpleNamespace(no_grad=1, keep_graph=0, cuda_device=0), raising=False)
+    monkeypatch.setitem(sys.modules, "torch", fake_torch)
+    monkeypatch.setitem(sys.modules, "torch.nn", fake_nn)
+    monkeypatch.setitem(sys.modules, "torch.nn.functional", fake_f)
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace())
+
+    for d in (64, 128, 192):
+        q = _MinTensor(np.ones((8, 4, d), dtype=np.float32), "bfloat16")
+        out = fa.flash_attn_varlen_func(q, q, q, [0, 8], [0, 8], causal=False)
+        assert out.shape == (8, 4, d)
+    assert sdpa_dims == [64, 128, 192]

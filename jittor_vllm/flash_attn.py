@@ -70,6 +70,14 @@ def _acl_varlen_attn_available():
         return False
 
 
+def _acl_fia_available():
+    try:
+        from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+        return bool(callable(acl_fused_infer_attention) and has_acl_fused_infer_attention())
+    except Exception:
+        return False
+
+
 def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
                      seqlen_offsets=0, cu_seqlens=None, max_seqlen=None):
     """FlashAttention rotary's non-mutating dense inference form.
@@ -234,25 +242,24 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                 combined = acl_varlen_attention(
                     query, key, value, starts_q, starts_k, scale=scale_f,
                 )
-            elif int(dim) in (64, 128, 192):
-                from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
-                if has_acl_fused_infer_attention():
-                    q_c = query if query._storage_is_contiguous() else query.contiguous()
-                    k_c = key if key._storage_is_contiguous() else key.contiguous()
-                    v_c = value if value._storage_is_contiguous() else value.contiguous()
-                    kv_heads = int(k_c.shape[1])
-                    if len(starts_q) == 2:
-                        combined = acl_fused_infer_attention(
-                            int(query_heads), kv_heads, float(softmax_scale),
-                            layout="BSND", sparse_mode=0, inner_precise=0,
-                        )(q_c.unsqueeze(0), k_c.unsqueeze(0), v_c.unsqueeze(0)).squeeze(0)
-                    else:
-                        combined = acl_fused_infer_attention(
-                            int(query_heads), kv_heads, float(softmax_scale),
-                            layout="TND", sparse_mode=0, inner_precise=0,
-                            actual_seq_lengths=starts_q[1:],
-                            actual_seq_lengths_kv=starts_k[1:],
-                        )(q_c, k_c, v_c)
+            elif int(dim) in (64, 128, 192) and _acl_fia_available():
+                from jittor.kernels import acl_fused_infer_attention
+                q_c = query if query._storage_is_contiguous() else query.contiguous()
+                k_c = key if key._storage_is_contiguous() else key.contiguous()
+                v_c = value if value._storage_is_contiguous() else value.contiguous()
+                kv_heads = int(k_c.shape[1])
+                if len(starts_q) == 2:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="BSND", sparse_mode=0, inner_precise=0,
+                    )(q_c.unsqueeze(0), k_c.unsqueeze(0), v_c.unsqueeze(0)).squeeze(0)
+                else:
+                    combined = acl_fused_infer_attention(
+                        int(query_heads), kv_heads, float(softmax_scale),
+                        layout="TND", sparse_mode=0, inner_precise=0,
+                        actual_seq_lengths=starts_q[1:],
+                        actual_seq_lengths_kv=starts_k[1:],
+                    )(q_c, k_c, v_c)
             if combined is not None:
                 if not isinstance(combined, torch.Tensor):
                     combined = torch.as_tensor(combined)
