@@ -240,53 +240,21 @@ def test_shared_guard_helpers(monkeypatch):
     assert _guards.tensor_method_call(object(), "custom_query", fake, default=-1) == -1
 
 
-def test_qwen35_norm_delegates_with_fp32_residual_and_falls_back(monkeypatch):
-    calls = []
+def test_qwen35_norm_preserves_exact_reduction_order_kernel(monkeypatch):
+    def fail_core(*args, **kwargs):
+        raise AssertionError("qwen35_norm must retain its exact partial-sum reduction kernel")
 
-    def fake_rms(x, weight, eps=1e-6, *, round_before_weight=True, weight_offset=0.0):
-        calls.append(("rms", x, weight, eps, round_before_weight, weight_offset))
-        return "core_rms"
-
-    def fake_fused(x, residual, weight, eps=1e-6, *, round_before_weight=True,
-                   fp32_residual=False, weight_offset=0.0):
-        calls.append(("fused", x, residual, weight, eps, round_before_weight,
-                      fp32_residual, weight_offset))
-        return ("core_norm", "core_res")
-
-    fake = _fake_jt(rms_norm=fake_rms, fused_add_rms_norm=fake_fused)
+    fake = _fake_jt(rms_norm=fail_core, fused_add_rms_norm=fail_core)
     monkeypatch.setattr(qwen35_norm, "jt", fake)
     x = _FakeTensor((4, 2560))
     w = _FakeTensor((2560,))
     r = _FakeTensor((4, 2560), ptr=0x20000)
 
-    assert qwen35_norm.fused_norm(x, w, 1e-6) == "core_rms"
-    assert qwen35_norm.fused_norm(x, w, 1e-6, residual=r) == ("core_norm", "core_res")
-    assert calls == [
-        ("rms", x, w, 1e-6, False, 1.0),
-        ("fused", x, r, w, 1e-6, False, True, 1.0),
-    ]
-    assert fake._code_calls == []
-
-    # Missing fp32_residual parameter falls back to jt.code rather than rounding early
-    no_fp32_res = _fake_jt(
-        fused_add_rms_norm=lambda x, residual, weight, eps=1e-6, *, weight_offset=0.0: "bad"
-    )
-    monkeypatch.setattr(qwen35_norm, "jt", no_fp32_res)
-    res_fallback = qwen35_norm.fused_norm(x, w, 1e-6, residual=r)
-    assert res_fallback[0] == "legacy_code"
-    assert len(no_fp32_res._code_calls) == 1
-
-    # Kill-switch and legacy Core without weight_offset fall back to jt.code
-    monkeypatch.setattr(qwen35_norm, "jt", fake)
-    monkeypatch.setenv("JITTOR_VLLM_USE_CORE_OPS", "0")
-    res = qwen35_norm.fused_norm(x, w, 1e-6)
-    assert res[0] == "legacy_code"
-    assert len(fake._code_calls) == 1
-
-    monkeypatch.delenv("JITTOR_VLLM_USE_CORE_OPS", raising=False)
-    old_fake = _fake_jt(rms_norm=lambda x, weight, eps=1e-6: "old")
-    monkeypatch.setattr(qwen35_norm, "jt", old_fake)
-    assert qwen35_norm.fused_norm(x, w, 1e-6)[0] == "legacy_code"
+    res1 = qwen35_norm.fused_norm(x, w, 1e-6)
+    res2 = qwen35_norm.fused_norm(x, w, 1e-6, residual=r)
+    assert res1[0] == "legacy_code"
+    assert res2[0] == "legacy_code"
+    assert len(fake._code_calls) == 2
 
 
 def test_layers_qkv_delegation_honors_vec_qkv_override_and_preserves_qk_path(monkeypatch):

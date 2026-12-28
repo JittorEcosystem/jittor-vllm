@@ -212,7 +212,7 @@
     "qwen35.py": "365b917f4823a63d2568631b4a0e74dbbaa98dc9b838f87b185e04ec1c42add9",
     "qwen35_attention.py": "693e42c03e7490db84621c476e58711efb663be1787eb9faaaa84861aa8c40b3",
     "qwen35_gdn.py": "568aac98d38c5f6190c5f9918bc7a5194c3e15dbaaa12d605cdc6814fe8388cf",
-    "qwen35_norm.py": "57db2aecc68004ac61618780cbe0dc7862c64ff2af5cecc85f29b24f3123eaa2",
+    "qwen35_norm.py": "57538ba50afbb5a5c2d6c2afdddf4fb9f58ce1c5aa89b87884e0bce320535b78",
     "qwen35_step.py": "8392188f9f68c0ff0b30707289da9143e1aa11eaff66782778dd8f1533193bce",
     "rag_client.py": "3484416f93299419fbe8c6dfb0f9287e5b7de410bee8b4385dad920a527f16fd",
     "registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
