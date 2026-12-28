@@ -2,7 +2,7 @@
 from importlib import import_module
 import jittor as jt
 
-from ._guards import dtype_name, require_native_cuda_tensors
+from ._guards import dtype_name, require_native_cuda_tensors, require_valid_distinct_slots
 
 NAME = 'indexer_k_quant_and_cache'
 SCHEMA = ('indexer_k_quant_and_cache(Tensor k, Tensor! kv_cache, '
@@ -47,10 +47,10 @@ def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
         return None
     # Native treats negative slots as padding. Duplicate/positive-out-of-range
     # writes race or escape allocation there; reject before any external store.
-    slots = [int(v) for v in slot_mapping.detach().cpu().numpy().tolist()]
-    active = [v for v in slots if v >= 0]
-    if any(v >= blocks*page for v in active) or len(set(active)) != len(active):
-        raise ValueError('Indexer nonnegative slots must be unique and in range')
+    require_valid_distinct_slots(
+        slot_mapping, blocks * page,
+        'Indexer nonnegative slots must be unique and in range',
+    )
     if not bool(jt.isfinite(k).all().item()):
         raise NotImplementedError('Indexer byte writer currently requires finite keys')
     # Preserve eager ordering for pending clones/readers of caller-owned cache.

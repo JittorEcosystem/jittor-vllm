@@ -4,7 +4,7 @@ from importlib import import_module
 import jittor as jt
 
 
-from ._guards import dtype_name, native_cuda, require_native_cuda_tensors
+from ._guards import dtype_name, native_cuda, require_native_cuda_tensors, require_nonoverlapping_3d_rows
 
 
 def _native_cuda():
@@ -28,13 +28,10 @@ def concat_mla_q(ql_nope, q_pe, q_out):
         raise ValueError('concat_mla_q requires matching 512+64 input rows')
     if q_out.shape[0] != tokens or q_out.shape[1] < heads or q_out.shape[2] != 576:
         raise ValueError('concat_mla_q output must have matching tokens and at least the input heads')
-    for t in tensors:
-        n, h, d = (int(x) for x in t.shape)
-        s0, s1, s2 = t.stride()
-        packed_tokens = s1 >= d and s0 >= h * s1
-        transposed_tokens = s0 >= d and s1 >= n * s0
-        if s2 != 1 or not (packed_tokens or transposed_tokens):
-            raise NotImplementedError('concat_mla_q requires non-overlapping contiguous inner rows')
+    require_nonoverlapping_3d_rows(
+        tensors, 'concat_mla_q requires non-overlapping contiguous inner rows',
+        allow_empty=False,
+    )
     if tokens == 0 or heads == 0:
         return None
     # Input/output allocations must not overlap, as for the Native restrict

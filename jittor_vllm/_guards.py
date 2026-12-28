@@ -403,3 +403,78 @@ def patch_non_pdl_triton_kernel(
         ),
     )
     return True
+
+
+def require_aligned_16_rows(tensors, message):
+    """Require 16-byte base alignment and 8-element row-stride multiples for non-empty 16-bit rows."""
+    for tensor in tensors:
+        if tensor.numel() and (
+            tensor.data_ptr() % 16
+            or any(int(step) % 8 for step in tensor.stride()[:-1])
+        ):
+            raise NotImplementedError(message)
+
+
+def require_nonoverlapping_3d_rows(tensors, message, *, allow_empty=True):
+    """Require unit inner stride and non-overlapping token/head major 3-D rows."""
+    for tensor in tensors:
+        batch, heads, width = (int(n) for n in tensor.shape)
+        s0, s1, s2 = (int(s) for s in tensor.stride())
+        packed = s1 >= width and s0 >= heads * s1
+        transposed = s0 >= width and s1 >= batch * s0
+        if s2 != 1 or ((not allow_empty or (batch and heads)) and not (packed or transposed)):
+            raise NotImplementedError(message)
+
+
+def require_valid_distinct_slots(slot_mapping, capacity, message):
+    """Reject out-of-range or duplicate non-negative slot indices before external writes."""
+    active = [int(v) for v in slot_mapping.detach().cpu().numpy().tolist() if int(v) >= 0]
+    if any(v >= capacity for v in active) or len(set(active)) != len(active):
+        raise ValueError(message)
+
+
+def validate_kimi_cache_and_slots(
+    k_cache, slot_mapping, cache_block_size, tokens, *, cache_message, slots_message
+):
+    """Validate Kimi MLA ``[blocks, block_size, 576]`` cache and contiguous int64 slots."""
+    if (type(cache_block_size) is not int or cache_block_size <= 0
+            or len(k_cache.shape) != 3 or k_cache.shape[0] < 1
+            or tuple(k_cache.shape[1:]) != (cache_block_size, 576)):
+        raise ValueError(cache_message)
+    if (tuple(slot_mapping.shape) != (tokens,)
+            or dtype_name(slot_mapping) != 'int64'
+            or not slot_mapping.is_contiguous()):
+        raise ValueError(slots_message)
+
+
+def validate_kimi_rope_metadata(
+    reference, positions, table, tokens, label, *, jittor_module=None, stride_order=(0, 1)
+):
+    """Validate Kimi MLA RoPE position vector and packed FP32 cosine/sine table."""
+    backend = jt if jittor_module is None else jittor_module
+    if any(not isinstance(t, backend.Var) or not t.is_cuda for t in (positions, table)):
+        raise NotImplementedError(f'{label} RoPE metadata requires native CUDA tensors')
+    if any(t.device != reference.device for t in (positions, table)):
+        raise ValueError(f'{label} RoPE metadata must share the query device')
+    if (tuple(positions.shape) != (tokens,)
+            or dtype_name(positions) != 'int64'
+            or not positions.is_contiguous()):
+        raise ValueError(f'{label} positions must be contiguous int64 [tokens]')
+    # Native addresses the table as position*64, ignoring any padded row stride.
+    expected_strides = (64, 1)
+    if (len(table.shape) != 2 or int(table.shape[1]) != 64
+            or dtype_name(table) != 'float32'
+            or not table.is_contiguous()
+            or any(table.stride(axis) != expected_strides[axis] for axis in stride_order)):
+        raise ValueError(f'{label} cosine/sine table must be packed FP32 [positions,64]')
+
+
+def validate_kimi_rope_indices(position_ids, slot_mapping, cos_sin_cache, k_cache, cache_block_size, label):
+    """Validate compact Kimi MLA RoPE positions and active cache slots on host before launch."""
+    positions = position_ids.detach().cpu().numpy().tolist()
+    active = [int(v) for v in slot_mapping.detach().cpu().numpy().tolist() if int(v) >= 0]
+    if any(v < 0 or v >= int(cos_sin_cache.shape[0]) for v in positions):
+        raise ValueError(f'{label} positions must index cosine/sine rows')
+    if (any(v >= int(k_cache.shape[0]) * cache_block_size for v in active)
+            or len(set(active)) != len(active)):
+        raise ValueError(f'{label} active slots must be valid and distinct')
