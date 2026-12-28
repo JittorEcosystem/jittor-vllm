@@ -22,7 +22,7 @@ import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
-from ._guards import align16_bf16
+from ._guards import align16_bf16, core_nn_op, core_op_accepts, is_float_dtype as _is_float_dtype, jittor_float_dtype
 from .buffers import _acl_active, _native_cuda_active
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
@@ -217,21 +217,8 @@ def patch_activations(module):
     return changed
 
 
-_FLOAT_DTYPES = ("float32", "torch.float32", "float16", "torch.float16",
-                 "bfloat16", "torch.bfloat16")
-
-
-def _is_float_dtype(dtype):
-    return str(dtype) in _FLOAT_DTYPES
-
-
 def _out_dtype(dtype):
-    name = str(dtype)
-    if "bfloat16" in name:
-        return jt.bfloat16
-    if "float16" in name:
-        return jt.float16
-    return jt.float32
+    return jittor_float_dtype(dtype, jt)
 
 
 _QK_ONE_SRC = """
@@ -490,6 +477,14 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     expected = (q_heads + 2 * kv_heads) * head_dim
     if int(qkv.shape[-1]) != expected:
         return None
+    if os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0":
+        core_fn = core_nn_op("qkv_split_qk_rms_norm_rotary", jt)
+        if core_op_accepts(core_fn, "round_before_weight"):
+            return core_fn(
+                qkv, q_weight, k_weight, positions, cache,
+                head_dim, q_heads, kv_heads, rotary_dim, is_neox, eps,
+                round_before_weight=False,
+            )
     if (is_neox and tokens > 0 and head_dim == 128 and rotary_dim == 128
             and str(qkv.dtype).endswith("bfloat16")
             and str(q_weight.dtype).endswith("bfloat16")
