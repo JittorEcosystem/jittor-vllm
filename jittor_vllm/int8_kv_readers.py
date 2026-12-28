@@ -14,9 +14,11 @@ _TENSORS = ('key', 'value', 'key_cache', 'value_cache',
             'k_scale_cache', 'v_scale_cache', 'slot_mapping')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 

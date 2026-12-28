@@ -14,9 +14,11 @@ _UPSTREAM_DECODE_SHA256 = '15c6e3f28152f483a0c6395f82bf07177e109b9f2d52b11584ae1
 _MARKER = '_jittor_bert_token_type_decode'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_bert_token_decode(module):

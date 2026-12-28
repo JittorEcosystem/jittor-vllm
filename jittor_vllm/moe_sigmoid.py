@@ -10,9 +10,11 @@ SCHEMA = ('topk_sigmoid(Tensor! topk_weights, Tensor! topk_indices, '
           'Tensor? is_padding) -> ()')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def topk_sigmoid(topk_weights, topk_indices, token_expert_indices,

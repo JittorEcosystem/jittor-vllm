@@ -9,9 +9,11 @@ SCHEMA = ('fused_kimi_k3_mla_key_concat_kv_cache_insert(Tensor! q, Tensor k_nope
           'Tensor? cos_sin_cache=None) -> ()')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def prefill(q, k_nope, k_pe, kv_c_normed, k_out, k_cache, slot_mapping,

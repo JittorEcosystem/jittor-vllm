@@ -19,9 +19,11 @@ _SCHEMA = ("reshape_and_cache_flash(Tensor key, Tensor value, Tensor! key_cache,
            "Tensor k_scale, Tensor v_scale) -> ()")
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _dtype(tensor):

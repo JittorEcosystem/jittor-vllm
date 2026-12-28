@@ -11,9 +11,11 @@ _SOURCE_SHA256 = '5b9a43df470988bd795c337e7d28a77baae931e93e24fd6e0dfbda73c5e9ae
 _MARKER = '_jittor_dspark_markov_update'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_markov_head(module):

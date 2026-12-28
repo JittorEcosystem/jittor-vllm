@@ -12,9 +12,11 @@ import jittor as jt
 _EXPERTS = frozenset((1,2,4,8,16,32,64,128,192,256,320,384,448,512,576))
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,

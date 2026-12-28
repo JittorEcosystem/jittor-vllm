@@ -10,9 +10,11 @@ _MARKER = "_jittor_fp32_scalar_tensor_data"
 _SOURCE_SHA256 = "c6c99f5f5e8198633f7e1acbe0e6ca6de0eac7e8d715491716b428f8630d92bf"
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator("cuda")
-    return capability.enabled and capability.evidence.get("build_backend") == "cuda"
+    return native_cuda(jt)
 
 
 def patch_msgpack_scalar_data(module):

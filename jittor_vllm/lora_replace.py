@@ -10,9 +10,11 @@ _SOURCE = 'ff06b6c674567c1f3157f96986e0bda4e623cca6b37758b313b5d51c94802cff'
 _MARKER = '_jittor_lora_named_replace'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_replace(module):

@@ -10,9 +10,11 @@ SCHEMA = ('grouped_topk(Tensor scores, int n_group, int topk_group, int topk, '
 _FLOAT_MAX = 3.4028234663852886e38
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def grouped_topk(scores, n_group, topk_group, topk, renormalize,
