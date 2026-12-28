@@ -2,18 +2,18 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [发布基线](support.md)
 
-截至 2026-12-28，**17/69 项**在约定范围内通过，其中 14 项直接实测、3 项经复核继承。另有 15 项只完成了部分配置。
+截至 2026-12-28，**17/69 项**在约定范围内通过，其中 14 项直接实测、3 项经复核继承。另有 16 项只完成了部分配置。
 
 RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的安装版本或通过状态。历史列记录旧版已通过的范围。横线表示本次没有可引用的通过记录，可能尚未测试、待核或失败。
 
-历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 49 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
+历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 50 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
 
 | 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |
 |---:|---|---|---|---:|
 | 1 | 单测 | 部分节点 | 部分继承 | — |
 | 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 | 1 |
 | 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 |
-| 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 有失败记录 | — |
+| 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 部分通过，另有失败 | 1 |
 | 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 |
 | 6 | [结构化输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | 原范围通过 | 部分通过 | 1 |
 | 7 | [工具调用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | 部分入口 | 部分通过，另有失败 | 3 |
@@ -80,13 +80,37 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 68 | [模型权重序列化](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — |
 | 69 | [池化处理插件](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — |
 
+## 历史通过但 RC1 尚未完整确认
+
+| 编号 | 缺口与定向复验 |
+|---:|---|
+| 2 | 分类子项已过，生成、对话、向量和打分等入口未齐。 |
+| 4 | 开发版批量对话 9/9 输出一致，两端各回放 525 次。 |
+| 6 | 开发版 Qwen3-0.6B 的 4 种约束均通过，两端各回放 180 次。未覆盖原例 3B 权重。 |
+| 11 | 独立修复版的 Jina 压缩向量已实际回放，普通向量仍需回放证据。视觉入口与 #19 共用。 |
+| 13 | 两条默认编译旧记录使用不同的注意力和图实现，需核对输出与命中数。 |
+| 19 | 视觉向量离线 eager 已过，缺原编译配置。 |
+| 21 | 普通分类已过，视频分类缺模型与输入的配套验证。 |
+| 23 | 开发版逐 token 的离线和在线结果已匹配，仍需统一版本验证。 |
+| 24 | 与 #23 共用逐 token 离线入口，复用该次验证。 |
+| 26 | 两条实时语音入口涉及张量布局变化，保留原生对照。 |
+| 27 | 在线及离线 eager 已过，离线缺默认编译。 |
+| 28 | 旧开发版 3 个脚本共 12 个请求匹配，RC1 需核对编译和掩码输出。 |
+| 29 | 离线与四路并行分别验证。旧并行测试依赖额外分布式补丁，RC1 曾触发显存保护。 |
+| 30 | 开发版两端各回放 268 次。5 条序列有 4 条一致，另 1 条随机采样有差异。 |
+| 34 | 开发版引擎接口 4/4 输出一致，两端各回放 44 次。 |
+| 35 | 开发版指标示例 4/4 输出一致，两端各回放 44 次。 |
+| 58 | 轨迹回放已有 eager 证据，缺默认编译。 |
+| 66 | 编码缓存已采集误差，依赖单独的旋转编码和计算补丁。 |
+| 67 | 旧版三文件工作流已测，需核对当前缓存的写入、命中和加载。 |
+
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 27,153 个，其中 14,606 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
-- #4 默认完整图捕获启动失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
+- 单测按原始节点去重。历史多版本、多后端至少通过 27,447 个，其中 14,900 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
-- #34/#35 另有开发版修复验证。Qwen3-0.6B FP32 采用 VLLM_COMPILE 和 FULL_AND_PIECEWISE，合计回放 88 次，8 条输出的文本和 token 与 Native 一致。两次预填充 logits 最大绝对差分别为 0.03065 和 0.02782。该修复未计入 RC1。
+- 下列开发版结果来自同一份注意力代码，使用独立构建的 Core。#4、#6、#30、#34、#35 使用指定模型和资源参数，保留默认编译。#23/#24 另验 eager。各项只覆盖注明的入口，未计入 RC1，也未宣称性能或数值完全等价。
 - 其他候选的整模记录中，E5、Jina 和 BGE 默认采用分段图，Qwen3 采用混合图。显式 eager 关闭编译和设备图。尚无足够整模证据确认 STOCK_TORCH_COMPILE、DYNAMO_TRACE_ONCE、纯 FULL 或 FULL_DECODE_ONLY。
 
 ## 已核入口
@@ -98,6 +122,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 2 | `classify.py` | local checkpoint | float32 | eager | 实测通过 | `de477cd0bcf9` |
 | 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
 | 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
+| 4 | `batched_chat_completions_online.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `00bec024495d` |
 | 5 | `openai_batch/README.md` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `79e3d437b22a` |
 | 6 | `structured_outputs_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `addd809402ca` |
 | 7 | `openai_chat_completion_client_with_tools.py` | Qwen3-0.6B | float16 | eager | 实测通过 | `a6ee40229e67` |

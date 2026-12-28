@@ -2,18 +2,18 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [Published baseline](support.en.md)
 
-As of 2026-12-28, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 15 have partial coverage.
+As of 2026-12-28, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
 
 RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.
 
-The historical 36 groups use their original scope. The review covers 49 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
+The historical 36 groups use their original scope. The review covers 50 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
 
 | No. | Official task | Historical passes | RC1 | Reviewed configurations |
 |---:|---|---|---|---:|
 | 1 | Unit tests | Selected nodes | Partial inheritance | — |
 | 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial | 1 |
 | 3 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | Original scope passed | Direct pass | 2 |
-| 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Failure recorded | — |
+| 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Partial with failure | 1 |
 | 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 |
 | 6 | [Structured outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | Original scope passed | Partial | 1 |
 | 7 | [Tool calling](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | Selected entries | Partial with failure | 3 |
@@ -80,13 +80,37 @@ The historical 36 groups use their original scope. The review covers 49 direct a
 | 68 | [Model weight tensorization](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — |
 | 69 | [Pooling plugins](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — |
 
+## Historical passes pending full RC1 review
+
+| No. | Gap and targeted checks |
+|---:|---|
+| 2 | A classification subcase passed. Generation, chat, embeddings and scoring remain incomplete. |
+| 4 | The development build matched 9/9 choices with 525 replays per backend. |
+| 6 | The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified. |
+| 11 | A separate Jina fix replayed compressed embeddings. Standard embeddings still need replay evidence. The vision entry is shared with #19. |
+| 13 | Both earlier default runs used different attention and graph code. Outputs and cache hit counts need checking. |
+| 19 | Offline vision embeddings passed in eager mode. The original compilation setting is pending. |
+| 21 | Text classification passed. Video classification needs a verified model and input pair. |
+| 23 | Token scores matched offline and online on the development build only. |
+| 24 | Shares the offline token score run with #23. |
+| 26 | Both real-time speech clients depend on changed tensor layout handling. The Native baseline is retained. |
+| 27 | Online and offline eager runs passed. Offline default compilation remains open. |
+| 28 | All 12 requests across three scripts matched on an older build. Compilation and masking still need RC1 checks. |
+| 29 | Offline and four-way parallel runs are separate. The latter required distributed patches and previously hit the RC1 memory guard. |
+| 30 | The development build replayed 268 times per backend. Four of five sequences matched and one sampled sequence differed. |
+| 34 | Engine API on the development build matched 4/4 outputs with 44 replays per backend. |
+| 35 | The development metrics example matched 4/4 outputs with 44 replays per backend. |
+| 58 | Trace replay has eager coverage only. Default compilation remains open. |
+| 66 | Encoder-cache measurements required separate rotary and kernel patches. |
+| 67 | The earlier three-file workflow requires current cache write, hit and load checks. |
+
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 27,153 unique unit nodes, including 14,606 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
-- #4 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
+- Historical runs across builds and backends passed at least 27,447 unique unit nodes, including 14,900 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
-- #34/#35 also ran on a separate development fix. Qwen3-0.6B FP32 used VLLM_COMPILE and FULL_AND_PIECEWISE with 88 replays in total. All eight token and text outputs matched Native. Maximum absolute prefill logit differences were 0.03065 and 0.02782. These runs are excluded from RC1.
+- The development runs below share the same attention implementation with separately built Core binaries. #4, #6, #30, #34 and #35 retained default compilation under selected model and resource settings. #23/#24 exercised eager mode. Entry results exclude performance, numerical equivalence and RC1 qualification.
 - Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY.
 
 ## Reviewed entries
@@ -98,6 +122,7 @@ Numbers identify groups sharing each configuration. Modes are declared settings.
 | 2 | `classify.py` | local checkpoint | float32 | eager | Direct pass | `de477cd0bcf9` |
 | 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
 | 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
+| 4 | `batched_chat_completions_online.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `00bec024495d` |
 | 5 | `openai_batch/README.md` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `79e3d437b22a` |
 | 6 | `structured_outputs_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `addd809402ca` |
 | 7 | `openai_chat_completion_client_with_tools.py` | Qwen3-0.6B | float16 | eager | Direct pass | `a6ee40229e67` |

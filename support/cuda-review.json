@@ -4,12 +4,12 @@
   "vllm": "0.29.0",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "manifest_sha256": "adedd8a35b983701cf8f310d06026d5e04bfb99f156889bdaedf8234a4441ae2",
-  "ledger_sha256": "b0db22e079f58bddd23d6a76917232ec5e3f007945df558d1054426f9af696b8",
+  "ledger_sha256": "0ba1fc41a59a4eac766e20600f4156b8fce044ae5819c1639ff55c86c69d959d",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 14606,
-    "historical_all": 27153,
-    "sha256": "55b23f3aca9edcb597af82177c74741629de800e186ec087048da71f5ef7f87a"
+    "historical_cuda": 14900,
+    "historical_all": 27447,
+    "sha256": "e9b0da6cb6f6d458d99a14621443e5cb27e1d537678224489d92555259d027e2"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -22,7 +22,11 @@
       ],
       "entries": [
         "1d898afcc95b0d91e1a4e98f6345429669270fc50a3fe126dd8427c3435ddcd8"
-      ]
+      ],
+      "outstanding": {
+        "zh": "分类子项已过，生成、对话、向量和打分等入口未齐。",
+        "en": "A classification subcase passed. Generation, chat, embeddings and scoring remain incomplete."
+      }
     },
     "examples/basic/online_serving": {
       "legacy_group": [
@@ -39,7 +43,15 @@
         "3380d2cfad75089818236358f8710cb639d9a42ee6021c0a350542bf1f5f2fca"
       ],
       "additional_review_sha256": "75cd6c17bd955f1fc3f7ee857c2a89820c235589318baebc49fa88c401c7111d",
-      "failed_scope": true
+      "failed_scope": true,
+      "entries": [
+        "5d345b6e3710fdc3b4148ecb4bddaf8c752f960336c526cc26b0324e54eb90f5"
+      ],
+      "development_sha256": "74a5b3d5bbb0b4505d9b3ee9db41eba6d4d648d8c1dfff18d2444f4e7831f10a",
+      "outstanding": {
+        "zh": "开发版批量对话 9/9 输出一致，两端各回放 525 次。",
+        "en": "The development build matched 9/9 choices with 525 replays per backend."
+      }
     },
     "examples/features/openai_batch": {
       "legacy_group": [
@@ -57,7 +69,12 @@
       ],
       "entries": [
         "7e4d27b53d0cc6abae625edf78d29c5b2d115cdcbe1c118eb968ed1e29ec81d8"
-      ]
+      ],
+      "development_sha256": "da6333768a7ff233a1963f5a6d2d57a8363f9c25e5614d38c9236ff6b0843c52",
+      "outstanding": {
+        "zh": "开发版 Qwen3-0.6B 的 4 种约束均通过，两端各回放 180 次。未覆盖原例 3B 权重。",
+        "en": "The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified."
+      }
     },
     "examples/tool_calling": {
       "legacy_entry": [
@@ -108,7 +125,12 @@
         "ea6f718632b37320b137ca5b57d053a456facfad5c13d7dd20d314c31bffd3e6",
         "7f2ae7d37f312612785425fc4bd40dd4b7abbaab44030922a7106150b6b07c7f",
         "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927"
-      ]
+      ],
+      "outstanding": {
+        "zh": "独立修复版的 Jina 压缩向量已实际回放，普通向量仍需回放证据。视觉入口与 #19 共用。",
+        "en": "A separate Jina fix replayed compressed embeddings. Standard embeddings still need replay evidence. The vision entry is shared with #19."
+      },
+      "development_sha256": "4ea50fe3875cbf5cec173abe0a443eac407809f717ad5e2cb2c5bf7e18ee40c8"
     },
     "examples/pooling/score": {
       "entries": [
@@ -122,7 +144,11 @@
       "legacy_group": [
         "439dfb11ab3e1bf115435b44e43e39ae5d75f7d6ba484a0823bcb41fa41ce43f",
         "e0d1202ff88552bbbacd517c7ff30cc6143608bb5ad76c740c8bdc4808455245"
-      ]
+      ],
+      "outstanding": {
+        "zh": "两条默认编译旧记录使用不同的注意力和图实现，需核对输出与命中数。",
+        "en": "Both earlier default runs used different attention and graph code. Outputs and cache hit counts need checking."
+      }
     },
     "examples/features/speculative_decoding": {
       "legacy_entry": [
@@ -163,7 +189,11 @@
       ],
       "entries": [
         "2c240e40d76062398cee3226444d0713d156158d9390a9ea4e1a062bdb035db8"
-      ]
+      ],
+      "outstanding": {
+        "zh": "视觉向量离线 eager 已过，缺原编译配置。",
+        "en": "Offline vision embeddings passed in eager mode. The original compilation setting is pending."
+      }
     },
     "examples/pooling/embed/openai_embedding_long_text": {
       "legacy_group": [
@@ -182,7 +212,11 @@
       ],
       "entries": [
         "ebdcb4800e62b64614514fde3274252ad8cb04beaeea1296e3a9671dd152a225"
-      ]
+      ],
+      "outstanding": {
+        "zh": "普通分类已过，视频分类缺模型与输入的配套验证。",
+        "en": "Text classification passed. Video classification needs a verified model and input pair."
+      }
     },
     "examples/pooling/reward": {
       "legacy_group": [
@@ -196,14 +230,24 @@
         "7a663646fe8d1b756318b625228d3feabae77ef792fa0f05fdbc2b1e633ac653"
       ],
       "additional_review_sha256": "32ca588c03e1dd185cf242c620a885c40d2670d39f759c9a4bd906f82cc4b781",
-      "failed_scope": true
+      "failed_scope": true,
+      "development_sha256": "bb14380f6d47ab9871d78ec04dc6c32fcd1dadc00250aa8acc72cc0590228f6b",
+      "outstanding": {
+        "zh": "开发版逐 token 的离线和在线结果已匹配，仍需统一版本验证。",
+        "en": "Token scores matched offline and online on the development build only."
+      }
     },
     "examples/pooling/reward/token_reward_offline.py": {
       "legacy_group": [
         "ee51dfe2179180c576e776eb4aa90c5cb62528a10a5271a6cecd63e6b91bf96b"
       ],
       "additional_review_sha256": "32ca588c03e1dd185cf242c620a885c40d2670d39f759c9a4bd906f82cc4b781",
-      "failed_scope": true
+      "failed_scope": true,
+      "development_sha256": "bb14380f6d47ab9871d78ec04dc6c32fcd1dadc00250aa8acc72cc0590228f6b",
+      "outstanding": {
+        "zh": "与 #23 共用逐 token 离线入口，复用该次验证。",
+        "en": "Shares the offline token score run with #23."
+      }
     },
     "examples/speech_to_text/openai": {
       "legacy_group": [
@@ -219,7 +263,11 @@
     "examples/speech_to_text/realtime": {
       "legacy_group": [
         "73cc28c969862f9ee247a92a9103995e0fc217f3e56422bbe5aaacd78036be7f"
-      ]
+      ],
+      "outstanding": {
+        "zh": "两条实时语音入口涉及张量布局变化，保留原生对照。",
+        "en": "Both real-time speech clients depend on changed tensor layout handling. The Native baseline is retained."
+      }
     },
     "examples/features/prompt_embed": {
       "legacy_group": [
@@ -229,20 +277,32 @@
       "entries": [
         "7722ea903eb6de3dc6da8ad5125c0954c7faff57336a9f67a5d2ba7b6c0bc836",
         "04e0ad01e21ffc56474333a0743dc39607c6233f31f1f25bb39ba2425a8d20d5"
-      ]
+      ],
+      "outstanding": {
+        "zh": "在线及离线 eager 已过，离线缺默认编译。",
+        "en": "Online and offline eager runs passed. Offline default compilation remains open."
+      }
     },
     "examples/features/logits_processor": {
       "legacy_group": [
         "45d05edfb3bacd005d8e1b0f19ee22477c305cbf9bc3c4ae4a709c6ad6eb6a30",
         "a02d2dcc46c306c6f71c119fe2f841a9bbfa2bc634dd2e0a73705b6d3313275b",
         "df0f138baef86feb4cc043e1af7eca3ee4513561b2a470e96af4cf90be3fe7d7"
-      ]
+      ],
+      "outstanding": {
+        "zh": "旧开发版 3 个脚本共 12 个请求匹配，RC1 需核对编译和掩码输出。",
+        "en": "All 12 requests across three scripts matched on an older build. Compilation and masking still need RC1 checks."
+      }
     },
     "examples/features/pause_resume": {
       "legacy_group": [
         "7fcd0e7d4a5f7c96d3980ec126e1a07ff4ad0f65c4035ad5ee3ce63ba6957ded",
         "aee66cdc4920ea402904d213980bc3dd2b776d4c7a6010235d64bf71f4598c01"
-      ]
+      ],
+      "outstanding": {
+        "zh": "离线与四路并行分别验证。旧并行测试依赖额外分布式补丁，RC1 曾触发显存保护。",
+        "en": "Offline and four-way parallel runs are separate. The latter required distributed patches and previously hit the RC1 memory guard."
+      }
     },
     "examples/features/reset_kv": {
       "legacy_group": [
@@ -250,7 +310,12 @@
       ],
       "entries": [
         "3f00b7d3feab1852034432325af7cd2c53e3271b22ed7b4530fd371f28572ca2"
-      ]
+      ],
+      "development_sha256": "c56deb204577bfafbbf38fd085aac00fe6bff5bac57fbae5bb007d9f92813bd4",
+      "outstanding": {
+        "zh": "开发版两端各回放 268 次。5 条序列有 4 条一致，另 1 条随机采样有差异。",
+        "en": "The development build replayed 268 times per backend. Four of five sequences matched and one sampled sequence differed."
+      }
     },
     "examples/deployment/async_llm_streaming.py": {
       "legacy_group": [
@@ -269,7 +334,12 @@
       "entries": [
         "4102d6993e75f32fb78ecb668fe96eeab67d9a89907408d1881ff808ca013f65"
       ],
-      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939"
+      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939",
+      "development_sha256": "2b66f65972211cf46d4962df0ea4c2b9d9db21dd3d95f9d11bf8d833cff3b8c9",
+      "outstanding": {
+        "zh": "开发版引擎接口 4/4 输出一致，两端各回放 44 次。",
+        "en": "Engine API on the development build matched 4/4 outputs with 44 replays per backend."
+      }
     },
     "examples/observability/metrics": {
       "legacy_group": [
@@ -278,7 +348,12 @@
       "entries": [
         "c409f92b3e6f38db0dc2d5bddd1e36641a1cdabe7058220dabcf83c42d61b741"
       ],
-      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939"
+      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939",
+      "development_sha256": "dffdfade2a94b0d1e3db9da44ee57a22d10f3fe92f94699942e799b9a69b8ae5",
+      "outstanding": {
+        "zh": "开发版指标示例 4/4 输出一致，两端各回放 44 次。",
+        "en": "The development metrics example matched 4/4 outputs with 44 replays per backend."
+      }
     },
     "examples/features/logging_configuration.md": {
       "legacy_group": [
@@ -394,7 +469,11 @@
       ],
       "entries": [
         "441731268d91a64da3856224d4eec7352f75490669036eb5c25af9100dc36127"
-      ]
+      ],
+      "outstanding": {
+        "zh": "轨迹回放已有 eager 证据，缺默认编译。",
+        "en": "Trace replay has eager coverage only. Default compilation remains open."
+      }
     },
     "examples/features/batch_invariance": {
       "entries": [
@@ -438,7 +517,11 @@
     "examples/disaggregated/ec_both_encoder": {
       "legacy_group": [
         "8713260e96b48459f7bc5e246220d5634169df85b9a136be17e2970f7194412d"
-      ]
+      ],
+      "outstanding": {
+        "zh": "编码缓存已采集误差，依赖单独的旋转编码和计算补丁。",
+        "en": "Encoder-cache measurements required separate rotary and kernel patches."
+      }
     },
     "examples/disaggregated/example_connector": {
       "legacy_group": [
@@ -450,7 +533,11 @@
         "9b0e908f790a0ed207b4e9bbd7f90084717a124a5fc5523f252976e19e876411",
         "b8c4aef14fa1b48a2bee60aa50ef42815998c30833a43a970b8d0ebc76556f9c",
         "bc0d576b495a93f982883817a373f432ca7f9c9af3dc524e6f710f1609f1c50f"
-      ]
+      ],
+      "outstanding": {
+        "zh": "旧版三文件工作流已测，需核对当前缓存的写入、命中和加载。",
+        "en": "The earlier three-file workflow requires current cache write, hit and load checks."
+      }
     }
   },
   "entries": {
@@ -949,6 +1036,14 @@
       "dtype": "float32",
       "eager": true,
       "review_sha256": "4ea0d2b9837a35348b62e1b53fceb064a86a727889c1956a2f62fd776d9ffc3c"
+    },
+    "5d345b6e3710fdc3b4148ecb4bddaf8c752f960336c526cc26b0324e54eb90f5": {
+      "kind": "direct",
+      "entry": "examples/generate/batched_chat_completions_online.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "00bec024495d37763d0423819f82601af04847e1f3598a470d07255dc0699153"
     }
   },
   "notes": [
@@ -957,8 +1052,8 @@
         "examples/generate/batched_chat_completions_online.py",
         "examples/tool_calling"
       ],
-      "zh": "#4 默认完整图捕获启动失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。",
-      "en": "#4 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly."
+      "zh": "#4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。",
+      "en": "#4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly."
     },
     {
       "tasks": [
@@ -980,11 +1075,16 @@
     },
     {
       "tasks": [
+        "examples/generate/batched_chat_completions_online.py",
+        "examples/features/structured_outputs",
+        "examples/pooling/reward",
+        "examples/pooling/reward/token_reward_offline.py",
+        "examples/features/reset_kv",
         "examples/deployment/llm_engine_example.py",
         "examples/observability/metrics"
       ],
-      "zh": "#34/#35 另有开发版修复验证。Qwen3-0.6B FP32 采用 VLLM_COMPILE 和 FULL_AND_PIECEWISE，合计回放 88 次，8 条输出的文本和 token 与 Native 一致。两次预填充 logits 最大绝对差分别为 0.03065 和 0.02782。该修复未计入 RC1。",
-      "en": "#34/#35 also ran on a separate development fix. Qwen3-0.6B FP32 used VLLM_COMPILE and FULL_AND_PIECEWISE with 88 replays in total. All eight token and text outputs matched Native. Maximum absolute prefill logit differences were 0.03065 and 0.02782. These runs are excluded from RC1."
+      "zh": "下列开发版结果来自同一份注意力代码，使用独立构建的 Core。#4、#6、#30、#34、#35 使用指定模型和资源参数，保留默认编译。#23/#24 另验 eager。各项只覆盖注明的入口，未计入 RC1，也未宣称性能或数值完全等价。",
+      "en": "The development runs below share the same attention implementation with separately built Core binaries. #4, #6, #30, #34 and #35 retained default compilation under selected model and resource settings. #23/#24 exercised eager mode. Entry results exclude performance, numerical equivalence and RC1 qualification."
     },
     {
       "tasks": [],

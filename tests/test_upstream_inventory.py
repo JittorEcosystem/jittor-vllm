@@ -873,7 +873,7 @@ def test_cuda_review_is_separate_from_published_device_claims():
     assert not any('cuda_review' in c['backends'] for c in scope['cases'])
 
 
-@pytest.mark.parametrize('fault', ['no_proof', 'unknown_task', 'history_only', 'bad_ref', 'wrong_commit'])
+@pytest.mark.parametrize('fault', ['no_proof', 'unknown_task', 'history_only', 'bad_ref', 'wrong_commit', 'missing_gap'])
 def test_cuda_review_rejects_unsubstantiated_promotions(fault):
     import cuda_review
     _, _, _, catalog, _, tasks = validation_inputs()
@@ -887,6 +887,8 @@ def test_cuda_review_rejects_unsubstantiated_promotions(fault):
         row.pop('entries')
     elif fault == 'bad_ref':
         row['entries'].append('unknown')
+    elif fault == 'missing_gap':
+        next(v for v in data['tasks'].values() if 'outstanding' in v).pop('outstanding')
     else:
         data['upstream_commit'] = 'a' * 40
     with pytest.raises(ValueError):

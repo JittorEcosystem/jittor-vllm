@@ -21,6 +21,13 @@ def validate(review, tasks, upstream):
         if set(note['tasks']) - review['tasks'].keys():
             raise ValueError('unknown CUDA note target')
     for row in review['tasks'].values():
+        outstanding = row.get('outstanding')
+        if bool(row.get('legacy_group') and not row.get('accepted')) != bool(outstanding):
+            raise ValueError('outstanding historical scope must be explained')
+        if outstanding and not all(outstanding.get(lang, '').strip() for lang in ('zh', 'en')):
+            raise ValueError('missing translated review')
+        if 'development_sha256' in row:
+            hashes.append(row['development_sha256'])
         if row.get('failed_scope') and ('additional_review_sha256' not in row or 'accepted' in row):
             raise ValueError('inconsistent failure or missing review')
         for key in ('legacy_group', 'legacy_entry'):
@@ -91,6 +98,12 @@ def render(review, tasks, english):
         elif row.get('additional_review_sha256'):
             state += ' ' + tr('（见下）', '(see below)')
         lines.append(f"| {i} | [{title}]({task['url']}) | {history} | {state} | {n or '—'} |")
+    remaining = [(i, rows[t['id']]['outstanding']) for i, t in enumerate(tasks, 1)
+                 if rows.get(t['id'], {}).get('outstanding')]
+    lines += ['', '## ' + tr('历史通过但 RC1 尚未完整确认', 'Historical passes pending full RC1 review'),
+              '', tr('| 编号 | 缺口与定向复验 |', '| No. | Gap and targeted checks |'), '|---:|---|']
+    for i, note in remaining:
+        lines.append(f"| {i} | {note['en' if english else 'zh']} |")
     lines += ['', '## ' + tr('范围与限制', 'Scope and limitations'), '',
         tr(f"- 单测按原始节点去重。历史多版本、多后端至少通过 {units['historical_all']:,} 个，其中 {units['historical_cuda']:,} 个有完整 CUDA 证据。RC1 已复核继承 {units['inherited']} 个节点，未将历史总数计入。",
            f"- Historical runs across builds and backends passed at least {units['historical_all']:,} unique unit nodes, including {units['historical_cuda']:,} with CUDA evidence. RC1 inherited {units['inherited']} reviewed nodes only."),
