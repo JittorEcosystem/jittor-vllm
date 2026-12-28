@@ -9,9 +9,11 @@ MAX_COLUMNS = 300000
 MAX_TOPK = 4096
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def decode(logits, next_n, seq_lens, indices, numRows, stride0, stride1, topK):

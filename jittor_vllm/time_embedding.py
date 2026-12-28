@@ -21,9 +21,11 @@ FORWARD_SOURCE_SHA256 = 'eb026636f90643b5eb6a2fc21c5ffc0fa1852b287afb2950cac1aec
 _MARKER = '_jittor_native_cuda_time_frequency'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _frequency(torch, dim, theta, device):

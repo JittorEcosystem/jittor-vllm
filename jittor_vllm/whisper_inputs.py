@@ -22,9 +22,11 @@ _CAUSAL_ENCODER_SOURCE_SHA256 = 'ffaf5c13b146744b35e354c8a70af26663f53b590105b8c
 _CAUSAL_MARKER = '_jittor_whisper_causal_singleton_conv_batch'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_encoder_inputs(module):

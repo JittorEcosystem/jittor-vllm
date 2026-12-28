@@ -15,9 +15,11 @@ _SOURCES = {
 _MARKER = '_jittor_lora_pdl_refusal'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _patch(module, name):

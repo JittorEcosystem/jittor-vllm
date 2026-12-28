@@ -10,9 +10,11 @@ SCHEMA = ('moe_lora_align_block_size(Tensor topk_ids, Tensor token_lora_mapping,
           'Tensor! adapter_enabled, Tensor! lora_ids, Tensor? maybe_expert_map) -> ()')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def moe_lora_align_block_size(topk_ids, token_lora_mapping, num_experts, block_size,

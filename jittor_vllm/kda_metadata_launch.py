@@ -27,48 +27,33 @@ _GATHER_PARAMETERS = ('state_ptr', 'indices_ptr', 'has_initial_state_ptr', 'outp
                       'row_size', 'BLOCK_SIZE', 'launch_pdl')
 
 
+from ._guards import (
+    NonPdlKernelLaunch,
+    native_cuda,
+    patch_non_pdl_triton_kernel,
+    verify_triton_kernel_contract,
+)
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
-class _KernelLaunch:
-    """Keep metadata, math and launch options; bind false constexpr positionally."""
-    def __init__(self, kernel, platform, tensors, writes_existing=False):
-        self._kernel = kernel
-        self._platform = platform
-        self._tensors = tensors
-        self._writes_existing = writes_existing
+class _KernelLaunch(NonPdlKernelLaunch):
+    """Module-owned wrapper class for the pinned KDA Triton kernels."""
 
-    def __getattr__(self, name):
-        return getattr(self._kernel, name)
 
-    def __getitem__(self, grid):
-        launch = self._kernel[grid]
-
-        def call(*args, **kwargs):
-            signature = self._kernel.signature
-            pdl = kwargs.get('launch_pdl', args[-1]
-                             if len(args) == len(signature.parameters) else None)
-            if (pdl is not False or not _native_cuda()
-                    or self._platform.is_arch_support_pdl()):
-                return launch(*args, **kwargs)
-            kernel_kwargs = {k: v for k, v in kwargs.items()
-                             if k in signature.parameters}
-            options = {k: v for k, v in kwargs.items()
-                       if k not in signature.parameters}
-            bound = signature.bind(*args, **kernel_kwargs)
-            if not all(isinstance(bound.arguments[name], jt.Var)
-                       and bound.arguments[name].is_cuda
-                       for name in self._tensors):
-                return launch(*args, **kwargs)
-            if self._writes_existing:
-                # Staging writes caller-owned persistent buffers outside the lazy
-                # graph. Finish pending readers before the original raw write.
-                jt.sync_all()
-            return launch(*bound.args, **bound.kwargs, **options)
-
-        return call
+def _wrap_kda_kernel(kernel, platform, tensors, writes_existing=False):
+    return _KernelLaunch(
+        kernel,
+        platform,
+        tensors,
+        native_cuda_fn=lambda: _native_cuda(),
+        writes_existing=writes_existing,
+        accept_positional_pdl=True,
+        sync_fn=lambda: jt.sync_all(),
+        var_type_fn=lambda: jt.Var,
+    )
 
 
 def patch_kda_metadata_launch(module):
@@ -82,51 +67,42 @@ def patch_kda_metadata_launch(module):
         raise RuntimeError('vLLM KDA metadata kernel source/signature changed')
     for name, (source_hash, parameters, tensors, constexpr) in _KERNELS.items():
         kernel = kernels[name]
-        signature = getattr(kernel, 'signature', None)
-        fn = getattr(kernel, 'fn', None)
-        if (isinstance(kernel, _KernelLaunch)
-                or not isinstance(signature, inspect.Signature)
-                or not callable(fn)
-                or signature != inspect.signature(fn)
-                or tuple(signature.parameters) != parameters
-                or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD
-                       or p.default is not inspect.Parameter.empty
-                       for p in signature.parameters.values())
-                or any(signature.parameters[key].annotation is not module.tl.constexpr
-                       for key in constexpr)
-                or hashlib.sha256(inspect.getsource(fn).encode()).hexdigest() != source_hash):
+        if isinstance(kernel, _KernelLaunch):
             raise RuntimeError('vLLM KDA metadata kernel source/signature changed')
+        verify_triton_kernel_contract(
+            kernel,
+            module=module,
+            parameters=parameters,
+            constexpr_names=constexpr,
+            kernel_sha256=source_hash,
+            label='vLLM KDA metadata kernel',
+        )
     for name, kernel in kernels.items():
-        set_attr(module, name, _KernelLaunch(kernel, module.current_platform,
-                                            _KERNELS[name][2],
-                                            name == '_stage_spec_decode_metadata_kernel'))
+        set_attr(module, name, _wrap_kda_kernel(
+            kernel, module.current_platform, _KERNELS[name][2],
+            writes_existing=(name == '_stage_spec_decode_metadata_kernel'),
+        ))
     return True
 
 
 def patch_gather_initial_states_launch(module):
-    kernel = getattr(module, '_gather_initial_states_kernel', None)
-    if kernel is None or isinstance(kernel, _KernelLaunch):
-        return False
-    signature = getattr(kernel, 'signature', None)
-    fn = getattr(kernel, 'fn', None)
-    if (not isinstance(signature, inspect.Signature)
-            or not callable(fn)
-            or signature != inspect.signature(fn)
-            or tuple(signature.parameters) != _GATHER_PARAMETERS
-            or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD
-                   or p.default is not inspect.Parameter.empty
-                   for p in signature.parameters.values())
-            or any(signature.parameters[name].annotation is not module.tl.constexpr
-                   for name in _GATHER_PARAMETERS[-3:])
-            or hashlib.sha256(inspect.getsource(fn).encode()).hexdigest()
-            != _GATHER_KERNEL_SHA256
-            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest()
-            != _GATHER_MODULE_SHA256):
-        raise RuntimeError('vLLM gather initial states kernel source/signature changed')
     # The upstream helper allocates fresh output: no caller storage is overwritten.
-    set_attr(module, '_gather_initial_states_kernel',
-             _KernelLaunch(kernel, module.current_platform, _GATHER_PARAMETERS[:4]))
-    return True
+    return patch_non_pdl_triton_kernel(
+        module,
+        attr_name='_gather_initial_states_kernel',
+        parameters=_GATHER_PARAMETERS,
+        constexpr_tail=3,
+        tensor_parameters=_GATHER_PARAMETERS[:4],
+        module_sha256=_GATHER_MODULE_SHA256,
+        kernel_sha256=_GATHER_KERNEL_SHA256,
+        label='vLLM gather initial states kernel',
+        native_cuda_fn=lambda: _native_cuda(),
+        wrapper_cls=_KernelLaunch,
+        writes_existing=False,
+        accept_positional_pdl=True,
+        sync_fn=lambda: jt.sync_all(),
+        var_type_fn=lambda: jt.Var,
+    )
 
 
 _RECURRENT_MODULE_SHA256 = 'bffe3fc24af947695fd278e62298eec7e00d89db1bbcc405bcb1768f4bc9af54'
@@ -189,19 +165,20 @@ def patch_kda_recurrent_launch(module):
             or isinstance(packed, _KernelLaunch)):
         raise RuntimeError('vLLM recurrent KDA kernel source/signature changed')
     kernel = getattr(original, 'fn', None)
-    fn = getattr(kernel, 'fn', None)
-    signature = getattr(kernel, 'signature', None)
     heuristics = getattr(original, 'values', None)
-    if (not isinstance(signature, inspect.Signature) or not callable(fn)
-            or signature != inspect.signature(fn)
-            or tuple(signature.parameters) != _RECURRENT_PARAMETERS
-            or tuple(getattr(original, 'arg_names', ())) != _RECURRENT_PARAMETERS
-            or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD
-                   or p.default is not inspect.Parameter.empty
-                   for p in signature.parameters.values())
-            or any(signature.parameters[n].annotation is not module.tl.constexpr
-                   for n in _RECURRENT_CONSTEXPR)
-            or not isinstance(heuristics, dict)
+    _, fn = verify_triton_kernel_contract(
+        kernel,
+        module=module,
+        parameters=_RECURRENT_PARAMETERS,
+        constexpr_names=_RECURRENT_CONSTEXPR,
+        kernel_sha256=_RECURRENT_KERNEL_SHA256,
+        label='vLLM recurrent KDA kernel',
+        verify_source=False,
+        precheck_before_constexpr=lambda: (
+            tuple(getattr(original, 'arg_names', ())) == _RECURRENT_PARAMETERS
+        ),
+    )
+    if (not isinstance(heuristics, dict)
             or tuple(heuristics) != ('IS_SPEC_DECODING', 'HAS_DT_BIAS', 'USE_LOWER_BOUND')
             or any(not callable(v) or hashlib.sha256(inspect.getsource(v).encode()).hexdigest()
                    != _RECURRENT_HEURISTIC_SHA256[n] for n, v in heuristics.items())
@@ -212,25 +189,20 @@ def patch_kda_recurrent_launch(module):
     if (type(original) is not type(expected_outer)
             or set(vars(original)) != set(vars(expected_outer))):
         raise RuntimeError('vLLM recurrent KDA outer heuristic ownership changed')
-    packed_fn = getattr(packed, 'fn', None)
-    packed_signature = getattr(packed, 'signature', None)
-    if (not isinstance(packed_signature, inspect.Signature) or not callable(packed_fn)
-            or packed_signature != inspect.signature(packed_fn)
-            or tuple(packed_signature.parameters) != _PACKED_RECURRENT_PARAMETERS
-            or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD
-                   or p.default is not inspect.Parameter.empty
-                   for p in packed_signature.parameters.values())
-            or any(packed_signature.parameters[n].annotation is not module.tl.constexpr
-                   for n in _PACKED_RECURRENT_CONSTEXPR)
-            or hashlib.sha256(inspect.getsource(packed_fn).encode()).hexdigest()
-            != _PACKED_RECURRENT_KERNEL_SHA256):
-        raise RuntimeError('vLLM packed recurrent KDA kernel source/signature changed')
+    verify_triton_kernel_contract(
+        packed,
+        module=module,
+        parameters=_PACKED_RECURRENT_PARAMETERS,
+        constexpr_names=_PACKED_RECURRENT_CONSTEXPR,
+        kernel_sha256=_PACKED_RECURRENT_KERNEL_SHA256,
+        label='vLLM packed recurrent KDA kernel',
+    )
     # Original heuristics run once, before leaf positionalization. Reentering
     # them afterward would duplicate their computed keyword arguments.
     wrapped = module.triton.heuristics(heuristics)(_RecurrentLaunch(kernel, module.current_platform))
     set_attr(module, 'fused_recurrent_kda_fwd_kernel', wrapped)
     set_attr(module, 'fused_recurrent_kda_packed_decode_kernel',
-             _KernelLaunch(packed, module.current_platform, _PACKED_RECURRENT_TENSORS, True))
+             _wrap_kda_kernel(packed, module.current_platform, _PACKED_RECURRENT_TENSORS, True))
     return True
 
 

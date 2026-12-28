@@ -17,9 +17,11 @@ _SOURCE = '1a37f049c385fad8408574fdb1d57e984cd7947549db9691df059644851d655d'
 _MARKER = '_jittor_encoder_decoder_explicit_lengths'
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _publish_lengths(self, req_ids, attn_groups, for_capture, num_reqs, cross_spec):

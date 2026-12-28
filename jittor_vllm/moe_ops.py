@@ -32,9 +32,11 @@ _ROUTER_SCHEMA = ('topk_softplus_sqrt(Tensor! topk_weights, Tensor! topk_indices
                   'Tensor? tid2eid, Tensor? is_padding) -> ()')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def shuffle_rows(input_tensor, dst2src_map, output_tensor):

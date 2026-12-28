@@ -4,9 +4,11 @@ from importlib import import_module
 import jittor as jt
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def concat_mla_q(ql_nope, q_pe, q_out):

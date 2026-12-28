@@ -15,9 +15,11 @@ SCHEMA = ('vocab_parallel_embedding(Tensor! out, Tensor input_ids, Tensor weight
           'int added_vocab_end_index) -> ()')
 
 
+from ._guards import native_cuda
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def embedding(out, input_ids, weight, org_vocab_start_index,
