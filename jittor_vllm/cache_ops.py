@@ -42,7 +42,6 @@ def reshape_and_cache_flash(key, value, key_cache, value_cache, slot_mapping,
         raise NotImplementedError('Jittor vLLM cache binding supports only unquantized auto KV')
     tensors = (key, value, key_cache, value_cache, slot_mapping)
     require_native_cuda_tensors(tensors, 'vLLM cache binding requires native CUDA tensors',
-
         'vLLM cache tensors must use the same CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if dtype_name(key) not in ('float32', 'float16', 'bfloat16') or any(
             dtype_name(t) != dtype_name(key) for t in (value, key_cache, value_cache)):

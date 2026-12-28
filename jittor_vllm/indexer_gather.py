@@ -13,7 +13,6 @@ SCHEMA = ('cp_gather_indexer_k_quant_cache(Tensor kv_cache, Tensor! dst_k, '
 def gather(kv_cache, dst_k, dst_scale, block_table, cu_seq_lens):
     tensors = (kv_cache, dst_k, dst_scale, block_table, cu_seq_lens)
     require_native_cuda_tensors(tensors, 'Indexer gather requires native CUDA tensors',
-
         'Indexer gather tensors must share a CUDA device', jittor_module=jt)
     if any(dtype_name(t) != 'uint8' for t in tensors[:3]):
         raise NotImplementedError('Indexer gather requires opaque uint8 cache and outputs')

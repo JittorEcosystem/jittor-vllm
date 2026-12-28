@@ -20,7 +20,6 @@ SCHEMA = ('persistent_topk(Tensor logits, Tensor lengths, Tensor! output, '
 def persistent(logits, lengths, output, workspace, k, max_seq_len):
     tensors = (logits, lengths, output, workspace)
     require_native_cuda_tensors(tensors, 'persistent TopK requires native CUDA tensors',
-
         'persistent TopK tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if type(k) is not int or k not in (512, 1024, 2048):
         raise ValueError('persistent TopK requires k=512, 1024 or 2048')

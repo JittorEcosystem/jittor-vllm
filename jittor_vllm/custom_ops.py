@@ -337,7 +337,6 @@ _IMPLEMENTATIONS = {
     "fused_kimi_k3_mla_decode_q_concat_kv_cache_insert": _kimi_decode,
     "silu_and_mul": _silu_and_mul,
     "silu_and_mul_with_clamp": _packed_clamp,
-
     "swigluoai_and_mul": _swigluoai_and_mul,
     "gelu_new": _gelu_new,
     "gelu_and_mul": _gelu_and_mul,

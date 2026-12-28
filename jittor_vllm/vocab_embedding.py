@@ -27,7 +27,6 @@ def embedding(out, input_ids, weight, org_vocab_start_index,
               added_vocab_start_index, added_vocab_end_index):
     tensors = (out, input_ids, weight)
     require_native_cuda_tensors(tensors, 'vocab embedding requires native CUDA tensors',
-
         'vocab embedding tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     dtype = dtype_name(weight)
     if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(out) != dtype:

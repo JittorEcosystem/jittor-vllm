@@ -17,7 +17,6 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
         raise ValueError('position_ids and cos_sin_cache must be provided together')
     tensors = (ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache, slot_mapping)
     require_native_cuda_tensors(tensors, 'Kimi decode binding requires native CUDA tensors',
-
         'Kimi decode tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     dtype = dtype_name(ql_nope)
     if dtype not in ('float16', 'bfloat16') or any(dtype_name(t) != dtype for t in tensors[:6]):

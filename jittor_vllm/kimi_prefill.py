@@ -22,7 +22,6 @@ def prefill(q, k_nope, k_pe, kv_c_normed, k_out, k_cache, slot_mapping,
         raise ValueError('position_ids and cos_sin_cache must be provided together')
     tensors = (q, k_nope, k_pe, kv_c_normed, k_out, k_cache, slot_mapping)
     require_native_cuda_tensors(tensors, 'Kimi prefill requires native CUDA tensors',
-
         'Kimi prefill tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=k_nope)
     dtype = dtype_name(k_nope)
     if dtype not in ('float16', 'bfloat16') or any(

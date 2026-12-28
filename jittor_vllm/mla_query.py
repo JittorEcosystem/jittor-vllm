@@ -14,7 +14,6 @@ def _native_cuda():
 def concat_mla_q(ql_nope, q_pe, q_out):
     tensors = (ql_nope, q_pe, q_out)
     require_native_cuda_tensors(tensors, 'concat_mla_q requires native CUDA tensors',
-
         'concat_mla_q tensors must use the same CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     dtype = dtype_name(ql_nope)
     if dtype not in ('float16', 'bfloat16') or any(

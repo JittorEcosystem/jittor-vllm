@@ -12,7 +12,6 @@ SCHEMA = ('indexer_k_quant_and_cache(Tensor k, Tensor! kv_cache, '
 def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
     tensors = (k, kv_cache, slot_mapping)
     require_native_cuda_tensors(tensors, 'Indexer byte writer requires native CUDA tensors',
-
         'Indexer tensors must share a CUDA device', jittor_module=jt)
     if dtype_name(k) != 'bfloat16' or dtype_name(kv_cache) != 'uint8':
         raise NotImplementedError('Indexer writer supports BF16 keys and opaque uint8 cache')
