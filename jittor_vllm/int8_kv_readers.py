@@ -14,7 +14,7 @@ _TENSORS = ('key', 'value', 'key_cache', 'value_cache',
             'k_scale_cache', 'v_scale_cache', 'slot_mapping')
 
 
-from ._guards import native_cuda
+from ._guards import dtype_name, native_cuda
 
 
 def _native_cuda():
@@ -35,11 +35,10 @@ def _valid_empty_batch(arguments):
             or cv[2:] != v[1:] or sk != ck[:3] or sv != cv[:3]
             or si != (0,)):
         return False
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    return (dtype(key) in ('float16', 'bfloat16', 'float32')
-            and dtype(value) == dtype(key)
-            and dtype(ks) == dtype(vs) == 'float32'
-            and dtype(slots) == 'int64'
+    return (dtype_name(key) in ('float16', 'bfloat16', 'float32')
+            and dtype_name(value) == dtype_name(key)
+            and dtype_name(ks) == dtype_name(vs) == 'float32'
+            and dtype_name(slots) == 'int64'
             and all(t.device == key.device for t in (value, kc, vc, ks, vs, slots)))
 
 

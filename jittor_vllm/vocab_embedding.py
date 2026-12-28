@@ -15,7 +15,7 @@ SCHEMA = ('vocab_parallel_embedding(Tensor! out, Tensor input_ids, Tensor weight
           'int added_vocab_end_index) -> ()')
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -26,14 +26,13 @@ def embedding(out, input_ids, weight, org_vocab_start_index,
               org_vocab_end_index, num_org_vocab_padding,
               added_vocab_start_index, added_vocab_end_index):
     tensors = (out, input_ids, weight)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('vocab embedding requires native CUDA tensors')
-    if any(t.device != out.device for t in tensors):
-        raise ValueError('vocab embedding tensors must share a CUDA device')
-    dtype = str(weight.dtype).removeprefix('torch.')
-    if dtype not in ('float16', 'bfloat16', 'float32') or str(out.dtype).removeprefix('torch.') != dtype:
+    require_native_cuda_tensors(tensors, 'vocab embedding requires native CUDA tensors',
+
+        'vocab embedding tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(weight)
+    if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(out) != dtype:
         raise NotImplementedError('vocab embedding requires matching FP16/BF16/FP32 data')
-    if str(input_ids.dtype).removeprefix('torch.') not in ('int32', 'int64'):
+    if dtype_name(input_ids) not in ('int32', 'int64'):
         raise ValueError('vocab embedding ids must be int32/int64')
     if (len(weight.shape) != 2 or len(out.shape) != 2 or len(input_ids.shape) != 1
             or out.shape[0] != input_ids.numel() or out.shape[1] != weight.shape[1]):
@@ -57,18 +56,12 @@ def embedding(out, input_ids, weight, org_vocab_start_index,
     programs = ((int(weight.shape[1]) + 255) // 256) * int(out.shape[0])
     if programs > 2**31-1:
         raise ValueError('vocab embedding launch exceeds CUDA grid capacity')
-    if out.numel():
-        start = out.data_ptr()
-        end = start + out.numel() * out.element_size()
-        for source in (input_ids, weight):
-            if not source.numel():
-                continue
-            lo = source.data_ptr()
-            hi = lo + source.numel() * source.element_size()
-            if start < hi and lo < end:
-                raise ValueError('vocab embedding output must not overlap inputs')
     if not out.numel():
         return None
+    check_disjoint_outputs(
+        (out,), (input_ids, weight),
+        'vocab embedding output must not overlap inputs',
+    )
     # Triton writes caller storage externally; complete pending old readers.
     jt.sync_all(True)
     import_module('jittor_vllm.cuda_vocab_embedding').launch(

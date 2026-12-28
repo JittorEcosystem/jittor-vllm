@@ -3,6 +3,8 @@ from importlib import import_module
 
 import jittor as jt
 
+from ._guards import dtype_name, require_native_cuda_tensors, spans_overlap, strided_byte_span
+
 NAME = 'gather_and_maybe_dequant_cache'
 SCHEMA = ('gather_and_maybe_dequant_cache(Tensor src_cache, Tensor! dst, '
           'Tensor block_table, Tensor cu_seq_lens, Tensor token_to_seq, '
@@ -16,15 +18,11 @@ def gather(src_cache, dst, block_table, cu_seq_lens, token_to_seq,
     tensors = (src_cache, dst, block_table, cu_seq_lens)
     if seq_starts is not None:
         tensors += (seq_starts,)
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('MLA gather requires native CUDA tensors')
-    if any(t.device != src_cache.device for t in tensors):
-        raise ValueError('MLA gather tensors must share a CUDA device')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if (dtype(src_cache) not in ('float32', 'float16', 'bfloat16')
-            or dtype(dst) != dtype(src_cache)):
+    require_native_cuda_tensors(tensors, 'MLA gather requires native CUDA tensors',
+
+        'MLA gather tensors must share a CUDA device', jittor_module=jt)
+    if (dtype_name(src_cache) not in ('float32', 'float16', 'bfloat16')
+            or dtype_name(dst) != dtype_name(src_cache)):
         raise NotImplementedError('MLA gather requires matching FP32/FP16/BF16 cache and output')
     if (len(src_cache.shape) != 3 or len(dst.shape) != 2
             or any(int(n) <= 0 for n in src_cache.shape)
@@ -41,7 +39,7 @@ def gather(src_cache, dst, block_table, cu_seq_lens, token_to_seq,
             or int(seq_starts.shape[0]) != int(block_table.shape[0])):
         raise ValueError('MLA gather requires one source start per request')
     for t in tensors[2:]:
-        if dtype(t) != 'int32' or not t.is_contiguous():
+        if dtype_name(t) != 'int32' or not t.is_contiguous():
             raise NotImplementedError('MLA gather metadata must be contiguous int32')
     blocks, block_size, entries = (int(n) for n in src_cache.shape)
     s0, s1, s2 = src_cache.stride()
@@ -57,13 +55,9 @@ def gather(src_cache, dst, block_table, cu_seq_lens, token_to_seq,
     if block_table.shape[0] == 0:
         raise ValueError('MLA gather needs a request for nonempty output')
     start = dst.data_ptr()
-    stop = start + ((num_tokens-1)*dst.stride(0)+entries)*dst.element_size()
-    for t in (src_cache, *tensors[2:]):
-        count = (sum((int(n)-1)*int(s) for n, s in zip(t.shape, t.stride()))+1
-                 if t.numel() else 0)
-        other = t.data_ptr()
-        if start < other+count*t.element_size() and other < stop:
-            raise ValueError('MLA gather destination must not overlap read inputs')
+    dst_span = (start, start + ((num_tokens - 1) * dst.stride(0) + entries) * dst.element_size())
+    if any(spans_overlap(dst_span, strided_byte_span(t)) for t in (src_cache, *tensors[2:])):
+        raise ValueError('MLA gather destination must not overlap read inputs')
     # As in Native, cumulative lengths are ordered/nonnegative, source starts
     # are nonnegative and referenced physical blocks must be valid. Logical
     # columns outside the table leave the corresponding destination untouched.

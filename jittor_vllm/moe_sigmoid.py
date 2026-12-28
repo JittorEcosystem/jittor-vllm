@@ -10,7 +10,7 @@ SCHEMA = ('topk_sigmoid(Tensor! topk_weights, Tensor! topk_indices, '
           'Tensor? is_padding) -> ()')
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -30,18 +30,16 @@ def topk_sigmoid(topk_weights, topk_indices, token_expert_indices,
         tensors += (bias,)
     if is_padding is not None:
         tensors += (is_padding,)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('topk_sigmoid requires native CUDA tensors')
-    if any(t.device != gating_output.device for t in tensors):
-        raise ValueError('topk_sigmoid tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'topk_sigmoid requires native CUDA tensors',
+
+        'topk_sigmoid tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=gating_output)
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('topk_sigmoid requires contiguous tensors')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if dtype(gating_output) not in ('float32', 'float16', 'bfloat16'):
+    if dtype_name(gating_output) not in ('float32', 'float16', 'bfloat16'):
         raise NotImplementedError('topk_sigmoid logits require FP32/FP16/BF16')
-    if dtype(topk_weights) != 'float32' or dtype(token_expert_indices) != 'int32':
+    if dtype_name(topk_weights) != 'float32' or dtype_name(token_expert_indices) != 'int32':
         raise ValueError('topk_sigmoid weights/source rows require FP32/int32')
-    if dtype(topk_indices) not in ('int32', 'int64'):
+    if dtype_name(topk_indices) not in ('int32', 'int64'):
         raise NotImplementedError('topk_sigmoid expert IDs require int32/int64')
     if len(gating_output.shape) != 2 or len(topk_weights.shape) != 2:
         raise ValueError('topk_sigmoid logits and outputs must be matrices')
@@ -52,18 +50,13 @@ def topk_sigmoid(topk_weights, topk_indices, token_expert_indices,
     if (any(tuple(t.shape) != (rows, k) for t in outputs)
             or rows * max(k, experts) > 2147483647):
         raise ValueError('topk_sigmoid output shape or int32 capacity differs from Native ABI')
-    if bias is not None and (dtype(bias) != 'float32' or tuple(bias.shape) != (experts,)):
+    if bias is not None and (dtype_name(bias) != 'float32' or tuple(bias.shape) != (experts,)):
         raise ValueError('topk_sigmoid bias must be an FP32 expert vector')
-    if is_padding is not None and (dtype(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
+    if is_padding is not None and (dtype_name(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
         raise ValueError('topk_sigmoid padding must be a bool row vector')
     if type(renormalize) is not bool:
         raise TypeError('topk_sigmoid renormalize must be bool')
-    regions = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
-    for i in range(3):
-        lo, hi = regions[i]
-        if any(i != j and lo < hi and a < b and lo < b and a < hi
-               for j, (a, b) in enumerate(regions)):
-            raise ValueError('topk_sigmoid outputs must not overlap inputs or other outputs')
+    check_disjoint_outputs(outputs, tensors[3:], 'topk_sigmoid outputs must not overlap inputs or other outputs')
     if bias is not None:
         torch = import_module('torch')
         if not bool(torch.isfinite(bias).all().item()):

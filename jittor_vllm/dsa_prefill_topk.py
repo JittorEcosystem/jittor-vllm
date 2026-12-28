@@ -9,7 +9,7 @@ MAX_COLUMNS = 32768
 MAX_TOPK = 4096
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -18,11 +18,10 @@ def _native_cuda():
 
 def prefill(logits, rowStarts, rowEnds, indices, numRows, stride0, stride1, topK):
     tensors = (logits, rowStarts, rowEnds, indices)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('DSA prefill TopK requires native CUDA tensors')
-    if any(t.device != logits.device for t in tensors):
-        raise ValueError('DSA prefill TopK tensors must share a CUDA device')
-    if tuple(str(t.dtype).removeprefix('torch.') for t in tensors) != ('float32','int32','int32','int32'):
+    require_native_cuda_tensors(tensors, 'DSA prefill TopK requires native CUDA tensors',
+
+        'DSA prefill TopK tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    if tuple(dtype_name(t) for t in tensors) != ('float32', 'int32', 'int32', 'int32'):
         raise NotImplementedError('DSA prefill TopK requires FP32 logits and int32 metadata/output')
     if (any(type(n) is not int for n in (numRows,stride0,stride1,topK))
             or numRows < 0 or topK <= 0):
@@ -40,14 +39,11 @@ def prefill(logits, rowStarts, rowEnds, indices, numRows, stride0, stride1, topK
         raise ValueError('row bounds must be contiguous [numRows] vectors')
     if tuple(indices.shape) != (numRows,topK) or not indices.is_contiguous():
         raise ValueError('indices must be contiguous [numRows,topK]')
-    regions = []
-    for t in tensors:
-        lo=t.data_ptr()
-        span=0 if not t.numel() else 1+sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo,lo+span*t.element_size()))
-    lo,hi=regions[3]
-    if any(lo<hi and a<b and lo<b and a<hi for a,b in regions[:3]):
-        raise ValueError('DSA prefill TopK output must not overlap inputs')
+    check_disjoint_outputs(
+        (indices,), (logits, rowStarts, rowEnds),
+        'DSA prefill TopK output must not overlap inputs',
+        strided=True,
+    )
     if not numRows:
         return None
     import_module('jittor_vllm.cuda_dsa_prefill_topk').launch(

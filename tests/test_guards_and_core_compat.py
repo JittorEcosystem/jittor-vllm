@@ -175,3 +175,160 @@ def test_bootstrap_patch_registry_atomic_on_import_or_patches_failure(monkeypatc
         finally:
             sys.meta_path[:] = orig_meta_path
             bootstrap._installed = orig_installed
+
+
+def test_strided_byte_span_and_check_disjoint_outputs():
+    class Buf:
+        def __init__(self, ptr, shape, strides=None, elem=2):
+            self._ptr, self.shape, self._strides, self._elem = ptr, shape, strides, elem
+
+        def data_ptr(self):
+            return self._ptr
+
+        def numel(self):
+            n = 1
+            for s in self.shape:
+                n *= s
+            return n
+
+        def element_size(self):
+            return self._elem
+
+        def stride(self):
+            if self._strides is None:
+                raise AssertionError("stride should not be called")
+            return self._strides
+
+    empty = Buf(9999, (0, 4), (4, 1))
+    assert _guards.strided_byte_span(empty) == (0, 0)
+
+    # Non-contiguous strided view: shape (2, 3), strides (10, 1), elem=2 -> span 1 + 10 + 2 = 13 -> 26 bytes
+    s_view = Buf(1000, (2, 3), (10, 1), elem=2)
+    assert _guards.strided_byte_span(s_view) == (1000, 1026)
+
+    # Disjoint outputs and inputs pass
+    out1 = Buf(1026, (2, 3), (3, 1), elem=2)
+    out2 = Buf(1040, (2, 3), (3, 1), elem=2)
+    _guards.check_disjoint_outputs((out1, out2), (s_view, empty), "overlap", strided=True)
+
+    # Output overlapping input raises
+    bad_out = Buf(1020, (2, 3), (3, 1), elem=2)
+    with pytest.raises(ValueError, match="overlap"):
+        _guards.check_disjoint_outputs((bad_out,), (s_view,), "overlap", strided=True)
+
+    # Output overlapping another output raises
+    with pytest.raises(ValueError, match="overlap"):
+        _guards.check_disjoint_outputs((out1, out1), (empty,), "overlap", strided=False)
+
+    # Short-circuit: once first input overlaps output, later inputs are never inspected
+    class BoomBuf:
+        def numel(self):
+            raise AssertionError("should have short-circuited before inspecting later input")
+
+    with pytest.raises(ValueError, match="overlap"):
+        _guards.check_disjoint_outputs((bad_out,), (s_view, BoomBuf()), "overlap", strided=True)
+
+    # require_source_contract honors custom inspect_module override
+    def sample_fn(tensor):
+        return tensor
+
+    src_text = "def sample_fn(tensor): return tensor\n"
+    import hashlib
+    sha = hashlib.sha256(src_text.encode()).hexdigest()
+    fake_inspect = SimpleNamespace(
+        signature=lambda fn: SimpleNamespace(parameters={"tensor": None}),
+        getsource=lambda fn: src_text,
+    )
+    _guards.require_source_contract(
+        sample_fn, ("tensor",), sha, "demo", inspect_module=fake_inspect
+    )
+
+
+def test_require_native_cuda_tensors_align16_and_register_library_fragment():
+    from jittor.compat.transaction import TransactionConflict
+
+    class FakeVar:
+        def __init__(self, cuda=True, device="cuda:0", contig=True, offset=0):
+            self.is_cuda = cuda
+            self.device = device
+            self._contig = contig
+            self._offset = offset
+            self.cloned = False
+
+        def is_contiguous(self):
+            return self._contig
+
+        def storage_offset(self):
+            return self._offset
+
+        def clone(self):
+            c = FakeVar(self.is_cuda, self.device, True, 0)
+            c.cloned = True
+            return c
+
+    fake_jt = SimpleNamespace(
+        Var=FakeVar,
+        capability=SimpleNamespace(
+            accelerator=lambda name: SimpleNamespace(
+                enabled=True, evidence={"build_backend": "cuda"}
+            )
+        ),
+    )
+    a, b = FakeVar(), FakeVar()
+    _guards.require_native_cuda_tensors(
+        (a, b), "need cuda", "same dev", jittor_module=fake_jt,
+    )
+    with pytest.raises(NotImplementedError, match="need cuda"):
+        _guards.require_native_cuda_tensors(
+            (a, FakeVar(cuda=False)), "need cuda", "same dev", jittor_module=fake_jt,
+        )
+    with pytest.raises(ValueError, match="same dev"):
+        _guards.require_native_cuda_tensors(
+            (a, FakeVar(device="cuda:1")), "need cuda", "same dev", jittor_module=fake_jt,
+        )
+
+    aligned = FakeVar(contig=True, offset=8)
+    assert _guards.align16_bf16(aligned, fake_jt) is aligned
+    unaligned = FakeVar(contig=True, offset=1)
+    assert _guards.align16_bf16(unaligned, fake_jt).cloned is True
+    noncontig = FakeVar(contig=False, offset=0)
+    assert _guards.align16_bf16(noncontig, fake_jt).cloned is True
+
+    # Transactional fragment registration
+    ops_table = {}
+    defined = []
+
+    class FakeFragment:
+        def __init__(self, owned=True):
+            self._transactional_registry = owned
+
+        def define(self, schema):
+            defined.append(schema)
+
+        def impl(self, name, fn):
+            ops_table[name] = fn
+
+    fake_torch = SimpleNamespace(
+        ops=SimpleNamespace(_namespaces={"_demo": SimpleNamespace(_ops=ops_table)}),
+        library=SimpleNamespace(Library=lambda ns, mode: FakeFragment(owned=True)),
+    )
+    fn = lambda: None
+    assert _guards.register_library_fragment(
+        fake_torch, "_demo", (("op1", "op1() -> ()", fn),),
+        conflict_message="conflict", owner_message="owner",
+    ) == ("op1",)
+    assert ops_table["op1"] is fn and defined == ["op1() -> ()"]
+    with pytest.raises(TransactionConflict, match="conflict"):
+        _guards.register_library_fragment(
+            fake_torch, "_demo", (("op1", "op1() -> ()", fn),),
+            conflict_message="conflict", owner_message="owner",
+        )
+    unowned_torch = SimpleNamespace(
+        ops=SimpleNamespace(_namespaces={}),
+        library=SimpleNamespace(Library=lambda ns, mode: FakeFragment(owned=False)),
+    )
+    with pytest.raises(RuntimeError, match="owner"):
+        _guards.register_library_fragment(
+            unowned_torch, "_demo", (("op2", "op2() -> ()", fn),),
+            conflict_message="conflict", owner_message="owner",
+        )

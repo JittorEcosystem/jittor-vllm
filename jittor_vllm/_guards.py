@@ -1,9 +1,10 @@
 """Shared runtime capability, tensor-span, and pinned-source guards."""
 import hashlib
 import inspect
+import sys
 
 import jittor as jt
-from jittor.compat.transaction import set_attr
+from jittor.compat.transaction import TransactionConflict, set_attr
 
 
 def native_cuda(jittor_module=None):
@@ -27,6 +28,120 @@ def byte_span(tensor):
     return (start, start + n * tensor.element_size())
 
 
+def strided_byte_span(tensor):
+    """Return ``(start, end)`` device byte range covering a non-negative-stride view."""
+    n = tensor.numel()
+    if not n:
+        return (0, 0)
+    start = tensor.data_ptr()
+    stride_fn = getattr(tensor, "stride", None)
+    if stride_fn is None:
+        span = n
+    else:
+        span = 1 + sum((int(size) - 1) * int(st) for size, st in zip(tensor.shape, stride_fn()))
+    return (start, start + span * tensor.element_size())
+
+
+def spans_overlap(first, second):
+    """Return True when two non-empty ``(start, end)`` byte spans intersect."""
+    lo, hi = first
+    a, b = second
+    return lo < hi and a < b and lo < b and a < hi
+
+
+def check_disjoint_outputs(outputs, inputs, message, *, strided=False):
+    """Raise ``ValueError`` if any output overlaps another output or any input."""
+    span_fn = strided_byte_span if strided else byte_span
+    out_list = tuple(outputs)
+    in_list = tuple(inputs)
+    out_cache = {}
+    in_cache = {}
+
+    def out_span(idx):
+        if idx not in out_cache:
+            out_cache[idx] = span_fn(out_list[idx])
+        return out_cache[idx]
+
+    def in_span(idx):
+        if idx not in in_cache:
+            in_cache[idx] = span_fn(in_list[idx])
+        return in_cache[idx]
+
+    for i in range(len(out_list)):
+        span = out_span(i)
+        for j in range(len(in_list)):
+            if spans_overlap(span, in_span(j)):
+                raise ValueError(message)
+        for j in range(i + 1, len(out_list)):
+            if spans_overlap(span, out_span(j)):
+                raise ValueError(message)
+
+
+def require_native_cuda_tensors(
+    tensors,
+    cuda_message,
+    device_message,
+    *,
+    native_cuda_fn=None,
+    jittor_module=None,
+    reference=None,
+):
+    """Validate native CUDA capability, tensor types, placement, and shared device."""
+    backend = jt if jittor_module is None else jittor_module
+    is_cuda_ready = native_cuda(backend) if native_cuda_fn is None else native_cuda_fn()
+    if not is_cuda_ready or any(
+        not isinstance(t, backend.Var) or not t.is_cuda for t in tensors
+    ):
+        raise NotImplementedError(cuda_message)
+    ref = tensors[0] if reference is None else reference
+    if any(t.device != ref.device for t in tensors):
+        raise ValueError(device_message)
+
+
+def align16_bf16(tensor, jittor_module=None):
+    """Clone a BF16 tensor when non-contiguous or not 16-byte storage-aligned."""
+    contig_fn = getattr(tensor, "is_contiguous", None)
+    off_fn = getattr(tensor, "storage_offset", None)
+    if contig_fn is not None and off_fn is not None:
+        if not contig_fn() or (int(off_fn()) & 7) != 0:
+            return tensor.clone()
+        return tensor
+    backend = jt if jittor_module is None else jittor_module
+    if isinstance(tensor, backend.Var):
+        torch_mod = sys.modules.get("torch")
+        tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
+        if isinstance(tensor_cls, type) and issubclass(tensor_cls, backend.Var):
+            if (not tensor_cls.is_contiguous(tensor)
+                    or (int(tensor_cls.storage_offset(tensor)) & 7) != 0):
+                return tensor.clone()
+            return tensor
+    return tensor.clone()
+
+
+def register_library_fragment(
+    torch_module,
+    namespace_name,
+    operators,
+    *,
+    conflict_message,
+    owner_message,
+):
+    """Register ``(name, schema, impl)`` entries under an owned transactional Library."""
+    namespaces = vars(torch_module.ops).get("_namespaces", {})
+    namespace = namespaces.get(namespace_name)
+    if namespace is not None and any(
+        name in vars(namespace).get("_ops", {}) for name, _, _ in operators
+    ):
+        raise TransactionConflict(conflict_message)
+    fragment = torch_module.library.Library(namespace_name, "FRAGMENT")
+    if not getattr(fragment, "_transactional_registry", False):
+        raise RuntimeError(owner_message)
+    for name, schema, implementation in operators:
+        fragment.define(schema)
+        fragment.impl(name, implementation)
+    return tuple(name for name, _, _ in operators)
+
+
 def partially_overlaps(first, second):
     """Return True when two non-empty contiguous tensors partially overlap."""
     n1, n2 = first.numel(), second.numel()
@@ -40,10 +155,12 @@ def partially_overlaps(first, second):
     return a < b_end and b < a_end
 
 
-def require_source_contract(target, expected_params, expected_sha256, label):
+def require_source_contract(
+    target, expected_params, expected_sha256, label, *, inspect_module=inspect
+):
     """Raise ``RuntimeError`` when a pinned upstream target drifts."""
-    if (tuple(inspect.signature(target).parameters) != expected_params
-            or hashlib.sha256(inspect.getsource(target).encode()).hexdigest()
+    if (tuple(inspect_module.signature(target).parameters) != expected_params
+            or hashlib.sha256(inspect_module.getsource(target).encode()).hexdigest()
             != expected_sha256):
         raise RuntimeError(f"{label} source/signature changed")
 

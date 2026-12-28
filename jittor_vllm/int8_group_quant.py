@@ -7,6 +7,8 @@ import math
 
 import jittor as jt
 
+from ._guards import check_disjoint_outputs, dtype_name, require_native_cuda_tensors
+
 SCHEMA = ('per_token_group_quant_int8(Tensor input, Tensor! output_q, Tensor! '
           'output_s, int group_size, float eps, float int8_min, float int8_max) -> ()')
 _SOURCE_SHA256 = 'a7335bc51a7736ad304a27df5eb8bdd133dec6c57fb512ab6997d9d73c95be85'
@@ -22,16 +24,12 @@ def _upstream_kernel():
 
 
 def quantize(input, output_q, output_s, group_size, eps, int8_min, int8_max):
-    capability = jt.capability.accelerator('cuda')
     tensors = (input, output_q, output_s)
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('INT8 group quantization requires native CUDA tensors')
-    if any(t.device != input.device for t in tensors):
-        raise ValueError('INT8 group quantization tensors must share a CUDA device')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if (dtype(input) not in ('float32', 'float16', 'bfloat16')
-            or dtype(output_q) != 'int8' or dtype(output_s) != 'float32'):
+    require_native_cuda_tensors(tensors, 'INT8 group quantization requires native CUDA tensors',
+
+        'INT8 group quantization tensors must share a CUDA device', jittor_module=jt)
+    if (dtype_name(input) not in ('float32', 'float16', 'bfloat16')
+            or dtype_name(output_q) != 'int8' or dtype_name(output_s) != 'float32'):
         raise NotImplementedError('INT8 group quantization requires FP32/FP16/BF16 input, INT8 output and FP32 scales')
     if type(group_size) is not int or group_size not in (64, 128):
         raise NotImplementedError('INT8 group quantization supports group sizes 64 and 128')
@@ -48,11 +46,10 @@ def quantize(input, output_q, output_s, group_size, eps, int8_min, int8_max):
         raise ValueError('INT8 group quantization requires normal positive FP32 epsilon and signed INT8 bounds')
     if input.numel() > 2147483647:
         raise NotImplementedError('INT8 group quantization exceeds the supported indexing range')
-    spans = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
-    for i, (start, stop) in enumerate(spans):
-        if any(start < other_stop and other_start < stop
-               for other_start, other_stop in spans[i + 1:]):
-            raise ValueError('INT8 group quantization input/outputs must not overlap')
+    check_disjoint_outputs(
+        (output_q, output_s), (input,),
+        'INT8 group quantization input/outputs must not overlap',
+    )
     # Invoke the pinned Triton kernel directly, not the wrapper which selects
     # this ABI on CUDA. Stores target caller buffers; no CPU math or copies.
     groups = input.numel() // group_size

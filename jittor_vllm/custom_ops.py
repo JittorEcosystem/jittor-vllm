@@ -24,6 +24,8 @@ import math
 
 import jittor as jt
 
+from ._guards import dtype_name, native_cuda
+
 from .hadacore import SCHEMA as _HADACORE_SCHEMA, transform as _hadacore_transform
 
 from .vocab_embedding import SCHEMA as _VOCAB_SCHEMA, embedding as _vocab_embedding
@@ -136,11 +138,9 @@ def _silu_and_mul(out, x):
 
 def _gelu_new(out, x):
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+    if not native_cuda(jt) or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x)):
         raise NotImplementedError('vLLM gelu_new requires native CUDA tensors')
-    dtype = str(x.dtype).removeprefix('torch.')
+    dtype = dtype_name(x)
     if dtype not in ('float32', 'float16', 'bfloat16'):
         raise NotImplementedError('vLLM gelu_new supports FP32/FP16/BF16')
     if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
@@ -184,12 +184,11 @@ def _rms_norm_cuda_supported(out, x, weight, epsilon):
             or not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
             or not math.isfinite(epsilon) or epsilon <= 0):
         return False
-    cap = jt.capability.accelerator("cuda")
-    if not cap.enabled or cap.evidence.get("build_backend") != "cuda":
+    if not native_cuda(jt):
         return False
     if not all(isinstance(t, jt.Var) and t.is_cuda for t in (out, x)):
         return False
-    dtype = str(x.dtype).removeprefix("torch.")
+    dtype = dtype_name(x)
     if (dtype not in ("float16", "bfloat16", "float32")
             or out.dtype != x.dtype or out.device != x.device
             or tuple(out.shape) != tuple(x.shape) or not 2 <= len(x.shape) <= 4
@@ -247,10 +246,9 @@ def _unweighted_fused_add_cuda_supported(x, residual, epsilon):
     if (not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
             or not math.isfinite(epsilon) or epsilon <= 0):
         return False
-    capability = jt.capability.accelerator('cuda')
-    return (capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return (native_cuda(jt)
             and all(isinstance(t, jt.Var) and t.is_cuda for t in (x, residual))
-            and str(x.dtype).removeprefix('torch.') in ('float16', 'bfloat16', 'float32')
+            and dtype_name(x) in ('float16', 'bfloat16', 'float32')
             and residual.dtype == x.dtype and residual.device == x.device
             and len(x.shape) == 2 and int(x.shape[-1]) > 0 and x.numel() > 0
             and tuple(x.shape) == tuple(residual.shape)

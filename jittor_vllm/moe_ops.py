@@ -2,8 +2,17 @@
 from importlib import import_module
 
 import jittor as jt
-from jittor.compat.transaction import TransactionConflict
 
+from ._guards import (
+    byte_span,
+    check_disjoint_outputs,
+    dtype_name,
+    native_cuda,
+    register_library_fragment,
+    require_native_cuda_tensors,
+    spans_overlap,
+    strided_byte_span,
+)
 from .moe_router import topk_softplus_sqrt
 from .moe_permute import OPERATORS as _PERMUTE_OPERATORS
 from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
@@ -32,23 +41,19 @@ _ROUTER_SCHEMA = ('topk_softplus_sqrt(Tensor! topk_weights, Tensor! topk_indices
                   'Tensor? tid2eid, Tensor? is_padding) -> ()')
 
 
-from ._guards import native_cuda
-
-
 def _native_cuda():
     return native_cuda(jt)
 
 
 def shuffle_rows(input_tensor, dst2src_map, output_tensor):
     tensors = (input_tensor, dst2src_map, output_tensor)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('vLLM shuffle_rows requires native CUDA tensors')
-    if any(t.device != input_tensor.device for t in tensors):
-        raise ValueError('shuffle_rows tensors must share a CUDA device')
-    dtype = str(input_tensor.dtype).removeprefix('torch.')
-    if dtype not in ('float16', 'bfloat16', 'float32') or str(output_tensor.dtype).removeprefix('torch.') != dtype:
+    require_native_cuda_tensors(tensors, 'vLLM shuffle_rows requires native CUDA tensors',
+
+        'shuffle_rows tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(input_tensor)
+    if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(output_tensor) != dtype:
         raise NotImplementedError('shuffle_rows requires matching FP16/BF16/FP32 data')
-    if str(dst2src_map.dtype).removeprefix('torch.') != 'int32':
+    if dtype_name(dst2src_map) != 'int32':
         raise ValueError('shuffle_rows requires an int32 row map')
     if (len(input_tensor.shape) != 2 or len(dst2src_map.shape) != 1
             or len(output_tensor.shape) != 2
@@ -65,8 +70,7 @@ def shuffle_rows(input_tensor, dst2src_map, output_tensor):
         return None
     # The output must not overwrite an input/map that another program reads.
     # Use public Tensor pointers, never Storage.data_ptr or a temporary copy.
-    start = output_tensor.data_ptr()
-    end = start + output_tensor.numel() * output_tensor.element_size()
+    start, end = byte_span(output_tensor)
     for source in (input_tensor, dst2src_map):
         lo = source.data_ptr()
         hi = lo + source.numel() * source.element_size()
@@ -82,13 +86,12 @@ def moe_align_block_size(topk_ids, num_experts, block_size, sorted_token_ids,
     tensors = (topk_ids, sorted_token_ids, experts_ids, num_tokens_post_pad)
     if maybe_expert_map is not None:
         tensors += (maybe_expert_map,)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('MoE alignment requires native CUDA tensors')
-    if any(t.device != topk_ids.device for t in tensors):
-        raise ValueError('MoE alignment tensors must share a CUDA device')
-    if str(topk_ids.dtype).removeprefix('torch.') not in ('int32', 'int64'):
+    require_native_cuda_tensors(tensors, 'MoE alignment requires native CUDA tensors',
+
+        'MoE alignment tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    if dtype_name(topk_ids) not in ('int32', 'int64'):
         raise NotImplementedError('MoE alignment supports int32/int64 routes')
-    if any(str(t.dtype).removeprefix('torch.') != 'int32' for t in tensors[1:]):
+    if any(dtype_name(t) != 'int32' for t in tensors[1:]):
         raise ValueError('MoE alignment output and expert map dtype must be int32')
     if (len(topk_ids.shape) != 2 or int(topk_ids.shape[1]) < 1
             or any(len(t.shape) != 1 for t in tensors[1:])
@@ -110,12 +113,11 @@ def moe_align_block_size(topk_ids, num_experts, block_size, sorted_token_ids,
             or (maybe_expert_map is not None and tuple(maybe_expert_map.shape) != (num_experts,))):
         raise ValueError('MoE alignment output/map shape or capacity differs from Native ABI')
     # Native uses restrict buffers; never initialize over routes/maps or aliases.
-    regions = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
-    for i in (1, 2, 3):
-        lo, hi = regions[i]
-        for j, (other_lo, other_hi) in enumerate(regions):
-            if i != j and lo < hi and other_lo < other_hi and lo < other_hi and other_lo < hi:
-                raise ValueError('MoE alignment outputs must not overlap inputs or each other')
+    inputs = (topk_ids,) if maybe_expert_map is None else (topk_ids, maybe_expert_map)
+    check_disjoint_outputs(
+        (sorted_token_ids, experts_ids, num_tokens_post_pad), inputs,
+        'MoE alignment outputs must not overlap inputs or each other',
+    )
     import_module('jittor_vllm.cuda_moe_alignment').launch(
         topk_ids, num_experts, block_size, sorted_token_ids, experts_ids,
         num_tokens_post_pad, maybe_expert_map)
@@ -127,11 +129,10 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
                                  experts_ids, num_tokens_post_pad):
     """Pinned CUDA batched layout ABI; counts must be in [0, max_tokens]."""
     tensors = (expert_num_tokens, sorted_token_ids, experts_ids, num_tokens_post_pad)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('batched MoE alignment requires native CUDA tensors')
-    if any(t.device != expert_num_tokens.device for t in tensors):
-        raise ValueError('batched MoE alignment tensors must share a CUDA device')
-    if any(str(t.dtype).removeprefix('torch.') != 'int32' for t in tensors):
+    require_native_cuda_tensors(tensors, 'batched MoE alignment requires native CUDA tensors',
+
+        'batched MoE alignment tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    if any(dtype_name(t) != 'int32' for t in tensors):
         raise ValueError('batched MoE alignment requires int32 counts and outputs')
     if any(len(t.shape) != 1 or not t.is_contiguous() for t in tensors):
         raise ValueError('batched MoE alignment requires contiguous vectors')
@@ -151,11 +152,10 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
             or tuple(num_tokens_post_pad.shape) != (1,)):
         raise ValueError('batched MoE alignment output shapes differ from the Native ABI')
     # restrict inputs/outputs: initialization must not erase counts or aliases.
-    regions = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
-    for i, (lo, hi) in enumerate(regions):
-        for other_lo, other_hi in regions[:i]:
-            if lo < hi and other_lo < other_hi and lo < other_hi and other_lo < hi:
-                raise ValueError('batched MoE alignment tensors must not overlap')
+    check_disjoint_outputs(
+        (sorted_token_ids, experts_ids, num_tokens_post_pad), (expert_num_tokens,),
+        'batched MoE alignment tensors must not overlap',
+    )
     import_module('jittor_vllm.cuda_batched_moe_alignment').launch(
         max_tokens_per_batch, block_size, *tensors)
     return None
@@ -172,12 +172,11 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
         tensors += (topk_ids,)
         if expert_map is not None:
             tensors += (expert_map,)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('moe_sum requires native CUDA tensors')
-    if any(t.device != input.device for t in tensors):
-        raise ValueError('moe_sum tensors must share a CUDA device')
-    dtype = str(input.dtype).removeprefix('torch.')
-    if dtype not in ('float16', 'bfloat16', 'float32') or str(output.dtype).removeprefix('torch.') != dtype:
+    require_native_cuda_tensors(tensors, 'moe_sum requires native CUDA tensors',
+
+        'moe_sum tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(input)
+    if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(output) != dtype:
         raise NotImplementedError('moe_sum requires matching FP16/BF16/FP32 input and output')
     if (len(input.shape) != 3 or len(output.shape) != 2
             or tuple(output.shape) != (input.shape[0], input.shape[2])):
@@ -187,24 +186,19 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
     if topk_ids is not None:
         if tuple(topk_ids.shape) != tuple(input.shape[:2]):
             raise ValueError('moe_sum: topk_ids must have shape [num_tokens, topk]')
-        if str(topk_ids.dtype).removeprefix('torch.') not in ('int32', 'int64'):
+        if dtype_name(topk_ids) not in ('int32', 'int64'):
             raise ValueError('moe_sum topk_ids must be int32/int64')
         if expert_map is not None and (len(expert_map.shape) != 1
                 or not expert_map.is_contiguous()
-                or str(expert_map.dtype).removeprefix('torch.') != 'int32'):
+                or dtype_name(expert_map) != 'int32'):
             raise ValueError('moe_sum expert_map must be a contiguous int32 vector')
     # Bound each actual strided read region, rather than numel * itemsize.
     if any(any(s < 0 for s in t.stride()) for t in tensors):
         raise NotImplementedError('moe_sum does not support negative strides')
-    lo = output.data_ptr()
-    hi = lo + output.numel() * output.element_size()
-    for source in (t for t in tensors if t is not output):
-        if source.numel():
-            start = source.data_ptr()
-            end = start + (1 + sum((int(n)-1)*int(s)
-                                  for n, s in zip(source.shape, source.stride()))) * source.element_size()
-            if lo < hi and lo < end and start < hi:
-                raise ValueError('moe_sum output must not overlap input or routing metadata')
+    out_span = byte_span(output)
+    if any(spans_overlap(out_span, strided_byte_span(source))
+           for source in tensors if source is not output):
+        raise ValueError('moe_sum output must not overlap input or routing metadata')
     if output.numel():
         import_module('jittor_vllm.cuda_moe_sum').launch(input, output, topk_ids, expert_map)
     return None
@@ -219,18 +213,16 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
         tensors += (bias,)
     if is_padding is not None:
         tensors += (is_padding,)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('topk_softmax requires native CUDA tensors')
-    if any(t.device != gating_output.device for t in tensors):
-        raise ValueError('topk_softmax tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'topk_softmax requires native CUDA tensors',
+
+        'topk_softmax tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=gating_output)
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('topk_softmax requires contiguous tensors')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if dtype(gating_output) not in ('float32', 'float16', 'bfloat16'):
+    if dtype_name(gating_output) not in ('float32', 'float16', 'bfloat16'):
         raise NotImplementedError('topk_softmax logits require FP32/FP16/BF16')
-    if dtype(topk_weights) != 'float32' or dtype(token_expert_indices) != 'int32':
+    if dtype_name(topk_weights) != 'float32' or dtype_name(token_expert_indices) != 'int32':
         raise ValueError('topk_softmax weights/source rows require FP32/int32')
-    if dtype(topk_indices) not in ('int32', 'int64'):
+    if dtype_name(topk_indices) not in ('int32', 'int64'):
         raise NotImplementedError('topk_softmax expert IDs require int32/int64')
     if len(gating_output.shape) != 2 or len(topk_weights.shape) != 2:
         raise ValueError('topk_softmax logits and outputs must be matrices')
@@ -242,18 +234,13 @@ def topk_softmax(topk_weights, topk_indices, token_expert_indices,
     if (any(tuple(t.shape) != shape for t in outputs)
             or rows * max(k, experts) > 2147483647):
         raise ValueError('topk_softmax output shape or int32 capacity differs from Native ABI')
-    if bias is not None and (dtype(bias) != 'float32' or tuple(bias.shape) != (experts,)):
+    if bias is not None and (dtype_name(bias) != 'float32' or tuple(bias.shape) != (experts,)):
         raise ValueError('topk_softmax bias must be an FP32 expert vector')
-    if is_padding is not None and (dtype(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
+    if is_padding is not None and (dtype_name(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
         raise ValueError('topk_softmax padding must be a bool row vector')
     if type(renormalize) is not bool:
         raise TypeError('topk_softmax renormalize must be bool')
-    regions = [(t.data_ptr(), t.data_ptr()+t.numel()*t.element_size()) for t in tensors]
-    for i in range(3):
-        lo, hi = regions[i]
-        if any(i != j and lo < hi and a < b and lo < b and a < hi
-               for j, (a, b) in enumerate(regions)):
-            raise ValueError('topk_softmax outputs must not overlap inputs or other outputs')
+    check_disjoint_outputs(outputs, tensors[3:], 'topk_softmax outputs must not overlap inputs or other outputs')
     if bias is not None:
         torch = import_module('torch')
         if not bool(torch.isfinite(bias).all().item()):
@@ -277,14 +264,10 @@ def register(torch_module):
                  ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax),
                  ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid),
                  ('grouped_topk', GROUPED_TOPK_SCHEMA, grouped_topk)) + _PERMUTE_OPERATORS
-    namespaces = vars(torch_module.ops).get('_namespaces', {})
-    namespace = namespaces.get('_moe_C')
-    if namespace is not None and any(name in vars(namespace).get('_ops', {}) for name, _, _ in operators):
-        raise TransactionConflict('vLLM cannot replace an existing MoE operator')
-    fragment = torch_module.library.Library('_moe_C', 'FRAGMENT')
-    if not getattr(fragment, '_transactional_registry', False):
-        raise RuntimeError('vLLM MoE registration requires an owned registry')
-    for name, schema, implementation in operators:
-        fragment.define(schema)
-        fragment.impl(name, implementation)
-    return tuple(name for name, _, _ in operators)
+    return register_library_fragment(
+        torch_module,
+        '_moe_C',
+        operators,
+        conflict_message='vLLM cannot replace an existing MoE operator',
+        owner_message='vLLM MoE registration requires an owned registry',
+    )

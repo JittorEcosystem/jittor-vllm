@@ -2,21 +2,19 @@
 from importlib import import_module
 import jittor as jt
 
+from ._guards import dtype_name, require_native_cuda_tensors
+
 NAME = 'indexer_k_quant_and_cache'
 SCHEMA = ('indexer_k_quant_and_cache(Tensor k, Tensor! kv_cache, '
           'Tensor slot_mapping, int quant_block_size, str kv_cache_dtype) -> ()')
 
 
 def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
-    cap = jt.capability.accelerator('cuda')
     tensors = (k, kv_cache, slot_mapping)
-    if (not cap.enabled or cap.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('Indexer byte writer requires native CUDA tensors')
-    if any(t.device != k.device for t in tensors):
-        raise ValueError('Indexer tensors must share a CUDA device')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if dtype(k) != 'bfloat16' or dtype(kv_cache) != 'uint8':
+    require_native_cuda_tensors(tensors, 'Indexer byte writer requires native CUDA tensors',
+
+        'Indexer tensors must share a CUDA device', jittor_module=jt)
+    if dtype_name(k) != 'bfloat16' or dtype_name(kv_cache) != 'uint8':
         raise NotImplementedError('Indexer writer supports BF16 keys and opaque uint8 cache')
     if not isinstance(kv_cache_dtype,str):
         raise TypeError('Indexer kv_cache_dtype must be a string')
@@ -32,7 +30,7 @@ def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
     if (s2 != 1 or s1 != 132 or s0 < page*132 or s0 % 4):
         raise NotImplementedError('Indexer cache needs packed inner bytes and nonoverlapping aligned blocks')
     if (tuple(slot_mapping.shape) != (int(k.shape[0]),)
-            or dtype(slot_mapping) != 'int64' or not slot_mapping.is_contiguous()):
+            or dtype_name(slot_mapping) != 'int64' or not slot_mapping.is_contiguous()):
         raise ValueError('Indexer slots must be contiguous int64 with one entry per key')
     import torch
     if torch.cuda.get_device_capability(k.device) < (8,9):
@@ -40,9 +38,10 @@ def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
     ptr = kv_cache.data_ptr()
     if ptr % 4:
         raise NotImplementedError('Indexer cache base must be FP32 aligned')
-    stop = ptr + (blocks-1)*s0 + page*132
-    for t in (k,slot_mapping):
-        lo=t.data_ptr();hi=lo+t.numel()*t.element_size()
+    stop = ptr + (blocks - 1) * s0 + page * 132
+    for t in (k, slot_mapping):
+        lo = t.data_ptr()
+        hi = lo + t.numel() * t.element_size()
         if ptr < hi and lo < stop:
             raise ValueError('Indexer cache must not overlap read inputs')
     if not int(k.shape[0]):

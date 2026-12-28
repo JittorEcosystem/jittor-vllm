@@ -11,6 +11,8 @@ import inspect
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from ._guards import native_cuda
+
 _SOURCE = '0a12c9a6636a8a786df3c8e53539303e458bc6aea2f72041919f3068ca8c735f'
 _INTERNLM_INIT_SOURCE = 'e61974b79a3f56a3d5f104f84f4d81a1223ebab52afce3065e4e26b0600b047a'
 _QWEN_RERANKER_SOURCES = {
@@ -78,8 +80,7 @@ def _qwen_reranker_scope(module, config, qwen_cls):
 
 
 def _scope(module, targets):
-    cap = jt.capability.accelerator('cuda')
-    if not cap.enabled or cap.evidence.get('build_backend') != 'cuda':
+    if not native_cuda(jt):
         return None
     from vllm.config import get_current_vllm_config_or_none
     from vllm.model_executor.layers.logits_processor import LogitsProcessor
