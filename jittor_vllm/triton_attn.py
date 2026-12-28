@@ -1130,6 +1130,122 @@ def _decode_invariants(seq_lens, block_table, block_size, max_seq_len=None):
     return safe_table, mask, drop_mask
 
 
+def _call_acl_paged_ifa(heads, kv_heads, block_size, scale, actual_lens, q_bnsd, kv_cache, safe_table, atten_mask=None):
+    """Run paged IncreFlashAttention on [2, NB, BS, Hkv, D] with kv_axis=0 and NB==2 safety."""
+    try:
+        from jittor.kernels import acl_paged_incre_flash_attention
+    except Exception:
+        return None
+    if not callable(acl_paged_incre_flash_attention):
+        return None
+    ifa_op = None
+    used_kv_axis = False
+    if getattr(acl_paged_incre_flash_attention, "_jittor_vllm_supports_kv_axis", True):
+        try:
+            ifa_op = acl_paged_incre_flash_attention(
+                heads, kv_heads, block_size, float(scale),
+                actual_lens, layout="BNSD", kv_axis=0,
+            )
+            used_kv_axis = True
+        except TypeError as exc:
+            if "kv_axis" not in str(exc):
+                raise
+            try:
+                acl_paged_incre_flash_attention._jittor_vllm_supports_kv_axis = False
+            except Exception:
+                pass
+    if ifa_op is not None:
+        return ifa_op(q_bnsd, kv_cache, safe_table, atten_mask=atten_mask)
+    if not used_kv_axis and int(kv_cache.shape[1]) == 2:
+        # Older Core builds either reject 5D [2, 2, ...] as ambiguous or assume kv_axis=1.
+        # Gather K/V explicitly and use dense IncreFlashAttention so NB==2 stays exact.
+        try:
+            from jittor.kernels import acl_incre_flash_attention
+        except Exception:
+            return None
+        if not callable(acl_incre_flash_attention):
+            return None
+        requests = int(q_bnsd.shape[0])
+        head_dim = int(q_bnsd.shape[-1])
+        kv_len = int(safe_table.shape[1]) * int(block_size)
+        keys = kv_cache[0][safe_table].permute(0, 3, 1, 2, 4).reshape(
+            (requests, kv_heads, kv_len, head_dim)).contiguous()
+        values = kv_cache[1][safe_table].permute(0, 3, 1, 2, 4).reshape(
+            (requests, kv_heads, kv_len, head_dim)).contiguous()
+        mask = atten_mask
+        if mask is None and any(int(v) < kv_len for v in actual_lens):
+            pos = jt.arange(kv_len, dtype="int32").reshape((1, 1, 1, kv_len))
+            lens = jt.array(actual_lens, dtype="int32").reshape((requests, 1, 1, 1))
+            mask = pos >= lens
+        return acl_incre_flash_attention(
+            heads, kv_heads, float(scale), layout="BNSD",
+        )(q_bnsd, keys, values, mask)
+    return acl_paged_incre_flash_attention(
+        heads, kv_heads, block_size, float(scale),
+        actual_lens, layout="BNSD",
+    )(q_bnsd, kv_cache, safe_table, atten_mask=atten_mask)
+
+
+def _call_acl_paged_fia(acl_fused_infer_attention, heads, kv_heads, scale, qs_end, sl_list, block_size, q_c, kv_cache, atten_mask, safe_bt):
+    """Run paged TND FusedInferAttention on [2, NB, BS, Hkv, D] with kv_axis=0 and NB==2 safety."""
+    if not getattr(acl_fused_infer_attention, "_jittor_vllm_supports_paged", True):
+        return None
+    fia_op = None
+    used_kv_axis = False
+    if getattr(acl_fused_infer_attention, "_jittor_vllm_supports_kv_axis", True):
+        try:
+            fia_op = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+                inner_precise=0, next_tokens=0,
+                actual_seq_lengths=qs_end,
+                actual_seq_lengths_kv=sl_list,
+                block_size=block_size,
+                kv_axis=0,
+            )
+            used_kv_axis = True
+        except TypeError as exc:
+            msg = str(exc)
+            if "kv_axis" in msg:
+                try:
+                    acl_fused_infer_attention._jittor_vllm_supports_kv_axis = False
+                except Exception:
+                    pass
+            elif "block_size" in msg:
+                try:
+                    acl_fused_infer_attention._jittor_vllm_supports_paged = False
+                except Exception:
+                    pass
+                return None
+            else:
+                raise
+    if fia_op is None:
+        try:
+            fia_op = acl_fused_infer_attention(
+                heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
+                inner_precise=0, next_tokens=0,
+                actual_seq_lengths=qs_end,
+                actual_seq_lengths_kv=sl_list,
+                block_size=block_size,
+            )
+        except TypeError as exc:
+            if "block_size" not in str(exc):
+                raise
+            try:
+                acl_fused_infer_attention._jittor_vllm_supports_paged = False
+            except Exception:
+                pass
+            return None
+    if not used_kv_axis and int(kv_cache.shape[1]) == 2:
+        k_4d = kv_cache[0]
+        v_4d = kv_cache[1]
+        if not k_4d._storage_is_contiguous():
+            k_4d = k_4d.contiguous()
+        if not v_4d._storage_is_contiguous():
+            v_4d = v_4d.contiguous()
+        return fia_op(q_c, k_4d, v_4d, atten_mask=atten_mask, block_table=safe_bt)
+    return fia_op(q_c, kv_cache, atten_mask=atten_mask, block_table=safe_bt)
+
+
 def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
                           invariants, attn_metadata=None):
     """Native Ascend ACL decode attention via aclnnIncreFlashAttentionV4."""
@@ -1160,7 +1276,6 @@ def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
             offs = jt.arange(factor, dtype="int32").reshape((1, 1, factor))
             safe_table = (safe_table.unsqueeze(2) * factor + offs).reshape((requests, int(safe_table.shape[1]) * factor))
             block_size = sub_bsz
-        from jittor.kernels import acl_paged_incre_flash_attention
         kv_len = int(safe_table.shape[1]) * block_size
         actual_lens = None
         if attn_metadata is not None:
@@ -1175,10 +1290,12 @@ def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
                 actual_lens = [int(v) for v in b]
         if actual_lens is None:
             actual_lens = [kv_len] * requests
-        out_bnsd = acl_paged_incre_flash_attention(
+        out_bnsd = _call_acl_paged_ifa(
             heads, kv_heads, block_size, float(scale),
-            actual_lens, layout="BNSD",
-        )(q_bnsd, kv_cache, safe_table, atten_mask=drop_mask)
+            actual_lens, q_bnsd, kv_cache, safe_table, atten_mask=drop_mask,
+        )
+        if out_bnsd is None:
+            return None
         return out_bnsd.reshape((requests, heads, head_dim))
     kv_heads = int(kv_cache.shape[1])
     block_size = int(kv_cache.shape[2])
@@ -1188,7 +1305,12 @@ def _acl_decode_attention(query, kv_cache, seq_lens, block_table, scale,
         (requests, kv_heads, max_blocks * block_size, 2 * head_dim))
     keys = pages[..., :head_dim]
     values = pages[..., head_dim:]
-    from jittor.kernels import acl_incre_flash_attention
+    try:
+        from jittor.kernels import acl_incre_flash_attention
+    except Exception:
+        return None
+    if not callable(acl_incre_flash_attention):
+        return None
     out_bnsd = acl_incre_flash_attention(
         heads, kv_heads, float(scale), layout="BNSD",
     )(q_bnsd, keys, values, drop_mask)
@@ -1389,7 +1511,12 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             if len(prefill_meta_cache) > 4:
                 prefill_meta_cache.pop(next(iter(prefill_meta_cache)), None)
 
-    from jittor.kernels import acl_fused_infer_attention
+    try:
+        from jittor.kernels import acl_fused_infer_attention
+    except Exception:
+        return None
+    if not callable(acl_fused_infer_attention):
+        return None
     q_act = query if int(query.shape[0]) == tokens else query[:tokens]
     k_act = key if int(key.shape[0]) == tokens else key[:tokens]
     v_act = value if int(value.shape[0]) == tokens else value[:tokens]
@@ -1459,15 +1586,17 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
                 pass
 
     def _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu):
-        from jittor.kernels import acl_paged_incre_flash_attention
         n_dec = len(dec_sl)
         safe_bt = jt.where(bt_dec >= 0, bt_dec, jt.zeros_like(bt_dec))
         if str(safe_bt.dtype) != "int32":
             safe_bt = safe_bt.cast("int32")
-        dec_out = acl_paged_incre_flash_attention(
+        dec_bnsd = _call_acl_paged_ifa(
             heads, kv_heads, block_size, float(scale),
-            dec_sl, layout="BNSD",
-        )(q_dec, kv_cache, safe_bt, atten_mask=None).reshape((n_dec, heads, head_dim))
+            dec_sl, q_dec, kv_cache, safe_bt, atten_mask=None,
+        )
+        if dec_bnsd is None:
+            return None
+        dec_out = dec_bnsd.reshape((n_dec, heads, head_dim))
         q_pfc = q_pf if q_pf._storage_is_contiguous() else q_pf.contiguous()
         k_pfc = k_pf if k_pf._storage_is_contiguous() else k_pf.contiguous()
         v_pfc = v_pf if v_pf._storage_is_contiguous() else v_pf.contiguous()
@@ -1501,9 +1630,11 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             q_dec = q_act[tok_split:].reshape((n_dec, heads, 1, head_dim))
             bt_dec = block_table[split_req:split_req + n_dec, :max_dec_blk]
             q_pf, k_pf, v_pf = q_act[:tok_split], k_act[:tok_split], v_act[:tok_split]
-        dec_out, pf_out = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
-        ordered = [dec_out, pf_out] if kind == "dec_then_pf" else [pf_out, dec_out]
-        return jt.concat(ordered, dim=0).contiguous()
+        mixed_parts = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
+        if mixed_parts is not None:
+            dec_out, pf_out = mixed_parts
+            ordered = [dec_out, pf_out] if kind == "dec_then_pf" else [pf_out, dec_out]
+            return jt.concat(ordered, dim=0).contiguous()
 
     if plan is not None and plan[0] == "interleaved_mixed" and os.environ.get("JITTOR_VLLM_ACL_MIXED_SPLIT", "1") != "0":
         _, dec_tok_idx, dec_req_idx, dec_sl, max_dec_blk, pf_spans, pf_cu, runs = plan
@@ -1519,15 +1650,17 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             q_pf = jt.concat([q_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
             k_pf = jt.concat([k_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
             v_pf = jt.concat([v_act[s0:s1] for s0, s1 in pf_spans], dim=0).contiguous()
-        dec_out, pf_out = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
-        merged = [
-            dec_out[a:b] if tag == "d" else pf_out[a:b]
-            for tag, a, b in runs
-        ]
-        return jt.concat(merged, dim=0).contiguous()
+        mixed_parts = _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu)
+        if mixed_parts is not None:
+            dec_out, pf_out = mixed_parts
+            merged = [
+                dec_out[a:b] if tag == "d" else pf_out[a:b]
+                for tag, a, b in runs
+            ]
+            return jt.concat(merged, dim=0).contiguous()
 
     # Zero-copy paged TND FIA for chunked/prefix prefill & mixed batches (eliminates per-request KV gather!).
-    # Guard against older Jittor core builds whose FusedInferAttentionACL lacks paged `block_size`.
+    # Guard against older Jittor core builds whose FusedInferAttentionACL lacks paged `block_size` or `kv_axis`.
     _fia_paged_ok = getattr(acl_fused_infer_attention, "_jittor_vllm_supports_paged", True)
     block_table = attn_metadata.block_table
     n_reqs = len(sl_list)
@@ -1546,24 +1679,13 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             if str(safe_bt.dtype) != "int32":
                 safe_bt = safe_bt.cast("int32")
             q_c = q_act if q_act._storage_is_contiguous() else q_act.contiguous()
-            fia_op = None
-            try:
-                fia_op = acl_fused_infer_attention(
-                    heads, kv_heads, float(scale), layout="TND", sparse_mode=3,
-                    inner_precise=0, next_tokens=0,
-                    actual_seq_lengths=qs_list[1:n_reqs + 1],
-                    actual_seq_lengths_kv=sl_list,
-                    block_size=block_size,
-                )
-            except TypeError as exc:
-                if "block_size" not in str(exc):
-                    raise
-                try:
-                    acl_fused_infer_attention._jittor_vllm_supports_paged = False
-                except Exception:
-                    pass
-            if fia_op is not None:
-                return fia_op(q_c, kv_cache, atten_mask=_get_acl_causal_mask(2048), block_table=safe_bt)
+            paged_out = _call_acl_paged_fia(
+                acl_fused_infer_attention, heads, kv_heads, float(scale),
+                qs_list[1:n_reqs + 1], sl_list, block_size,
+                q_c, kv_cache, _get_acl_causal_mask(2048), safe_bt,
+            )
+            if paged_out is not None:
+                return paged_out
 
     parts = []
     for r, s_len in enumerate(sl_list):

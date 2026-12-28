@@ -4289,3 +4289,191 @@ def test_old_core_fp8_loader_and_fia_import_guards(monkeypatch):
         out = fa.flash_attn_varlen_func(q, q, q, [0, 8], [0, 8], causal=False)
         assert out.shape == (8, 4, d)
     assert sdpa_dims == [64, 128, 192]
+
+
+def test_acl_fp8_nan_preservation_and_5d_nb2_kv_axis_guards(monkeypatch):
+    """Verify OCP FP8 NaN preservation on Core builds whose LUT maps 0x7f/0xff to 0.0,
+    explicit kv_axis=0 + NB==2 4D/dense fallbacks for paged FIA/IFA, and missing-FIA prefill guard."""
+    import contextlib
+    import numpy as np
+    import jittor as jt
+    import jittor_vllm.acl_fp8 as af
+    import jittor_vllm.acl_qwen4_moe as am
+    import jittor_vllm.triton_attn as ta
+
+    class _NpVar:
+        def __init__(self, arr, dtype=None):
+            self._arr = np.asarray(arr)
+            self.dtype = dtype or str(self._arr.dtype)
+            self.shape = self._arr.shape
+            self.ndim = self._arr.ndim
+        def uint8(self): return _NpVar(self._arr.astype(np.uint8), "uint8")
+        def float32(self): return _NpVar(self._arr.astype(np.float32), "float32")
+        def cast(self, dt): return _NpVar(self._arr.copy(), str(dt))
+        def contiguous(self): return self
+        def _storage_is_contiguous(self): return True
+        def reshape(self, shape): return _NpVar(self._arr.reshape(shape), self.dtype)
+        def permute(self, *axes): return _NpVar(np.transpose(self._arr, axes), self.dtype)
+        def transpose(self, a, b):
+            ax = list(range(self._arr.ndim))
+            ax[a], ax[b] = ax[b], ax[a]
+            return _NpVar(np.transpose(self._arr, ax), self.dtype)
+        def numpy(self): return self._arr
+        def any(self): return _NpVar(np.array(np.any(self._arr)), "bool")
+        def item(self): return self._arr.item()
+        def __eq__(self, other): return _NpVar(self._arr == other, "bool")
+        def __or__(self, other): return _NpVar(self._arr | other._arr, "bool")
+        def __ge__(self, other):
+            ov = other._arr if isinstance(other, _NpVar) else other
+            return _NpVar(self._arr >= ov, "bool")
+        def __getitem__(self, item):
+            idx = item._arr if isinstance(item, _NpVar) else item
+            return _NpVar(self._arr[idx], self.dtype)
+
+    monkeypatch.setattr(jt, "array", lambda a, dtype=None: _NpVar(a, dtype), raising=False)
+    monkeypatch.setattr(jt, "logical_or", lambda a, b: _NpVar(np.logical_or(a._arr, b._arr), "bool"), raising=False)
+    monkeypatch.setattr(jt, "any", lambda a: _NpVar(np.array(np.any(a._arr)), "bool"), raising=False)
+    monkeypatch.setattr(jt, "where", lambda c, a, b: _NpVar(np.where(c._arr, a._arr, b._arr), b.dtype), raising=False)
+    monkeypatch.setattr(jt, "arange", lambda n, dtype="int32": _NpVar(np.arange(n, dtype=np.int32), "int32"), raising=False)
+    monkeypatch.setattr(jt, "zeros_like", lambda x: _NpVar(np.zeros_like(x._arr), x.dtype), raising=False)
+    monkeypatch.setattr(jt, "concat", lambda xs, dim=0: _NpVar(np.concatenate([x._arr for x in xs], axis=dim), xs[0].dtype), raising=False)
+    monkeypatch.setattr(jt, "no_grad", lambda: contextlib.nullcontext(), raising=False)
+    monkeypatch.setattr(ta, "_get_acl_causal_mask", lambda n: None)
+
+    # 1. FP8 NaN preservation: old Core LUT maps 0x7f/0xff -> 0.0; adapter restores exact OCP NaN
+    buggy_lut = af.FP8_E4M3_LUT.copy()
+    buggy_lut[0x7F] = 0.0
+    buggy_lut[0xFF] = 0.0
+
+    def _buggy_core_fp8(w_u8, sc, block_size=(128, 128)):
+        return _NpVar(buggy_lut[w_u8._arr] * sc._arr[0, 0], "bfloat16")
+
+    def _fixed_core_fp8(w_u8, sc, block_size=(128, 128)):
+        return _NpVar(af.FP8_E4M3_LUT[w_u8._arr] * sc._arr[0, 0], "bfloat16")
+
+    moe_calls = []
+    def _fake_pack_fp8_moe(w_u8, sc, mode="bf16_nz", block_size=(128, 128), scale_dtype="bfloat16"):
+        moe_calls.append(("fp8_direct", w_u8.shape))
+        return w_u8, None
+    def _fake_pack_bf16_moe(w_bf, mode="bf16_nz", scale_dtype="bfloat16"):
+        moe_calls.append(("bf16_nan_safe", w_bf._arr.copy()))
+        return w_bf, None
+
+    buggy_jtk = types.SimpleNamespace(
+        acl_fp8_e4m3_to_bf16=_buggy_core_fp8,
+        acl_pack_fp8_moe_weights_nz=_fake_pack_fp8_moe,
+        acl_pack_moe_weights_nz=_fake_pack_bf16_moe,
+    )
+    monkeypatch.setattr(af, "jtk", buggy_jtk, raising=False)
+    monkeypatch.setattr(am, "jtk", buggy_jtk, raising=False)
+    assert af._core_fp8_e4m3_preserves_nan() is False
+
+    all_bytes = _NpVar(np.arange(256, dtype=np.uint8).reshape(16, 16), "uint8")
+    one_sc = _NpVar(np.ones((1, 1), dtype=np.float32), "float32")
+    out_bf = af._acl_fp8_e4m3_to_bf16_nan_safe(all_bytes, one_sc, (16, 16))
+    assert np.allclose(out_bf._arr.reshape(-1), af.FP8_E4M3_LUT, equal_nan=True)
+
+    # MoE packing with 0x7f/0xff on buggy Core routes through NaN-safe BF16 packing
+    w_moe_nan = _NpVar(np.array([[[56, 0x7F], [0xFF, 0]]], dtype=np.uint8), "uint8")
+    sc_moe = _NpVar(np.ones((1, 1, 1), dtype=np.float32), "float32")
+    am._pack_fp8_moe_weights_nz_nan_safe(w_moe_nan, sc_moe, "bf16_nz", (2, 2), "bfloat16")
+    assert moe_calls[-1][0] == "bf16_nan_safe"
+    got_vals = moe_calls[-1][1].reshape(-1)
+    assert got_vals[0] == 1.0 and np.isnan(got_vals[1]) and np.isnan(got_vals[2]) and got_vals[3] == 0.0
+
+    # Fixed Core LUT (#19042) probes True and uses fast direct MoE path
+    fixed_jtk = types.SimpleNamespace(
+        acl_fp8_e4m3_to_bf16=_fixed_core_fp8,
+        acl_pack_fp8_moe_weights_nz=_fake_pack_fp8_moe,
+        acl_pack_moe_weights_nz=_fake_pack_bf16_moe,
+    )
+    monkeypatch.setattr(af, "jtk", fixed_jtk, raising=False)
+    monkeypatch.setattr(am, "jtk", fixed_jtk, raising=False)
+    assert af._core_fp8_e4m3_preserves_nan() is True
+    am._pack_fp8_moe_weights_nz_nan_safe(w_moe_nan, sc_moe, "bf16_nz", (2, 2), "bfloat16")
+    assert moe_calls[-1][0] == "fp8_direct"
+
+    # 2. Paged FIA & IFA on 5D NB==2 KV cache: kv_axis=0 on new Core, 4D/dense fallback on older Core
+    q_pf = _NpVar(np.ones((4, 8, 128), dtype=np.float32), "bfloat16")
+    kv_pf = _NpVar(np.ones((4, 2, 128), dtype=np.float32), "bfloat16")
+    cache_nb2 = _NpVar(np.ones((2, 2, 16, 2, 128), dtype=np.float32), "bfloat16")
+    meta_nb2 = types.SimpleNamespace(
+        num_actual_tokens=4,
+        _jittor_acl_query_start_loc_cpu=[0, 4],
+        _jittor_acl_seq_lens_exact=[20],
+        block_table=_NpVar(np.array([[0, 1]], dtype=np.int32), "int32"),
+    )
+
+    # 2a. Pinned Core missing acl_fused_infer_attention -> returns None cleanly (no ImportError)
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace())
+    assert ta._acl_prefill_attention(q_pf, kv_pf, kv_pf, cache_nb2, meta_nb2, 0.1, {}) is None
+
+    # 2b. Core without kv_axis (a52640b): NB==2 paged FIA passes unambiguous separate 4D (k, v)
+    fia_no_axis_calls = []
+    class _FiaNoAxis:
+        def __init__(self, h, kvh, sc, layout="BNSD", sparse_mode=0, inner_precise=0,
+                     next_tokens=0, actual_seq_lengths=None, actual_seq_lengths_kv=None, block_size=0):
+            pass
+        def __call__(self, q_in, k_in, v_in=None, atten_mask=None, block_table=None):
+            fia_no_axis_calls.append((k_in.ndim, None if v_in is None else v_in.ndim, k_in.shape))
+            return q_in
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(
+        acl_fused_infer_attention=lambda *a, **kw: _FiaNoAxis(*a, **kw),
+    ))
+    out_pf_a = ta._acl_prefill_attention(q_pf, kv_pf, kv_pf, cache_nb2, meta_nb2, 0.1, {})
+    assert out_pf_a.shape == (4, 8, 128)
+    assert fia_no_axis_calls == [(4, 4, (2, 16, 2, 128))]
+
+    # 2c. Core WITH kv_axis (#19042): NB==2 paged FIA passes 5D cache + explicit kv_axis=0
+    fia_axis_calls = []
+    class _FiaWithAxis:
+        def __init__(self, h, kvh, sc, layout="BNSD", sparse_mode=0, inner_precise=0,
+                     next_tokens=0, actual_seq_lengths=None, actual_seq_lengths_kv=None,
+                     block_size=0, kv_axis=None):
+            self.kv_axis = kv_axis
+        def __call__(self, q_in, kv_in, atten_mask=None, block_table=None):
+            fia_axis_calls.append((kv_in.ndim, self.kv_axis))
+            return q_in
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(
+        acl_fused_infer_attention=lambda *a, **kw: _FiaWithAxis(*a, **kw),
+    ))
+    out_pf_b = ta._acl_prefill_attention(q_pf, kv_pf, kv_pf, cache_nb2, meta_nb2, 0.1, {})
+    assert out_pf_b.shape == (4, 8, 128)
+    assert fia_axis_calls == [(5, 0)]
+
+    # 2d. Paged IFA decode on NB==2: dense fallback without kv_axis, paged kv_axis=0 with kv_axis
+    q_dec = _NpVar(np.ones((1, 8, 128), dtype=np.float32), "bfloat16")
+    drop = _NpVar(np.zeros((1, 1, 1, 32), dtype=bool), "bool")
+    ifa_events = []
+    class _PagedIfaNoAxis:
+        def __init__(self, h, kvh, bs, sc, lens, layout="BNSD"):
+            pass
+        def __call__(self, q_in, kv_in, bt_in, atten_mask=None):
+            ifa_events.append(("paged_no_axis", kv_in.shape))
+            return q_in
+    class _DenseIfa:
+        def __init__(self, h, kvh, sc, layout="BNSD"):
+            pass
+        def __call__(self, q_in, k_in, v_in, mask=None):
+            ifa_events.append(("dense", k_in.shape, v_in.shape))
+            return q_in
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(
+        acl_paged_incre_flash_attention=lambda *a, **kw: _PagedIfaNoAxis(*a, **kw),
+        acl_incre_flash_attention=lambda *a, **kw: _DenseIfa(*a, **kw),
+    ))
+    out_dec_a = ta._acl_decode_attention(q_dec, cache_nb2, None, None, 0.1, (meta_nb2.block_table, None, drop))
+    assert out_dec_a.shape == (1, 8, 128)
+    assert ifa_events[-1] == ("dense", (1, 2, 32, 128), (1, 2, 32, 128))
+
+    class _PagedIfaWithAxis:
+        def __init__(self, h, kvh, bs, sc, lens, layout="BNSD", kv_axis=None):
+            self.kv_axis = kv_axis
+        def __call__(self, q_in, kv_in, bt_in, atten_mask=None):
+            ifa_events.append(("paged_axis", self.kv_axis, kv_in.shape))
+            return q_in
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(
+        acl_paged_incre_flash_attention=lambda *a, **kw: _PagedIfaWithAxis(*a, **kw),
+    ))
+    out_dec_b = ta._acl_decode_attention(q_dec, cache_nb2, None, None, 0.1, (meta_nb2.block_table, None, drop))
+    assert out_dec_b.shape == (1, 8, 128)
+    assert ifa_events[-1] == ("paged_axis", 0, (2, 2, 16, 2, 128))

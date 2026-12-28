@@ -14,6 +14,45 @@ except Exception:
 from jittor.compat.transaction import set_attr
 
 from .buffers import _acl_active
+from .acl_fp8 import (
+    _acl_fp8_e4m3_to_bf16_nan_safe,
+    _core_fp8_e4m3_preserves_nan,
+    _fp8_tensor_has_nan,
+)
+
+
+def _pack_fp8_moe_weights_nz_nan_safe(w_u8, sc_v, mode, block_size, scale_dtype):
+    """Pack block-FP8 MoE weights to FRACTAL_NZ, preserving OCP 0x7f/0xff -> NaN on older Core."""
+    if _core_fp8_e4m3_preserves_nan(jtk) or not _fp8_tensor_has_nan(w_u8):
+        return jtk.acl_pack_fp8_moe_weights_nz(
+            w_u8, sc_v, mode=mode, block_size=block_size, scale_dtype=scale_dtype
+        )
+    if not callable(getattr(jtk, "acl_pack_moe_weights_nz", None)):
+        raise NotImplementedError(
+            "ACL FusedMoE FP8 weights contain 0x7f/0xff NaN encodings on a Jittor core "
+            "whose FP8 LUT maps NaN to 0.0, and acl_pack_moe_weights_nz is unavailable"
+        )
+    e_dim, n_dim, k_dim = int(w_u8.shape[0]), int(w_u8.shape[1]), int(w_u8.shape[2])
+    bn = int(block_size[0])
+    sc_n, sc_k = int(sc_v.shape[1]), int(sc_v.shape[2])
+    step = 1 if (e_dim > 1 and n_dim % bn != 0) else 32
+    nz_parts, sc_parts = [], []
+    with jt.no_grad():
+        for s in range(0, e_dim, step):
+            e = min(e_dim, s + step)
+            c = e - s
+            w2d = w_u8[s:e].reshape((c * n_dim, k_dim))
+            sc2d = sc_v[s:e].reshape((c * sc_n, sc_k))
+            bf_chunk = _acl_fp8_e4m3_to_bf16_nan_safe(
+                w2d, sc2d, block_size=block_size, kernels=jtk
+            ).reshape((c, n_dim, k_dim))
+            nz_c, sc_c = jtk.acl_pack_moe_weights_nz(bf_chunk, mode=mode, scale_dtype=scale_dtype)
+            nz_parts.append(nz_c)
+            if sc_c is not None:
+                sc_parts.append(sc_c)
+        out_nz = nz_parts[0] if len(nz_parts) == 1 else jt.concat(nz_parts, dim=0)
+        out_sc = None if not sc_parts else (sc_parts[0] if len(sc_parts) == 1 else jt.concat(sc_parts, dim=0))
+        return out_nz, out_sc
 
 
 def acl_moe_mode(is_fp8: bool = True) -> str:
@@ -353,8 +392,8 @@ def patch_fp8_moe_acl(module):
                 )
         bs = tuple(self.weight_block_size)
 
-        w13_nz, w13_sc = jtk.acl_pack_fp8_moe_weights_nz(w13_u8, sc13_v, mode=mode, block_size=bs, scale_dtype="float32")
-        w2_nz, w2_sc = jtk.acl_pack_fp8_moe_weights_nz(w2_u8, sc2_v, mode=mode, block_size=bs, scale_dtype="bfloat16")
+        w13_nz, w13_sc = _pack_fp8_moe_weights_nz_nan_safe(w13_u8, sc13_v, mode=mode, block_size=bs, scale_dtype="float32")
+        w2_nz, w2_sc = _pack_fp8_moe_weights_nz_nan_safe(w2_u8, sc2_v, mode=mode, block_size=bs, scale_dtype="bfloat16")
 
         e_dim, h_dim, i_dim = int(w2_u8.shape[0]), int(w2_u8.shape[1]), int(w2_u8.shape[2])
         _install_acl_moe_weights(layer, mode, w13_nz, w13_sc, w2_nz, w2_sc, e_dim, h_dim, i_dim, is_update=is_update)

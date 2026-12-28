@@ -168,6 +168,73 @@ _ACL_FP8_MOE_KERNELS = (
 )
 
 
+_CORE_FP8_NAN_CACHE = (None, None)
+
+
+def _core_fp8_e4m3_preserves_nan(kernels=None) -> bool:
+    """Probe public jittor.kernels.acl_fp8_e4m3_to_bf16 once for OCP 0x7f/0xff -> NaN parity."""
+    global _CORE_FP8_NAN_CACHE
+    k = jtk if kernels is None else kernels
+    fn = getattr(k, "acl_fp8_e4m3_to_bf16", None) if k is not None else None
+    if not callable(fn):
+        return False
+    cached_fn, cached_ok = _CORE_FP8_NAN_CACHE
+    if cached_fn is fn and cached_ok is not None:
+        return cached_ok
+    ok = False
+    try:
+        probe_w = jt.array(np.array([[0x7F, 0xFF]], dtype=np.uint8))
+        probe_s = jt.array(np.array([[1.0]], dtype=np.float32))
+        out = fn(probe_w, probe_s, block_size=(1, 2))
+        out_f32 = out.float32() if hasattr(out, "float32") else out
+        vals = np.asarray(
+            out_f32.numpy() if hasattr(out_f32, "numpy") else out_f32,
+            dtype=np.float32,
+        ).reshape(-1)
+        ok = bool(vals.size == 2 and np.all(np.isnan(vals)))
+    except Exception:
+        ok = False
+    _CORE_FP8_NAN_CACHE = (fn, ok)
+    return ok
+
+
+def _fp8_tensor_has_nan(w_u8) -> bool:
+    """Return True if a uint8 FP8 E4M3FN tensor contains any 0x7f or 0xff NaN byte."""
+    if isinstance(w_u8, jt.Var):
+        try:
+            nan_mask = (
+                jt.logical_or(w_u8 == 127, w_u8 == 255)
+                if callable(getattr(jt, "logical_or", None))
+                else ((w_u8 == 127) | (w_u8 == 255))
+            )
+            any_res = jt.any(nan_mask) if callable(getattr(jt, "any", None)) else nan_mask.any()
+            return bool(any_res.item() if hasattr(any_res, "item") else np.any(any_res.numpy()))
+        except Exception:
+            pass
+    if hasattr(w_u8, "numpy"):
+        arr = w_u8.numpy()
+    else:
+        arr = np.asarray(w_u8)
+        if arr.dtype == object:
+            return False
+    return bool(np.any((np.asarray(arr, dtype=np.uint8) & 0x7F) == 0x7F))
+
+
+def _acl_fp8_e4m3_to_bf16_nan_safe(w_dev, s_arr, block_size, kernels=None):
+    """Run Core acl_fp8_e4m3_to_bf16 while preserving OCP 0x7f/0xff -> NaN on older Core builds."""
+    k = jtk if kernels is None else kernels
+    w_bf = k.acl_fp8_e4m3_to_bf16(w_dev, s_arr, block_size=block_size)
+    if not _core_fp8_e4m3_preserves_nan(k) and _fp8_tensor_has_nan(w_dev):
+        nan_mask = (
+            jt.logical_or(w_dev == 127, w_dev == 255)
+            if callable(getattr(jt, "logical_or", None))
+            else ((w_dev == 127) | (w_dev == 255))
+        )
+        nan_val = jt.array(np.array(np.nan, dtype=np.float32)).cast(w_bf.dtype)
+        w_bf = jt.where(nan_mask, nan_val, w_bf)
+    return w_bf
+
+
 def _has_acl_fp8_linear_kernels() -> bool:
     return jtk is not None and all(
         callable(getattr(jtk, name, None)) for name in _ACL_FP8_LINEAR_KERNELS
@@ -343,8 +410,15 @@ def patch_fp8_linear_acl(module):
                 and int(getattr(scale_param, "numel", lambda: 1)()) == 1
             )
             # Fast on-NPU 40-AIV path for validated block-FP8 or scalar per-tensor FP8 with K % 32 == 0
-            if K % 32 == 0 and N % 16 == 0 and (_s_valid_block or _s_valid_tensor):
+            _use_fast_on_device = K % 32 == 0 and N % 16 == 0 and (_s_valid_block or _s_valid_tensor)
+            w_dev = None
+            if _use_fast_on_device:
                 w_dev = jt.array(w_raw.numpy() if not isinstance(w_raw, jt.Var) else w_raw).uint8().contiguous()
+                if mode == "w8a16_nz" and not _core_fp8_e4m3_preserves_nan() and _fp8_tensor_has_nan(w_dev):
+                    _use_fast_on_device = False
+                    del w_dev
+                    w_dev = None
+            if _use_fast_on_device:
                 s_arr = scale_param.float32().contiguous() if isinstance(scale_param, jt.Var) else jt.array(np.asarray(scale_param, dtype=np.float32))
                 if s_arr.ndim == 0:
                     s_arr = s_arr.reshape((1, 1))
@@ -362,7 +436,7 @@ def patch_fp8_linear_acl(module):
                     layer._acl_aq_scale = aq_s
                     layer._acl_aq_offset = aq_o
                 else:
-                    w_bf = jtk.acl_fp8_e4m3_to_bf16(w_dev, s_arr, block_size=bs)
+                    w_bf = _acl_fp8_e4m3_to_bf16_nan_safe(w_dev, s_arr, block_size=bs)
                     if _can_use_bf16_mc2(layer, K, N):
                         w_bf = w_bf.contiguous().stop_grad()
                         jt.sync([w_bf])
