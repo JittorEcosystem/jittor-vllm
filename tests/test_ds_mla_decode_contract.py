@@ -148,3 +148,49 @@ def test_shared_ds_cuda_admission_remains_active(monkeypatch,case,error):
     if case=='cpu':args[0].is_cuda=False
     if case=='device':args[1].device='cuda:1'
     with pytest.raises(error):api.decode_insert(*args,8)
+
+
+def test_ds_mla_stride0_and_lazy_capacity_read_order(admitted,monkeypatch):
+    # _metadata reads latent.stride(0) directly rather than stride()[:-1].
+    args=inputs()
+    orig_stride=args[2].stride
+    def fail_stride0(axis=None):
+        if axis==0:
+            raise RuntimeError('latent stride(0) failed')
+        return orig_stride(axis)
+    args[2].stride=fail_stride0
+    with pytest.raises(RuntimeError,match='latent stride\\(0\\) failed'):
+        api.decode_insert(*args,8)
+
+    # All-negative padding slots do not read cache.shape inside _values.
+    args=inputs()
+    args[6].values=[-1,-1,-1,-1]
+    armed={'on':False}
+    real_disjoint=api._disjoint
+    def arm_disjoint(*a,**kw):
+        real_disjoint(*a,**kw)
+        armed['on']=True
+    monkeypatch.setattr(api,'_disjoint',arm_disjoint)
+    class GuardCache(Tensor):
+        @property
+        def shape(self):
+            if armed['on']:
+                raise ValueError('cache shape read unexpectedly')
+            return self._shape
+        @shape.setter
+        def shape(self,v):
+            self._shape=v
+    c=GuardCache(args[5].shape,args[5].ptr,args[5].dtype)
+    args[5]=c
+    assert api.decode_insert(*args,8)is None
+
+    # Active slots read slot_mapping before reading cache.shape.
+    args=inputs()
+    armed['on']=False
+    c2=GuardCache(args[5].shape,args[5].ptr,args[5].dtype)
+    args[5]=c2
+    def fail_slots():
+        raise RuntimeError('slot copy failed')
+    args[6].numpy=fail_slots
+    with pytest.raises(RuntimeError,match='slot copy failed'):
+        api.decode_insert(*args,8)

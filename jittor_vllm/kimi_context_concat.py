@@ -6,7 +6,13 @@ import jittor as jt
 SCHEMA = 'fused_kimi_k3_mla_kv_concat(Tensor k_nope, Tensor k_pe, Tensor! k_out) -> ()'
 
 
-from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
+from ._guards import (
+    check_disjoint_outputs,
+    dtype_name,
+    native_cuda,
+    require_aligned_16_rows,
+    require_native_cuda_tensors,
+)
 
 
 def _native_cuda():
@@ -32,9 +38,7 @@ def concat(k_nope, k_pe, k_out):
             or any(int(s) < 0 for t in tensors for s in t.stride())):
         raise NotImplementedError('Kimi context concat requires nonnegative strides and unit inner input stride')
     # Native packs vectors of eight 16-bit elements. Keep that alignment scope.
-    for t in tensors:
-        if t.numel() and (t.data_ptr() % 16 or any(int(s) % 8 for s in t.stride()[:-1])):
-            raise NotImplementedError('Kimi context concat requires Native 16-byte row alignment')
+    require_aligned_16_rows(tensors, 'Kimi context concat requires Native 16-byte row alignment')
     check_disjoint_outputs(
         (k_out,), (k_nope, k_pe),
         'Kimi context output must not overlap either input',
