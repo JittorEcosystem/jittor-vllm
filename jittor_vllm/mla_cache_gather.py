@@ -19,7 +19,6 @@ def gather(src_cache, dst, block_table, cu_seq_lens, token_to_seq,
     if seq_starts is not None:
         tensors += (seq_starts,)
     require_native_cuda_tensors(tensors, 'MLA gather requires native CUDA tensors',
-
         'MLA gather tensors must share a CUDA device', jittor_module=jt)
     if (dtype_name(src_cache) not in ('float32', 'float16', 'bfloat16')
             or dtype_name(dst) != dtype_name(src_cache)):

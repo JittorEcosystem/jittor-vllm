@@ -29,7 +29,6 @@ def _upstream_kernel():
 def quantize(input, output_q, output_s, group_size, eps, int8_min, int8_max):
     tensors = (input, output_q, output_s)
     require_native_cuda_tensors(tensors, 'INT8 group quantization requires native CUDA tensors',
-
         'INT8 group quantization tensors must share a CUDA device', jittor_module=jt)
     if (dtype_name(input) not in ('float32', 'float16', 'bfloat16')
             or dtype_name(output_q) != 'int8' or dtype_name(output_s) != 'float32'):

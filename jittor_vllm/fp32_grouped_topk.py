@@ -39,7 +39,6 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
         raise ValueError('grouped_topk scoring_func must be 0 (probability) or 1 (sigmoid)')
     tensors = (scores, bias)
     require_native_cuda_tensors(tensors, 'grouped_topk requires native CUDA tensors',
-
         'grouped_topk tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if any(getattr(t, 'requires_grad', False) for t in tensors):
         raise NotImplementedError('grouped_topk is inference only')

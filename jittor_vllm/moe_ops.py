@@ -16,7 +16,11 @@ from ._guards import (
 )
 from .moe_router import topk_softplus_sqrt
 from .moe_permute import OPERATORS as _PERMUTE_OPERATORS
-from .moe_sigmoid import SCHEMA as TOPK_SIGMOID_SCHEMA, topk_sigmoid
+from .moe_sigmoid import (
+    SCHEMA as TOPK_SIGMOID_SCHEMA,
+    topk_sigmoid,
+    validate_topk_router,
+)
 from .fp32_grouped_topk import SCHEMA as GROUPED_TOPK_SCHEMA, grouped_topk
 from .lora_moe_ops import SCHEMA as LORA_ALIGN_SCHEMA, moe_lora_align_block_size
 
@@ -48,9 +52,11 @@ def _native_cuda():
 
 def shuffle_rows(input_tensor, dst2src_map, output_tensor):
     tensors = (input_tensor, dst2src_map, output_tensor)
-    require_native_cuda_tensors(tensors, 'vLLM shuffle_rows requires native CUDA tensors',
-
-        'shuffle_rows tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    require_native_cuda_tensors(
+        tensors, 'vLLM shuffle_rows requires native CUDA tensors',
+        'shuffle_rows tensors must share a CUDA device',
+        native_cuda_fn=_native_cuda, jittor_module=jt,
+    )
     dtype = dtype_name(input_tensor)
     if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(output_tensor) != dtype:
         raise NotImplementedError('shuffle_rows requires matching FP16/BF16/FP32 data')
@@ -91,9 +97,11 @@ def moe_align_block_size(topk_ids, num_experts, block_size, sorted_token_ids,
     tensors = (topk_ids, sorted_token_ids, experts_ids, num_tokens_post_pad)
     if maybe_expert_map is not None:
         tensors += (maybe_expert_map,)
-    require_native_cuda_tensors(tensors, 'MoE alignment requires native CUDA tensors',
-
-        'MoE alignment tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    require_native_cuda_tensors(
+        tensors, 'MoE alignment requires native CUDA tensors',
+        'MoE alignment tensors must share a CUDA device',
+        native_cuda_fn=_native_cuda, jittor_module=jt,
+    )
     if dtype_name(topk_ids) not in ('int32', 'int64'):
         raise NotImplementedError('MoE alignment supports int32/int64 routes')
     if any(dtype_name(t) != 'int32' for t in tensors[1:]):
@@ -156,9 +164,11 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
                                  experts_ids, num_tokens_post_pad):
     """Pinned CUDA batched layout ABI; counts must be in [0, max_tokens]."""
     tensors = (expert_num_tokens, sorted_token_ids, experts_ids, num_tokens_post_pad)
-    require_native_cuda_tensors(tensors, 'batched MoE alignment requires native CUDA tensors',
-
-        'batched MoE alignment tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    require_native_cuda_tensors(
+        tensors, 'batched MoE alignment requires native CUDA tensors',
+        'batched MoE alignment tensors must share a CUDA device',
+        native_cuda_fn=_native_cuda, jittor_module=jt,
+    )
     if any(dtype_name(t) != 'int32' for t in tensors):
         raise ValueError('batched MoE alignment requires int32 counts and outputs')
     if any(len(t.shape) != 1 or not t.is_contiguous() for t in tensors):
@@ -199,9 +209,11 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
         tensors += (topk_ids,)
         if expert_map is not None:
             tensors += (expert_map,)
-    require_native_cuda_tensors(tensors, 'moe_sum requires native CUDA tensors',
-
-        'moe_sum tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    require_native_cuda_tensors(
+        tensors, 'moe_sum requires native CUDA tensors',
+        'moe_sum tensors must share a CUDA device',
+        native_cuda_fn=_native_cuda, jittor_module=jt,
+    )
     dtype = dtype_name(input)
     if dtype not in ('float16', 'bfloat16', 'float32') or dtype_name(output) != dtype:
         raise NotImplementedError('moe_sum requires matching FP16/BF16/FP32 input and output')
@@ -242,50 +254,26 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
 def topk_softmax(topk_weights, topk_indices, token_expert_indices,
                  gating_output, renormalize, bias, is_padding):
     """Default MoE softmax router; preserve pinned Native selection semantics."""
-    outputs = (topk_weights, topk_indices, token_expert_indices)
-    tensors = outputs + (gating_output,)
-    if bias is not None:
-        tensors += (bias,)
-    if is_padding is not None:
-        tensors += (is_padding,)
-    require_native_cuda_tensors(tensors, 'topk_softmax requires native CUDA tensors',
-
-        'topk_softmax tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=gating_output)
-    if any(not t.is_contiguous() for t in tensors):
-        raise NotImplementedError('topk_softmax requires contiguous tensors')
-    if dtype_name(gating_output) not in ('float32', 'float16', 'bfloat16'):
-        raise NotImplementedError('topk_softmax logits require FP32/FP16/BF16')
-    if dtype_name(topk_weights) != 'float32' or dtype_name(token_expert_indices) != 'int32':
-        raise ValueError('topk_softmax weights/source rows require FP32/int32')
-    if dtype_name(topk_indices) not in ('int32', 'int64'):
-        raise NotImplementedError('topk_softmax expert IDs require int32/int64')
-    if len(gating_output.shape) != 2 or len(topk_weights.shape) != 2:
-        raise ValueError('topk_softmax logits and outputs must be matrices')
-    rows, experts = (int(n) for n in gating_output.shape)
-    k = int(topk_weights.shape[1])
-    shape = (rows, k)
-    if not 1 <= experts <= 1024 or not 1 <= k <= min(experts, 32):
-        raise NotImplementedError('topk_softmax supports 1..1024 experts and TopK up to 32')
-    if (any(tuple(t.shape) != shape for t in outputs)
-            or rows * max(k, experts) > 2147483647):
-        raise ValueError('topk_softmax output shape or int32 capacity differs from Native ABI')
-    if bias is not None and (dtype_name(bias) != 'float32' or tuple(bias.shape) != (experts,)):
-        raise ValueError('topk_softmax bias must be an FP32 expert vector')
-    if is_padding is not None and (dtype_name(is_padding) != 'bool' or tuple(is_padding.shape) != (rows,)):
-        raise ValueError('topk_softmax padding must be a bool row vector')
-    if type(renormalize) is not bool:
-        raise TypeError('topk_softmax renormalize must be bool')
-    check_disjoint_outputs(outputs, tensors[3:], 'topk_softmax outputs must not overlap inputs or other outputs')
-    if bias is not None:
-        torch = import_module('torch')
-        if not bool(torch.isfinite(bias).all().item()):
-            raise NotImplementedError('topk_softmax requires finite correction bias')
+    rows = validate_topk_router(
+        'topk_softmax',
+        topk_weights,
+        topk_indices,
+        token_expert_indices,
+        gating_output,
+        renormalize,
+        bias,
+        is_padding,
+        native_cuda_fn=_native_cuda,
+        jittor_module=jt,
+        import_module_fn=import_module,
+    )
     if rows:
         # The opaque kernel writes caller storage outside the lazy graph.
         # Complete pre-existing clones/consumers before those writes.
         jt.sync_all(True)
         import_module('jittor_vllm.cuda_topk_softmax').launch(
-            *outputs, gating_output, renormalize, bias, is_padding)
+            topk_weights, topk_indices, token_expert_indices,
+            gating_output, renormalize, bias, is_padding)
     return None
 
 

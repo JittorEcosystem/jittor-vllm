@@ -73,7 +73,6 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
         raise ValueError("paged FlashAttention requires seqused_k, not cu_seqlens_k")
     tensors = (q, k, v, cu_q, seqused_k, table) + (() if out is None else (out,))
     require_native_cuda_tensors(tensors, "paged FlashAttention requires native CUDA tensors",
-
         "paged FlashAttention tensors must share one CUDA device", jittor_module=jt)
     if (_dtype(q) not in ("float16", "bfloat16")
             or any(_dtype(t) != _dtype(q) for t in (k, v))):

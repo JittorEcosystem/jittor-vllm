@@ -45,7 +45,6 @@ def merge_attn_states(output, output_lse, prefix_output, prefix_lse,
     if output_lse is not None:
         tensors.append(output_lse)
     require_native_cuda_tensors(tensors, 'Jittor vLLM merge_attn_states requires native CUDA tensors',
-
         'merge_attn_states tensors must use the same CUDA device', native_cuda_fn=_cuda_kernel_available, jittor_module=jt)
     if (dtype_name(output) not in ('float32', 'float16', 'bfloat16')
             or any(dtype_name(x) != dtype_name(output) for x in (prefix_output, suffix_output))):

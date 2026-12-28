@@ -27,7 +27,6 @@ def moe_lora_align_block_size(topk_ids, token_lora_mapping, num_experts, block_s
     outputs = (sorted_token_ids, experts_ids, num_tokens_post_pad)
     tensors = inputs + outputs
     require_native_cuda_tensors(tensors, 'LoRA MoE alignment requires native CUDA tensors',
-
         'LoRA MoE alignment requires one CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if dtype_name(topk_ids) not in ('int32', 'int64'):
         raise NotImplementedError('LoRA MoE routes must be int32/int64')

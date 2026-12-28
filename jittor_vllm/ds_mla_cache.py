@@ -20,7 +20,6 @@ DECODE_SCHEMA = (DECODE_NAME + '(Tensor ql_nope, Tensor q_pe, Tensor kv_c_normed
 
 def _cuda(tensors):
     require_native_cuda_tensors(tensors, 'DS-MLA requires native CUDA tensors',
-
         'DS-MLA tensors must share a CUDA device', jittor_module=jt)
     import torch
     if torch.cuda.get_device_capability(tensors[0].device) < (8, 9):

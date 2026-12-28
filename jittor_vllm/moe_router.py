@@ -31,7 +31,6 @@ def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
     if bias is not None:tensors += (bias,)
     if is_padding is not None:tensors += (is_padding,)
     require_native_cuda_tensors(tensors, 'MoE sqrt-softplus binding requires native CUDA tensors',
-
         'MoE router tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=gating_output)
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('MoE router requires contiguous tensors')

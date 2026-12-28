@@ -16,7 +16,6 @@ def _native_cuda():
 def concat(k_nope, k_pe, k_out):
     tensors = (k_nope, k_pe, k_out)
     require_native_cuda_tensors(tensors, 'Kimi context concat requires native CUDA tensors',
-
         'Kimi context concat tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     dtype = dtype_name(k_nope)
     if dtype not in ('float16', 'bfloat16') or any(

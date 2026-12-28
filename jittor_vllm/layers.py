@@ -217,10 +217,6 @@ def patch_activations(module):
     return changed
 
 
-def _out_dtype(dtype):
-    return jittor_float_dtype(dtype, jt)
-
-
 _QK_ONE_SRC = """
 __global__ static void qk_one(@ARGS_DEF) {
     @PRECALC
@@ -279,7 +275,7 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
     source = _QK_ONE_SRC.replace("__EPS__", repr(float(eps)))
     rotated = []
     for packed, weight in ((query, q_weight), (key, k_weight)):
-        rotated.append(jt.code(list(packed.shape), _out_dtype(query.dtype),
+        rotated.append(jt.code(list(packed.shape), jittor_float_dtype(query.dtype, jt),
                                [packed, weight, cache, positions],
                                cuda_src=source))
     return rotated[0], rotated[1]
@@ -502,7 +498,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
         return jt.code([(tokens, q_heads * head_dim),
                         (tokens, kv_heads * head_dim),
                         (tokens, kv_heads * head_dim)],
-                       [_out_dtype(qkv.dtype)] * 3,
+                       [jittor_float_dtype(qkv.dtype, jt)] * 3,
                        [qkv, q_weight, k_weight, positions, cache],
                        cuda_header=_QKV_BF16_VEC_HEADER, cuda_src=source)
     header = ""
@@ -521,7 +517,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
-                   [_out_dtype(qkv.dtype)] * 3,
+                   [jittor_float_dtype(qkv.dtype, jt)] * 3,
                    [qkv, q_weight, k_weight, positions, cache],
                    cuda_header=header, cuda_src=source)
 
