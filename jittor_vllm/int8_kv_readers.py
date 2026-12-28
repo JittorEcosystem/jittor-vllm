@@ -1,10 +1,11 @@
 """Complete old readers before the pinned INT8 KV cache's external writes."""
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import dtype_name, native_cuda, source_sha256
 
 _MODULE_SHA256 = '6cac51475b8c656992a21b2d150acd3a16a95a7ab7d49aab151a3ef13c24b80d'
 _FUNCTION_SHA256 = '4c2fb4efc739e0184d3f6f6c4dde34440d9317490fe402bc309035528a345842'
@@ -12,9 +13,6 @@ _NAME = 'triton_reshape_and_cache_flash_per_token_head_quant'
 _MARKER = '_jittor_int8_kv_old_readers'
 _TENSORS = ('key', 'value', 'key_cache', 'value_cache',
             'k_scale_cache', 'v_scale_cache', 'slot_mapping')
-
-
-from ._guards import dtype_name, native_cuda
 
 
 def _native_cuda():
@@ -54,10 +52,8 @@ def patch_int8_kv_readers(module):
     ] + [inspect.Parameter('kv_quant_mode', inspect.Parameter.POSITIONAL_OR_KEYWORD,
                            annotation=module.KVQuantMode)])
     if (signature != expected
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _FUNCTION_SHA256
-            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest()
-            != _MODULE_SHA256):
+            or source_sha256(original) != _FUNCTION_SHA256
+            or source_sha256(module) != _MODULE_SHA256):
         raise RuntimeError('vLLM per-token-head KV source/signature changed')
 
     @wraps(original)

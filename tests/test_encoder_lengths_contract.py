@@ -1,6 +1,8 @@
 """V2 length transport/control contracts; real storage checked separately on CUDA."""
 from types import SimpleNamespace
 from uuid import uuid4
+import hashlib
+import inspect
 import sys
 import numpy as np
 import pytest
@@ -30,8 +32,8 @@ def fixture(monkeypatch):
             return 'original'
     module=SimpleNamespace(EncoderDecoderModelState=State,CrossAttentionSpec=Cross)
     monkeypatch.setattr(patch,'_native_cuda',lambda:True)
-    monkeypatch.setattr(patch.inspect,'getsource',lambda _: 'pinned')
-    monkeypatch.setattr(patch,'_SOURCE',patch.hashlib.sha256(b'pinned').hexdigest())
+    monkeypatch.setattr(inspect,'getsource',lambda _: 'pinned')
+    monkeypatch.setattr(patch,'_SOURCE',hashlib.sha256(b'pinned').hexdigest())
     monkeypatch.setitem(sys.modules,'torch',SimpleNamespace(int32='int32',from_numpy=lambda a:Tensor(a,'cpu')))
     state=State();backing=np.full(6,-77,dtype=np.int32);state.encoder_seq_lens_gpu=Tensor(backing[1:5]);state.max_encoder_len=1500
     def feature(n):return SimpleNamespace(mm_position=SimpleNamespace(get_num_embeds=lambda:n))

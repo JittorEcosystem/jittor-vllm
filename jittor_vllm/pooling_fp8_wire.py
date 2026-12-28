@@ -167,6 +167,7 @@ def patch_fp8_wire(module):
     import jittor as jt
     import torch
     from jittor.compat.torch import namespace_owner
+    from ._guards import source_sha256
     from jittor.compat.transaction import set_attr
     if namespace_owner(torch) is not jt:
         raise RuntimeError("FP8 wire requires Jittor-owned Torch")
@@ -186,7 +187,7 @@ def patch_fp8_wire(module):
             or original.__module__ != TARGET_MODULE
             or original.__globals__ is not module.__dict__
             or Path(original.__code__.co_filename).resolve(strict=True) != path
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != _FUNCTION_SHA256):
+            or source_sha256(original) != _FUNCTION_SHA256):
         raise RuntimeError("FP8 wire function source/signature/owner changed")
 
     @wraps(original)

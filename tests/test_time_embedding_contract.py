@@ -1,4 +1,6 @@
 """Voxtral constructor routing/source ownership; real CUDA is audited separately."""
+import hashlib
+import inspect
 from types import SimpleNamespace
 from uuid import uuid4
 import numpy as np
@@ -51,8 +53,8 @@ def fixture(monkeypatch, *, device='cuda:0', dtype='float32', size=1536, fail=Fa
     sources=[(module,'module', 'MODULE_SOURCE_SHA256'),
              (TimeEmbedding.__init__,'init','INIT_SOURCE_SHA256'),
              (TimeEmbedding.forward,'forward','FORWARD_SOURCE_SHA256')]
-    monkeypatch.setattr(patch.inspect,'getsource',lambda obj:next(s for target,s,_ in sources if obj is target))
-    for _,source,constant in sources:monkeypatch.setattr(patch,constant,patch.hashlib.sha256(source.encode()).hexdigest())
+    monkeypatch.setattr(inspect,'getsource',lambda obj:next(s for target,s,_ in sources if obj is target))
+    for _,source,constant in sources:monkeypatch.setattr(patch,constant,hashlib.sha256(source.encode()).hexdigest())
     monkeypatch.setattr(patch,'_native_cuda',lambda:True)
     return module,calls
 

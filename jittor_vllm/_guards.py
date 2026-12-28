@@ -233,12 +233,17 @@ def partially_overlaps(first, second):
     return a < b_end and b < a_end
 
 
+def source_sha256(target, *, inspect_module=inspect):
+    """Return the SHA-256 hex digest of a Python object's source code."""
+    return hashlib.sha256(inspect_module.getsource(target).encode()).hexdigest()
+
+
 def require_source_contract(
     target, expected_params, expected_sha256, label, *, inspect_module=inspect
 ):
     """Raise ``RuntimeError`` when a pinned upstream target drifts."""
     if (tuple(inspect_module.signature(target).parameters) != expected_params
-            or hashlib.sha256(inspect_module.getsource(target).encode()).hexdigest()
+            or source_sha256(target, inspect_module=inspect_module)
             != expected_sha256):
         raise RuntimeError(f"{label} source/signature changed")
 
@@ -347,7 +352,7 @@ def verify_triton_kernel_contract(
                 for name in constexpr_names
             )
             or (verify_source
-                and hashlib.sha256(inspect.getsource(fn).encode()).hexdigest() != kernel_sha256)):
+                and source_sha256(fn) != kernel_sha256)):
         raise RuntimeError(f"{label} source/signature changed")
     return signature, fn
 
@@ -381,7 +386,7 @@ def patch_non_pdl_triton_kernel(
         kernel_sha256=kernel_sha256,
         label=label,
     )
-    if hashlib.sha256(inspect.getsource(module).encode()).hexdigest() != module_sha256:
+    if source_sha256(module) != module_sha256:
         raise RuntimeError(f"{label} source/signature changed")
     set_attr(
         module,
