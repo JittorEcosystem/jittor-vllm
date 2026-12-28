@@ -14,12 +14,12 @@ discard a global TopK key. No full-row sort or global selection scratch is used.
 import jittor as jt
 from vllm.triton_utils import tl, triton
 
-from .cuda_dsa_decode_topk import _launch_select_shape, _select
+from .cuda_dsa_decode_topk import _select, _select_block_warps, _select_tile_shape
 
 
 def launch(logits, starts, ends, output, topk):
     rows, cols = (int(n) for n in logits.shape)
-    block, warps, ranks, tile = _launch_select_shape(cols, topk)
+    block, warps = _select_block_warps(cols, topk)
     # Finish pending old readers before external writes. No output rebind.
     jt.sync_all(True)
     flags = starts.new_empty((rows,))
@@ -29,6 +29,7 @@ def launch(logits, starts, ends, output, topk):
     # output; no host TopK computation or CPU fallback is performed.
     if int(flags.max().item()) != 0:
         raise ValueError('DSA prefill TopK requires finite valid logits and 0 <= rowStart <= rowEnd <= columns')
+    ranks, tile = _select_tile_shape(block, topk)
     _select[(rows,)](logits, starts, ends, output, cols, logits.stride(0), logits.stride(1),
                      NEXT=1, TWO_D=False, IS_PREFILL=True,
                      K=topk, RANKS=ranks, TILE=tile, num_warps=warps)

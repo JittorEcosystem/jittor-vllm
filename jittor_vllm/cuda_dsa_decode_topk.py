@@ -15,19 +15,23 @@ import jittor as jt
 from vllm.triton_utils import tl, triton
 
 
-def _launch_select_shape(cols, topk):
+def _select_block_warps(cols, topk):
     block = triton.next_power_of_2(max(1, cols, topk))
     warps = 8 if block >= 2048 else 4
+    return block, warps
+
+
+def _select_tile_shape(block, topk):
     # tl.topk(..., 1) has an upstream scalar-reshape compilation defect.
     # Retain two lanes for K=1, then mask the second output lane.
     ranks = triton.next_power_of_2(max(2, topk))
     tile = max(2, min(block, max(1024, ranks)))
-    return block, warps, ranks, tile
+    return ranks, tile
 
 
 def launch(logits, lengths, output, next_n, topk):
     rows, cols = (int(n) for n in logits.shape)
-    _, warps, ranks, tile = _launch_select_shape(cols, topk)
+    block, warps = _select_block_warps(cols, topk)
     # Finish pending old readers before external writes. No output rebind.
     jt.sync_all(True)
     flags = lengths.new_empty((rows,))
@@ -37,6 +41,7 @@ def launch(logits, lengths, output, next_n, topk):
     # output; no host TopK computation or CPU fallback is performed.
     if int(flags.max().item()) != 0:
         raise ValueError('DSA decode TopK requires finite valid logits and effective lengths within columns')
+    ranks, tile = _select_tile_shape(block, topk)
     _select[(rows,)](logits, lengths, lengths, output, cols, logits.stride(0), logits.stride(1),
                      NEXT=next_n, TWO_D=len(lengths.shape) == 2, IS_PREFILL=False,
                      K=topk, RANKS=ranks, TILE=tile, num_warps=warps)
