@@ -1826,7 +1826,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor core and compat: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM integration: [`b3585cd`](https://github.com/JittorEcosystem/jittor-vllm/commit/b3585cdb83f9cbd2b952882561ea9de9628a2126)
+- vLLM integration: [`aafd893`](https://github.com/JittorEcosystem/jittor-vllm/commit/aafd893d4032517b9c0e4c7fb7807793f5653013)
 Previous dependency baselines:
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.en.md)
@@ -22375,6 +22375,48 @@ Qwen3-0.6B FP32 TP1 native reference on the same RTX 4090
 <a id="execution-pr261-cuda-fp32-jittor-314065"></a>
 
 ### Jittor — pr261 cuda fp32 jittor 314065
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B FP32 TP1 CUDA regression on current PR source
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.024930953979492188 | 0.0022455756267087787 | 0.011275904178619373 | 0.0032542551962628234 | 0.043054266846270256 |
+| all_steps (float32) | 0.024930953979492188 | 0.0019935417918757856 | 0.007369518280029297 | 0.00259244205860546 | 0.041924531113268965 |
+
+Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+Nonfinite: {"all_steps": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-pr261-cuda-fp32-native-314113"></a>
+
+### PyTorch — pr261 cuda fp32 native 314113
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B FP32 TP1 native reference on the same RTX 4090
+
+
+<a id="execution-pr261-cuda-fp32-jittor-314113"></a>
+
+### Jittor — pr261 cuda fp32 jittor 314113
 
 | Passed | Failed | Skipped | Exit code |
 |---|---|---|---|
