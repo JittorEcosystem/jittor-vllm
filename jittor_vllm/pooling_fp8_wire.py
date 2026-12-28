@@ -124,8 +124,8 @@ def verify_reference():
 
 def selected():
     import jittor as jt
-    capability = jt.capability.accelerator("cuda")
-    return capability.enabled and capability.evidence.get("build_backend") == "cuda"
+    from ._guards import native_cuda
+    return native_cuda(jt)
 
 
 def _cpu_tensor_wire_bytes(tensor, embed_dtype, endianness):

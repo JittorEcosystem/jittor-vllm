@@ -9,7 +9,7 @@ MAX_COLUMNS = 300000
 MAX_TOPK = 4096
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -18,11 +18,10 @@ def _native_cuda():
 
 def decode(logits, next_n, seq_lens, indices, numRows, stride0, stride1, topK):
     tensors = (logits, seq_lens, indices)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('DSA decode TopK requires native CUDA tensors')
-    if any(t.device != logits.device for t in tensors):
-        raise ValueError('DSA decode TopK tensors must share a CUDA device')
-    if tuple(str(t.dtype).removeprefix('torch.') for t in tensors) != ('float32','int32','int32'):
+    require_native_cuda_tensors(tensors, 'DSA decode TopK requires native CUDA tensors',
+
+        'DSA decode TopK tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    if tuple(dtype_name(t) for t in tensors) != ('float32', 'int32', 'int32'):
         raise NotImplementedError('DSA decode TopK requires FP32 logits and int32 metadata/output')
     if (any(type(n) is not int for n in (next_n,numRows,stride0,stride1,topK))
             or next_n <= 0 or numRows < 0 or numRows % next_n or topK <= 0):
@@ -41,14 +40,11 @@ def decode(logits, next_n, seq_lens, indices, numRows, stride0, stride1, topK):
         raise ValueError('lengths must be contiguous [batch] or [batch,next_n]')
     if tuple(indices.shape) != (numRows,topK) or not indices.is_contiguous():
         raise ValueError('indices must be contiguous [numRows,topK]')
-    regions = []
-    for t in tensors:
-        lo=t.data_ptr()
-        span=0 if not t.numel() else 1+sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo,lo+span*t.element_size()))
-    lo,hi=regions[2]
-    if any(lo<hi and a<b and lo<b and a<hi for a,b in regions[:2]):
-        raise ValueError('DSA decode TopK output must not overlap inputs')
+    check_disjoint_outputs(
+        (indices,), (logits, seq_lens),
+        'DSA decode TopK output must not overlap inputs',
+        strided=True,
+    )
     if not numRows:
         return None
     import_module('jittor_vllm.cuda_dsa_decode_topk').launch(

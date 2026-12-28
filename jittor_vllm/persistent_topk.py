@@ -7,6 +7,7 @@ The ABI exposes scratch, not persistent state. Our selection needs no caller
 scratch and does not reproduce Native cooperative scheduling/performance.
 """
 import jittor as jt
+from ._guards import dtype_name, require_native_cuda_tensors, spans_overlap, strided_byte_span
 from .dsa_decode_topk import decode, _native_cuda
 
 # This ABI retains its own admission boundary even when Decode grows wider.
@@ -18,10 +19,9 @@ SCHEMA = ('persistent_topk(Tensor logits, Tensor lengths, Tensor! output, '
 
 def persistent(logits, lengths, output, workspace, k, max_seq_len):
     tensors = (logits, lengths, output, workspace)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('persistent TopK requires native CUDA tensors')
-    if any(t.device != logits.device for t in tensors):
-        raise ValueError('persistent TopK tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'persistent TopK requires native CUDA tensors',
+
+        'persistent TopK tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if type(k) is not int or k not in (512, 1024, 2048):
         raise ValueError('persistent TopK requires k=512, 1024 or 2048')
     if type(max_seq_len) is not int or not 0 <= max_seq_len <= MAX_COLUMNS:
@@ -35,22 +35,20 @@ def persistent(logits, lengths, output, workspace, k, max_seq_len):
     rows = int(logits.shape[0])
     if len(lengths.shape) not in (1, 2) or lengths.numel() != rows or not lengths.is_contiguous():
         raise ValueError('persistent TopK lengths must be contiguous 1D/2D with one value per row')
-    if (str(workspace.dtype).removeprefix('torch.') != 'uint8'
+    if (dtype_name(workspace) != 'uint8'
             or len(workspace.shape) != 1 or not workspace.is_contiguous()):
         raise ValueError('persistent TopK workspace must be contiguous 1D uint8')
     # Scratch is not used by this algorithm, so its size is not device/grid
     # dependent. Reject aliasing nevertheless; no caller input is scratch.
     if workspace.numel():
         lo = workspace.data_ptr()
-        hi = lo + workspace.numel()
+        ws_span = (lo, lo + workspace.numel())
         for t in (logits, lengths, output):
             if not t.numel():
                 continue
             if any(int(s) < 0 for s in t.stride()):
                 raise ValueError('persistent TopK requires nonnegative strides')
-            start = t.data_ptr()
-            end = start + (1 + sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))) * t.element_size()
-            if lo < end and start < hi:
+            if spans_overlap(ws_span, strided_byte_span(t)):
                 raise ValueError('persistent TopK workspace must not overlap inputs/output')
     # Every row has its own length. Unlike decode's 1D speculative ABI, there
     # is no next_n expansion or offset; reshape is a contiguous storage view.

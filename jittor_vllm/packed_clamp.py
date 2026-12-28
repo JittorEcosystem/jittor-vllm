@@ -5,6 +5,8 @@ import struct
 
 import jittor as jt
 
+from ._guards import check_disjoint_outputs, dtype_name, require_native_cuda_tensors
+
 SCHEMA = ('silu_and_mul_with_clamp(Tensor! result, Tensor input, float limit, '
           'float alpha=1.0, float beta=0.0) -> ()')
 
@@ -21,15 +23,14 @@ def _fp32(value, name, positive=False):
 
 
 def silu_and_mul_with_clamp(result, input, limit, alpha=1., beta=0.):
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (result, input))):
-        raise NotImplementedError('packed clamp requires native CUDA tensors')
-    if result.device != input.device:
-        raise ValueError('packed clamp tensors must share a CUDA device')
-    dtype = str(input.dtype).removeprefix('torch.')
-    if (dtype not in ('float32', 'float16', 'bfloat16')
-            or str(result.dtype).removeprefix('torch.') != dtype):
+    require_native_cuda_tensors(
+        (result, input),
+        jittor_module=jt,
+        cuda_message='packed clamp requires native CUDA tensors',
+        device_message='packed clamp tensors must share a CUDA device',
+    )
+    dtype = dtype_name(input)
+    if dtype not in ('float32', 'float16', 'bfloat16') or dtype_name(result) != dtype:
         raise NotImplementedError('packed clamp requires matching FP32/FP16/BF16')
     if (len(input.shape) < 1 or int(input.shape[-1]) <= 0
             or int(input.shape[-1]) % 2
@@ -52,10 +53,6 @@ def silu_and_mul_with_clamp(result, input, limit, alpha=1., beta=0.):
         raise NotImplementedError('packed clamp limit must be exactly representable in input dtype')
     if not result.numel():
         return None
-    lo, start = result.data_ptr(), input.data_ptr()
-    hi = lo + result.numel() * result.element_size()
-    end = start + input.numel() * input.element_size()
-    if lo < end and start < hi:
-        raise ValueError('packed clamp input/result must not overlap')
+    check_disjoint_outputs((result,), (input,), 'packed clamp input/result must not overlap')
     import_module('jittor_vllm.cuda_packed_clamp').launch(result, input, limit, alpha, beta)
     return None

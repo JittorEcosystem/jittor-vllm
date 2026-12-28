@@ -1,21 +1,20 @@
 """Pinned vLLM Hadacore ABI using its original TensorCore CUDA kernel."""
 import jittor as jt
 
+from ._guards import dtype_name, native_cuda
 from ._hadacore_kernel import CUDA_HEADER
 
 SCHEMA = 'hadacore_transform(Tensor! x, bool inplace) -> Tensor'
 
 
 def transform(x, inplace):
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or not isinstance(x, jt.Var) or not x.is_cuda):
+    if not native_cuda(jt) or not isinstance(x, jt.Var) or not x.is_cuda:
         raise NotImplementedError('Hadacore requires native CUDA tensors')
     # The pinned Native wrapper allocates an output for False but launches into
     # x twice. Do not substitute an invented out-of-place contract for that ABI.
     if inplace is not True:
         raise NotImplementedError('Hadacore currently requires inplace=True')
-    dtype = str(x.dtype).removeprefix('torch.')
+    dtype = dtype_name(x)
     if dtype not in ('float16', 'bfloat16'):
         raise NotImplementedError('Hadacore requires FP16 or BF16')
     shape = tuple(int(n) for n in x.shape)

@@ -12,7 +12,7 @@ import jittor as jt
 _EXPERTS = frozenset((1,2,4,8,16,32,64,128,192,256,320,384,448,512,576))
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -30,18 +30,16 @@ def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
     if use_hash:tensors += (input_ids,tid2eid)
     if bias is not None:tensors += (bias,)
     if is_padding is not None:tensors += (is_padding,)
-    if not _native_cuda() or any(not isinstance(t,jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('MoE sqrt-softplus binding requires native CUDA tensors')
-    if any(t.device != gating_output.device for t in tensors):
-        raise ValueError('MoE router tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'MoE sqrt-softplus binding requires native CUDA tensors',
+
+        'MoE router tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt, reference=gating_output)
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('MoE router requires contiguous tensors')
-    dtype=lambda t:str(t.dtype).removeprefix('torch.')
-    if dtype(gating_output) not in ('float32','float16','bfloat16'):
+    if dtype_name(gating_output) not in ('float32','float16','bfloat16'):
         raise NotImplementedError('MoE logits require FP32/FP16/BF16')
-    if dtype(topk_weights)!='float32' or dtype(token_expert_indices)!='int32':
+    if dtype_name(topk_weights)!='float32' or dtype_name(token_expert_indices)!='int32':
         raise ValueError('MoE weights and source rows require FP32 and int32')
-    if dtype(topk_indices) not in ('int32','int64'):
+    if dtype_name(topk_indices) not in ('int32','int64'):
         raise NotImplementedError('MoE expert IDs require int32/int64')
     if len(gating_output.shape)!=2 or len(topk_weights.shape)!=2:
         raise ValueError('MoE logits/outputs must be matrices')
@@ -54,24 +52,20 @@ def topk_softplus_sqrt(topk_weights, topk_indices, token_expert_indices,
             or rows*max(k,experts)>2147483647):
         raise ValueError('MoE output shape or int32 capacity differs from Native ABI')
     if use_hash:
-        if dtype(input_ids) not in ('int32','int64') or dtype(tid2eid)!=dtype(input_ids):
+        if dtype_name(input_ids) not in ('int32','int64') or dtype_name(tid2eid)!=dtype_name(input_ids):
             raise ValueError('MoE hash IDs and table must have matching int32/int64 dtype')
         if (tuple(input_ids.shape)!=(rows,) or len(tid2eid.shape)!=2
                 or int(tid2eid.shape[0])<1 or int(tid2eid.shape[1])!=k):
             raise ValueError('MoE hash requires row IDs and a nonempty [vocab,topk] table')
-    if bias is not None and (dtype(bias)!='float32' or tuple(bias.shape)!=(experts,)):
+    if bias is not None and (dtype_name(bias)!='float32' or tuple(bias.shape)!=(experts,)):
         raise ValueError('MoE correction bias must be an FP32 expert vector')
-    if is_padding is not None and (dtype(is_padding)!='bool' or tuple(is_padding.shape)!=(rows,)):
+    if is_padding is not None and (dtype_name(is_padding)!='bool' or tuple(is_padding.shape)!=(rows,)):
         raise ValueError('MoE padding must be a bool row vector')
     if type(renormalize)is not bool or type(routed_scaling_factor)not in (float,int):
         raise TypeError('MoE renormalize/scale must be a bool and real scalar')
     if not math.isfinite(routed_scaling_factor) or abs(routed_scaling_factor)>3.4028234663852886e38:
         raise ValueError('MoE routed scale must be finite FP32')
-    regions=[(t.data_ptr(),t.data_ptr()+t.numel()*t.element_size())for t in tensors]
-    for i in range(3):
-        lo,hi=regions[i]
-        if any(i!=j and lo<b and a<hi for j,(a,b)in enumerate(regions)):
-            raise ValueError('MoE output storage must not overlap inputs or other outputs')
+    check_disjoint_outputs(tensors[:3], tensors[3:], 'MoE output storage must not overlap inputs or other outputs')
     if use_hash:
         _calculate_hash(topk_weights,topk_indices,gating_output,renormalize,
                         routed_scaling_factor,input_ids,tid2eid,is_padding)
@@ -123,7 +117,7 @@ def _calculate_hash(weights_out, ids_out, logits, renorm, factor, input_ids, tab
     if bool(((table < 0) | (table >= logits.shape[1])).any().item()):
         raise ValueError('MoE hash expert ID is outside logits')
     kernels = import_module('jittor_vllm.cuda_moe_router_scores')
-    fast = (str(logits.dtype).removeprefix('torch.') == 'float32'
+    fast = (dtype_name(logits) == 'float32'
             and weights_out.shape[1] == 6 and renorm and logits.shape[1] in (256,384))
     scores = logits
     if not fast:

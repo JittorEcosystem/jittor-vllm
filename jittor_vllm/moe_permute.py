@@ -2,14 +2,15 @@
 from importlib import import_module
 import jittor as jt
 
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda
+
 # Bound admission for both APIs and the largest accepted scratch capacity.
 _MAX_TOKENS = 5000
 _MAX_EXPANDED_ROWS = _MAX_TOKENS * 8
 
 
 def supported():
-    cap=jt.capability.accelerator('cuda')
-    return bool(cap.enabled and cap.evidence.get('build_backend')=='cuda')
+    return native_cuda(jt)
 
 
 def workspace_size(num_expanded_rows,n_expert):
@@ -24,21 +25,14 @@ def workspace_size(num_expanded_rows,n_expert):
 def _tensor(t,dtype,shape,device):
     if not isinstance(t,jt.Var) or not t.is_cuda:
         raise NotImplementedError('MoE permutation requires native CUDA tensors')
-    if t.device!=device or str(t.dtype).removeprefix('torch.')!=dtype or tuple(t.shape)!=shape:
+    if t.device!=device or dtype_name(t)!=dtype or tuple(t.shape)!=shape:
         raise ValueError('MoE permutation tensor shape/dtype/device mismatch')
     if not t.is_contiguous():
         raise NotImplementedError('MoE permutation currently requires contiguous tensors')
 
 
 def _no_overlap(outputs,inputs):
-    regions=[]
-    for t in (*outputs,*inputs):
-        lo=t.data_ptr() if t.numel() else 0
-        regions.append((lo,lo+t.numel()*t.element_size()))
-    for i,(a,b) in enumerate(regions[:len(outputs)]):
-        for j,(c,d) in enumerate(regions):
-            if i!=j and a<b and c<d and a<d and c<b:
-                raise ValueError('MoE permutation outputs must not overlap reads or each other')
+    check_disjoint_outputs(outputs, inputs, 'MoE permutation outputs must not overlap reads or each other')
 
 
 def _permute(input,topk_ids,token_expert_indices,expert_map,n_expert,n_local_expert,topk,

@@ -22,6 +22,7 @@ import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
+from ._guards import align16_bf16
 from .buffers import _acl_active, _native_cuda_active
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
@@ -495,25 +496,10 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
             and str(k_weight.dtype).endswith("bfloat16")
             and str(cache.dtype).endswith("bfloat16")
             and os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0"):
-        def _align16(t):
-            contig_fn = getattr(t, "is_contiguous", None)
-            off_fn = getattr(t, "storage_offset", None)
-            if contig_fn is not None and off_fn is not None:
-                if not contig_fn() or (int(off_fn()) & 7) != 0:
-                    return t.clone()
-                return t
-            if isinstance(t, jt.Var):
-                torch_mod = sys.modules.get("torch")
-                tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
-                if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
-                    if not tensor_cls.is_contiguous(t) or (int(tensor_cls.storage_offset(t)) & 7) != 0:
-                        return t.clone()
-                    return t
-            return t.clone()
-        qkv = _align16(qkv)
-        q_weight = _align16(q_weight)
-        k_weight = _align16(k_weight)
-        cache = _align16(cache)
+        qkv = align16_bf16(qkv, jt)
+        q_weight = align16_bf16(q_weight, jt)
+        k_weight = align16_bf16(k_weight, jt)
+        cache = align16_bf16(cache, jt)
         source = (_QKV_BF16_VEC_SRC
                   .replace("__HQ__", str(q_heads))
                   .replace("__HK__", str(kv_heads))

@@ -2,6 +2,8 @@
 from importlib import import_module
 import jittor as jt
 
+from ._guards import check_disjoint_outputs, dtype_name as _dtype, require_native_cuda_tensors
+
 REFERENCE_NAME = 'concat_and_cache_mla'
 REFERENCE_SCHEMA = ('concat_and_cache_mla(Tensor kv_c, Tensor k_pe, Tensor! kv_cache, '
                     'Tensor slot_mapping, str kv_cache_dtype, Tensor scale) -> ()')
@@ -16,34 +18,17 @@ DECODE_SCHEMA = (DECODE_NAME + '(Tensor ql_nope, Tensor q_pe, Tensor kv_c_normed
                  'int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()')
 
 
-def _dtype(t):
-    return str(t.dtype).removeprefix('torch.')
-
-
 def _cuda(tensors):
-    cap = jt.capability.accelerator('cuda')
-    if (not cap.enabled or cap.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('DS-MLA requires native CUDA tensors')
-    if any(t.device != tensors[0].device for t in tensors):
-        raise ValueError('DS-MLA tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'DS-MLA requires native CUDA tensors',
+
+        'DS-MLA tensors must share a CUDA device', jittor_module=jt)
     import torch
     if torch.cuda.get_device_capability(tensors[0].device) < (8, 9):
         raise NotImplementedError('DS-MLA E4M3 byte conversion requires SM89 or newer')
 
 
-def _region(t):
-    span = 0 if not t.numel() else 1 + sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-    return t.data_ptr(), t.data_ptr() + span*t.element_size()
-
-
 def _disjoint(outputs, inputs):
-    for i,out in enumerate(outputs):
-        a,b = _region(out)
-        for t in (*inputs, *outputs[i+1:]):
-            c,d = _region(t)
-            if a < b and c < d and a < d and c < b:
-                raise ValueError('DS-MLA writable buffers must not overlap other tensors')
+    check_disjoint_outputs(outputs, inputs, 'DS-MLA writable buffers must not overlap other tensors', strided=True)
 
 
 def _metadata(latent, pe, cache, slots):

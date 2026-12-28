@@ -3,7 +3,7 @@ from importlib import import_module
 import jittor as jt
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -16,12 +16,11 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
     if (position_ids is None) != (cos_sin_cache is None):
         raise ValueError('position_ids and cos_sin_cache must be provided together')
     tensors = (ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache, slot_mapping)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('Kimi decode binding requires native CUDA tensors')
-    if any(t.device != ql_nope.device for t in tensors):
-        raise ValueError('Kimi decode tensors must share a CUDA device')
-    dtype = str(ql_nope.dtype).removeprefix('torch.')
-    if dtype not in ('float16', 'bfloat16') or any(str(t.dtype).removeprefix('torch.') != dtype for t in tensors[:6]):
+    require_native_cuda_tensors(tensors, 'Kimi decode binding requires native CUDA tensors',
+
+        'Kimi decode tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(ql_nope)
+    if dtype not in ('float16', 'bfloat16') or any(dtype_name(t) != dtype for t in tensors[:6]):
         raise NotImplementedError('Kimi decode requires matching FP16/BF16 tensors')
     if len(ql_nope.shape) != 3 or ql_nope.shape[2] != 512:
         raise ValueError('ql_nope must have [tokens,heads,512] shape')
@@ -38,7 +37,7 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
             or tuple(k_cache.shape[1:]) != (cache_block_size, 576)):
         raise ValueError('Kimi cache must have [blocks,block_size,576] shape')
     if (tuple(slot_mapping.shape) != (tokens,)
-            or str(slot_mapping.dtype).removeprefix('torch.') != 'int64'
+            or dtype_name(slot_mapping) != 'int64'
             or not slot_mapping.is_contiguous()):
         raise ValueError('Kimi slots must be one contiguous int64 value per token')
     for t in (ql_nope, q_pe):
@@ -55,16 +54,14 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
             raise NotImplementedError('Kimi decode requires Native 16-byte row alignment')
     if position_ids is not None:
         _rope_metadata(ql_nope, position_ids, cos_sin_cache, tokens)
-        tensors += (position_ids, cos_sin_cache)
-    regions = []
-    for t in tensors:
-        lo=t.data_ptr();span=0 if not t.numel() else 1+sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo,lo+span*t.element_size()))
-    for i in (4,5):
-        lo,hi=regions[i]
-        for j,(a,b) in enumerate(regions):
-            if i!=j and lo<hi and a<b and lo<b and a<hi:
-                raise ValueError('Kimi decode outputs must not overlap inputs or each other')
+        inputs = (ql_nope, q_pe, kv_c_normed, k_pe, slot_mapping, position_ids, cos_sin_cache)
+    else:
+        inputs = (ql_nope, q_pe, kv_c_normed, k_pe, slot_mapping)
+    check_disjoint_outputs(
+        (mqa_q, k_cache), inputs,
+        'Kimi decode outputs must not overlap inputs or each other',
+        strided=True,
+    )
     if not tokens:
         return None
     if position_ids is not None:
@@ -93,11 +90,11 @@ def _rope_metadata(query, positions, table, tokens):
     if any(t.device!=query.device for t in (positions,table)):
         raise ValueError('Kimi decode RoPE metadata must share the query device')
     if (tuple(positions.shape)!=(tokens,)
-            or str(positions.dtype).removeprefix('torch.')!='int64'
+            or dtype_name(positions)!='int64'
             or not positions.is_contiguous()):
         raise ValueError('Kimi decode positions must be contiguous int64 [tokens]')
     # Native addresses this as table + position*64, ignoring a padded row stride.
     if (len(table.shape)!=2 or int(table.shape[1])!=64
-            or str(table.dtype).removeprefix('torch.')!='float32'
+            or dtype_name(table)!='float32'
             or not table.is_contiguous() or table.stride(0)!=64 or table.stride(1)!=1):
         raise ValueError('Kimi decode cosine/sine table must be packed FP32 [positions,64]')

@@ -4,7 +4,7 @@ from importlib import import_module
 import jittor as jt
 
 
-from ._guards import native_cuda
+from ._guards import dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -13,13 +13,12 @@ def _native_cuda():
 
 def concat_mla_q(ql_nope, q_pe, q_out):
     tensors = (ql_nope, q_pe, q_out)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('concat_mla_q requires native CUDA tensors')
-    if any(t.device != ql_nope.device for t in tensors):
-        raise ValueError('concat_mla_q tensors must use the same CUDA device')
-    dtype = str(ql_nope.dtype).removeprefix('torch.')
+    require_native_cuda_tensors(tensors, 'concat_mla_q requires native CUDA tensors',
+
+        'concat_mla_q tensors must use the same CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(ql_nope)
     if dtype not in ('float16', 'bfloat16') or any(
-            str(t.dtype).removeprefix('torch.') != dtype for t in tensors):
+            dtype_name(t) != dtype for t in tensors):
         raise NotImplementedError('concat_mla_q requires matching FP16/BF16 tensors')
     if any(len(t.shape) != 3 for t in tensors):
         raise ValueError('concat_mla_q requires three-dimensional tensors')
