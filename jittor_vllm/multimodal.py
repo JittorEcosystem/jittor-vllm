@@ -54,6 +54,46 @@ def patch_qwen3_vl(module):
         return cos[pos_ids].flatten(1), sin[pos_ids].flatten(1)
 
     set_attr(module.Qwen3_VisionTransformer, "rot_pos_emb", rot_pos_emb)
+
+    orig_pos_interp = getattr(module, "pos_embed_interpolate_native", None)
+    if callable(orig_pos_interp):
+        import jittor as jt
+        import torch.nn.functional as F
+        from . import buffers as _buffers
+        from .flash_attn import _is_acl_device_tensor
+
+        def acl_pos_embed_interpolate_native(
+            embed_weight, t, h, w, num_grid_per_side, m_size, dtype
+        ):
+            g = int(num_grid_per_side)
+            ti, hi, wi, ms = int(t), int(h), int(w), int(m_size)
+            if (
+                not _buffers._acl_active(jt)
+                or not getattr(jt.flags, "no_grad", 0)
+                or not _is_acl_device_tensor(embed_weight)
+                or embed_weight.ndim != 2
+                or g < 2 or hi < 2 or wi < 2 or ti < 1 or ms < 1
+                or hi % ms != 0 or wi % ms != 0
+                or int(embed_weight.shape[0]) != g * g
+            ):
+                return orig_pos_interp(
+                    embed_weight, t, h, w, num_grid_per_side, m_size, dtype
+                )
+            d = int(embed_weight.shape[1])
+            if hi == g and wi == g:
+                grid = embed_weight.reshape(hi, wi, d)
+            else:
+                src = embed_weight.reshape(g, g, d).permute(2, 0, 1).unsqueeze(0).float()
+                grid = F.interpolate(src, size=(hi, wi), mode="bilinear", align_corners=True)
+                grid = grid.squeeze(0).permute(1, 2, 0)
+            combined = grid.reshape(hi // ms, ms, wi // ms, ms, d)
+            combined = combined.permute(0, 2, 1, 3, 4).reshape(1, hi * wi, d).to(dtype=dtype)
+            if ti == 1:
+                return combined.reshape(hi * wi, d).contiguous()
+            return combined.expand(ti, -1, -1).reshape(ti * hi * wi, d).contiguous()
+
+        set_attr(module, "pos_embed_interpolate_native", acl_pos_embed_interpolate_native)
+
     set_attr(module, "_jittor_mm_index_copy", True)
     return True
 

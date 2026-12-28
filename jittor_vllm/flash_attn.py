@@ -12,6 +12,7 @@ resolve permissively, so a version that reaches for one more of them does not
 fail at import.
 """
 
+import math
 import os
 import sys
 import weakref
@@ -28,6 +29,53 @@ from jittor.compat.transaction import owned_runtime_hook, active_transaction, se
 
 _BUNDLE = "vllm.vllm_flash_attn"
 _INTERFACE = _BUNDLE + ".flash_attn_interface"
+
+
+def _is_acl_device_tensor(tensor):
+    dev_type = getattr(getattr(tensor, "device", None), "type", "")
+    if getattr(tensor, "_is_meta", False) or dev_type == "meta":
+        return False
+    pb = getattr(tensor, "placement_backend", None)
+    if pb is not None and int(pb) >= 0:
+        return int(pb) == 2
+    return dev_type in ("cuda", "npu")
+
+
+def _acl_same_device(*tensors):
+    devs = set()
+    for t in tensors:
+        idx = getattr(getattr(t, "device", None), "index", None)
+        if idx is None:
+            did = getattr(t, "device_id", None)
+            if did is not None and int(did) >= 0:
+                idx = int(did)
+        if idx is not None and int(idx) >= 0:
+            devs.add(int(idx))
+    return len(devs) <= 1
+
+
+def _acl_vit_rope_available():
+    try:
+        from jittor.kernels import acl_apply_rotary_emb, has_acl_apply_rotary_emb
+        return bool(callable(acl_apply_rotary_emb) and has_acl_apply_rotary_emb())
+    except Exception:
+        return False
+
+
+def _acl_varlen_attn_available():
+    try:
+        from jittor.kernels import acl_varlen_attention, has_acl_varlen_attention
+        return bool(callable(acl_varlen_attention) and has_acl_varlen_attention())
+    except Exception:
+        return False
+
+
+def _acl_fia_available():
+    try:
+        from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+        return bool(callable(acl_fused_infer_attention) and has_acl_fused_infer_attention())
+    except Exception:
+        return False
 
 
 def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
@@ -47,6 +95,28 @@ def apply_rotary_emb(x, cos, sin, interleaved=False, inplace=False,
         raise ValueError("invalid FlashAttention rotary input shapes")
 
     import torch
+    from .buffers import _acl_active
+
+    x_dt = str(x.dtype).replace("torch.", "")
+    if (not interleaved
+            and _acl_active(jt)
+            and getattr(jt.flags, "no_grad", 0)
+            and x_dt in ("bfloat16", "float16")
+            and _is_acl_device_tensor(x)
+            and _is_acl_device_tensor(cos)
+            and _is_acl_device_tensor(sin)
+            and _acl_same_device(x, cos, sin)
+            and 0 < int(x.shape[0]) <= 0x7FFFFFFF
+            and 0 < int(x.shape[1]) <= 0x7FFFFFFF
+            and 0 < int(x.shape[2]) <= 0x7FFFFFFF
+            and int(cos.shape[1]) > 0
+            and int(x.shape[-1]) <= 256
+            and (int(x.shape[0]) * int(x.shape[1]) * int(x.shape[2]) * int(x.shape[-1]) * 2) <= 0x3FFFFFFFFFFFFFFF
+            and _acl_vit_rope_available()):
+        from jittor.kernels import acl_apply_rotary_emb
+        out = acl_apply_rotary_emb(x, cos, sin, interleaved=False)
+        return out if isinstance(out, torch.Tensor) else torch.as_tensor(out)
+
     rotary_dim = 2 * cos.shape[-1]
     rotated, tail = x[..., :rotary_dim], x[..., rotary_dim:]
     cos = cos.to(x.dtype).unsqueeze(0).unsqueeze(2)
@@ -146,18 +216,34 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
         starts_q = host_lengths(cu_seqlens_q)
         starts_k = host_lengths(cu_seqlens_k)
         # Single-call zero-copy TND / BSND FusedInferAttentionScoreV2 fast path on Ascend 910B:
-        # collapses multi-segment varlen loop + torch.cat + 4x transpose contiguous copies.
+        # collapses multi-segment varlen loop + torch.cat + 4x transpose contiguous copies,
+        # and handles ViT head dims 64 < D < 128 (such as D=72) via Core acl_varlen_attention.
         if (not causal and getattr(jt.flags, "no_grad", 0)
                 and query.ndim == 3 and key.ndim == 3 and value.ndim == 3
-                and int(dim) in (64, 128, 192)
+                and tuple(int(x) for x in key.shape) == tuple(int(x) for x in value.shape)
+                and int(key.shape[2]) == int(dim)
+                and int(query_heads) > 0 and int(key.shape[1]) > 0
+                and (int(query_heads) % int(key.shape[1])) == 0
+                and _is_acl_device_tensor(query)
+                and _is_acl_device_tensor(key)
+                and _is_acl_device_tensor(value)
+                and _acl_same_device(query, key, value)
+                and (int(dim) in (64, 128, 192) or 64 < int(dim) < 128)
                 and len(starts_q) >= 2 and len(starts_q) == len(starts_k)
                 and starts_q[0] == 0 and starts_k[0] == 0
                 and starts_q[-1] == int(query.shape[0])
                 and starts_k[-1] == int(key.shape[0])
                 and all(starts_q[i] < starts_q[i + 1] and starts_k[i] < starts_k[i + 1]
                         for i in range(len(starts_q) - 1))):
-            from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
-            if has_acl_fused_infer_attention():
+            combined = None
+            scale_f = float(softmax_scale)
+            if math.isfinite(scale_f) and scale_f > 0.0 and _acl_varlen_attn_available():
+                from jittor.kernels import acl_varlen_attention
+                combined = acl_varlen_attention(
+                    query, key, value, starts_q, starts_k, scale=scale_f,
+                )
+            elif int(dim) in (64, 128, 192) and _acl_fia_available():
+                from jittor.kernels import acl_fused_infer_attention
                 q_c = query if query._storage_is_contiguous() else query.contiguous()
                 k_c = key if key._storage_is_contiguous() else key.contiguous()
                 v_c = value if value._storage_is_contiguous() else value.contiguous()
@@ -174,6 +260,9 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                         actual_seq_lengths=starts_q[1:],
                         actual_seq_lengths_kv=starts_k[1:],
                     )(q_c, k_c, v_c)
+            if combined is not None:
+                if not isinstance(combined, torch.Tensor):
+                    combined = torch.as_tensor(combined)
                 if out is not None:
                     out.copy_(combined)
                     return out

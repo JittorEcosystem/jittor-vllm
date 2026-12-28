@@ -15,6 +15,7 @@ Each patch keeps vLLM's guard conditions and defers to the original method when
 they do not hold, so a configuration these primitives do not cover still runs.
 """
 
+import math
 import os
 import sys
 
