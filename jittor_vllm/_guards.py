@@ -1,10 +1,88 @@
 """Shared runtime capability, tensor-span, and pinned-source guards."""
 import hashlib
 import inspect
+import os
 import sys
 
 import jittor as jt
 from jittor.compat.transaction import TransactionConflict, set_attr
+
+
+_FLOAT_DTYPE_NAMES = frozenset((
+    "float32", "torch.float32",
+    "float16", "torch.float16",
+    "bfloat16", "torch.bfloat16",
+))
+
+
+def is_float_dtype(dtype):
+    """Return True when ``dtype`` is FP32, FP16, or BF16."""
+    return str(dtype) in _FLOAT_DTYPE_NAMES
+
+
+def jittor_float_dtype(dtype, jittor_module=None):
+    """Map a Jittor/Torch float dtype spelling to its Jittor dtype object."""
+    backend = jt if jittor_module is None else jittor_module
+    name = str(dtype)
+    if "bfloat16" in name:
+        return backend.bfloat16
+    if "float16" in name:
+        return backend.float16
+    return backend.float32
+
+
+def core_ops_enabled():
+    """Return True unless Core operator delegation is explicitly disabled."""
+    return os.environ.get("JITTOR_VLLM_USE_CORE_OPS", "1") != "0"
+
+
+def core_nn_op(name, jittor_module=None):
+    """Return public ``jittor.nn.<name>`` when enabled and callable, else None."""
+    if not core_ops_enabled():
+        return None
+    backend = jt if jittor_module is None else jittor_module
+    nn_mod = getattr(backend, "nn", None)
+    fn = getattr(nn_mod, name, None) if nn_mod is not None else None
+    return fn if callable(fn) else None
+
+
+def core_op_accepts(fn, param_name):
+    """Return True when callable ``fn`` declares parameter ``param_name``."""
+    if fn is None:
+        return False
+    try:
+        return param_name in inspect.signature(fn).parameters
+    except (TypeError, ValueError):
+        return False
+
+
+def compat_tensor_cls(jittor_module=None):
+    """Return ``torch.Tensor`` when it is a subclass of ``jittor.Var``, else None."""
+    backend = jt if jittor_module is None else jittor_module
+    torch_mod = sys.modules.get("torch")
+    if torch_mod is None:
+        try:
+            import torch as torch_mod
+        except ImportError:
+            return None
+    tensor_cls = getattr(torch_mod, "Tensor", None)
+    if isinstance(tensor_cls, type) and issubclass(tensor_cls, backend.Var):
+        return tensor_cls
+    return None
+
+
+def tensor_method_call(tensor, method_name, jittor_module=None, default=None):
+    """Invoke ``tensor.<method_name>()`` or fall back to ``torch.Tensor.<method_name>(tensor)``."""
+    fn = getattr(tensor, method_name, None)
+    if callable(fn):
+        return fn()
+    backend = jt if jittor_module is None else jittor_module
+    if isinstance(tensor, backend.Var):
+        tensor_cls = compat_tensor_cls(backend)
+        cls_fn = getattr(tensor_cls, method_name, None) if tensor_cls is not None else None
+        if callable(cls_fn):
+            return cls_fn(tensor)
+    return default
 
 
 def native_cuda(jittor_module=None):

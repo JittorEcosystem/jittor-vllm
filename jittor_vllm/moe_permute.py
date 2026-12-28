@@ -2,7 +2,7 @@
 from importlib import import_module
 import jittor as jt
 
-from ._guards import check_disjoint_outputs, dtype_name, native_cuda
+from ._guards import check_disjoint_outputs, core_nn_op, dtype_name, native_cuda
 
 # Bound admission for both APIs and the largest accepted scratch capacity.
 _MAX_TOKENS = 5000
@@ -128,6 +128,10 @@ def unpermute(permuted_hidden_states,topk_weights,inv_permuted_idx,expert_first_
     _no_overlap([hidden_states],reads)
     if bool(((inv_permuted_idx<0)|(inv_permuted_idx>=expanded)).any().item()):
         raise ValueError('MoE inverse row index is out of range')
+    core_fn = core_nn_op('moe_unpermute', jt)
+    if core_fn is not None:
+        hidden_states.copy_(core_fn(permuted_hidden_states, topk_weights, inv_permuted_idx))
+        return None
     jt.sync_all(True)
     import_module('jittor_vllm.cuda_moe_unpermute').launch(permuted_hidden_states,topk_weights,inv_permuted_idx,hidden_states,topk)
     return None

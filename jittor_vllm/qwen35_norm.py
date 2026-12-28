@@ -1,6 +1,8 @@
 """FP32 Gemma RMSNorm and BF16 residual for 2,560-wide Qwen3.5 activations."""
 import jittor as jt
 
+from ._guards import core_nn_op, core_op_accepts
+
 
 # For four requests the native reduction uses 128 lanes summing vectors
 # of four floats. Split each vector across four physical lanes, preserving
@@ -55,6 +57,19 @@ def fused_norm(x, weight, epsilon, residual=None):
     # from the number of independent rows. Match their partial-sum order.
     if x.ndim != 2 or x.shape[1] != 2560 or x.shape[0] <= 0:
         raise ValueError("Qwen3.5 RMSNorm requires a nonempty [tokens, 2560] matrix")
+    if residual is None:
+        core_fn = core_nn_op("rms_norm", jt)
+        if core_op_accepts(core_fn, "weight_offset"):
+            return core_fn(
+                x, weight, eps=float(epsilon), round_before_weight=False, weight_offset=1.0
+            )
+    else:
+        core_fn = core_nn_op("fused_add_rms_norm", jt)
+        if core_op_accepts(core_fn, "weight_offset") and core_op_accepts(core_fn, "fp32_residual"):
+            return core_fn(
+                x, residual, weight, eps=float(epsilon),
+                round_before_weight=False, fp32_residual=True, weight_offset=1.0,
+            )
     rows = int(x.shape[0])
     lanes = 512 // min(16, 1 << (rows.bit_length() - 1))
     src = _FOUR_ROWS if rows == 4 else r"""

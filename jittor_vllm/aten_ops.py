@@ -62,6 +62,37 @@ _OPERATORS = (
 )
 
 
+def _core_supports_aten_reshape(torch_module, name):
+    """Return True only when Core natively implements ATen reshape schema semantics.
+
+    Pinned older Core builds synthesize dynamic ``_AtenOpProxy`` objects for
+    every attribute on ``torch.ops.aten`` whose ``__call__(self, *args, **kwargs)``
+    rejects keyword ``self=`` with ``TypeError`` rather than validating ATen
+    schema arguments. Probing ``fn(self=None, shape=[1])`` distinguishes real
+    ATen schema implementations without allocating tensors or touching private
+    framework internals.
+    """
+    ops = getattr(torch_module, "ops", None)
+    aten = getattr(ops, "aten", None)
+    if aten is None:
+        return False
+    base, _, overload = name.partition(".")
+    try:
+        packet = getattr(aten, base)
+        fn = getattr(packet, overload) if overload else packet
+    except AttributeError:
+        return False
+    if not callable(fn):
+        return False
+    try:
+        fn(self=None, shape=[1])
+    except RuntimeError as exc:
+        return "Expected a value of type 'Tensor'" in str(exc)
+    except Exception:
+        return False
+    return False
+
+
 def register(torch_module):
     """Populate ``torch.ops.aten`` and return the operator names registered."""
 
@@ -71,6 +102,8 @@ def register(torch_module):
     fragment = library.Library("aten", "FRAGMENT")
     registered = []
     for name, schema, implementation in _OPERATORS:
+        if implementation is not None and _core_supports_aten_reshape(torch_module, name):
+            continue
         fragment.define(schema)
         fragment.impl(
             name, implementation if implementation is not None else _unsupported(name))

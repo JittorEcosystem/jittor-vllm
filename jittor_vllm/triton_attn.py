@@ -23,6 +23,15 @@ import weakref
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+from ._guards import (
+    compat_tensor_cls,
+    core_nn_op,
+    core_op_accepts,
+    dtype_name,
+    is_float_dtype as _is_float_dtype,
+    jittor_float_dtype,
+    tensor_method_call,
+)
 from .buffers import _acl_active, _native_cuda_active
 
 _PATCHED = "_jittor_decode_attention"
@@ -231,6 +240,19 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
         else:
             jt.sync([token], False, False)
         return True
+    if (not is_view and jt.flags.keep_graph != 2
+            and key.ndim == 3 and value.ndim == 3
+            and _tensor_is_contiguous(phys_cache)):
+        core_rc = core_nn_op("reshape_and_cache", jt)
+        if (core_op_accepts(core_rc, "layout")
+                and dtype_name(key) == dtype_name(value) == dtype_name(phys_cache)):
+            core_rc(
+                key, value, phys_cache, slot_mapping,
+                layout="bshd" if is_bshd else "bhsd",
+            )
+            if _SYNC_KV and _CAPTURED_SIDE_EFFECTS is None:
+                jt.sync([phys_cache], False, False)
+            return True
     template = (_SCATTER_KV_SCALAR_BSHD_SRC if is_bshd
                 else _SCATTER_KV_SCALAR_BHSD_SRC)
     source = template.replace("__S__", str(block_size))
@@ -329,73 +351,33 @@ _PHYS_CACHES = {}
 
 
 def _compat_tensor_cls():
-    torch_mod = sys.modules.get("torch")
-    if torch_mod is None:
-        try:
-            import torch as torch_mod
-        except ImportError:
-            return None
-    tensor_cls = getattr(torch_mod, "Tensor", None)
-    if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
-        return tensor_cls
-    return None
+    return compat_tensor_cls(jt)
 
 
 def _tensor_is_contiguous(t):
-    fn = getattr(t, "is_contiguous", None)
-    if fn is not None:
-        return bool(fn())
-    if isinstance(t, jt.Var):
-        tensor_cls = _compat_tensor_cls()
-        cls_fn = getattr(tensor_cls, "is_contiguous", None) if tensor_cls is not None else None
-        if cls_fn is not None:
-            return bool(cls_fn(t))
-    return False
+    val = tensor_method_call(t, "is_contiguous", jt)
+    return bool(val) if val is not None else False
 
 
 def _tensor_storage_offset(t):
-    fn = getattr(t, "storage_offset", None)
-    if fn is not None:
-        return int(fn())
-    if isinstance(t, jt.Var):
-        tensor_cls = _compat_tensor_cls()
-        cls_fn = getattr(tensor_cls, "storage_offset", None) if tensor_cls is not None else None
-        if cls_fn is not None:
-            return int(cls_fn(t))
-    return None
+    val = tensor_method_call(t, "storage_offset", jt)
+    return int(val) if val is not None else None
 
 
 def _tensor_stride(t):
-    fn = getattr(t, "stride", None)
-    if fn is not None:
-        return tuple(int(x) for x in fn())
-    if isinstance(t, jt.Var):
-        tensor_cls = _compat_tensor_cls()
-        cls_fn = getattr(tensor_cls, "stride", None) if tensor_cls is not None else None
-        if cls_fn is not None:
-            return tuple(int(x) for x in cls_fn(t))
-    return None
+    val = tensor_method_call(t, "stride", jt)
+    return tuple(int(x) for x in val) if val is not None else None
 
 
 def _tensor_data_ptr(t):
     flags = getattr(jt, "flags", None)
     if flags is not None and getattr(flags, "keep_graph", 0) == 2:
         return None
-    fn = getattr(t, "data_ptr", None)
-    if callable(fn):
-        try:
-            return int(fn())
-        except Exception:
-            return None
-    if isinstance(t, jt.Var):
-        tensor_cls = _compat_tensor_cls()
-        cls_fn = getattr(tensor_cls, "data_ptr", None) if tensor_cls is not None else None
-        if callable(cls_fn):
-            try:
-                return int(cls_fn(t))
-            except Exception:
-                return None
-    return None
+    try:
+        val = tensor_method_call(t, "data_ptr", jt)
+        return int(val) if val is not None else None
+    except Exception:
+        return None
 
 
 def _direct_kv_enabled():
@@ -1014,6 +996,20 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
         tok_entry = _CAPTURED_SCATTER_TOKENS.pop(id(cache_var), None)
         if tok_entry is not None and tok_entry[0] is cache_var:
             dep_token = tok_entry[1]
+    if (dep_token is None and jt.flags.keep_graph != 2
+            and not (head_dim == 128 and dtype_name(query) == "bfloat16")
+            and width == 2 * head_dim
+            and isinstance(cache_var, jt.Var) and _tensor_is_contiguous(cache_var)
+            and isinstance(query_start_loc, jt.Var)
+            and isinstance(seq_lens, jt.Var) and isinstance(block_table, jt.Var)
+            and dtype_name(query) == dtype_name(cache_var)):
+        core_pa = core_nn_op("paged_attention", jt)
+        if core_op_accepts(core_pa, "layout"):
+            return core_pa(
+                query, cache_var, query_start_loc, seq_lens, block_table,
+                scale=float(scale), causal=True,
+                layout="bshd" if is_bshd else "bhsd",
+            )
     template = _PREFILL_ATTN_SRC
     if head_dim == 128 and str(query.dtype) in ("bfloat16", "torch.bfloat16"):
         template = _PREFILL_BF16_TILED_SRC
@@ -1865,13 +1861,35 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
         return None
     if requests != int(key.shape[0]) or requests != int(value.shape[0]):
         return None
+    key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
+    if key_warps not in (0, 4, 8, 16):
+        raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
+    if (key_warps == 0
+            and os.environ.get("JITTOR_VLLM_GQA_DECODE_VEC", "1") != "0"
+            and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"
+            and getattr(cache, "_base", None) is None and jt.flags.keep_graph != 2
+            and width == 2 * head_dim
+            and isinstance(cache, jt.Var) and _tensor_is_contiguous(cache)
+            and key.ndim == 3 and value.ndim == 3
+            and int(key.shape[1]) == kv_heads and int(key.shape[2]) == head_dim
+            and int(value.shape[1]) == kv_heads and int(value.shape[2]) == head_dim
+            and isinstance(block_table, jt.Var)
+            and isinstance(seq_lens, jt.Var) and isinstance(slot_mapping, jt.Var)
+            and dtype_name(query) == dtype_name(key) == dtype_name(value) == dtype_name(cache)):
+        core_upd = core_nn_op("paged_attention_with_kv_update", jt)
+        if core_upd is not None:
+            segs = int(os.environ.get("JITTOR_VLLM_DECODE_SEGMENTS", "8"))
+            if segs < 1 or segs > 16:
+                segs = 8
+            return core_upd(
+                query, key, value, cache, block_table, seq_lens, slot_mapping,
+                scale=float(scale), layout="bshd" if is_bshd else "bhsd",
+                num_segments=segs,
+            )
     tail = _ATTN_TAIL
     if (head_dim % 32 == 0
             and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"):
         tail = _ATTN_TAIL_WARP
-    key_warps = int(os.environ.get("JITTOR_VLLM_ATTN_KEY_WARPS", "0"))
-    if key_warps not in (0, 4, 8, 16):
-        raise ValueError("JITTOR_VLLM_ATTN_KEY_WARPS must be 0, 4, 8 or 16")
     dtype = str(query.dtype).split('.')[-1]
     group = heads // kv_heads
     cache_off = _tensor_storage_offset(cache)
@@ -2093,21 +2111,8 @@ def _decode_shapes(attn_metadata, query, kv_cache):
 
 #: slot mapping -> [slot mapping, blocks, offsets]. Every layer of a step
 #: writes with the same mapping, so the split is computed once per step.
-_FLOAT_DTYPES = ("float32", "torch.float32", "float16", "torch.float16",
-                 "bfloat16", "torch.bfloat16")
-
-
-def _is_float_dtype(dtype):
-    return str(dtype) in _FLOAT_DTYPES
-
-
 def _out_dtype(dtype):
-    name = str(dtype)
-    if "bfloat16" in name:
-        return jt.bfloat16
-    if "float16" in name:
-        return jt.float16
-    return jt.float32
+    return jittor_float_dtype(dtype, jt)
 
 
 def _element_size(dtype):
