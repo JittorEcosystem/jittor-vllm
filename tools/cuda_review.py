@@ -1,0 +1,118 @@
+"""Render a separate CUDA candidate review without promoting published claims."""
+from collections import Counter
+import re
+
+
+def validate(review, tasks, upstream):
+    if (review['upstream_commit'] != upstream or review['candidate'] != 'RC1'
+            or review['vllm'] != '0.29.0'):
+        raise ValueError('wrong CUDA review baseline')
+    entries = review['entries']
+    used = set()
+    if set(review['tasks']) - {t['id'] for t in tasks[1:]}:
+        raise ValueError('unknown CUDA review task')
+    units = review['unit_snapshot']
+    if not 0 <= units['historical_cuda'] <= units['historical_all']:
+        raise ValueError('inconsistent historical counts')
+    hashes = [review['ledger_sha256'], review['manifest_sha256'], units['sha256']]
+    for note in review['notes']:
+        if 'development_sha256' in note:
+            hashes.append(note['development_sha256'])
+        if set(note['tasks']) - review['tasks'].keys():
+            raise ValueError('unknown CUDA note target')
+    for row in review['tasks'].values():
+        if row.get('failed_scope') and ('additional_review_sha256' not in row or 'accepted' in row):
+            raise ValueError('inconsistent failure or missing review')
+        for key in ('legacy_group', 'legacy_entry'):
+            if key in row:
+                if not row[key]:
+                    raise ValueError('empty historical evidence')
+                hashes.extend(row[key])
+        if 'additional_review_sha256' in row:
+            hashes.append(row['additional_review_sha256'])
+        keys = row.get('entries', [])
+        if len(keys) != len(set(keys)) or set(keys) - entries.keys():
+            raise ValueError('invalid CUDA entry references')
+        used.update(keys)
+        if 'accepted' in row and row['accepted'] not in {entries[k]['kind'] for k in keys}:
+            raise ValueError('group review requires corresponding entry evidence')
+    if used != entries.keys():
+        raise ValueError('orphan CUDA review')
+    for key, entry in entries.items():
+        hashes.extend([key, entry['review_sha256']])
+        if entry['kind'] not in ('direct', 'inherited') or type(entry['eager']) is not bool:
+            raise ValueError('invalid entry classification')
+        for field in ('entry', 'model', 'dtype'):
+            value = entry[field]
+            if not re.fullmatch(r'[a-zA-Z0-9_. ()/+:-]+', value) or value.startswith('/') or '..' in value:
+                raise ValueError('invalid public field')
+    if any(not re.fullmatch('[0-9a-f]{64}', h) for h in hashes):
+        raise ValueError('invalid CUDA review digest')
+
+
+def render(review, tasks, english):
+    def tr(zh, en):
+        return en if english else zh
+
+    rows, entries = review['tasks'], review['entries']
+    units = review['unit_snapshot']
+    groups = Counter(r.get('accepted', 'partial') for r in rows.values() if r.get('entries'))
+    kinds = Counter(e['kind'] for e in entries.values())
+    legacy = sum('legacy_group' in r for r in rows.values())
+    full = groups['direct'] + groups['inherited']
+    direct, inherited, partial = groups['direct'], groups['inherited'], groups['partial']
+    lines = [
+        '# ' + tr('CUDA 验收进度', 'CUDA review') + ' · RC1 · vLLM 0.29.0', '',
+        '[中文](cuda-review.md) · [English](cuda-review.en.md) · ' +
+        tr('[发布基线](support.md)', '[Published baseline](support.en.md)'), '',
+        tr(f"截至 {review['as_of']}，**{full}/{len(tasks)} 项**在约定范围内通过，其中 {direct} 项直接实测、{inherited} 项经复核继承。另有 {partial} 项只完成了部分配置。",
+           f"As of {review['as_of']}, **{full}/{len(tasks)} groups** met the agreed scope, including {direct} tested directly and {inherited} inherited after review. Another {partial} have partial coverage."), '',
+        tr('RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的安装版本或通过状态。历史列记录旧版已通过的范围。横线表示本次没有可引用的通过记录，可能尚未测试、待核或失败。',
+           'RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.'), '',
+        tr(f"历史 {legacy} 项按原验收范围统计。入口按脚本和配置去重，实测 {kinds['direct']} 条、继承 {kinds['inherited']} 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。",
+           f"The historical {legacy} groups use their original scope. The review covers {kinds['direct']} direct and {kinds['inherited']} inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim."), '',
+        tr('| 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |', '| No. | Official task | Historical passes | RC1 | Reviewed configurations |'),
+        '|---:|---|---|---|---:|',
+    ]
+    labels = {'direct': tr('实测通过', 'Direct pass'), 'inherited': tr('继承通过', 'Inherited pass')}
+    for i, task in enumerate(tasks, 1):
+        title = task['title']['en' if english else 'zh']
+        if i == 1:
+            lines.append(f"| 1 | {title} | " + tr('部分节点', 'Selected nodes') + ' | ' +
+                         tr('部分继承', 'Partial inheritance') + ' | — |')
+            continue
+        row = rows.get(task['id'], {})
+        history = (tr('原范围通过', 'Original scope passed') if row.get('legacy_group') else
+                   tr('部分入口', 'Selected entries') if row.get('legacy_entry') else '—')
+        n = len(row.get('entries', []))
+        state = labels.get(row.get('accepted'), tr('部分通过', 'Partial') if n else '—')
+        if row.get('failed_scope'):
+            state = (tr('部分通过，另有失败', 'Partial with failure') if n else tr('有失败记录', 'Failure recorded'))
+        elif row.get('additional_review_sha256'):
+            state += ' ' + tr('（见下）', '(see below)')
+        lines.append(f"| {i} | [{title}]({task['url']}) | {history} | {state} | {n or '—'} |")
+    lines += ['', '## ' + tr('范围与限制', 'Scope and limitations'), '',
+        tr(f"- 单测按原始节点去重。历史多版本、多后端至少通过 {units['historical_all']:,} 个，其中 {units['historical_cuda']:,} 个有完整 CUDA 证据。RC1 已复核继承 {units['inherited']} 个节点，未将历史总数计入。",
+           f"- Historical runs across builds and backends passed at least {units['historical_all']:,} unique unit nodes, including {units['historical_cuda']:,} with CUDA evidence. RC1 inherited {units['inherited']} reviewed nodes only."),
+        *['- ' + note['en' if english else 'zh'] for note in review['notes']], '',
+        '## ' + tr('已核入口', 'Reviewed entries'), '',
+        tr('编号列列出共用同一配置的项目。下表记录配置声明，未记录的模式不推定为默认。摘要为复核文件 SHA-256 的前 12 位，完整摘要见[脱敏索引](../support/cuda-review.json)。',
+           'Numbers identify groups sharing each configuration. Modes are declared settings. Missing settings do not imply defaults. The last column shows the first 12 characters of the review SHA-256. See the [redacted index](../support/cuda-review.json) for full digests.'), '',
+        tr('| 编号 | 入口 | 模型 | 精度 | 模式 | 来源 | 摘要 |','| No. | Entry | Model | Precision | Mode | Origin | Digest |'),
+        '|---|---|---|---|---|---|---|']
+    seen = set()
+    for task in tasks:
+        for key in rows.get(task['id'], {}).get('entries', []):
+            if key in seen:
+                continue
+            seen.add(key)
+            e = entries[key]
+            owners = ', '.join(str(i) for i, t in enumerate(tasks, 1)
+                               if key in rows.get(t['id'], {}).get('entries', []))
+            mode = 'eager' if e['eager'] else '—'
+            name = e['entry'].split('/')[-1]
+            if name == 'README.md':
+                name = '/'.join(e['entry'].split('/')[-2:])
+            lines.append(f"| {owners} | `{name}` | {e['model']} | {e['dtype']} | {mode} | "
+                         f"{labels[e['kind']]} | `{e['review_sha256'][:12]}` |")
+    return '\n'.join(lines) + '\n'

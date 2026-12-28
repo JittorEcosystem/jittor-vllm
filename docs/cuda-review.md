@@ -1,0 +1,159 @@
+# CUDA 验收进度 · RC1 · vLLM 0.29.0
+
+[中文](cuda-review.md) · [English](cuda-review.en.md) · [发布基线](support.md)
+
+截至 2026-12-28，**17/69 项**在约定范围内通过，其中 14 项直接实测、3 项经复核继承。另有 15 项只完成了部分配置。
+
+RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的安装版本或通过状态。历史列记录旧版已通过的范围。横线表示本次没有可引用的通过记录，可能尚未测试、待核或失败。
+
+历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 49 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
+
+| 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |
+|---:|---|---|---|---:|
+| 1 | 单测 | 部分节点 | 部分继承 | — |
+| 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 | 1 |
+| 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 |
+| 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 有失败记录 | — |
+| 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 |
+| 6 | [结构化输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | 原范围通过 | 部分通过 | 1 |
+| 7 | [工具调用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | 部分入口 | 部分通过，另有失败 | 3 |
+| 8 | [推理模型输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 原范围通过 | 实测通过 | 4 |
+| 9 | [LoRA 适配器推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — |
+| 10 | [多模态生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
+| 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 | 10 |
+| 12 | [匹配评分与重排](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | 部分通过 | 4 |
+| 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | — | — |
+| 14 | [推测解码](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | 部分入口 | 部分通过 | 1 |
+| 15 | [长上下文扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — |
+| 16 | [聊天机器人](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | 原范围通过 | 实测通过 | 3 |
+| 17 | [检索增强生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/rag) | 原范围通过 | 实测通过 | 2 |
+| 18 | [API 服务示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/api_server) | — | — | — |
+| 19 | [图像与多模态向量提取](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/vision_embedding_offline.py) | 原范围通过 | 部分通过 | 1 |
+| 20 | [长文本分块向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/openai_embedding_long_text) | 原范围通过 | 继承通过 | 2 |
+| 21 | [序列分类](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | 原范围通过 | 部分通过 | 1 |
+| 22 | [图像分类](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify/vision_classification_online.py) | — | — | — |
+| 23 | [序列奖励评分](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward) | 原范围通过 | 部分通过，另有失败 | 2 |
+| 24 | [逐 Token 奖励评分](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward/token_reward_offline.py) | 原范围通过 | 有失败记录 | — |
+| 25 | [语音转写与翻译](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | 原范围通过 | 实测通过 | 2 |
+| 26 | [实时语音识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | 原范围通过 | — | — |
+| 27 | [提示词向量输入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | 原范围通过 | 部分通过 | 2 |
+| 28 | [自定义 logits 处理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | 原范围通过 | — | — |
+| 29 | [暂停与恢复生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | 原范围通过 | — | — |
+| 30 | [重置 KV 缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | 原范围通过 | 部分通过 | 1 |
+| 31 | [分片权重保存与加载](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — |
+| 32 | [MCP 工具调用](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling/openai_responses_client_with_mcp_tools.py) | — | — | — |
+| 33 | [异步流式推理引擎](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/async_llm_streaming.py) | 原范围通过 | 实测通过 | 1 |
+| 34 | [同步推理引擎接入](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/llm_engine_example.py) | 原范围通过 | 部分通过 （见下） | 1 |
+| 35 | [推理指标监控](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | 原范围通过 | 部分通过 （见下） | 1 |
+| 36 | [推理日志配置](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | 原范围通过 | 继承通过 | 2 |
+| 37 | [Prometheus 与 Grafana 监控部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | 原范围通过 | 实测通过 | 2 |
+| 38 | [推理监控面板](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | 原范围通过 | 实测通过 | 4 |
+| 39 | [数据并行推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — |
+| 40 | [多进程推理启动](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — |
+| 41 | [Ray 批量离线推理](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — |
+| 42 | [Ray 推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — |
+| 43 | [推理服务横向扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 原范围通过 | 实测通过 | 2 |
+| 44 | [Kubernetes Helm 部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — |
+| 45 | [训练与推理之间的权重同步](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — |
+| 46 | [预填充与解码分离服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — |
+| 47 | [编码器分离部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder) | — | — | — |
+| 48 | [LMCache KV 缓存卸载](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/cpu_offload_lmcache.py) | — | — | — |
+| 49 | [LMCache KV 缓存共享](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py) | — | — | — |
+| 50 | [LMCache 预填充与解码分离](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1) | — | — | — |
+| 51 | [Mooncake 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector) | — | — | — |
+| 52 | [FlexKV 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector) | — | — | — |
+| 53 | [弹性专家并行服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | — | — | — |
+| 54 | [SageMaker 服务部署](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/sagemaker-entrypoint.sh) | 原范围通过 | 实测通过 | 1 |
+| 55 | [Token 与多向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — |
+| 56 | [命名实体识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | 原范围通过 | 继承通过 | 4 |
+| 57 | [语音文本强制对齐](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | 原范围通过 | 实测通过 | 1 |
+| 58 | [解码轨迹回放](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | 原范围通过 | 部分通过 | 1 |
+| 59 | [推理性能分析](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — |
+| 60 | [批次变化下的结果一致性](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | 部分通过 | 1 |
+| 61 | [缓存事件订阅](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | 原范围通过 | 实测通过 | 1 |
+| 62 | [分布式链路追踪](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | 原范围通过 | 实测通过 | 1 |
+| 63 | [MoE 专家路由采集](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/routed_experts_e2e.py) | — | — | — |
+| 64 | [延迟加载推理权重](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/skip_loading_weights_in_engine_init.py) | — | — | — |
+| 65 | [缓存加载失败恢复](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline) | — | — | — |
+| 66 | [编码缓存读写复用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder) | 原范围通过 | — | — |
+| 67 | [缓存连接器示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector) | 原范围通过 | — | — |
+| 68 | [模型权重序列化](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — |
+| 69 | [池化处理插件](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — |
+
+## 范围与限制
+
+- 单测按原始节点去重。历史多版本、多后端至少通过 27,153 个，其中 14,606 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- #4 默认完整图捕获启动失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
+- #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
+- #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
+- #34/#35 另有开发版修复验证。Qwen3-0.6B FP32 采用 VLLM_COMPILE 和 FULL_AND_PIECEWISE，合计回放 88 次，8 条输出的文本和 token 与 Native 一致。两次预填充 logits 最大绝对差分别为 0.03065 和 0.02782。该修复未计入 RC1。
+- 其他候选的整模记录中，E5、Jina 和 BGE 默认采用分段图，Qwen3 采用混合图。显式 eager 关闭编译和设备图。尚无足够整模证据确认 STOCK_TORCH_COMPILE、DYNAMO_TRACE_ONCE、纯 FULL 或 FULL_DECODE_ONLY。
+
+## 已核入口
+
+编号列列出共用同一配置的项目。下表记录配置声明，未记录的模式不推定为默认。摘要为复核文件 SHA-256 的前 12 位，完整摘要见[脱敏索引](../support/cuda-review.json)。
+
+| 编号 | 入口 | 模型 | 精度 | 模式 | 来源 | 摘要 |
+|---|---|---|---|---|---|---|
+| 2 | `classify.py` | local checkpoint | float32 | eager | 实测通过 | `de477cd0bcf9` |
+| 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
+| 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
+| 5 | `openai_batch/README.md` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `79e3d437b22a` |
+| 6 | `structured_outputs_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `addd809402ca` |
+| 7 | `openai_chat_completion_client_with_tools.py` | Qwen3-0.6B | float16 | eager | 实测通过 | `a6ee40229e67` |
+| 7 | `openai_chat_completion_client_with_tools_required.py` | Qwen3-0.6B | float16 | eager | 实测通过 | `a6ee40229e67` |
+| 7 | `openai_responses_client_with_tools.py` | Qwen3-0.6B | float16 | eager | 实测通过 | `a6ee40229e67` |
+| 8 | `openai_chat_completion_tool_calls_with_reasoning.py` | Qwen/Qwen3-8B | float16 | eager | 实测通过 | `327612da0865` |
+| 8 | `openai_chat_completion_with_reasoning.py` | Qwen/Qwen3-8B | float16 | eager | 实测通过 | `327612da0865` |
+| 8 | `openai_chat_completion_with_reasoning_streaming.py` | Qwen/Qwen3-8B | float16 | eager | 实测通过 | `327612da0865` |
+| 8 | `openai_responses_client.py` | Qwen/Qwen3-8B | float16 | eager | 实测通过 | `327612da0865` |
+| 11 | `embed_jina_embeddings_v3_offline.py` | jinaai/jina-embeddings-v3 | float32 | eager | 实测通过 | `229b84c69c82` |
+| 11 | `embed_matryoshka_fy_offline.py` | jinaai/jina-embeddings-v3 | float32 | eager | 实测通过 | `6f5f503cb280` |
+| 11 | `embedding_requests_base64_online.py` | intfloat/e5-small-v2 | float32 | eager | 继承通过 | `4caaa2a2071f` |
+| 11 | `embedding_requests_bytes_online.py` | intfloat/e5-small-v2 | float32 | eager | 继承通过 | `4caaa2a2071f` |
+| 11 | `openai_embedding_client.py` | intfloat/e5-small-v2 | float32 | eager | 继承通过 | `4caaa2a2071f` |
+| 11 | `openai_embedding_matryoshka_fy_client.py` | jinaai/jina-embeddings-v3 | float32 | eager | 实测通过 | `d82dbbdfae59` |
+| 11, 19 | `vision_embedding_offline.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | 实测通过 | `fe46207a25cc` |
+| 11 | `vision_embedding_online.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | 实测通过 | `c663f683cc07` |
+| 11, 20 | `client.py` | intfloat/e5-small-v2 | float32 | eager | 继承通过 | `09a13011da1a` |
+| 11, 20 | `service.sh` | intfloat/e5-small-v2 | float32 | eager | 继承通过 | `09a13011da1a` |
+| 12 | `cohere_rerank_client.py` | BAAI/bge-reranker-base | float32 | eager | 实测通过 | `94fa854ed86f` |
+| 12 | `qwen3_reranker_online.py` | Qwen/Qwen3-Reranker-0.6B | float32 | eager | 实测通过 | `c663f683cc07` |
+| 12 | `rerank_api_online.py` | BAAI/bge-reranker-base | float32 | eager | 实测通过 | `94fa854ed86f` |
+| 12 | `score_api_online.py` | intfloat/e5-small-v2 | float32 | eager | 实测通过 | `c663f683cc07` |
+| 14 | `ngram (selected scope)` | UNKNOWN | UNKNOWN | — | 实测通过 | `17152a04fe97` |
+| 16 | `gradio_openai_chatbot_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `e4d9775c3f61` |
+| 16 | `gradio_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `e4d9775c3f61` |
+| 16 | `streamlit_openai_chatbot_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `e4d9775c3f61` |
+| 17 | `retrieval_augmented_generation_with_langchain.py` | UNKNOWN | float32 | eager | 实测通过 | `4f66ad798478` |
+| 17 | `retrieval_augmented_generation_with_llamaindex.py` | UNKNOWN | float32 | eager | 实测通过 | `4f66ad798478` |
+| 21 | `classification_online.py` | philschmid/tiny-bert-sst2-distilled | float32 | eager | 实测通过 | `de477cd0bcf9` |
+| 23 | `sequence_reward_offline.py` | Skywork/Skywork-Reward-V2-Qwen3-0.6B | float32 | eager | 实测通过 | `2815989cc580` |
+| 23 | `sequence_reward_online.py` | Skywork/Skywork-Reward-V2-Qwen3-0.6B | float32 | eager | 实测通过 | `2815989cc580` |
+| 25 | `openai_transcription_client.py` | openai/whisper-tiny | float32 | eager | 实测通过 | `ea9fb0709676` |
+| 25 | `openai_translation_client.py` | openai/whisper-tiny | float32 | eager | 实测通过 | `ea9fb0709676` |
+| 27 | `prompt_embed_inference_with_openai_client.py` | Qwen/Qwen3-0.6B | float16 | eager | 实测通过 | `f94625257146` |
+| 27 | `prompt_embed_offline.py` | Qwen/Qwen3-0.6B | float16 | eager | 实测通过 | `f94625257146` |
+| 30 | `reset_kv_offline.py` | Qwen3-0.6B | float32 | eager | 实测通过 | `9c90efad35f9` |
+| 33 | `async_llm_streaming.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `b2fbe9bb98b1` |
+| 34 | `llm_engine_example.py` | Qwen3-0.6B | float32 | eager | 继承通过 | `b9cd6f944c06` |
+| 35 | `offline.py` | Qwen3-0.6B | float32 | eager | 继承通过 | `8f2932ceda16` |
+| 36 | `logging_configuration.md` | UNKNOWN | UNKNOWN | — | 继承通过 | `f871be6e42e9` |
+| 36 | `logging_configuration.md` | Qwen/Qwen3-0.6B | float32 | eager | 继承通过 | `4ea0d2b9837a` |
+| 37 | `prometheus_grafana/README.md` | Qwen3-0.6B | float32 | eager | 实测通过 | `bc9fdf9fe503` |
+| 37 | `prometheus_grafana/README.md` | UNKNOWN | UNKNOWN | — | 继承通过 | `ebe89c332ebf` |
+| 38 | `dashboards/README.md` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `9d3f69806d42` |
+| 38 | `grafana/README.md` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `9d3f69806d42` |
+| 38 | `perses/README.md` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `9d3f69806d42` |
+| 38 | `perses/README.md` | UNKNOWN | UNKNOWN | — | 继承通过 | `cdf66d7838ec` |
+| 43 | `example_mm_serve.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | 实测通过 | `f8b841dfbabe` |
+| 43 | `token_generation_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `f8b841dfbabe` |
+| 54 | `sagemaker-entrypoint.sh` | Qwen3-0.6B | float32 | eager | 实测通过 | `1d08319a18a4` |
+| 56, 57 | `forced_alignment_offline.py` | Qwen/Qwen3-ForcedAligner-0.6B | float32 | eager | 实测通过 | `24d4e66e7a62` |
+| 56 | `forced_alignment_online.py` | Qwen/Qwen3-ForcedAligner-0.6B | float32 | eager | 实测通过 | `24d4e66e7a62` |
+| 56 | `ner_offline.py` | boltuix/NeuroBERT-NER | float32 | eager | 继承通过 | `49af46ae7b0a` |
+| 56 | `ner_online.py` | boltuix/NeuroBERT-NER | float32 | eager | 继承通过 | `49af46ae7b0a` |
+| 58 | `trace_replay_offline.py` | Qwen/Qwen3-0.6B | bfloat16 | eager | 实测通过 | `bf237ece3106` |
+| 60 | `reproducibility_offline.py` | Qwen/Qwen3-0.6B | float16 | eager | 实测通过 | `486256eacfe5` |
+| 61 | `kv_events_subscriber.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `fe84e145b85f` |
+| 62 | `dummy_client.py` | facebook/opt-125m | float32 | eager | 实测通过 | `0ddf1290c610` |

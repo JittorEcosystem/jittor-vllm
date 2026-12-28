@@ -856,3 +856,38 @@ def test_published_results_reject_unreviewed_edits(inventory):
     path.write_bytes(path.read_bytes() + b' ')
     with pytest.raises(ValueError, match='published support input'):
         inventory.check()
+
+
+def test_cuda_review_is_separate_from_published_device_claims():
+    import cuda_review
+    module, report, scope, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    original = copy.deepcopy(tasks)
+    cuda_review.validate(data, tasks, catalog['upstream_commit'])
+    for english in (False, True):
+        page = cuda_review.render(data, tasks, english)
+        assert 'RC1' in page
+        assert all(t['title']['en' if english else 'zh'] in page for t in tasks)
+        assert 'cuda-review' in module.render(scope, catalog, english)
+    assert tasks == original
+    assert not any('cuda_review' in c['backends'] for c in scope['cases'])
+
+
+@pytest.mark.parametrize('fault', ['no_proof', 'unknown_task', 'history_only', 'bad_ref', 'wrong_commit'])
+def test_cuda_review_rejects_unsubstantiated_promotions(fault):
+    import cuda_review
+    _, _, _, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    row = next(r for r in data['tasks'].values() if r.get('accepted'))
+    if fault == 'no_proof':
+        data['entries'][row['entries'][0]]['review_sha256'] = ''
+    elif fault == 'unknown_task':
+        data['tasks']['unknown'] = row
+    elif fault == 'history_only':
+        row.pop('entries')
+    elif fault == 'bad_ref':
+        row['entries'].append('unknown')
+    else:
+        data['upstream_commit'] = 'a' * 40
+    with pytest.raises(ValueError):
+        cuda_review.validate(data, tasks, catalog['upstream_commit'])

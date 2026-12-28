@@ -5,6 +5,7 @@ import copy
 import json
 from pathlib import Path
 import validation_report
+import cuda_review
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -121,6 +122,15 @@ def main():
     tasks = validation_report.make_tasks(updated, catalog,
         json.loads((ROOT / 'support/tasks.json').read_text()), example_groups)
     results = json.loads((ROOT / 'support/results.json').read_text())
+    review = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    cuda_review.validate(review, tasks, catalog['upstream_commit'])
+    for english in (False, True):
+        path = ROOT / ('docs/cuda-review' + ('.en' if english else '') + '.md')
+        content = cuda_review.render(review, tasks, english)
+        if args.update:
+            path.write_text(content)
+        elif not path.exists() or path.read_text() != content:
+            raise ValueError('CUDA review is stale; run --update')
     for english in (False, True):
         path = ROOT / ('docs/validation' + ('.en' if english else '') + '.md')
         content = validation_report.render(tasks, results, english)

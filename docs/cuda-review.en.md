@@ -1,0 +1,159 @@
+# CUDA review · RC1 · vLLM 0.29.0
+
+[中文](cuda-review.md) · [English](cuda-review.en.md) · [Published baseline](support.en.md)
+
+As of 2026-12-28, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 15 have partial coverage.
+
+RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.
+
+The historical 36 groups use their original scope. The review covers 49 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
+
+| No. | Official task | Historical passes | RC1 | Reviewed configurations |
+|---:|---|---|---|---:|
+| 1 | Unit tests | Selected nodes | Partial inheritance | — |
+| 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial | 1 |
+| 3 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | Original scope passed | Direct pass | 2 |
+| 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Failure recorded | — |
+| 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 |
+| 6 | [Structured outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | Original scope passed | Partial | 1 |
+| 7 | [Tool calling](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | Selected entries | Partial with failure | 3 |
+| 8 | [Reasoning outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | Original scope passed | Direct pass | 4 |
+| 9 | [LoRA inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — |
+| 10 | [Multimodal generation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
+| 11 | [Text embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | Original scope passed | Partial | 10 |
+| 12 | [Scoring and reranking](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | Partial | 4 |
+| 13 | [Automatic prefix caching](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | Original scope passed | — | — |
+| 14 | [Speculative decoding](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | Selected entries | Partial | 1 |
+| 15 | [Context extension](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — |
+| 16 | [Chatbots](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | Original scope passed | Direct pass | 3 |
+| 17 | [Retrieval-augmented generation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/rag) | Original scope passed | Direct pass | 2 |
+| 18 | [API server](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/api_server) | — | — | — |
+| 19 | [Image and multimodal embeddings](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/vision_embedding_offline.py) | Original scope passed | Partial | 1 |
+| 20 | [Chunked long-text embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/openai_embedding_long_text) | Original scope passed | Inherited pass | 2 |
+| 21 | [Sequence classification](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | Original scope passed | Partial | 1 |
+| 22 | [Image classification](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify/vision_classification_online.py) | — | — | — |
+| 23 | [Sequence reward scoring](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward) | Original scope passed | Partial with failure | 2 |
+| 24 | [Token-level reward scoring](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward/token_reward_offline.py) | Original scope passed | Failure recorded | — |
+| 25 | [Speech transcription and translation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | Original scope passed | Direct pass | 2 |
+| 26 | [Realtime speech recognition](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | Original scope passed | — | — |
+| 27 | [Prompt embedding inputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | Original scope passed | Partial | 2 |
+| 28 | [Custom logits processing](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | Original scope passed | — | — |
+| 29 | [Pause and resume](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | Original scope passed | — | — |
+| 30 | [KV cache reset](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | Original scope passed | Partial | 1 |
+| 31 | [Sharded state loading and saving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — |
+| 32 | [MCP tool calling](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling/openai_responses_client_with_mcp_tools.py) | — | — | — |
+| 33 | [Asynchronous streaming engine](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/async_llm_streaming.py) | Original scope passed | Direct pass | 1 |
+| 34 | [Synchronous engine integration](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/llm_engine_example.py) | Original scope passed | Partial (see below) | 1 |
+| 35 | [Inference metrics](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | Original scope passed | Partial (see below) | 1 |
+| 36 | [Inference logging configuration](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | Original scope passed | Inherited pass | 2 |
+| 37 | [Prometheus and Grafana monitoring deployment](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | Original scope passed | Direct pass | 2 |
+| 38 | [Inference monitoring dashboards](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | Original scope passed | Direct pass | 4 |
+| 39 | [Data-parallel inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — |
+| 40 | [Torchrun inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — |
+| 41 | [Ray offline batch inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — |
+| 42 | [Ray serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — |
+| 43 | [Serving scale-out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | Original scope passed | Direct pass | 2 |
+| 44 | [Kubernetes Helm deployment](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — |
+| 45 | [Training-to-inference weight synchronization](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — |
+| 46 | [Disaggregated serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — |
+| 47 | [Disaggregated encoder](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder) | — | — | — |
+| 48 | [LMCache KV cache offload](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/cpu_offload_lmcache.py) | — | — | — |
+| 49 | [LMCache KV cache sharing](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py) | — | — | — |
+| 50 | [LMCache prefill/decode disaggregation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1) | — | — | — |
+| 51 | [Mooncake integration](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector) | — | — | — |
+| 52 | [FlexKV integration](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector) | — | — | — |
+| 53 | [Elastic expert-parallel serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | — | — | — |
+| 54 | [SageMaker deployment](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/sagemaker-entrypoint.sh) | Original scope passed | Direct pass | 1 |
+| 55 | [Token and multi-vector embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — |
+| 56 | [Named entity recognition](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | Original scope passed | Inherited pass | 4 |
+| 57 | [Forced speech-text alignment](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | Original scope passed | Direct pass | 1 |
+| 58 | [Decode trace replay](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | Original scope passed | Partial | 1 |
+| 59 | [Inference profiling](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — |
+| 60 | [Batch invariance](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | Partial | 1 |
+| 61 | [KV cache events](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | Original scope passed | Direct pass | 1 |
+| 62 | [Distributed tracing](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | Original scope passed | Direct pass | 1 |
+| 63 | [MoE expert routing capture](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/routed_experts_e2e.py) | — | — | — |
+| 64 | [Deferred inference weight loading](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/skip_loading_weights_in_engine_init.py) | — | — | — |
+| 65 | [KV load failure recovery](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline) | — | — | — |
+| 66 | [Encoder cache reuse](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder) | Original scope passed | — | — |
+| 67 | [KV connector example](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector) | Original scope passed | — | — |
+| 68 | [Model weight tensorization](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — |
+| 69 | [Pooling plugins](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — |
+
+## Scope and limitations
+
+- Historical runs across builds and backends passed at least 27,153 unique unit nodes, including 14,606 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- #4 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
+- #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
+- #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
+- #34/#35 also ran on a separate development fix. Qwen3-0.6B FP32 used VLLM_COMPILE and FULL_AND_PIECEWISE with 88 replays in total. All eight token and text outputs matched Native. Maximum absolute prefill logit differences were 0.03065 and 0.02782. These runs are excluded from RC1.
+- Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY.
+
+## Reviewed entries
+
+Numbers identify groups sharing each configuration. Modes are declared settings. Missing settings do not imply defaults. The last column shows the first 12 characters of the review SHA-256. See the [redacted index](../support/cuda-review.json) for full digests.
+
+| No. | Entry | Model | Precision | Mode | Origin | Digest |
+|---|---|---|---|---|---|---|
+| 2 | `classify.py` | local checkpoint | float32 | eager | Direct pass | `de477cd0bcf9` |
+| 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
+| 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
+| 5 | `openai_batch/README.md` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `79e3d437b22a` |
+| 6 | `structured_outputs_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `addd809402ca` |
+| 7 | `openai_chat_completion_client_with_tools.py` | Qwen3-0.6B | float16 | eager | Direct pass | `a6ee40229e67` |
+| 7 | `openai_chat_completion_client_with_tools_required.py` | Qwen3-0.6B | float16 | eager | Direct pass | `a6ee40229e67` |
+| 7 | `openai_responses_client_with_tools.py` | Qwen3-0.6B | float16 | eager | Direct pass | `a6ee40229e67` |
+| 8 | `openai_chat_completion_tool_calls_with_reasoning.py` | Qwen/Qwen3-8B | float16 | eager | Direct pass | `327612da0865` |
+| 8 | `openai_chat_completion_with_reasoning.py` | Qwen/Qwen3-8B | float16 | eager | Direct pass | `327612da0865` |
+| 8 | `openai_chat_completion_with_reasoning_streaming.py` | Qwen/Qwen3-8B | float16 | eager | Direct pass | `327612da0865` |
+| 8 | `openai_responses_client.py` | Qwen/Qwen3-8B | float16 | eager | Direct pass | `327612da0865` |
+| 11 | `embed_jina_embeddings_v3_offline.py` | jinaai/jina-embeddings-v3 | float32 | eager | Direct pass | `229b84c69c82` |
+| 11 | `embed_matryoshka_fy_offline.py` | jinaai/jina-embeddings-v3 | float32 | eager | Direct pass | `6f5f503cb280` |
+| 11 | `embedding_requests_base64_online.py` | intfloat/e5-small-v2 | float32 | eager | Inherited pass | `4caaa2a2071f` |
+| 11 | `embedding_requests_bytes_online.py` | intfloat/e5-small-v2 | float32 | eager | Inherited pass | `4caaa2a2071f` |
+| 11 | `openai_embedding_client.py` | intfloat/e5-small-v2 | float32 | eager | Inherited pass | `4caaa2a2071f` |
+| 11 | `openai_embedding_matryoshka_fy_client.py` | jinaai/jina-embeddings-v3 | float32 | eager | Direct pass | `d82dbbdfae59` |
+| 11, 19 | `vision_embedding_offline.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | Direct pass | `fe46207a25cc` |
+| 11 | `vision_embedding_online.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | Direct pass | `c663f683cc07` |
+| 11, 20 | `client.py` | intfloat/e5-small-v2 | float32 | eager | Inherited pass | `09a13011da1a` |
+| 11, 20 | `service.sh` | intfloat/e5-small-v2 | float32 | eager | Inherited pass | `09a13011da1a` |
+| 12 | `cohere_rerank_client.py` | BAAI/bge-reranker-base | float32 | eager | Direct pass | `94fa854ed86f` |
+| 12 | `qwen3_reranker_online.py` | Qwen/Qwen3-Reranker-0.6B | float32 | eager | Direct pass | `c663f683cc07` |
+| 12 | `rerank_api_online.py` | BAAI/bge-reranker-base | float32 | eager | Direct pass | `94fa854ed86f` |
+| 12 | `score_api_online.py` | intfloat/e5-small-v2 | float32 | eager | Direct pass | `c663f683cc07` |
+| 14 | `ngram (selected scope)` | UNKNOWN | UNKNOWN | — | Direct pass | `17152a04fe97` |
+| 16 | `gradio_openai_chatbot_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `e4d9775c3f61` |
+| 16 | `gradio_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `e4d9775c3f61` |
+| 16 | `streamlit_openai_chatbot_webserver.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `e4d9775c3f61` |
+| 17 | `retrieval_augmented_generation_with_langchain.py` | UNKNOWN | float32 | eager | Direct pass | `4f66ad798478` |
+| 17 | `retrieval_augmented_generation_with_llamaindex.py` | UNKNOWN | float32 | eager | Direct pass | `4f66ad798478` |
+| 21 | `classification_online.py` | philschmid/tiny-bert-sst2-distilled | float32 | eager | Direct pass | `de477cd0bcf9` |
+| 23 | `sequence_reward_offline.py` | Skywork/Skywork-Reward-V2-Qwen3-0.6B | float32 | eager | Direct pass | `2815989cc580` |
+| 23 | `sequence_reward_online.py` | Skywork/Skywork-Reward-V2-Qwen3-0.6B | float32 | eager | Direct pass | `2815989cc580` |
+| 25 | `openai_transcription_client.py` | openai/whisper-tiny | float32 | eager | Direct pass | `ea9fb0709676` |
+| 25 | `openai_translation_client.py` | openai/whisper-tiny | float32 | eager | Direct pass | `ea9fb0709676` |
+| 27 | `prompt_embed_inference_with_openai_client.py` | Qwen/Qwen3-0.6B | float16 | eager | Direct pass | `f94625257146` |
+| 27 | `prompt_embed_offline.py` | Qwen/Qwen3-0.6B | float16 | eager | Direct pass | `f94625257146` |
+| 30 | `reset_kv_offline.py` | Qwen3-0.6B | float32 | eager | Direct pass | `9c90efad35f9` |
+| 33 | `async_llm_streaming.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `b2fbe9bb98b1` |
+| 34 | `llm_engine_example.py` | Qwen3-0.6B | float32 | eager | Inherited pass | `b9cd6f944c06` |
+| 35 | `offline.py` | Qwen3-0.6B | float32 | eager | Inherited pass | `8f2932ceda16` |
+| 36 | `logging_configuration.md` | UNKNOWN | UNKNOWN | — | Inherited pass | `f871be6e42e9` |
+| 36 | `logging_configuration.md` | Qwen/Qwen3-0.6B | float32 | eager | Inherited pass | `4ea0d2b9837a` |
+| 37 | `prometheus_grafana/README.md` | Qwen3-0.6B | float32 | eager | Direct pass | `bc9fdf9fe503` |
+| 37 | `prometheus_grafana/README.md` | UNKNOWN | UNKNOWN | — | Inherited pass | `ebe89c332ebf` |
+| 38 | `dashboards/README.md` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `9d3f69806d42` |
+| 38 | `grafana/README.md` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `9d3f69806d42` |
+| 38 | `perses/README.md` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `9d3f69806d42` |
+| 38 | `perses/README.md` | UNKNOWN | UNKNOWN | — | Inherited pass | `cdf66d7838ec` |
+| 43 | `example_mm_serve.py` | Qwen/Qwen3-VL-2B-Instruct | bfloat16 | eager | Direct pass | `f8b841dfbabe` |
+| 43 | `token_generation_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `f8b841dfbabe` |
+| 54 | `sagemaker-entrypoint.sh` | Qwen3-0.6B | float32 | eager | Direct pass | `1d08319a18a4` |
+| 56, 57 | `forced_alignment_offline.py` | Qwen/Qwen3-ForcedAligner-0.6B | float32 | eager | Direct pass | `24d4e66e7a62` |
+| 56 | `forced_alignment_online.py` | Qwen/Qwen3-ForcedAligner-0.6B | float32 | eager | Direct pass | `24d4e66e7a62` |
+| 56 | `ner_offline.py` | boltuix/NeuroBERT-NER | float32 | eager | Inherited pass | `49af46ae7b0a` |
+| 56 | `ner_online.py` | boltuix/NeuroBERT-NER | float32 | eager | Inherited pass | `49af46ae7b0a` |
+| 58 | `trace_replay_offline.py` | Qwen/Qwen3-0.6B | bfloat16 | eager | Direct pass | `bf237ece3106` |
+| 60 | `reproducibility_offline.py` | Qwen/Qwen3-0.6B | float16 | eager | Direct pass | `486256eacfe5` |
+| 61 | `kv_events_subscriber.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `fe84e145b85f` |
+| 62 | `dummy_client.py` | facebook/opt-125m | float32 | eager | Direct pass | `0ddf1290c610` |

@@ -2,7 +2,7 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-> Historical results for the [published sources](../support/README.en.md). The current adapter and CPU wheel integration await independent qualification.
+> [CUDA candidate review and historical coverage](cuda-review.en.md) · Historical results for the [published sources](../support/README.en.md). The current adapter and CPU wheel integration await independent qualification.
 
 Ordered by recommended implementation priority, matching the support matrix.
 

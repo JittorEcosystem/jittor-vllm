@@ -201,9 +201,10 @@ def execution_sections(results, english):
 def publication_note(english):
     link = '../support/README.en.md' if english else '../support/README.md'
     if english:
-        return ('> Historical results for the [published sources](' + link + '). '
+        return ('> [CUDA candidate review and historical coverage](cuda-review.en.md) · '
+                'Historical results for the [published sources](' + link + '). '
                 'The current adapter and CPU wheel integration await independent qualification.')
-    return ('> 本页保留[已发布源码](' + link + ')的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。')
+    return ('> [CUDA 候选验收与历史覆盖](cuda-review.md) · 本页保留[已发布源码](' + link + ')的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。')
 
 
 def render(tasks, results, english):
