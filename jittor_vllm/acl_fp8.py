@@ -433,6 +433,93 @@ def patch_fp8_linear_acl(module):
     return True
 
 
+def _acl_linear_int8_config():
+    """Parse opt-in dense INT8 FRACTAL_NZ linear configuration (default OFF)."""
+    raw_mode = os.environ.get("JITTOR_ACL_LINEAR_MODE", "").strip().lower()
+    if raw_mode in ("", "0", "off", "none", "bf16", "bf16_nz"):
+        return None
+    if raw_mode in ("auto", "int8_nz", "hybrid"):
+        mode = "auto"
+    elif raw_mode in ("w8a16_nz", "w8a8_nz"):
+        mode = raw_mode
+    else:
+        raise ValueError(
+            f"Unsupported JITTOR_ACL_LINEAR_MODE={raw_mode!r}; "
+            "expected 'bf16', 'auto'/'int8_nz', 'w8a16_nz', or 'w8a8_nz'"
+        )
+    scope = os.environ.get("JITTOR_ACL_LINEAR_SCOPE", "mlp").strip().lower()
+    if scope not in ("mlp", "mlp_gdn", "all"):
+        raise ValueError(
+            f"Unsupported JITTOR_ACL_LINEAR_SCOPE={scope!r}; expected 'mlp', 'mlp_gdn', or 'all'"
+        )
+    raw_max_m = os.environ.get("JITTOR_ACL_LINEAR_W8A16_MAX_M", "64").strip()
+    try:
+        max_m = int(raw_max_m)
+    except ValueError as exc:
+        raise ValueError(f"Invalid JITTOR_ACL_LINEAR_W8A16_MAX_M={raw_max_m!r}") from exc
+    if max_m < 0:
+        raise ValueError(f"JITTOR_ACL_LINEAR_W8A16_MAX_M must be >= 0, got {max_m}")
+    raw_min_dim = os.environ.get("JITTOR_ACL_LINEAR_MIN_DIM", "1024").strip()
+    try:
+        min_dim = int(raw_min_dim)
+    except ValueError as exc:
+        raise ValueError(f"Invalid JITTOR_ACL_LINEAR_MIN_DIM={raw_min_dim!r}") from exc
+    if min_dim < 32:
+        raise ValueError(f"JITTOR_ACL_LINEAR_MIN_DIM must be >= 32, got {min_dim}")
+    return mode, scope, max_m, min_dim
+
+
+_ACL_LINEAR_INT8_EXCLUDED = frozenset({
+    "visual", "vision", "mtp", "lm_head", "embed", "embed_tokens",
+    "shared_expert", "shared_experts", "router", "gate", "ple",
+    "conv1d", "in_proj_a", "in_proj_b", "in_proj_ba", "dt_bias",
+})
+_ACL_LINEAR_MLP_NAMES = frozenset({
+    "gate_up_proj", "down_proj", "gate_proj", "up_proj", "w13_proj", "w2_proj",
+})
+_ACL_LINEAR_GDN_NAMES = frozenset({
+    "in_proj_qkv", "in_proj_z", "in_proj_qkvz", "out_proj",
+})
+
+
+def _acl_linear_scope_matches(layer, scope: str) -> bool:
+    prefix = str(getattr(layer, "prefix", "") or "").strip().lower()
+    if not prefix:
+        return False
+    segs = [s for s in prefix.replace("/", ".").split(".") if s]
+    if not segs or any(s in _ACL_LINEAR_INT8_EXCLUDED for s in segs):
+        return False
+    last = segs[-1]
+    if scope == "mlp":
+        return "mlp" in segs and last in _ACL_LINEAR_MLP_NAMES
+    if scope == "mlp_gdn":
+        if "mlp" in segs and last in _ACL_LINEAR_MLP_NAMES:
+            return True
+        return ("linear_attn" in segs or "gdn" in segs) and last in _ACL_LINEAR_GDN_NAMES
+    return "layers" in segs
+
+
+def _ensure_acl_linear_int8_capable(mode: str) -> None:
+    if jtk is None or not all(
+        callable(getattr(jtk, name, None))
+        for name in ("acl_pack_linear_int8_nz", "acl_int8_linear_nz")
+    ):
+        raise NotImplementedError(
+            f"JITTOR_ACL_LINEAR_MODE={mode!r} requires Jittor core acl_pack_linear_int8_nz "
+            "and acl_int8_linear_nz exports"
+        )
+    has_w8a8_fn = getattr(jtk, "has_acl_w8a8_linear", None)
+    has_w8a16_fn = getattr(jtk, "has_acl_w8a16_linear", None)
+    has_w8a8 = bool(has_w8a8_fn()) if callable(has_w8a8_fn) else True
+    has_w8a16 = bool(has_w8a16_fn()) if callable(has_w8a16_fn) else True
+    if mode == "w8a8_nz" and not has_w8a8:
+        raise NotImplementedError("JITTOR_ACL_LINEAR_MODE='w8a8_nz' requires CANN dynamic W8A8 linear ops")
+    if mode == "w8a16_nz" and not has_w8a16:
+        raise NotImplementedError("JITTOR_ACL_LINEAR_MODE='w8a16_nz' requires CANN W8A16 linear ops")
+    if mode == "auto" and not (has_w8a8 and has_w8a16):
+        raise NotImplementedError("JITTOR_ACL_LINEAR_MODE='auto' requires both CANN W8A16 and W8A8 linear ops")
+
+
 def patch_unquantized_linear_nz(module):
     if getattr(module, "_jittor_acl_unquant_nz_patched", False):
         return False
@@ -453,19 +540,50 @@ def patch_unquantized_linear_nz(module):
     if orig_apply is None:
         return False
 
+    def _clear_other_unquant_formats(layer, keep: str) -> None:
+        if keep != "i8":
+            for attr in ("_acl_unquant_i8_w_nz", "_acl_unquant_i8_w_sc", "_acl_unquant_i8_mode", "_acl_unquant_i8_max_m"):
+                if hasattr(layer, attr):
+                    delattr(layer, attr)
+        if keep != "bf16_nd" and hasattr(layer, "_acl_unquant_bf16_w_nd"):
+            delattr(layer, "_acl_unquant_bf16_w_nd")
+        if keep != "bf16_nz" and hasattr(layer, "_acl_unquant_w_nz"):
+            delattr(layer, "_acl_unquant_w_nz")
+
     def acl_unquant_process(self, layer):
         if orig_proc is not None:
             orig_proc(self, layer)
+        i8_cfg = _acl_linear_int8_config()
         w = getattr(layer, "weight", None)
         w_dt = str(w.dtype).removeprefix("torch.") if isinstance(w, jt.Var) else ""
         if isinstance(w, jt.Var) and w.ndim == 2 and w_dt in ("bfloat16", "float16"):
             N, K = int(w.shape[0]), int(w.shape[1])
             if N >= 16 and K >= 16:
                 with jt.no_grad():
+                    if (i8_cfg is not None
+                            and w_dt == "bfloat16"
+                            and _acl_linear_scope_matches(layer, i8_cfg[1])
+                            and N >= i8_cfg[3] and K >= i8_cfg[3]
+                            and (N % 32) == 0 and (K % 16) == 0):
+                        i8_mode, _, i8_max_m, _ = i8_cfg
+                        _ensure_acl_linear_int8_capable(i8_mode)
+                        w_nz, w_sc = jtk.acl_pack_linear_int8_nz(w, scale_dtype="bfloat16")
+                        layer._acl_unquant_i8_w_nz = w_nz
+                        layer._acl_unquant_i8_w_sc = w_sc
+                        layer._acl_unquant_k = K
+                        layer._acl_unquant_n = N
+                        layer._acl_unquant_i8_mode = i8_mode
+                        layer._acl_unquant_i8_max_m = i8_max_m
+                        _clear_other_unquant_formats(layer, "i8")
+                        delattr(layer, "weight")
+                        del w
+                        _maybe_batched_load_gc(N * K * 2)
+                        return
                     if w_dt == "bfloat16" and _can_use_bf16_mc2(layer, K, N):
                         w_nd = (w if (hasattr(w, "_storage_is_contiguous") and w._storage_is_contiguous()) else w.contiguous()).stop_grad()
                         jt.sync([w_nd])
                         layer._acl_unquant_bf16_w_nd = w_nd
+                        _clear_other_unquant_formats(layer, "bf16_nd")
                         delattr(layer, "weight")
                         del w
                         _maybe_batched_load_gc(N * K * 2)
@@ -474,6 +592,7 @@ def patch_unquantized_linear_nz(module):
                         layer._acl_unquant_w_nz = w_nz
                         layer._acl_unquant_k = K
                         layer._acl_unquant_n = N
+                        _clear_other_unquant_formats(layer, "bf16_nz")
                         delattr(layer, "weight")
                         # Drop the local alias before collecting the original BF16
                         # tensor. Otherwise this layer's source weight remains live.
@@ -481,6 +600,26 @@ def patch_unquantized_linear_nz(module):
                         _maybe_batched_load_gc(N * K * 2)
 
     def acl_unquant_apply(self, layer, x, bias=None):
+        i8_nz = getattr(layer, "_acl_unquant_i8_w_nz", None)
+        if i8_nz is not None:
+            x_dt = str(x.dtype).removeprefix("torch.")
+            x_bf = x if x_dt == "bfloat16" else x.cast("bfloat16")
+            b_bf = (
+                bias.cast("bfloat16")
+                if (bias is not None and str(bias.dtype).removeprefix("torch.") != "bfloat16")
+                else bias
+            )
+            out = jtk.acl_int8_linear_nz(
+                x_bf,
+                i8_nz,
+                layer._acl_unquant_i8_w_sc,
+                layer._acl_unquant_k,
+                layer._acl_unquant_n,
+                bias=b_bf,
+                mode=getattr(layer, "_acl_unquant_i8_mode", "auto"),
+                w8a16_max_m=getattr(layer, "_acl_unquant_i8_max_m", 64),
+            )
+            return out if x_dt == "bfloat16" else out.cast(x_dt)
         w_nd = getattr(layer, "_acl_unquant_bf16_w_nd", None)
         if w_nd is not None:
             return _acl_bf16_nd_linear(x, w_nd, bias=bias)

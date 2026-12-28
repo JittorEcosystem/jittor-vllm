@@ -17,9 +17,14 @@ from .buffers import _acl_active
 
 
 def acl_moe_mode(is_fp8: bool = True) -> str:
-    m = (os.environ.get("JITTOR_ACL_MOE_MODE") or os.environ.get("JT_ACL_MOE_MODE", "")).strip().lower()
+    raw = (os.environ.get("JITTOR_ACL_MOE_MODE") or os.environ.get("JT_ACL_MOE_MODE", "")).strip()
+    m = raw.lower()
     if m in ("bf16_nz", "w8a8_nz"):
         return m
+    if m:
+        raise ValueError(
+            f"Unsupported JITTOR_ACL_MOE_MODE={raw!r}; expected 'bf16_nz' or 'w8a8_nz'"
+        )
     if not is_fp8:
         return "bf16_nz"
     try:
@@ -28,6 +33,16 @@ def acl_moe_mode(is_fp8: bool = True) -> str:
     except Exception:
         tp = 1
     return "w8a8_nz" if tp <= 2 else "bf16_nz"
+
+
+def _ensure_acl_moe_mode_capable(mode: str) -> None:
+    if mode != "w8a8_nz":
+        return
+    if jtk is None or not callable(getattr(jtk, "acl_fused_moe_w8a8_nz", None)):
+        raise NotImplementedError("ACL FusedMoE w8a8_nz requires Jittor core acl_fused_moe_w8a8_nz")
+    has_w8a8_fn = getattr(jtk, "has_acl_moe_w8a8", None)
+    if callable(has_w8a8_fn) and not has_w8a8_fn():
+        raise NotImplementedError("ACL FusedMoE w8a8_nz CANN symbols are unavailable on this device")
 
 
 def _moe_config_acl_eligible(moe) -> bool:
@@ -321,6 +336,7 @@ def patch_fp8_moe_acl(module):
         _validate_acl_moe_layer(layer, self.moe, "ACL FusedMoE FP8")
         is_update = bool(getattr(layer, "_acl_moe_packed", False))
         mode = getattr(layer, "_acl_moe_mode", None) if is_update else acl_moe_mode(is_fp8=True)
+        _ensure_acl_moe_mode_capable(mode)
         w13_u8 = layer.w13_weight._var if hasattr(layer.w13_weight, "_var") else layer.w13_weight
         w2_u8 = layer.w2_weight._var if hasattr(layer.w2_weight, "_var") else layer.w2_weight
         sc13 = getattr(layer, f"w13_{self.weight_scale_name}")
@@ -442,6 +458,7 @@ def patch_unquantized_moe_acl(module):
             h_dim = int(layer._acl_hidden_size)
             i_dim = int(layer._acl_inter_size)
             mode = getattr(layer, "_acl_moe_mode", "bf16_nz")
+            _ensure_acl_moe_mode_capable(mode)
             w13_nz = w13_sc = w2_nz = w2_sc = None
             if not w13_empty:
                 if len(w13_v.shape) != 3 or tuple(int(d) for d in w13_v.shape) != (e_dim, 2 * i_dim, h_dim):
@@ -468,6 +485,7 @@ def patch_unquantized_moe_acl(module):
                     f"ACL native BF16 MoE weight shape mismatch: w13={tuple(w13_v.shape)} w2={tuple(w2_v.shape)}"
                 )
             mode = acl_moe_mode(is_fp8=False)
+            _ensure_acl_moe_mode_capable(mode)
             w13_nz, w13_sc = jtk.acl_pack_moe_weights_nz(w13_v, mode=mode, scale_dtype="float32")
             w2_nz, w2_sc = jtk.acl_pack_moe_weights_nz(w2_v, mode=mode, scale_dtype="bfloat16")
             _install_acl_moe_weights(layer, mode, w13_nz, w13_sc, w2_nz, w2_sc, e_dim, h_dim, i_dim, is_update=False)

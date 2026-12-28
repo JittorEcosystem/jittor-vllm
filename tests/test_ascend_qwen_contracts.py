@@ -3545,3 +3545,221 @@ def test_w3_acl_mixed_gdn_cpu_metadata_and_mamba_apc_copy(monkeypatch):
     assert not hasattr(built_padded, "_jittor_acl_pf_qsl_cpu")
     assert not hasattr(built_padded, "_jittor_acl_pf_si_cpu")
     assert not hasattr(built_padded, "_jittor_acl_pf_init_cpu")
+
+
+def test_w4_acl_int8_linear_opt_in_and_moe_mode_validation(monkeypatch):
+    """W4: opt-in dense INT8 FRACTAL_NZ linear gating, scope matching, capability checks
+    before weight deletion, MC2 precedence, and strict MoE mode validation."""
+    import contextlib
+    import jittor as jt
+    import jittor_vllm.acl_fp8 as af
+    import jittor_vllm.acl_qwen4_moe as am
+
+    # Isolate external env vars so host CI does not inherit caller overrides
+    for _env_k in (
+        "JITTOR_ACL_MOE_MODE",
+        "JT_ACL_MOE_MODE",
+        "JITTOR_ACL_LINEAR_MODE",
+        "JITTOR_ACL_LINEAR_SCOPE",
+        "JITTOR_ACL_LINEAR_W8A16_MAX_M",
+        "JITTOR_ACL_LINEAR_MIN_DIM",
+        "JT_ACL_PACK_BF16_LINEAR",
+    ):
+        monkeypatch.delenv(_env_k, raising=False)
+
+    # 1. Strict JITTOR_ACL_MOE_MODE validation & W8A8 capability fail-fast
+    monkeypatch.setenv("JITTOR_ACL_MOE_MODE", "w8a8_typo")
+    with pytest.raises(ValueError, match="Unsupported JITTOR_ACL_MOE_MODE"):
+        am.acl_moe_mode(is_fp8=False)
+    monkeypatch.setenv("JITTOR_ACL_MOE_MODE", "w8a8_nz")
+    assert am.acl_moe_mode(is_fp8=False) == "w8a8_nz"
+    monkeypatch.setattr(
+        am, "jtk",
+        types.SimpleNamespace(acl_fused_moe_w8a8_nz=lambda *a, **k: None, has_acl_moe_w8a8=lambda: False),
+        raising=False,
+    )
+    with pytest.raises(NotImplementedError, match="CANN symbols are unavailable"):
+        am._ensure_acl_moe_mode_capable("w8a8_nz")
+    monkeypatch.delenv("JITTOR_ACL_MOE_MODE", raising=False)
+
+    # 2. _acl_linear_int8_config parsing and error validation
+    monkeypatch.delenv("JITTOR_ACL_LINEAR_MODE", raising=False)
+    assert af._acl_linear_int8_config() is None
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "bf16")
+    assert af._acl_linear_int8_config() is None
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "bad_mode")
+    with pytest.raises(ValueError, match="Unsupported JITTOR_ACL_LINEAR_MODE"):
+        af._acl_linear_int8_config()
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "int8_nz")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_SCOPE", "bad_scope")
+    with pytest.raises(ValueError, match="Unsupported JITTOR_ACL_LINEAR_SCOPE"):
+        af._acl_linear_int8_config()
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_SCOPE", "mlp")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_W8A16_MAX_M", "-1")
+    with pytest.raises(ValueError, match="W8A16_MAX_M"):
+        af._acl_linear_int8_config()
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_W8A16_MAX_M", "64")
+    assert af._acl_linear_int8_config() == ("auto", "mlp", 64, 1024)
+
+    # 3. Scope matching & hard exclusions
+    def _L(prefix):
+        return types.SimpleNamespace(prefix=prefix)
+
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.mlp.gate_up_proj"), "mlp") is True
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.mlp.down_proj"), "mlp") is True
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.linear_attn.in_proj_qkv"), "mlp") is False
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.linear_attn.in_proj_qkv"), "mlp_gdn") is True
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.linear_attn.in_proj_ba"), "mlp_gdn") is False
+    assert af._acl_linear_scope_matches(_L("model.language_model.layers.0.self_attn.qkv_proj"), "all") is True
+    for excluded in (
+        "",
+        "lm_head",
+        "model.embed_tokens",
+        "visual.blocks.0.mlp.gate_up_proj",
+        "mtp.layers.0.mlp.gate_up_proj",
+        "model.layers.0.mlp.shared_expert.gate_up_proj",
+        "model.layers.0.mlp.gate",
+        "model.layers.0.ple.key_proj",
+    ):
+        assert af._acl_linear_scope_matches(_L(excluded), "all") is False
+
+    # 4. Precedence before MC2 & fail-fast capability check preserves layer.weight
+    class _FakeVar:
+        def __init__(self, shape, dtype="bfloat16"):
+            self.shape = tuple(shape)
+            self.dtype = dtype
+            self.ndim = len(shape)
+        def cast(self, dt):
+            return _FakeVar(self.shape, dt)
+        def contiguous(self):
+            return self
+        def stop_grad(self):
+            return self
+        def _storage_is_contiguous(self):
+            return True
+
+    pack_calls = []
+    apply_calls = []
+    bf16_pack_calls = []
+    cap_state = {"w8a8": False, "w8a16": True}
+    fake_jtk = types.SimpleNamespace(
+        acl_pack_linear_weight=lambda w: (bf16_pack_calls.append(w.shape), _FakeVar((1, 1, 16, 16), w.dtype))[1],
+        acl_packed_linear=lambda x, w, k, n, bias=None: _FakeVar(x.shape[:-1] + (n,), x.dtype),
+        acl_pack_linear_int8_nz=lambda w, scale_dtype="bfloat16": (
+            pack_calls.append((w.shape, scale_dtype)),
+            (_FakeVar((w.shape[0] // 32, w.shape[1] // 16, 16, 32), "int8"), _FakeVar((w.shape[0],), scale_dtype)),
+        )[1],
+        acl_int8_linear_nz=lambda x, wn, ws, k, n, bias=None, mode="auto", w8a16_max_m=64: (
+            apply_calls.append((x.shape, x.dtype, k, n, bias is not None, mode, w8a16_max_m)),
+            _FakeVar(x.shape[:-1] + (n,), "bfloat16"),
+        )[1],
+        has_acl_w8a8_linear=lambda: cap_state["w8a8"],
+        has_acl_w8a16_linear=lambda: cap_state["w8a16"],
+    )
+    monkeypatch.setattr(af, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(af, "jtk", fake_jtk, raising=False)
+    monkeypatch.setattr(jt, "Var", _FakeVar, raising=False)
+    monkeypatch.setattr(jt, "no_grad", contextlib.nullcontext, raising=False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(jt, "gc", lambda: None, raising=False)
+    monkeypatch.setattr(af, "_can_use_bf16_mc2", lambda layer, k, n: True)
+
+    class _UnquantMethod:
+        def process_weights_after_loading(self, layer):
+            return None
+        def apply(self, layer, x, bias=None):
+            return "ORIG"
+
+    mod_lin = types.SimpleNamespace(UnquantizedLinearMethod=_UnquantMethod)
+    assert af.patch_unquantized_linear_nz(mod_lin) is True
+    meth = _UnquantMethod()
+
+    # 4a. Capability failure must raise BEFORE deleting layer.weight
+    layer_fail = types.SimpleNamespace(
+        prefix="model.language_model.layers.0.mlp.down_proj",
+        weight=_FakeVar((2048, 2048), "bfloat16"),
+    )
+    with pytest.raises(NotImplementedError, match="both CANN W8A16 and W8A8"):
+        meth.process_weights_after_loading(layer_fail)
+    assert hasattr(layer_fail, "weight") and not hasattr(layer_fail, "_acl_unquant_i8_w_nz")
+
+    # 4b. When capable, down_proj takes INT8 NZ (not BF16 MC2 or BF16 NZ) and deletes weight
+    cap_state["w8a8"] = True
+    meth.process_weights_after_loading(layer_fail)
+    assert not hasattr(layer_fail, "weight")
+    assert hasattr(layer_fail, "_acl_unquant_i8_w_nz")
+    assert not hasattr(layer_fail, "_acl_unquant_bf16_w_nd")
+    assert not hasattr(layer_fail, "_acl_unquant_w_nz")
+    assert pack_calls == [((2048, 2048), "bfloat16")]
+
+    out_f16 = meth.apply(layer_fail, _FakeVar((4, 2048), "float16"), bias=_FakeVar((2048,), "float16"))
+    assert out_f16.dtype == "float16" and out_f16.shape == (4, 2048)
+    assert apply_calls == [((4, 2048), "bfloat16", 2048, 2048, True, "auto", 64)]
+
+    # 4c. Out-of-scope layer still takes BF16 MC2 path untouched
+    layer_attn = types.SimpleNamespace(
+        prefix="model.language_model.layers.0.self_attn.o_proj",
+        weight=_FakeVar((2048, 2048), "bfloat16"),
+    )
+    meth.process_weights_after_loading(layer_attn)
+    assert hasattr(layer_attn, "_acl_unquant_bf16_w_nd")
+    assert not hasattr(layer_attn, "_acl_unquant_i8_w_nz")
+
+    # 4d. R1 P1 regression: bidirectional reload clears stale packed representations
+    # INT8 -> FP16 (bf16_nz): stale _acl_unquant_i8_w_nz must be removed so apply() uses new nz weight
+    layer_fail.weight = _FakeVar((2048, 2048), "float16")
+    meth.process_weights_after_loading(layer_fail)
+    assert hasattr(layer_fail, "_acl_unquant_w_nz")
+    assert not hasattr(layer_fail, "_acl_unquant_i8_w_nz")
+    assert not hasattr(layer_fail, "_acl_unquant_bf16_w_nd")
+    prev_i8_calls = len(apply_calls)
+    out_reloaded_f16 = meth.apply(layer_fail, _FakeVar((4, 2048), "float16"))
+    assert out_reloaded_f16.dtype == "float16" and len(apply_calls) == prev_i8_calls
+
+    # BF16 MC2 -> INT8: stale _acl_unquant_bf16_w_nd must be removed so MC2 cannot hijack apply()
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_SCOPE", "all")
+    layer_attn.weight = _FakeVar((2048, 2048), "bfloat16")
+    meth.process_weights_after_loading(layer_attn)
+    assert hasattr(layer_attn, "_acl_unquant_i8_w_nz")
+    assert not hasattr(layer_attn, "_acl_unquant_bf16_w_nd")
+    assert not hasattr(layer_attn, "_acl_unquant_w_nz")
+
+    # 4e. R1 P2 regression: native BF16 MoE is_update branch checks W8A8 capability before packing
+    monkeypatch.setattr(am, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(am, "jtk", types.SimpleNamespace(
+        acl_pack_moe_weights_nz=lambda *a, **k: (_ for _ in ()).throw(AssertionError("should not pack")),
+        acl_fused_moe_bf16_nz=lambda *a, **k: None,
+        acl_fused_moe_w8a8_nz=lambda *a, **k: None,
+        has_acl_moe_w8a8=lambda: False,
+    ), raising=False)
+    class _MoEBase:
+        def __init__(self, moe):
+            self.moe = moe
+        def process_weights_after_loading(self, layer):
+            return None
+        def apply(self, *a, **k):
+            return None
+    class _UnqMoE(_MoEBase):
+        pass
+    moe_mod = types.SimpleNamespace(UnquantizedFusedMoEMethod=_UnqMoE)
+    assert am.patch_unquantized_moe_acl(moe_mod) is True
+    moe_cfg = types.SimpleNamespace(is_act_and_mul=True, has_bias=False, ep_size=1, moe_parallel_config=None, w13_num_shards=2)
+    um = _UnqMoE(moe_cfg)
+    class _MoEVar:
+        def __init__(self, sh):
+            self.shape = sh
+            self.dtype = "bfloat16"
+        def numel(self):
+            return 1
+    upd_layer = types.SimpleNamespace(
+        _acl_moe_packed=True, _acl_moe_mode="w8a8_nz",
+        _acl_num_experts=2, _acl_hidden_size=32, _acl_inter_size=32,
+        w13_weight=_MoEVar((2, 64, 32)), w2_weight=_MoEVar((2, 32, 32)),
+        activation="silu", apply_router_weight_on_input=False, expert_map=None,
+    )
+    with pytest.raises(NotImplementedError, match="CANN symbols are unavailable"):
+        um.process_weights_after_loading(upd_layer)
+
+    monkeypatch.delenv("JITTOR_ACL_LINEAR_MODE", raising=False)
+    monkeypatch.delenv("JITTOR_ACL_LINEAR_SCOPE", raising=False)
+    monkeypatch.delenv("JITTOR_ACL_LINEAR_W8A16_MAX_M", raising=False)
