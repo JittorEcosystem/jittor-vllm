@@ -106,11 +106,14 @@ def dequant_block_fp8_to_f32(w_u8: np.ndarray, scale_inv: np.ndarray, block_size
 
 
 def quant_per_channel_asym_int8(w_f32: np.ndarray) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
-    w_min = w_f32.min(axis=1)
-    w_max = w_f32.max(axis=1)
-    scale = np.maximum((w_max - w_min) / 255.0, 1e-8).astype(np.float32)
-    zp = np.clip(np.round(-w_min / scale) - 128.0, -128.0, 127.0).astype(np.float32)
-    q = np.clip(np.round(w_f32 / scale[:, None] + zp[:, None]), -128.0, 127.0).astype(np.int8)
+    # Include 0.0 in [w_min, w_max] (matching Jittor core fp8_e4m3_to_w8a16_asym)
+    # so one-sided or constant finite rows never saturate zp and corrupt values.
+    w_min = np.minimum(w_f32.min(axis=1), 0.0)
+    w_max = np.maximum(w_f32.max(axis=1), 0.0)
+    scale = np.maximum((w_max - w_min) * (1.0 / 255.0), 1e-8).astype(np.float32)
+    zp = np.clip(np.floor(-w_min / scale + 0.5) - 128.0, -128.0, 127.0).astype(np.float32)
+    with np.errstate(invalid="ignore"):
+        q = np.clip(np.floor(w_f32 / scale[:, None] + zp[:, None] + 0.5), -128.0, 127.0).astype(np.int8)
     offset = (-zp).astype(np.float32)
     return q, scale, offset
 

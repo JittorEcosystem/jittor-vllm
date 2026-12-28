@@ -4393,6 +4393,25 @@ def test_acl_fp8_nan_preservation_and_5d_nb2_kv_axis_guards(monkeypatch):
     am._pack_fp8_moe_weights_nz_nan_safe(w_moe_nan, sc_moe, "bf16_nz", (2, 2), "bfloat16")
     assert moe_calls[-1][0] == "fp8_direct"
 
+    # 1b. W8A16 per-channel asymmetric quantization includes 0.0 in [w_min, w_max]
+    #     so one-sided/constant finite rows stay exact alongside NaN rows (matching Core).
+    w_u8_mix = np.full((6, 128), 0x38, dtype=np.uint8)  # 1.0
+    w_u8_mix[0, 0] = 0x7F  # +NaN
+    w_u8_mix[1, 0] = 0xFF  # -NaN
+    w_u8_mix[3, :] = 0xB8  # -1.0
+    w_u8_mix[4, :] = 0x00  # 0.0
+    w_u8_mix[5, :64] = 0x40  # 2.0
+    w_u8_mix[5, 64:] = 0xB8  # -1.0
+    w_f32_mix = af.dequant_block_fp8_to_f32(w_u8_mix, np.ones((1, 1), dtype=np.float32), block_size=(128, 128))
+    q_i8, sc_f32, off_f32 = af.quant_per_channel_asym_int8(w_f32_mix)
+    assert np.isnan(sc_f32[:2]).all() and np.isnan(off_f32[:2]).all()
+    recon = (q_i8.astype(np.float32) + off_f32[:, None]) * sc_f32[:, None]
+    assert np.allclose(recon[2], 1.0, atol=1e-2)
+    assert np.allclose(recon[3], -1.0, atol=1e-2)
+    assert np.allclose(recon[4], 0.0, atol=1e-6)
+    assert np.allclose(recon[5, :64], 2.0, atol=2e-2)
+    assert np.allclose(recon[5, 64:], -1.0, atol=2e-2)
+
     # 2. Paged FIA & IFA on 5D NB==2 KV cache: kv_axis=0 on new Core, 4D/dense fallback on older Core
     q_pf = _NpVar(np.ones((4, 8, 128), dtype=np.float32), "bfloat16")
     kv_pf = _NpVar(np.ones((4, 2, 128), dtype=np.float32), "bfloat16")
