@@ -4412,6 +4412,77 @@ def test_acl_fp8_nan_preservation_and_5d_nb2_kv_axis_guards(monkeypatch):
     assert np.allclose(recon[5, :64], 2.0, atol=2e-2)
     assert np.allclose(recon[5, 64:], -1.0, atol=2e-2)
 
+    # 1c. Multi-partition non-block FP8 scales (merged projections: [32, 32] and [64, 32, 32])
+    w_even = np.full((64, 128), 0x38, dtype=np.uint8)  # 1.0
+    out_even = af.dequant_block_fp8_to_f32(w_even, np.array([1.0, 2.0], dtype=np.float32), block_size=(64, 128))
+    assert np.allclose(out_even[:32], 1.0) and np.allclose(out_even[32:], 2.0)
+
+    w_qkv = np.full((128, 128), 0x38, dtype=np.uint8)  # 1.0
+    out_qkv = af.dequant_block_fp8_to_f32(
+        w_qkv, np.array([1.0, 2.0, 3.0], dtype=np.float32), block_size=(128, 128), logical_widths=[64, 32, 32]
+    )
+    assert np.allclose(out_qkv[:64], 1.0)
+    assert np.allclose(out_qkv[64:96], 2.0)
+    assert np.allclose(out_qkv[96:], 3.0)
+
+    # End-to-end acl_fp8_process_weights for merged non-block projections in both bf16_nz & w8a16_nz
+    monkeypatch.setattr(af, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(af, "_can_use_bf16_mc2", lambda *a, **k: False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **k: None, raising=False)
+    monkeypatch.setattr(jt, "gc", lambda *a, **k: None, raising=False)
+
+    class _WeightVar(_NpVar):
+        def bfloat16(self): return _WeightVar(self._arr.astype(np.float32), "bfloat16")
+        def stop_grad(self): return self
+        def numel(self): return int(self._arr.size)
+
+    monkeypatch.setattr(jt, "array", lambda a, dtype=None: _WeightVar(a, dtype), raising=False)
+    pack_jtk = types.SimpleNamespace(
+        acl_fp8_e4m3_to_bf16=_fixed_core_fp8,
+        acl_fp8_e4m3_to_w8a16_asym=lambda *a, **k: None,
+        acl_pack_linear_weight=lambda w: w,
+        acl_pack_int8_weight_nz=lambda w: w,
+        acl_weight_quant_matmul_nz=lambda *a, **k: None,
+        acl_packed_linear=lambda *a, **k: None,
+    )
+    monkeypatch.setattr(af, "jtk", pack_jtk, raising=False)
+    fake_param_mod = types.SimpleNamespace(
+        ModelWeightParameter=object, BlockQuantScaleParameter=object, PerTensorScaleParameter=object
+    )
+    fake_fp8_utils_mod = types.SimpleNamespace(
+        create_fp8_scale_parameter=lambda *a, **k: None, validate_fp8_block_shape=lambda *a, **k: None
+    )
+    monkeypatch.setitem(sys.modules, "torch", types.SimpleNamespace(bfloat16="bfloat16", get_default_dtype=lambda: "bfloat16"))
+    monkeypatch.setitem(sys.modules, "vllm.model_executor.parameter", fake_param_mod)
+    monkeypatch.setitem(sys.modules, "vllm.model_executor.layers.quantization.utils.fp8_utils", fake_fp8_utils_mod)
+
+    class _DummyFp8Linear:
+        pass
+    fp8_mod = types.SimpleNamespace(Fp8LinearMethod=_DummyFp8Linear)
+    assert af.patch_fp8_linear_acl(fp8_mod) is True
+    method = _DummyFp8Linear(types.SimpleNamespace(weight_block_size=None, activation_scheme="dynamic"))
+
+    for widths, scales in (([32, 32], [1.0, 2.0]), ([64, 32, 32], [1.0, 2.0, 3.0])):
+        n_rows = sum(widths)
+        expected_rows = np.repeat(np.array(scales, dtype=np.float32), widths)[:, None]
+        for mode in ("bf16_nz", "w8a16_nz"):
+            monkeypatch.setenv("JITTOR_VLLM_ACL_FP8_MODE", mode)
+            lyr = types.SimpleNamespace(
+                weight=_WeightVar(np.full((n_rows, 128), 0x38, dtype=np.uint8), "uint8"),
+                weight_scale=_WeightVar(np.array(scales, dtype=np.float32), "float32"),
+                logical_widths=widths,
+            )
+            method.process_weights_after_loading(lyr)
+            assert lyr._acl_fp8_mode == mode
+            if mode == "bf16_nz":
+                assert np.allclose(lyr._acl_w_nz.numpy(), expected_rows)
+            else:
+                rec = (lyr._acl_w_nz.numpy().astype(np.float32) + lyr._acl_aq_offset.numpy()[:, None]) * lyr._acl_aq_scale.numpy()[:, None]
+                assert np.allclose(rec, expected_rows, atol=2e-2)
+
+    # Restore _NpVar jt.array before section 2
+    monkeypatch.setattr(jt, "array", lambda a, dtype=None: _NpVar(a, dtype), raising=False)
+
     # 2. Paged FIA & IFA on 5D NB==2 KV cache: kv_axis=0 on new Core, 4D/dense fallback on older Core
     q_pf = _NpVar(np.ones((4, 8, 128), dtype=np.float32), "bfloat16")
     kv_pf = _NpVar(np.ones((4, 2, 128), dtype=np.float32), "bfloat16")

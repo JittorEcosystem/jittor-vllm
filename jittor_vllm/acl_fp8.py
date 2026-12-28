@@ -89,7 +89,12 @@ def _maybe_batched_load_gc(freed_bytes: int, force: bool = False) -> None:
         jt.gc()
 
 
-def dequant_block_fp8_to_f32(w_u8: np.ndarray, scale_inv: np.ndarray, block_size=(128, 128)) -> np.ndarray:
+def dequant_block_fp8_to_f32(
+    w_u8: np.ndarray,
+    scale_inv: np.ndarray,
+    block_size=(128, 128),
+    logical_widths=None,
+) -> np.ndarray:
     N, K = w_u8.shape
     bn, bk = int(block_size[0]), int(block_size[1])
     w_f32 = FP8_E4M3_LUT[w_u8]
@@ -97,9 +102,36 @@ def dequant_block_fp8_to_f32(w_u8: np.ndarray, scale_inv: np.ndarray, block_size
     if s.ndim == 0 or s.size == 1:
         w_f32 *= float(s.reshape(-1)[0])
         return w_f32
+    if s.ndim == 1:
+        if logical_widths is not None:
+            widths = [int(w) for w in logical_widths]
+            if len(widths) == s.shape[0] and sum(widths) == N and all(w >= 0 for w in widths):
+                w_f32 *= np.repeat(s, widths)[:, None]
+                return w_f32
+        if s.shape[0] == N:
+            w_f32 *= s[:, None]
+            return w_f32
+        if logical_widths is None and s.shape[0] > 0 and N % s.shape[0] == 0:
+            w_f32 *= np.repeat(s, N // s.shape[0])[:, None]
+            return w_f32
+        raise ValueError(
+            f"FP8 1D scale shape {s.shape} does not match weight {(N, K)} "
+            f"(logical_widths={logical_widths})"
+        )
+    if s.ndim != 2:
+        raise ValueError(f"Unsupported FP8 scale ndim={s.ndim} shape={s.shape} for weight {(N, K)}")
+    if s.shape == (N, 1):
+        w_f32 *= s
+        return w_f32
     if N % bn == 0 and K % bk == 0 and s.shape == (N // bn, K // bk):
         w_f32.reshape(N // bn, bn, K // bk, bk).__imul__(s[:, None, :, None])
         return w_f32
+    exp_shape = ((N + bn - 1) // bn, (K + bk - 1) // bk)
+    if s.shape != exp_shape:
+        raise ValueError(
+            f"FP8 2D scale shape {s.shape} does not match expected {exp_shape} "
+            f"for weight {(N, K)} and block_size {(bn, bk)}"
+        )
     s_exp = np.repeat(np.repeat(s, bn, axis=0), bk, axis=1)[:N, :K]
     w_f32 *= s_exp
     return w_f32
@@ -407,10 +439,15 @@ def patch_fp8_linear_acl(module):
                 and int(scale_param.shape[0]) == (N + int(bs[0]) - 1) // int(bs[0])
                 and int(scale_param.shape[1]) == (K + int(bs[1]) - 1) // int(bs[1])
             )
+            _s_numel = (
+                int(scale_param.numel())
+                if callable(getattr(scale_param, "numel", None))
+                else int(getattr(scale_param, "size", 1))
+            )
             _s_valid_tensor = (
                 not bool(self.block_quant)
                 and _s_ndim in (0, 1)
-                and int(getattr(scale_param, "numel", lambda: 1)()) == 1
+                and _s_numel == 1
             )
             # Fast on-NPU 40-AIV path for validated block-FP8 or scalar per-tensor FP8 with K % 32 == 0
             _use_fast_on_device = K % 32 == 0 and N % 16 == 0 and (_s_valid_block or _s_valid_tensor)
@@ -452,9 +489,17 @@ def patch_fp8_linear_acl(module):
                         layer._acl_fp8_mode = "bf16_nz"
                         layer._acl_w_nz = w_nz
             else:
-                w_u8 = w_raw.numpy() if hasattr(w_raw, "numpy") else np.asarray(w_raw)
-                scale_np = scale_param.float32().numpy() if hasattr(scale_param, "float32") else np.asarray(scale_param, dtype=np.float32)
-                w_f32 = dequant_block_fp8_to_f32(w_u8, scale_np, block_size=bs)
+                w_u8 = np.asarray(w_raw.numpy() if hasattr(w_raw, "numpy") else w_raw, dtype=np.uint8)
+                scale_np = np.asarray(
+                    scale_param.float32().numpy()
+                    if hasattr(scale_param, "float32")
+                    else (scale_param.numpy() if hasattr(scale_param, "numpy") else scale_param),
+                    dtype=np.float32,
+                )
+                logical_widths = None if self.block_quant else getattr(layer, "logical_widths", None)
+                w_f32 = dequant_block_fp8_to_f32(
+                    w_u8, scale_np, block_size=bs, logical_widths=logical_widths
+                )
                 if mode == "w8a16_nz":
                     q_i8, aq_s, aq_o = quant_per_channel_asym_int8(w_f32)
                     w_nz = jtk.acl_pack_int8_weight_nz(jt.array(q_i8))
