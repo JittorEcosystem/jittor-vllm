@@ -55,7 +55,9 @@ def _metadata(latent, pe, cache, slots):
     s0,s1,s2 = map(int,cache.stride())
     if s2 != 1 or s1 < 656 or s0 < int(cache.shape[1])*s1:
         raise NotImplementedError('DS-MLA cache rows and blocks must not overlap')
-    require_aligned_16_rows((latent, pe), 'DS-MLA inputs require Native 16-byte row alignment')
+    require_aligned_16_rows(
+        (latent, pe), 'DS-MLA inputs require Native 16-byte row alignment', axis=0,
+    )
     if cache.data_ptr()%16 or s0%16 or s1%16:
         raise NotImplementedError('DS-MLA cache requires Native 16-byte row alignment')
     return tokens
@@ -67,7 +69,7 @@ def _values(latent, slots, cache, tokens):
     # This small CPU copy validates metadata only; quantization/storage remain
     # native CUDA. Reject invalid/racing slots before either output is written.
     require_valid_distinct_slots(
-        slots, int(cache.shape[0]) * int(cache.shape[1]),
+        slots, lambda: int(cache.shape[0]) * int(cache.shape[1]),
         'DS-MLA active slots must be distinct and within the cache',
     )
     if not bool(jt.isfinite(latent[:tokens]).all().item()):

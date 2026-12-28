@@ -405,12 +405,16 @@ def patch_non_pdl_triton_kernel(
     return True
 
 
-def require_aligned_16_rows(tensors, message):
+def require_aligned_16_rows(tensors, message, *, axis=None):
     """Require 16-byte base alignment and 8-element row-stride multiples for non-empty 16-bit rows."""
     for tensor in tensors:
         if tensor.numel() and (
             tensor.data_ptr() % 16
-            or any(int(step) % 8 for step in tensor.stride()[:-1])
+            or (
+                int(tensor.stride(axis)) % 8
+                if axis is not None
+                else any(int(step) % 8 for step in tensor.stride()[:-1])
+            )
         ):
             raise NotImplementedError(message)
 
@@ -429,7 +433,10 @@ def require_nonoverlapping_3d_rows(tensors, message, *, allow_empty=True):
 def require_valid_distinct_slots(slot_mapping, capacity, message):
     """Reject out-of-range or duplicate non-negative slot indices before external writes."""
     active = [int(v) for v in slot_mapping.detach().cpu().numpy().tolist() if int(v) >= 0]
-    if any(v >= capacity for v in active) or len(set(active)) != len(active):
+    if callable(capacity):
+        if any(v >= capacity() for v in active) or len(set(active)) != len(active):
+            raise ValueError(message)
+    elif any(v >= capacity for v in active) or len(set(active)) != len(active):
         raise ValueError(message)
 
 
