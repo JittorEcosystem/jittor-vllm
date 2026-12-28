@@ -1,4 +1,6 @@
 """Owned pooling wire metadata conversion; no tensor execution."""
+import hashlib
+import inspect
 import json
 from types import SimpleNamespace
 from uuid import uuid4
@@ -17,8 +19,8 @@ def module_fixture(monkeypatch, shape):
         calls.append((pooling_outputs, embed_dtype, endianness))
         return body, items
     module = SimpleNamespace(encode_pooling_bytes=original)
-    monkeypatch.setattr(patch.inspect, 'getsource', lambda fn: 'pinned source')
-    monkeypatch.setattr(patch, '_ENCODE_SHA256', patch.hashlib.sha256(b'pinned source').hexdigest())
+    monkeypatch.setattr(inspect, 'getsource', lambda fn: 'pinned source')
+    monkeypatch.setattr(patch, '_ENCODE_SHA256', hashlib.sha256(b'pinned source').hexdigest())
     return module, original, calls, body, items
 
 

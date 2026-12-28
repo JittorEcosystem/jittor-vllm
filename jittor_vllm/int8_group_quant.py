@@ -1,13 +1,16 @@
 """Fixed vLLM INT8 group-quantization ABI using its existing Triton kernel."""
 from functools import lru_cache
 from importlib import import_module
-import hashlib
-import inspect
 import math
 
 import jittor as jt
 
-from ._guards import check_disjoint_outputs, dtype_name, require_native_cuda_tensors
+from ._guards import (
+    check_disjoint_outputs,
+    dtype_name,
+    require_native_cuda_tensors,
+    source_sha256,
+)
 
 SCHEMA = ('per_token_group_quant_int8(Tensor input, Tensor! output_q, Tensor! '
           'output_s, int group_size, float eps, float int8_min, float int8_max) -> ()')
@@ -18,7 +21,7 @@ _SOURCE_SHA256 = 'a7335bc51a7736ad304a27df5eb8bdd133dec6c57fb512ab6997d9d73c95be
 def _upstream_kernel():
     kernel = import_module(
         'vllm.model_executor.layers.quantization.utils.int8_utils')._per_token_group_quant_int8
-    if hashlib.sha256(inspect.getsource(kernel.fn).encode()).hexdigest() != _SOURCE_SHA256:
+    if source_sha256(kernel.fn) != _SOURCE_SHA256:
         raise RuntimeError('vLLM INT8 group quantization source changed')
     return kernel
 

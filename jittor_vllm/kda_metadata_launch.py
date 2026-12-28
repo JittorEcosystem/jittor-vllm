@@ -1,9 +1,14 @@
 """Preserve pinned KDA metadata/state gather kernels' non-PDL constexpr."""
-import hashlib
-import inspect
-
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import (
+    NonPdlKernelLaunch,
+    native_cuda,
+    patch_non_pdl_triton_kernel,
+    source_sha256,
+    verify_triton_kernel_contract,
+)
 
 _MODULE_SHA256 = '7bea662e79cd2e402a22568cc3aeb80276cde3b2fd271b3c839c196fa7f7ee60'
 _KERNELS = {
@@ -25,14 +30,6 @@ _GATHER_KERNEL_SHA256 = '9fab98b8cc3859e568002f1a4a72a561d26621d17ae11927613cc90
 _GATHER_PARAMETERS = ('state_ptr', 'indices_ptr', 'has_initial_state_ptr', 'output_ptr',
                       'stride_state_batch', 'stride_indices', 'stride_has_initial_state',
                       'row_size', 'BLOCK_SIZE', 'launch_pdl')
-
-
-from ._guards import (
-    NonPdlKernelLaunch,
-    native_cuda,
-    patch_non_pdl_triton_kernel,
-    verify_triton_kernel_contract,
-)
 
 
 def _native_cuda():
@@ -63,7 +60,7 @@ def patch_kda_metadata_launch(module):
     if all(kernel is None for kernel in kernels.values()):
         return False
     # Validate both boundaries before installing either owned replacement.
-    if hashlib.sha256(inspect.getsource(module).encode()).hexdigest() != _MODULE_SHA256:
+    if source_sha256(module) != _MODULE_SHA256:
         raise RuntimeError('vLLM KDA metadata kernel source/signature changed')
     for name, (source_hash, parameters, tensors, constexpr) in _KERNELS.items():
         kernel = kernels[name]
@@ -180,10 +177,10 @@ def patch_kda_recurrent_launch(module):
     )
     if (not isinstance(heuristics, dict)
             or tuple(heuristics) != ('IS_SPEC_DECODING', 'HAS_DT_BIAS', 'USE_LOWER_BOUND')
-            or any(not callable(v) or hashlib.sha256(inspect.getsource(v).encode()).hexdigest()
+            or any(not callable(v) or source_sha256(v)
                    != _RECURRENT_HEURISTIC_SHA256[n] for n, v in heuristics.items())
-            or hashlib.sha256(inspect.getsource(fn).encode()).hexdigest() != _RECURRENT_KERNEL_SHA256
-            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest() != _RECURRENT_MODULE_SHA256):
+            or source_sha256(fn) != _RECURRENT_KERNEL_SHA256
+            or source_sha256(module) != _RECURRENT_MODULE_SHA256):
         raise RuntimeError('vLLM recurrent KDA kernel source/signature changed')
     expected_outer = module.triton.heuristics(heuristics)(kernel)
     if (type(original) is not type(expected_outer)

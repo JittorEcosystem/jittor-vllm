@@ -1,4 +1,5 @@
 """Local helper ownership, drift rejection and untouched out-of-scope calls."""
+import inspect
 from types import SimpleNamespace
 from uuid import uuid4
 import pytest
@@ -30,7 +31,7 @@ def fixture(monkeypatch):
     calls = []
     def original(model, module_name, new_module): calls.append((model, module_name, new_module)); return 'original'
     mod = SimpleNamespace(nn=SimpleNamespace(Module=Module, Sequential=Sequential), replace_submodule=original)
-    monkeypatch.setattr(patch.inspect, 'getsource', lambda fn: SOURCE)
+    monkeypatch.setattr(inspect, 'getsource', lambda fn: SOURCE)
     monkeypatch.setattr(patch, '_native_cuda', lambda: True)
     return mod, original, calls
 
@@ -68,7 +69,7 @@ def test_outside_named_replacement_keeps_original(monkeypatch, case):
 @pytest.mark.parametrize('case', ['source', 'signature'])
 def test_source_drift_refused_without_mutation(monkeypatch, case):
     mod, original, calls = fixture(monkeypatch)
-    if case == 'source': monkeypatch.setattr(patch.inspect, 'getsource', lambda fn: SOURCE + '# changed')
+    if case == 'source': monkeypatch.setattr(inspect, 'getsource', lambda fn: SOURCE + '# changed')
     else:
         def changed(model, module_name, new_module, extra): pass
         mod.replace_submodule = changed

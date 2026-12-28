@@ -2,7 +2,6 @@
 from functools import lru_cache
 from importlib import import_module
 import hashlib
-import inspect
 from pathlib import Path
 
 import jittor as jt
@@ -11,6 +10,7 @@ from ._guards import (
     byte_span,
     dtype_name as _dtype,
     require_native_cuda_tensors,
+    source_sha256,
     spans_overlap,
     strided_byte_span,
 )
@@ -23,7 +23,7 @@ _UPSTREAM_SOURCE_SHA256 = "7f622e55ccdbcee8f74e0eb9a20d42f42cd404feabda2a2939d76
 def _upstream():
     function = import_module(
         "vllm.v1.attention.ops.triton_unified_attention").unified_attention
-    if hashlib.sha256(inspect.getsource(function).encode()).hexdigest() != _UPSTREAM_SOURCE_SHA256:
+    if source_sha256(function) != _UPSTREAM_SOURCE_SHA256:
         raise RuntimeError("vLLM unified attention source changed")
     return function
 

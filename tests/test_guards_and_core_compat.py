@@ -332,3 +332,13 @@ def test_require_native_cuda_tensors_align16_and_register_library_fragment():
             unowned_torch, "_demo", (("op2", "op2() -> ()", fn),),
             conflict_message="conflict", owner_message="owner",
         )
+
+
+def test_source_sha256_helper():
+    import hashlib
+
+    src = "def dummy(a): return a\n"
+    fake_inspect = SimpleNamespace(getsource=lambda obj: src)
+    assert _guards.source_sha256(object(), inspect_module=fake_inspect) == hashlib.sha256(
+        src.encode()
+    ).hexdigest()

@@ -6,12 +6,13 @@ not changed. The original constructor, buffer registration and forward remain
 in control outside the validated Voxtral configuration.
 """
 from functools import wraps
-import hashlib
 import inspect
 import math
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import native_cuda, source_sha256
 
 UPSTREAM_VERSION = '0.29.0'
 UPSTREAM_COMMIT = '98dff2a81d747d1dba01a47f939f48c3526d4206'
@@ -19,9 +20,6 @@ MODULE_SOURCE_SHA256 = 'a08ec308870c2f96710dc41115373db73d0375f9b1a0de49d11540e6
 INIT_SOURCE_SHA256 = '9cf7a08f1286d88d86ada585693f50bf8e25520885646d78171f2456c7b359cf'
 FORWARD_SOURCE_SHA256 = 'eb026636f90643b5eb6a2fc21c5ffc0fa1852b287afb2950cac1aec9b39d39c5'
 _MARKER = '_jittor_native_cuda_time_frequency'
-
-
-from ._guards import native_cuda
 
 
 def _native_cuda():
@@ -49,7 +47,7 @@ def patch_time_embedding(module):
             tuple(inspect.signature(original).parameters) == ('self', 'dim', 'theta')
             and inspect.signature(original).parameters['theta'].default == 10000.0
             and tuple(inspect.signature(forward).parameters) == ('self', 't')
-            and all(hashlib.sha256(inspect.getsource(obj).encode()).hexdigest() == expected
+            and all(source_sha256(obj) == expected
                     for obj, expected in ((module, MODULE_SOURCE_SHA256),
                                           (original, INIT_SOURCE_SHA256),
                                           (forward, FORWARD_SOURCE_SHA256))))

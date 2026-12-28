@@ -1,4 +1,6 @@
 """Whisper-only batch shape routing and transaction contracts, not tensor math."""
+import hashlib
+import inspect
 from types import SimpleNamespace
 from uuid import uuid4
 
@@ -37,9 +39,9 @@ def module_fixture(monkeypatch):
     original=Encoder.forward
     module=SimpleNamespace(WhisperEncoder=Encoder)
     monkeypatch.setattr(patch,'_native_cuda',lambda:True)
-    monkeypatch.setattr(patch.inspect,'getsource',lambda _: 'pinned source')
+    monkeypatch.setattr(inspect,'getsource',lambda _: 'pinned source')
     monkeypatch.setattr(patch,'_FORWARD_SOURCE_SHA256',
-                        patch.hashlib.sha256(b'pinned source').hexdigest())
+                        hashlib.sha256(b'pinned source').hexdigest())
     return module,trace,original
 
 
@@ -87,7 +89,7 @@ def test_outside_unbatched_cuda_scope_delegates_original(monkeypatch,case):
 @pytest.mark.parametrize('case',['source','signature'])
 def test_source_or_signature_drift_rejected_before_mutation(monkeypatch,case):
     module,trace,original=module_fixture(monkeypatch)
-    if case=='source':monkeypatch.setattr(patch.inspect,'getsource',lambda _:'changed source')
+    if case=='source':monkeypatch.setattr(inspect,'getsource',lambda _:'changed source')
     else:
         def changed(self,input_features,other):pass
         module.WhisperEncoder.forward=changed
@@ -162,10 +164,10 @@ def causal_module_fixture(monkeypatch):
     def getsource(obj):
         return next(source for target, source, _ in pinned if obj is target)
 
-    monkeypatch.setattr(patch.inspect, 'getsource', getsource)
+    monkeypatch.setattr(inspect, 'getsource', getsource)
     for _, source, constant in pinned:
         monkeypatch.setattr(patch, constant,
-                            patch.hashlib.sha256(source.encode()).hexdigest())
+                            hashlib.sha256(source.encode()).hexdigest())
     monkeypatch.setattr(patch, '_native_cuda', lambda: True)
     return module, trace, original
 
@@ -232,7 +234,7 @@ def test_causal_all_source_and_signature_guards_precede_mutation(monkeypatch, ca
         monkeypatch.setattr(patch, names[case], 'changed')
     elif case == 'unavailable_source':
         def unavailable(_): raise OSError('source unavailable')
-        monkeypatch.setattr(patch.inspect, 'getsource', unavailable)
+        monkeypatch.setattr(inspect, 'getsource', unavailable)
     else:
         def changed(self, x, extra): pass
         if case == 'conv_signature': module.WhisperCausalConv1d.forward = changed
