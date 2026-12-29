@@ -20,7 +20,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 8 | [推理模型输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 原范围通过 | 实测通过 | 4 |
 | 9 | [LoRA 适配器推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — |
 | 10 | [多模态生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
-| 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 | 10 |
+| 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 （见下） | 10 |
 | 12 | [匹配评分与重排](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | 部分通过 | 4 |
 | 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | 有失败记录 | — |
 | 14 | [推测解码](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | 部分入口 | 部分通过 | 1 |
@@ -87,7 +87,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 2 | RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。同一套新开发包分别通过 E5-small-v2 的 V1、V2 eager 对照。两组使用相同的 4 条输入，各输出 384 维向量，最大绝对误差分别为 0.000087 和 0.000090（四舍五入）。 |
 | 4 | 开发版批量对话 9/9 输出一致，两端各回放 525 次。 |
 | 6 | 开发版 Qwen3-0.6B 的 4 种约束均通过，两端各回放 180 次。未覆盖原例 3B 权重。 |
-| 11 | 开发版 Jina 普通和压缩向量均实际回放。视觉入口与 #19 共用，仍缺统一版本验证。 |
+| 11 | 同一套开发包在 eager 下通过 Jina 普通向量（6×1024）、压缩向量（6×32）和在线接口（32 维）的双端对照，均正常退出，未记录回退。普通向量的默认编译在读取张量尺寸时失败。其他版本的图回放记录不能用于这套包。视觉入口与 #19 共用。 |
 | 13 | RC1 两个示例都在编译时丢失张量共享存储关系。还需验证缓存命中与输出。另一个开发版用 Qwen3-0.6B FP32 验证了缓存命中，双端 11 个请求的 344 个 token 一致，各回放完整图 243 次、分段图 29 次，未记录回退。原示例权重仍待验证。 |
 | 19 | 开发版和原版均完成 3 个视觉模型请求，各注册 58 个图。请求长度超过默认上限，两端都没有实际回放。 |
 | 21 | 普通分类已过，视频分类缺模型与输入的配套验证。 |
@@ -106,13 +106,14 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 27,738 个，其中 15,191 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- 单测按原始节点去重。历史多版本、多后端至少通过 27,744 个，其中 15,197 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
 - #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
 - 下列开发版结果来自同一份注意力代码，使用独立构建的 Core。#4、#6、#30、#34、#35 使用指定模型和资源参数，保留默认编译。#23/#24 另验 eager。各项只覆盖注明的入口，未计入 RC1，也未宣称性能或数值完全等价。
 - 其他候选的整模记录中，E5、Jina 和 BGE 默认采用分段图，Qwen3 采用混合图。显式 eager 关闭编译和设备图。尚无足够整模证据确认 STOCK_TORCH_COMPILE、DYNAMO_TRACE_ONCE、纯 FULL 或 FULL_DECODE_ONLY。
 - 与 #2 向量复验相同的开发包还通过了 #11 的长文本服务和客户端对照。E5-small-v2 在 V1 eager 下完成 9 次请求，分成 94 块，最长输入 14,002 个 token。17 条向量的最大绝对误差约为 0.000090，未记录回退。该范围不含示例默认的大模型或默认编译。
+- #39 的离线数据并行脚本在独立开发版上用 Granite 3.1 1B-A400M、FP16、两卡、eager 和专家并行完成 400 条请求。两端输入一致，随机采样时 372 条输出文本及 token 完全相同，另 28 条均达到设定长度。未记录回退。未验证默认模型、多实例脚本或整体质量等价。
 
 ## 已核入口
 

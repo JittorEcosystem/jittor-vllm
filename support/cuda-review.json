@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15191,
-    "historical_all": 27738,
-    "sha256": "9f18db04b2f16deee749d0ff7927b207c6a18046549a061589c8b4b8509e7e17"
+    "historical_cuda": 15197,
+    "historical_all": 27744,
+    "sha256": "cebbd6df78fd80a4aef0fe9f89c97e57e35f64e030c0b9310421ef06a62004a3"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -134,10 +134,11 @@
         "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927"
       ],
       "outstanding": {
-        "zh": "开发版 Jina 普通和压缩向量均实际回放。视觉入口与 #19 共用，仍缺统一版本验证。",
-        "en": "Development builds replayed both standard and compressed Jina embeddings. The vision path is shared with #19. The combined release still needs validation."
+        "zh": "同一套开发包在 eager 下通过 Jina 普通向量（6×1024）、压缩向量（6×32）和在线接口（32 维）的双端对照，均正常退出，未记录回退。普通向量的默认编译在读取张量尺寸时失败。其他版本的图回放记录不能用于这套包。视觉入口与 #19 共用。",
+        "en": "One set of development packages passed paired Jina eager checks for ordinary embeddings (6×1024), compressed embeddings (6×32) and the online API (32 dimensions). All exited normally with no recorded fallback. Default compilation for ordinary embeddings failed at a tensor size query. Graph replays on other builds do not count here. The vision entry is shared with #19."
       },
-      "development_sha256": "1c998b6343f8b4582e14618e37f43d0d98ae522e948b0e3bd8bc3015b1aa2ca9"
+      "development_sha256": "1c998b6343f8b4582e14618e37f43d0d98ae522e948b0e3bd8bc3015b1aa2ca9",
+      "additional_review_sha256": "4652b455f94e4f4af3eb918ed1cce0d07f5e7d91eac5d7f297b6eb1a64bb664b"
     },
     "examples/pooling/score": {
       "entries": [
@@ -557,6 +558,9 @@
         "en": "RC1 recorded cache hits and loads. The first generated token differed from Native for all four requests. A separate development build matched text and tokens for eight outputs. Each side logged four external cache hits, of which only two added tokens after accounting for shared prefixes. Cache file bytes still differed between backends."
       },
       "development_sha256": "c80e295039a2dc10c01fcb0214af67cb70bc020c1eefdea90724f5c0848dacdc"
+    },
+    "examples/features/data_parallel": {
+      "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661"
     }
   },
   "entries": {
@@ -1159,6 +1163,14 @@
       "zh": "与 #2 向量复验相同的开发包还通过了 #11 的长文本服务和客户端对照。E5-small-v2 在 V1 eager 下完成 9 次请求，分成 94 块，最长输入 14,002 个 token。17 条向量的最大绝对误差约为 0.000090，未记录回退。该范围不含示例默认的大模型或默认编译。",
       "en": "The same development packages as the #2 embedding rerun also passed the #11 long-text server and client comparison. E5-small-v2 ran nine requests in V1 eager mode with 94 chunks and up to 14,002 input tokens. The 17 vectors had a maximum absolute difference of about 0.000090 with no recorded fallback. This scope excludes the larger default checkpoint and default compilation.",
       "development_sha256": "f1ec3aabbcf8e9ce5b5ca3199f34181ea1935a738ebb8ea5da014a25de66383e"
+    },
+    {
+      "tasks": [
+        "examples/features/data_parallel"
+      ],
+      "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661",
+      "zh": "#39 的离线数据并行脚本在独立开发版上用 Granite 3.1 1B-A400M、FP16、两卡、eager 和专家并行完成 400 条请求。两端输入一致，随机采样时 372 条输出文本及 token 完全相同，另 28 条均达到设定长度。未记录回退。未验证默认模型、多实例脚本或整体质量等价。",
+      "en": "For #39, a separate development build completed 400 requests in the offline data-parallel script with Granite 3.1 1B-A400M, FP16, two GPUs, eager execution and expert parallelism. Inputs matched. With stochastic sampling, 372 text and token outputs matched exactly. The other 28 reached the requested length on both sides. No fallback was recorded. This does not verify the default model, the multi-instance script or overall quality equivalence."
     }
   ]
 }

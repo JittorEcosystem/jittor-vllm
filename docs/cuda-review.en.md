@@ -20,7 +20,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 8 | [Reasoning outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | Original scope passed | Direct pass | 4 |
 | 9 | [LoRA inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — |
 | 10 | [Multimodal generation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
-| 11 | [Text embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | Original scope passed | Partial | 10 |
+| 11 | [Text embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | Original scope passed | Partial (see below) | 10 |
 | 12 | [Scoring and reranking](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | Partial | 4 |
 | 13 | [Automatic prefix caching](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | Original scope passed | Failure recorded | — |
 | 14 | [Speculative decoding](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | Selected entries | Partial | 1 |
@@ -87,7 +87,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 2 | RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. One new set of development packages passed both V1 and V2 eager checks for E5-small-v2. For the same four inputs, the 384-dimensional embeddings had maximum absolute differences of 0.000087 and 0.000090 respectively (rounded). |
 | 4 | The development build matched 9/9 choices with 525 replays per backend. |
 | 6 | The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified. |
-| 11 | Development builds replayed both standard and compressed Jina embeddings. The vision path is shared with #19. The combined release still needs validation. |
+| 11 | One set of development packages passed paired Jina eager checks for ordinary embeddings (6×1024), compressed embeddings (6×32) and the online API (32 dimensions). All exited normally with no recorded fallback. Default compilation for ordinary embeddings failed at a tensor size query. Graph replays on other builds do not count here. The vision entry is shared with #19. |
 | 13 | Both RC1 examples failed a shared-storage check during compilation. Cache hits and outputs remain to be checked. A separate Qwen3-0.6B FP32 development run verified cache hits and matched all 344 tokens across 11 requests. Each side replayed 243 full and 29 piecewise graphs with no recorded fallback. The original example weights remain unverified. |
 | 19 | Both the development build and Native completed three requests and registered 58 graphs each. All requests exceeded the default capture limit, so neither side replayed a graph. |
 | 21 | Text classification passed. Video classification needs a verified model and input pair. |
@@ -106,13 +106,14 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 27,738 unique unit nodes, including 15,191 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 27,744 unique unit nodes, including 15,197 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
 - The development runs below share the same attention implementation with separately built Core binaries. #4, #6, #30, #34 and #35 retained default compilation under selected model and resource settings. #23/#24 exercised eager mode. Entry results exclude performance, numerical equivalence and RC1 qualification.
 - Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY.
 - The same development packages as the #2 embedding rerun also passed the #11 long-text server and client comparison. E5-small-v2 ran nine requests in V1 eager mode with 94 chunks and up to 14,002 input tokens. The 17 vectors had a maximum absolute difference of about 0.000090 with no recorded fallback. This scope excludes the larger default checkpoint and default compilation.
+- For #39, a separate development build completed 400 requests in the offline data-parallel script with Granite 3.1 1B-A400M, FP16, two GPUs, eager execution and expert parallelism. Inputs matched. With stochastic sampling, 372 text and token outputs matched exactly. The other 28 reached the requested length on both sides. No fallback was recorded. This does not verify the default model, the multi-instance script or overall quality equivalence.
 
 ## Reviewed entries
 
