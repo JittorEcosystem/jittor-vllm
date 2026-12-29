@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15164,
-    "historical_all": 27711,
-    "sha256": "7c3efb2f8739df0a60e165c966c7bf19ab993ff0620332b064aa8d8920ce83d3"
+    "historical_cuda": 15178,
+    "historical_all": 27725,
+    "sha256": "00734f9040f71dc033afbb036ed7423c3ae351a793a8c53e5a7a4ba199f05a59"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -29,8 +29,8 @@
         "87134d94b78e24afc470bd77d0c76f986377cfe8c5a5ad8731fcae164871d1c8"
       ],
       "outstanding": {
-        "zh": "RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。",
-        "en": "RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests."
+        "zh": "RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。另一个开发版通过 E5-small-v2 的 V2 eager 对照，4 条 384 维向量的最大绝对误差为 0.000090（四舍五入）。",
+        "en": "RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. A separate development build passed the E5-small-v2 V2 eager comparison. Four 384-dimensional vectors had a maximum absolute difference of 0.000090 (rounded)."
       },
       "development_sha256": "6629aef835ac4663f0d4070c75eab23d86f8e2d5d5273b0b77cbf8dbaa6086b1"
     },
@@ -152,11 +152,12 @@
         "e0d1202ff88552bbbacd517c7ff30cc6143608bb5ad76c740c8bdc4808455245"
       ],
       "outstanding": {
-        "zh": "RC1 两个示例都在编译时丢失张量共享存储关系。还需验证缓存命中与输出。",
-        "en": "Both RC1 examples failed a shared-storage check during compilation. Cache hits and outputs remain to be checked."
+        "zh": "RC1 两个示例都在编译时丢失张量共享存储关系。还需验证缓存命中与输出。另一个开发版用 Qwen3-0.6B FP32 验证了缓存命中，双端 11 个请求的 344 个 token 一致，各回放完整图 243 次、分段图 29 次，未记录回退。原示例权重仍待验证。",
+        "en": "Both RC1 examples failed a shared-storage check during compilation. Cache hits and outputs remain to be checked. A separate Qwen3-0.6B FP32 development run verified cache hits and matched all 344 tokens across 11 requests. Each side replayed 243 full and 29 piecewise graphs with no recorded fallback. The original example weights remain unverified."
       },
       "failed_scope": true,
-      "additional_review_sha256": "47b2bae582e53a79898f862ddb555b4d2954c0393f6f59cb06ad543f3674d918"
+      "additional_review_sha256": "47b2bae582e53a79898f862ddb555b4d2954c0393f6f59cb06ad543f3674d918",
+      "development_sha256": "739c7f375e8e643b7456a49802ee3dd46c5fdc9d277712aab4ef3e135e45fd64"
     },
     "examples/features/speculative_decoding": {
       "legacy_entry": [
@@ -551,9 +552,10 @@
         "bc0d576b495a93f982883817a373f432ca7f9c9af3dc524e6f710f1609f1c50f"
       ],
       "outstanding": {
-        "zh": "RC1 已记录缓存命中和加载，但四条请求的首个生成 token 均与原版不同。",
-        "en": "RC1 recorded cache hits and loads. The first generated token differed from Native for all four requests."
-      }
+        "zh": "RC1 已记录缓存命中和加载，但四条请求的首个生成 token 均与原版不同。独立开发版的 8 条输出文本和 token 一致，两端各记录 4 次外部缓存命中。扣除共享前缀后各仅 2 次新增命中，跨端缓存文件字节仍有差异。",
+        "en": "RC1 recorded cache hits and loads. The first generated token differed from Native for all four requests. A separate development build matched text and tokens for eight outputs. Each side logged four external cache hits, of which only two added tokens after accounting for shared prefixes. Cache file bytes still differed between backends."
+      },
+      "development_sha256": "c80e295039a2dc10c01fcb0214af67cb70bc020c1eefdea90724f5c0848dacdc"
     }
   },
   "entries": {
