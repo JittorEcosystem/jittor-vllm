@@ -1998,32 +1998,30 @@ def patch_compile_only_triton_warmup(module):
             supports_token = False
     if getattr(JITFunction, '_jittor_bridge', False) and supports_token:
         registered = getattr(JITFunction, '_jittor_compile_only_descriptors', None)
-        if registered is not None and descriptor in registered:
+        _, token = register_desc(descriptor, return_token=True)
+        if token is None and registered is not None and descriptor in registered:
             return False
         from jittor.compat.transaction import active_transaction
         tx = active_transaction()
-        next_registered = set() if registered is None else set(registered)
-        next_registered.add(descriptor)
-        # Update the marker before registering so any set_attr failure (even if
-        # caught inside an active transaction) leaves Core's registry untouched.
-        set_attr(
-            JITFunction,
-            '_jittor_compile_only_descriptors',
-            frozenset(next_registered),
+        next_registered = (
+            frozenset((descriptor,)) if registered is None
+            else (registered | frozenset((descriptor,)))
         )
         try:
-            _, token = register_desc(descriptor, return_token=True)
+            if token is not None and tx is not None:
+                tx.record_undo(
+                    lambda d=descriptor, tok=token, fn=unregister_desc: fn(d, token=tok)
+                )
+            if registered is None or descriptor not in registered:
+                set_attr(
+                    JITFunction,
+                    '_jittor_compile_only_descriptors',
+                    next_registered,
+                )
         except BaseException:
-            if tx is None:
-                if registered is None:
-                    delattr(JITFunction, '_jittor_compile_only_descriptors')
-                else:
-                    setattr(JITFunction, '_jittor_compile_only_descriptors', registered)
+            if token is not None:
+                unregister_desc(descriptor, token=token)
             raise
-        if tx is not None and token is not None:
-            tx.record_undo(
-                lambda d=descriptor, tok=token, fn=unregister_desc: fn(d, token=tok)
-            )
         return True
 
     @wraps(current)

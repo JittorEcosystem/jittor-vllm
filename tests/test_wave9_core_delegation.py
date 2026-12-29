@@ -198,6 +198,43 @@ def test_patch_compile_only_triton_warmup_delegates_to_core_registry(monkeypatch
     assert TritonWarmupTensor not in registered_tokens
     assert not hasattr(JITFunction, "_jittor_compile_only_descriptors")
 
+    # 6. External owner pre-registers then withdraws with its own token:
+    #    re-installing must detect the missing Core entry and re-register it.
+    _, ext_tok = _reg(TritonWarmupTensor, return_token=True)
+    with runtime_hook(("wave9-triton-foreign-withdraw", uuid4().hex)) as hook:
+        assert buffers.patch_compile_only_triton_warmup(module) is True
+        assert buffers.patch_compile_only_triton_warmup(module) is False
+        assert _unreg(TritonWarmupTensor, token=ext_tok) is True
+        assert TritonWarmupTensor not in registered_tokens
+        assert buffers.patch_compile_only_triton_warmup(module) is True
+        assert TritonWarmupTensor in registered_tokens
+        hook.rollback()
+    assert TritonWarmupTensor not in registered_tokens
+    assert not hasattr(JITFunction, "_jittor_compile_only_descriptors")
+
+    # 7. Caught register_desc failure inside a committed hook leaves no stale marker
+    #    blocking a later hook from registering the descriptor.
+    def _boom_reg(cls, *, return_token=False):
+        raise RuntimeError("injected-reg-fail")
+
+    with runtime_hook(("wave9-triton-reg-fail", uuid4().hex)) as hook_fail:
+        with patch.object(
+            fake_triton_compat,
+            "register_compile_only_descriptor",
+            _boom_reg,
+        ):
+            with pytest.raises(RuntimeError, match="injected-reg-fail"):
+                buffers.patch_compile_only_triton_warmup(module)
+        assert not hasattr(JITFunction, "_jittor_compile_only_descriptors")
+        assert TritonWarmupTensor not in registered_tokens
+    with runtime_hook(("wave9-triton-reg-retry", uuid4().hex)) as hook_retry:
+        assert buffers.patch_compile_only_triton_warmup(module) is True
+        assert TritonWarmupTensor in registered_tokens
+        hook_retry.rollback()
+    hook_fail.rollback()
+    assert TritonWarmupTensor not in registered_tokens
+    assert not hasattr(JITFunction, "_jittor_compile_only_descriptors")
+
 
 def test_copy_to_gpu_acl_handles_missing_copy_prefix_async(monkeypatch):
     copied = []
