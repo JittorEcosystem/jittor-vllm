@@ -188,6 +188,39 @@ _SCATTER_KV_SCALAR_BHSD_VIEW_SRC = _SCATTER_KV_SCALAR_BSHD_VIEW_SRC.replace(
 )
 
 
+def _launch_view_scatter(key, value, slot_mapping, phys_cache, template,
+                         replacements):
+    """Run an in-place CUDA scatter kernel on a sliced/view KV cache."""
+    if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
+        return False
+    prev_dep = None
+    if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
+        prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
+        if prev_entry is not None and prev_entry[0] is phys_cache:
+            prev_dep = prev_entry[1]
+    prev_guard = (
+        "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
+    )
+    source = template.replace("__PREV_DEP__", prev_guard)
+    for token_name, replacement in replacements:
+        source = source.replace(token_name, replacement)
+    if jt.flags.keep_graph != 2:
+        # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
+        # onto the stream before overwriting slots in place.
+        jt.sync_all(False)
+    inputs = [key, value, slot_mapping, phys_cache]
+    if prev_dep is not None:
+        inputs.append(prev_dep)
+    token = jt.code((1,), jt.int32, inputs, cuda_src=source)
+    if jt.flags.keep_graph == 2:
+        _CAPTURED_SIDE_EFFECTS.append(token)
+        if _CAPTURED_SCATTER_TOKENS is not None:
+            _CAPTURED_SCATTER_TOKENS[id(phys_cache)] = (phys_cache, token)
+    else:
+        jt.sync([token], False, False)
+    return True
+
+
 def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
     """Negative-slot-safe CUDA scatter supporting FP32/FP16/BF16 & BHSD/BSHD."""
     if (not _native_cuda_ready() or not _is_float_dtype(kv_cache.dtype)
@@ -212,32 +245,12 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
         slot_mapping = slot_mapping.clone()
     is_view = getattr(phys_cache, "_base", None) is not None
     if is_view:
-        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
-            return False
-        prev_dep = None
-        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
-            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
-            if prev_entry is not None and prev_entry[0] is phys_cache:
-                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_SCALAR_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_SCALAR_BHSD_VIEW_SRC)
-        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
-        source = (template
-                  .replace("__PREV_DEP__", prev_guard)
-                  .replace("__S__", str(block_size)))
-        if jt.flags.keep_graph != 2:
-            jt.sync_all(False)
-        inputs = [key, value, slot_mapping, phys_cache]
-        if prev_dep is not None:
-            inputs.append(prev_dep)
-        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
-        if jt.flags.keep_graph == 2:
-            _CAPTURED_SIDE_EFFECTS.append(token)
-            if _CAPTURED_SCATTER_TOKENS is not None:
-                _CAPTURED_SCATTER_TOKENS[id(phys_cache)] = (phys_cache, token)
-        else:
-            jt.sync([token], False, False)
-        return True
+        return _launch_view_scatter(
+            key, value, slot_mapping, phys_cache, template,
+            (("__S__", str(block_size)),),
+        )
     if (not is_view and jt.flags.keep_graph != 2
             and key.ndim == 3 and value.ndim == 3
             and _tensor_is_contiguous(phys_cache)):
@@ -600,36 +613,13 @@ def _scatter_kv_direct(key, value, phys_cache, slot_mapping, is_bshd,
         slot_mapping = slot_mapping.clone()
     is_view = getattr(phys_cache, "_base", None) is not None
     if is_view:
-        if jt.flags.keep_graph == 2 and _CAPTURED_SIDE_EFFECTS is None:
-            return False
-        prev_dep = None
-        if jt.flags.keep_graph == 2 and _CAPTURED_SCATTER_TOKENS is not None:
-            prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(phys_cache))
-            if prev_entry is not None and prev_entry[0] is phys_cache:
-                prev_dep = prev_entry[1]
         template = (_SCATTER_KV_VEC_BSHD_VIEW_SRC if is_bshd
                     else _SCATTER_KV_VEC_BHSD_VIEW_SRC)
-        prev_guard = "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
-        source = (template
-                  .replace("__PREV_DEP__", prev_guard)
-                  .replace("__D__", str(head_dim))
-                  .replace("__KH__", str(kv_heads))
-                  .replace("__S__", str(block_size)))
-        if jt.flags.keep_graph != 2:
-            # Flush any prior lazy readers (e.g. a queued clone of the pool/view)
-            # onto the stream before overwriting slots in place.
-            jt.sync_all(False)
-        inputs = [key, value, slot_mapping, phys_cache]
-        if prev_dep is not None:
-            inputs.append(prev_dep)
-        token = jt.code((1,), jt.int32, inputs, cuda_src=source)
-        if jt.flags.keep_graph == 2:
-            _CAPTURED_SIDE_EFFECTS.append(token)
-            if _CAPTURED_SCATTER_TOKENS is not None:
-                _CAPTURED_SCATTER_TOKENS[id(phys_cache)] = (phys_cache, token)
-        else:
-            jt.sync([token], False, False)
-        return True
+        return _launch_view_scatter(
+            key, value, slot_mapping, phys_cache, template,
+            (("__D__", str(head_dim)), ("__KH__", str(kv_heads)),
+             ("__S__", str(block_size))),
+        )
     template = _SCATTER_KV_VEC_BSHD_SRC if is_bshd else _SCATTER_KV_VEC_BHSD_SRC
     source = (template
               .replace("__D__", str(head_dim))
@@ -698,22 +688,32 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
     if not _tensor_is_contiguous(v_act):
         v_act = v_act.clone()
 
-    # Case A: Uniform fresh prefill. Since each q_len <= max_q and sum(q_len) ==
-    # num_reqs * max_q, every request has q_len == max_q; combined with
-    # seq_len >= q_len and max_seq_len == max_q, every request has seq_len == q_len.
-    # Passing zero-copy [B, H, S, D] transpose views lets jt.nn.scaled_dot_product_attention
-    # peel back to zero-copy BSHD cuDNN 9 FlashAttention (with autotune under capture).
-    if tokens == num_reqs * max_q:
-        q4 = q_act.reshape((num_reqs, max_q, heads, head_dim)).transpose(0, 2, 1, 3)
-        k4 = k_act.reshape((num_reqs, max_q, kv_heads, head_dim)).transpose(0, 2, 1, 3)
-        v4 = v_act.reshape((num_reqs, max_q, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+    def _run_causal_bshd_sdpa(q_seg, k_seg, v_seg, batch, seq_len, span=None):
+        if span is not None:
+            s, e = span
+            q_seg = q_seg[s:e]
+        q4 = q_seg.reshape((batch, seq_len, heads, head_dim)).transpose(0, 2, 1, 3)
+        if span is not None:
+            k_seg = k_seg[s:e]
+        k4 = k_seg.reshape((batch, seq_len, kv_heads, head_dim)).transpose(0, 2, 1, 3)
+        if span is not None:
+            v_seg = v_seg[s:e]
+        v4 = v_seg.reshape((batch, seq_len, kv_heads, head_dim)).transpose(0, 2, 1, 3)
         out = jt.nn.scaled_dot_product_attention(
             q4, k4, v4,
             is_causal=True,
             scale=float(scale),
             enable_gqa=(heads != kv_heads),
         )
-        return out.transpose(0, 2, 1, 3).reshape((tokens, heads, head_dim))
+        return out.transpose(0, 2, 1, 3).reshape((batch * seq_len, heads, head_dim))
+
+    # Case A: Uniform fresh prefill. Since each q_len <= max_q and sum(q_len) ==
+    # num_reqs * max_q, every request has q_len == max_q; combined with
+    # seq_len >= q_len and max_seq_len == max_q, every request has seq_len == q_len.
+    # Passing zero-copy [B, H, S, D] transpose views lets jt.nn.scaled_dot_product_attention
+    # peel back to zero-copy BSHD cuDNN 9 FlashAttention (with autotune under capture).
+    if tokens == num_reqs * max_q:
+        return _run_causal_bshd_sdpa(q_act, k_act, v_act, num_reqs, max_q)
 
     # Case B: Ragged fresh prefill (e.g. mixed prompt lengths).
     is_tracing = jt.flags.keep_graph == 2 or _CAPTURED_SIDE_EFFECTS is not None
@@ -770,18 +770,10 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
 
     if is_tracing or not ranges:
         return None
-    parts = []
-    for s, e, qlen in ranges:
-        q4 = q_act[s:e].reshape((1, qlen, heads, head_dim)).transpose(0, 2, 1, 3)
-        k4 = k_act[s:e].reshape((1, qlen, kv_heads, head_dim)).transpose(0, 2, 1, 3)
-        v4 = v_act[s:e].reshape((1, qlen, kv_heads, head_dim)).transpose(0, 2, 1, 3)
-        o4 = jt.nn.scaled_dot_product_attention(
-            q4, k4, v4,
-            is_causal=True,
-            scale=float(scale),
-            enable_gqa=(heads != kv_heads),
-        )
-        parts.append(o4.transpose(0, 2, 1, 3).reshape((qlen, heads, head_dim)))
+    parts = [
+        _run_causal_bshd_sdpa(q_act, k_act, v_act, 1, qlen, span=(s, e))
+        for s, e, qlen in ranges
+    ]
     return parts[0] if len(parts) == 1 else jt.concat(parts, dim=0)
 
 
@@ -2266,6 +2258,17 @@ def _flush_mirror_to_raw(raw_kv_cache):
         entry[2] = True
 
 
+def _evict_mirror_if_current(key, entry):
+    """Remove ``entry`` from ``_MIRRORS`` and clear ``_LAST_MIRROR`` if current."""
+    if _MIRRORS.get(key) is not entry:
+        return False
+    _MIRRORS.pop(key, None)
+    last = _LAST_MIRROR[0]
+    if last is not None and last[1] is entry:
+        _LAST_MIRROR[0] = None
+    return True
+
+
 def _prepare_external_kv_mutation():
     """Flush authoritative decode mirrors to raw KV storage before external
     vLLM mutations (e.g. prefix-cache block copies or block zeroing)."""
@@ -2275,11 +2278,7 @@ def _prepare_external_kv_mutation():
     for key, entry in list(_MIRRORS.items()):
         raw = _mirror_raw(entry)
         if raw is None:
-            if _MIRRORS.get(key) is entry:
-                _MIRRORS.pop(key, None)
-                last = _LAST_MIRROR[0]
-                if last is not None and last[1] is entry:
-                    _LAST_MIRROR[0] = None
+            _evict_mirror_if_current(key, entry)
             continue
         had_mirrors = True
         if not entry[2]:
@@ -2295,11 +2294,7 @@ def _finish_external_kv_mutation():
         return
     for key, entry in list(_MIRRORS.items()):
         if _mirror_raw(entry) is None:
-            if _MIRRORS.get(key) is entry:
-                _MIRRORS.pop(key, None)
-                last = _LAST_MIRROR[0]
-                if last is not None and last[1] is entry:
-                    _LAST_MIRROR[0] = None
+            _evict_mirror_if_current(key, entry)
             continue
         entry[2] = True
     _EXTERNAL_KV_EPOCH += 1
@@ -2345,13 +2340,8 @@ def release_runtime_caches(model=None, kv_caches=None, *,
     for key, entry in list(_MIRRORS.items()):
         raw = _mirror_raw(entry)
         if clear_all_mirrors or raw is None or key in target_ids:
-            if _MIRRORS.get(key) is entry:
-                if entry[1] is not None:
-                    removed_mirror_ids.add(id(entry[1]))
-                _MIRRORS.pop(key, None)
-                last = _LAST_MIRROR[0]
-                if last is not None and last[1] is entry:
-                    _LAST_MIRROR[0] = None
+            if _evict_mirror_if_current(key, entry) and entry[1] is not None:
+                removed_mirror_ids.add(id(entry[1]))
 
     removed_phys_ids = set()
     for key, pair in list(_PHYS_CACHES.items()):
@@ -2522,6 +2512,26 @@ def patch_triton_attention_impl(module):
                 return
             original_update(self, layer, d_key, d_val, kv_cache, d_slot)
 
+        def _publish_attention_output(attended, tokens, *,
+                                      require_contiguous=False):
+            same_shape = tuple(attended.shape) == tuple(output.shape)
+            if os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0" and same_shape:
+                if require_contiguous and not attended._storage_is_contiguous():
+                    attended = attended.contiguous()
+                output.swap(attended)
+                return output
+            reshaped = (
+                attended
+                if same_shape
+                else attended.reshape((tokens,) + tuple(output.shape[1:]))
+            )
+            if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
+                    and int(output.shape[0]) == tokens):
+                output.assign(reshaped)
+            else:
+                output[:tokens] = reshaped
+            return output
+
         if eligible:
             if _decode_shapes(attn_metadata, query, kv_cache):
                 tokens = attn_metadata.num_actual_tokens
@@ -2579,26 +2589,7 @@ def patch_triton_attention_impl(module):
                         attn_metadata.block_table, self.scale,
                         invariants=_invariants_for(
                             attn_metadata, int(kv_cache.shape[2])))
-                if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
-                        and tuple(attended.shape) == tuple(output.shape)):
-                    output.swap(attended)
-                    return output
-                if tuple(attended.shape) == tuple(output.shape):
-                    # Already the output's shape: skip the (identity) reshape
-                    # and whatever copy it builds.
-                    reshaped = attended
-                else:
-                    reshaped = attended.reshape(
-                        (tokens,) + tuple(output.shape[1:]))
-                if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
-                        and int(output.shape[0]) == tokens):
-                    # Rebind the buffer rather than writing through a slice:
-                    # the slice assignment copies the whole tensor through
-                    # Jittor's indexing machinery on every layer.
-                    output.assign(reshaped)
-                else:
-                    output[:tokens] = reshaped
-                return output
+                return _publish_attention_output(attended, tokens)
             if (_acl_active(jt)
                     and (kv_cache.ndim == 4
                          or (kv_cache.ndim == 5 and int(kv_cache.shape[0]) == 2))
@@ -2608,44 +2599,15 @@ def patch_triton_attention_impl(module):
                 attended = _acl_prefill_attention(
                     query, key, value, kv_cache, attn_metadata, self.scale,
                     prefill_meta_cache)
-                if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
-                        and tuple(attended.shape) == tuple(output.shape)):
-                    if not attended._storage_is_contiguous():
-                        attended = attended.contiguous()
-                    output.swap(attended)
-                    return output
-                reshaped = (
-                    attended
-                    if tuple(attended.shape) == tuple(output.shape)
-                    else attended.reshape((tokens,) + tuple(output.shape[1:]))
-                )
-                if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
-                        and int(output.shape[0]) == tokens):
-                    output.assign(reshaped)
-                else:
-                    output[:tokens] = reshaped
-                return output
+                return _publish_attention_output(
+                    attended, tokens, require_contiguous=True)
             if not _acl_active(jt):
                 _flush_deferred()
                 attended = _prefill_cudnn_sdpa(
                     query, key, value, attn_metadata, self.scale)
                 if attended is not None:
                     tokens = int(attn_metadata.num_actual_tokens)
-                    if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
-                            and tuple(attended.shape) == tuple(output.shape)):
-                        output.swap(attended)
-                        return output
-                    if tuple(attended.shape) == tuple(output.shape):
-                        reshaped = attended
-                    else:
-                        reshaped = attended.reshape(
-                            (tokens,) + tuple(output.shape[1:]))
-                    if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
-                            and int(output.shape[0]) == tokens):
-                        output.assign(reshaped)
-                    else:
-                        output[:tokens] = reshaped
-                    return output
+                    return _publish_attention_output(attended, tokens)
                 if _prefill_shapes(attn_metadata, query, kv_cache):
                     tokens = int(attn_metadata.num_actual_tokens)
                     attended = _prefill_attention(
@@ -2653,21 +2615,7 @@ def patch_triton_attention_impl(module):
                         attn_metadata.seq_lens, attn_metadata.query_start_loc,
                         self.scale)
                     if attended is not None:
-                        if (os.environ.get("JITTOR_VLLM_OUT_SWAP", "1") != "0"
-                                and tuple(attended.shape) == tuple(output.shape)):
-                            output.swap(attended)
-                            return output
-                        if tuple(attended.shape) == tuple(output.shape):
-                            reshaped = attended
-                        else:
-                            reshaped = attended.reshape(
-                                (tokens,) + tuple(output.shape[1:]))
-                        if (os.environ.get("JITTOR_VLLM_OUT_ASSIGN", "1") != "0"
-                                and int(output.shape[0]) == tokens):
-                            output.assign(reshaped)
-                        else:
-                            output[:tokens] = reshaped
-                        return output
+                        return _publish_attention_output(attended, tokens)
         _sync_mirror_to_raw()
         _flush_deferred(to_raw=True)
         return original(self, layer, query, key, value,
@@ -3261,11 +3209,7 @@ class _ReplayModel:
                     for mk, entry in list(_MIRRORS.items()):
                         raw = _mirror_raw(entry)
                         if raw is None:
-                            if _MIRRORS.get(mk) is entry:
-                                _MIRRORS.pop(mk, None)
-                                last = _LAST_MIRROR[0]
-                                if last is not None and last[1] is entry:
-                                    _LAST_MIRROR[0] = None
+                            _evict_mirror_if_current(mk, entry)
                             continue
                         if entry[2]:
                             dirty.append((entry, raw))
