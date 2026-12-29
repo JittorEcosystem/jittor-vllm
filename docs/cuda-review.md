@@ -2,16 +2,16 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [发布基线](support.md)
 
-截至 2026-12-28，**17/69 项**在约定范围内通过，其中 14 项直接实测、3 项经复核继承。另有 16 项只完成了部分配置。
+截至 2026-12-29，**17/69 项**在约定范围内通过，其中 14 项直接实测、3 项经复核继承。另有 16 项只完成了部分配置。
 
 RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的安装版本或通过状态。历史列记录旧版已通过的范围。横线表示本次没有可引用的通过记录，可能尚未测试、待核或失败。
 
-历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 50 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
+历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 55 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
 
 | 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |
 |---:|---|---|---|---:|
 | 1 | 单测 | 部分节点 | 部分继承 | — |
-| 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 | 1 |
+| 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 | 6 |
 | 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 |
 | 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 部分通过，另有失败 | 1 |
 | 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 |
@@ -22,7 +22,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 10 | [多模态生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
 | 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 | 10 |
 | 12 | [匹配评分与重排](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | 部分通过 | 4 |
-| 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | — | — |
+| 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | 有失败记录 | — |
 | 14 | [推测解码](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | 部分入口 | 部分通过 | 1 |
 | 15 | [长上下文扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — |
 | 16 | [聊天机器人](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | 原范围通过 | 实测通过 | 3 |
@@ -37,7 +37,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 25 | [语音转写与翻译](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | 原范围通过 | 实测通过 | 2 |
 | 26 | [实时语音识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | 原范围通过 | — | — |
 | 27 | [提示词向量输入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | 原范围通过 | 部分通过 | 2 |
-| 28 | [自定义 logits 处理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | 原范围通过 | — | — |
+| 28 | [自定义 logits 处理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | 原范围通过 | 有失败记录 | — |
 | 29 | [暂停与恢复生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | 原范围通过 | — | — |
 | 30 | [重置 KV 缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | 原范围通过 | 部分通过 | 1 |
 | 31 | [分片权重保存与加载](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — |
@@ -67,7 +67,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 55 | [Token 与多向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — |
 | 56 | [命名实体识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | 原范围通过 | 继承通过 | 4 |
 | 57 | [语音文本强制对齐](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | 原范围通过 | 实测通过 | 1 |
-| 58 | [解码轨迹回放](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | 原范围通过 | 部分通过 | 1 |
+| 58 | [解码轨迹回放](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | 原范围通过 | 部分通过，另有失败 | 1 |
 | 59 | [推理性能分析](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — |
 | 60 | [批次变化下的结果一致性](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | 部分通过 | 1 |
 | 61 | [缓存事件订阅](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | 原范围通过 | 实测通过 | 1 |
@@ -84,29 +84,29 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 | 编号 | 缺口与定向复验 |
 |---:|---|
-| 2 | 分类子项已过，生成、对话、向量和打分等入口未齐。 |
+| 2 | RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。 |
 | 4 | 开发版批量对话 9/9 输出一致，两端各回放 525 次。 |
 | 6 | 开发版 Qwen3-0.6B 的 4 种约束均通过，两端各回放 180 次。未覆盖原例 3B 权重。 |
-| 11 | 独立修复版的 Jina 压缩向量已实际回放，普通向量仍需回放证据。视觉入口与 #19 共用。 |
-| 13 | 两条默认编译旧记录使用不同的注意力和图实现，需核对输出与命中数。 |
-| 19 | 视觉向量离线 eager 已过，缺原编译配置。 |
+| 11 | 开发版 Jina 普通和压缩向量均实际回放。视觉入口与 #19 共用，仍缺统一版本验证。 |
+| 13 | RC1 两个示例都在编译时丢失张量共享存储关系。还需验证缓存命中与输出。 |
+| 19 | 开发版和原版均完成 3 个视觉模型请求，各注册 58 个图。请求长度超过默认上限，两端都没有实际回放。 |
 | 21 | 普通分类已过，视频分类缺模型与输入的配套验证。 |
 | 23 | 开发版逐 token 的离线和在线结果已匹配，仍需统一版本验证。 |
 | 24 | 与 #23 共用逐 token 离线入口，复用该次验证。 |
 | 26 | 两条实时语音入口涉及张量布局变化，保留原生对照。 |
-| 27 | 在线及离线 eager 已过，离线缺默认编译。 |
-| 28 | 旧开发版 3 个脚本共 12 个请求匹配，RC1 需核对编译和掩码输出。 |
+| 27 | 开发版按默认编译配置完成离线和在线验证，输出一致，两端分别回放 30 次和 10 次。RC1 尚未通过相同配置。 |
+| 28 | RC1 三个示例都在编译时失败。修复版与原版 12 条输出一致，三个脚本均有实际回放。 |
 | 29 | 离线与四路并行分别验证。旧并行测试依赖额外分布式补丁，RC1 曾触发显存保护。 |
 | 30 | 开发版两端各回放 268 次。5 条序列有 4 条一致，另 1 条随机采样有差异。 |
 | 34 | 开发版引擎接口 4/4 输出一致，两端各回放 44 次。 |
 | 35 | 开发版指标示例 4/4 输出一致，两端各回放 44 次。 |
-| 58 | 轨迹回放已有 eager 证据，缺默认编译。 |
+| 58 | RC1 默认捕获失败。修复版两种请求的 token 一致，双方各回放 14 次，概率和排序仍有差异。 |
 | 66 | 编码缓存已采集误差，依赖单独的旋转编码和计算补丁。 |
-| 67 | 旧版三文件工作流已测，需核对当前缓存的写入、命中和加载。 |
+| 67 | RC1 已记录缓存命中和加载，但四条请求的首个生成 token 均与原版不同。 |
 
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 27,447 个，其中 14,900 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- 单测按原始节点去重。历史多版本、多后端至少通过 27,711 个，其中 15,164 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
 - #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
@@ -120,6 +120,11 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 编号 | 入口 | 模型 | 精度 | 模式 | 来源 | 摘要 |
 |---|---|---|---|---|---|---|
 | 2 | `classify.py` | local checkpoint | float32 | eager | 实测通过 | `de477cd0bcf9` |
+| 2 | `generate.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `dd172677c625` |
+| 2 | `chat.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `3140b83e802b` |
+| 2 | `basic.py` | facebook/opt-125m | float32 | eager | 实测通过 | `912f67738183` |
+| 2 | `generate.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `e8f71056a1ad` |
+| 2 | `score.py` | intfloat/e5-small-v2 | float32 | eager | 实测通过 | `49a67219f913` |
 | 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
 | 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `af381a1f6b21` |
 | 4 | `batched_chat_completions_online.py` | Qwen/Qwen3-0.6B | float32 | eager | 实测通过 | `00bec024495d` |

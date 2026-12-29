@@ -2,16 +2,16 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [Published baseline](support.en.md)
 
-As of 2026-12-28, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
+As of 2026-12-29, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
 
 RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.
 
-The historical 36 groups use their original scope. The review covers 50 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
+The historical 36 groups use their original scope. The review covers 55 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
 
 | No. | Official task | Historical passes | RC1 | Reviewed configurations |
 |---:|---|---|---|---:|
 | 1 | Unit tests | Selected nodes | Partial inheritance | — |
-| 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial | 1 |
+| 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial | 6 |
 | 3 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | Original scope passed | Direct pass | 2 |
 | 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Partial with failure | 1 |
 | 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 |
@@ -22,7 +22,7 @@ The historical 36 groups use their original scope. The review covers 50 direct a
 | 10 | [Multimodal generation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
 | 11 | [Text embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | Original scope passed | Partial | 10 |
 | 12 | [Scoring and reranking](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | Partial | 4 |
-| 13 | [Automatic prefix caching](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | Original scope passed | — | — |
+| 13 | [Automatic prefix caching](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | Original scope passed | Failure recorded | — |
 | 14 | [Speculative decoding](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | Selected entries | Partial | 1 |
 | 15 | [Context extension](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — |
 | 16 | [Chatbots](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | Original scope passed | Direct pass | 3 |
@@ -37,7 +37,7 @@ The historical 36 groups use their original scope. The review covers 50 direct a
 | 25 | [Speech transcription and translation](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | Original scope passed | Direct pass | 2 |
 | 26 | [Realtime speech recognition](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | Original scope passed | — | — |
 | 27 | [Prompt embedding inputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | Original scope passed | Partial | 2 |
-| 28 | [Custom logits processing](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | Original scope passed | — | — |
+| 28 | [Custom logits processing](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | Original scope passed | Failure recorded | — |
 | 29 | [Pause and resume](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | Original scope passed | — | — |
 | 30 | [KV cache reset](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | Original scope passed | Partial | 1 |
 | 31 | [Sharded state loading and saving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — |
@@ -67,7 +67,7 @@ The historical 36 groups use their original scope. The review covers 50 direct a
 | 55 | [Token and multi-vector embeddings](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — |
 | 56 | [Named entity recognition](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | Original scope passed | Inherited pass | 4 |
 | 57 | [Forced speech-text alignment](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | Original scope passed | Direct pass | 1 |
-| 58 | [Decode trace replay](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | Original scope passed | Partial | 1 |
+| 58 | [Decode trace replay](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | Original scope passed | Partial with failure | 1 |
 | 59 | [Inference profiling](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — |
 | 60 | [Batch invariance](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | Partial | 1 |
 | 61 | [KV cache events](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | Original scope passed | Direct pass | 1 |
@@ -84,29 +84,29 @@ The historical 36 groups use their original scope. The review covers 50 direct a
 
 | No. | Gap and targeted checks |
 |---:|---|
-| 2 | A classification subcase passed. Generation, chat, embeddings and scoring remain incomplete. |
+| 2 | RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. |
 | 4 | The development build matched 9/9 choices with 525 replays per backend. |
 | 6 | The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified. |
-| 11 | A separate Jina fix replayed compressed embeddings. Standard embeddings still need replay evidence. The vision entry is shared with #19. |
-| 13 | Both earlier default runs used different attention and graph code. Outputs and cache hit counts need checking. |
-| 19 | Offline vision embeddings passed in eager mode. The original compilation setting is pending. |
+| 11 | Development builds replayed both standard and compressed Jina embeddings. The vision path is shared with #19. The combined release still needs validation. |
+| 13 | Both RC1 examples failed a shared-storage check during compilation. Cache hits and outputs remain to be checked. |
+| 19 | Both the development build and Native completed three requests and registered 58 graphs each. All requests exceeded the default capture limit, so neither side replayed a graph. |
 | 21 | Text classification passed. Video classification needs a verified model and input pair. |
 | 23 | Token scores matched offline and online on the development build only. |
 | 24 | Shares the offline token score run with #23. |
 | 26 | Both real-time speech clients depend on changed tensor layout handling. The Native baseline is retained. |
-| 27 | Online and offline eager runs passed. Offline default compilation remains open. |
-| 28 | All 12 requests across three scripts matched on an older build. Compilation and masking still need RC1 checks. |
+| 27 | The development build matched Native outputs under default compilation. Each backend replayed 30 times offline and 10 times online. These configurations remain open on RC1. |
+| 28 | Compilation failed for all three examples on RC1. The development build matched 12 Native outputs and replayed graphs in all three scripts. |
 | 29 | Offline and four-way parallel runs are separate. The latter required distributed patches and previously hit the RC1 memory guard. |
 | 30 | The development build replayed 268 times per backend. Four of five sequences matched and one sampled sequence differed. |
 | 34 | Engine API on the development build matched 4/4 outputs with 44 replays per backend. |
 | 35 | The development metrics example matched 4/4 outputs with 44 replays per backend. |
-| 58 | Trace replay has eager coverage only. Default compilation remains open. |
+| 58 | Default capture failed on RC1. The development build matched token IDs for both requests with 14 replays per backend. Log probabilities and ranks differed. |
 | 66 | Encoder-cache measurements required separate rotary and kernel patches. |
-| 67 | The earlier three-file workflow requires current cache write, hit and load checks. |
+| 67 | RC1 recorded cache hits and loads. The first generated token differed from Native for all four requests. |
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 27,447 unique unit nodes, including 14,900 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 27,711 unique unit nodes, including 15,164 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -120,6 +120,11 @@ Numbers identify groups sharing each configuration. Modes are declared settings.
 | No. | Entry | Model | Precision | Mode | Origin | Digest |
 |---|---|---|---|---|---|---|
 | 2 | `classify.py` | local checkpoint | float32 | eager | Direct pass | `de477cd0bcf9` |
+| 2 | `generate.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `dd172677c625` |
+| 2 | `chat.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `3140b83e802b` |
+| 2 | `basic.py` | facebook/opt-125m | float32 | eager | Direct pass | `912f67738183` |
+| 2 | `generate.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `e8f71056a1ad` |
+| 2 | `score.py` | intfloat/e5-small-v2 | float32 | eager | Direct pass | `49a67219f913` |
 | 3 | `openai_chat_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
 | 3 | `openai_completion_client.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `af381a1f6b21` |
 | 4 | `batched_chat_completions_online.py` | Qwen/Qwen3-0.6B | float32 | eager | Direct pass | `00bec024495d` |
