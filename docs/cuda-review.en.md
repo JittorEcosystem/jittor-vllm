@@ -106,7 +106,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 28,348 unique unit nodes, including 15,801 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 28,434 unique unit nodes, including 15,887 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -118,6 +118,11 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - For #11, reduced Jina v3 outputs were 6×32 with a maximum absolute difference of about 0.000072. Both sides registered four PIECEWISE sizes. Native recorded 25 replays and Jittor recorded zero in this run. The numerical comparison passed. Jittor replay remains unverified. Both development results remain outside RC1.
 - On December 30 one development build completed paired checks for six #2 eager entries including classification. The four 384-dimensional E5 embeddings had a maximum absolute difference of about 0.00009. The #11 E5 online client and two transport entries also passed, with 45 requests across the latter two. Stale version checks were reconciled against the installed build. This covers FP32 eager only and leaves default compilation and image inputs open.
 - On the same build #67 met the original ten checks for Qwen3-0.6B with FP32 eager and Triton Attention. Both backends reported four external cache hits and loaded all 56 cache files. Only two of four requests on each side required new loads under a separate stricter check.
+- The development build covers 9/10 historical #11 entries. The offline image script shared with #19 used Qwen3-VL-2B-Instruct converted to embeddings in BF16 eager. Both sides returned three finite 2048-dimensional vectors. The online image entry passed only with a separate fix and is excluded. The default path for the dedicated embedding model remains open.
+- Three #16 chatbot scripts passed local UI callbacks against live services on the development build with Qwen3-0.6B in FP32 eager. Six of seven first-step score rows matched exactly. The second legacy Gradio turn had a maximum absolute difference of about 0.00536. Browser rendering and public sharing were outside the check.
+- On this development build all four FP32 eager reward scripts for #23 matched Native token and sequence scores offline and online. All four #36 logging configurations met their original conditions and service liveness checks.
+- On the development build #61 matched cache event fields and the text and token IDs for all seven requests. #62 met all ten tracing protocol checks. Both used FP32 eager. Default compilation and performance remain outside these checks.
+- The development build ran the official local SageMaker entrypoint for #54 with Qwen3-0.6B in FP32 eager. Streaming and non-streaming completions and chat matched Native across 52 token IDs and all returned text. Log probabilities differed. All processes exited cleanly. Cloud deployment was outside the test.
 
 ## Reviewed entries
 

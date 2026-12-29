@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15801,
-    "historical_all": 28348,
-    "sha256": "2230d8a663af51c9a204088f6cd5e47436a20e32977194a22bacc1d59c64bd27"
+    "historical_cuda": 15887,
+    "historical_all": 28434,
+    "sha256": "08e58918d017dcc27fba580c20294bb651062d2d7aa3824f5c0fd56b50405a98"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1204,6 +1204,49 @@
       "development_sha256": "31693af61a1e1b3063fb531066ab5d53aa8dac62a23ed34ea4c6d10a98bba3b0",
       "zh": "#67 在同一开发包上通过 Qwen3-0.6B 的原始 10 项检查。两端各有 4 次外部缓存命中，均实际加载了 56 个缓存文件。若另要求每条请求都新增加载，只有 2/4 满足。该范围使用 FP32 eager 和 Triton Attention。",
       "en": "On the same build #67 met the original ten checks for Qwen3-0.6B with FP32 eager and Triton Attention. Both backends reported four external cache hits and loaded all 56 cache files. Only two of four requests on each side required new loads under a separate stricter check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed",
+        "examples/pooling/embed/vision_embedding_offline.py"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包的 #11 已核对 9/10 个历史入口。与 #19 共用的离线图像脚本用 Qwen3-VL-2B-Instruct 转为向量模式，BF16 eager，两端各得到 3 个 2048 维有限向量。在线图像入口另加修复才通过，未计入这 9 项。未验证原生向量模型的默认路径。",
+      "en": "The development build covers 9/10 historical #11 entries. The offline image script shared with #19 used Qwen3-VL-2B-Instruct converted to embeddings in BF16 eager. Both sides returned three finite 2048-dimensional vectors. The online image entry passed only with a separate fix and is excluded. The default path for the dedicated embedding model remains open."
+    },
+    {
+      "tasks": [
+        "examples/applications/chatbot"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #16 的三个聊天脚本通过本机界面回调和真实服务检查，使用 Qwen3-0.6B FP32 eager。七次请求的首步分数有六次完全一致，旧版 Gradio 第二轮最大绝对差约 0.00536。未检查浏览器渲染或公网分享。",
+      "en": "Three #16 chatbot scripts passed local UI callbacks against live services on the development build with Qwen3-0.6B in FP32 eager. Six of seven first-step score rows matched exactly. The second legacy Gradio turn had a maximum absolute difference of about 0.00536. Browser rendering and public sharing were outside the check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward",
+        "examples/features/logging_configuration.md"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "同一开发包通过 #23 的四个 FP32 eager 奖励评分脚本，逐词及整句评分的离线和在线结果与原版一致。#36 的四种日志配置均通过原始条件及服务可用性检查。",
+      "en": "On this development build all four FP32 eager reward scripts for #23 matched Native token and sequence scores offline and online. All four #36 logging configurations met their original conditions and service liveness checks."
+    },
+    {
+      "tasks": [
+        "examples/features/kv_events",
+        "examples/observability/opentelemetry"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #61 的缓存事件字段及 7 次生成请求的文本和词元均一致。#62 通过全部 10 项追踪协议检查。两项使用 FP32 eager，不计作默认编译或性能验收。",
+      "en": "On the development build #61 matched cache event fields and the text and token IDs for all seven requests. #62 met all ten tracing protocol checks. Both used FP32 eager. Default compilation and performance remain outside these checks."
+    },
+    {
+      "tasks": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #54 以 Qwen3-0.6B FP32 eager 运行官方本地 SageMaker 入口，文本补全及对话各测流式与非流式。两端 52 个词元和文本一致，返回的概率分数有差异。所有进程正常退出。未在云上部署。",
+      "en": "The development build ran the official local SageMaker entrypoint for #54 with Qwen3-0.6B in FP32 eager. Streaming and non-streaming completions and chat matched Native across 52 token IDs and all returned text. Log probabilities differed. All processes exited cleanly. Cloud deployment was outside the test."
     }
   ]
 }
