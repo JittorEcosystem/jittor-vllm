@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15197,
-    "historical_all": 27744,
-    "sha256": "cebbd6df78fd80a4aef0fe9f89c97e57e35f64e030c0b9310421ef06a62004a3"
+    "historical_cuda": 15233,
+    "historical_all": 27780,
+    "sha256": "09b278a21e7ed0e54fe0aeda549f2437fdefaf6a2f275a03cfe452ce7bf372cb"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -134,8 +134,8 @@
         "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927"
       ],
       "outstanding": {
-        "zh": "同一套开发包在 eager 下通过 Jina 普通向量（6×1024）、压缩向量（6×32）和在线接口（32 维）的双端对照，均正常退出，未记录回退。普通向量的默认编译在读取张量尺寸时失败。其他版本的图回放记录不能用于这套包。视觉入口与 #19 共用。",
-        "en": "One set of development packages passed paired Jina eager checks for ordinary embeddings (6×1024), compressed embeddings (6×32) and the online API (32 dimensions). All exited normally with no recorded fallback. Default compilation for ordinary embeddings failed at a tensor size query. Graph replays on other builds do not count here. The vision entry is shared with #19."
+        "zh": "开发包在 eager 下通过 Jina 普通向量、压缩向量和在线接口的双端对照。原包默认编译在读取张量尺寸时失败。加上编译和嵌入层修复后，普通向量已验证图回放，压缩向量的图回放仍待验证。视觉入口与 #19 共用。",
+        "en": "A development build passed paired Jina eager checks for regular embeddings, reduced embeddings and the online API. Default compilation failed on tensor size access in the original package. With compiler and embedding changes, regular embeddings replayed graphs. Reduced embeddings still need replay evidence. The visual entry is shared with #19."
       },
       "development_sha256": "1c998b6343f8b4582e14618e37f43d0d98ae522e948b0e3bd8bc3015b1aa2ca9",
       "additional_review_sha256": "4652b455f94e4f4af3eb918ed1cce0d07f5e7d91eac5d7f297b6eb1a64bb664b"
@@ -1171,6 +1171,22 @@
       "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661",
       "zh": "#39 的离线数据并行脚本在独立开发版上用 Granite 3.1 1B-A400M、FP16、两卡、eager 和专家并行完成 400 条请求。两端输入一致，随机采样时 372 条输出文本及 token 完全相同，另 28 条均达到设定长度。未记录回退。未验证默认模型、多实例脚本或整体质量等价。",
       "en": "For #39, a separate development build completed 400 requests in the offline data-parallel script with Granite 3.1 1B-A400M, FP16, two GPUs, eager execution and expert parallelism. Inputs matched. With stochastic sampling, 372 text and token outputs matched exactly. The other 28 reached the requested length on both sides. No fallback was recorded. This does not verify the default model, the multi-instance script or overall quality equivalence."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "221b81ab172c81ab4a82efd844ff8e5990cb8533561e287ce2eddcc47676561d",
+      "zh": "#11 在独立开发环境用 Jina v3 的 6 个原始输入运行默认编译。普通向量输出为 6×1024，最大绝对误差约 0.000027。Native 和 Jittor 均执行 VLLM_COMPILE 和 PIECEWISE，各注册 4 档、回放 25 次，未记录计算回退。结果限于带修复的环境。",
+      "en": "For #11, a development environment with compiler and embedding fixes ran the six original Jina v3 inputs under default compilation. Regular outputs were 6×1024 with a maximum absolute difference of about 0.000027. Native and Jittor each used VLLM_COMPILE and PIECEWISE with four registered sizes and 25 replays. No compute fallback was recorded."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "8253fedaf12feb4fae02b32655d02c8c86467085fb3631ba5e1d5c37cbad5ed2",
+      "zh": "#11 的 Jina v3 压缩向量输出为 6×32，最大绝对误差约 0.000072。两端均注册 4 档分段图，Native 回放 25 次，Jittor 本次回放 0 次。数值对照通过，Jittor 图回放待验证。以上两项均未计入 RC1。",
+      "en": "For #11, reduced Jina v3 outputs were 6×32 with a maximum absolute difference of about 0.000072. Both sides registered four PIECEWISE sizes. Native recorded 25 replays and Jittor recorded zero in this run. The numerical comparison passed. Jittor replay remains unverified. Both development results remain outside RC1."
     }
   ]
 }
