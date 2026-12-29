@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-29",
+  "as_of": "2026-12-30",
   "candidate": "RC1",
   "vllm": "0.29.0",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15233,
-    "historical_all": 27780,
-    "sha256": "09b278a21e7ed0e54fe0aeda549f2437fdefaf6a2f275a03cfe452ce7bf372cb"
+    "historical_cuda": 15801,
+    "historical_all": 28348,
+    "sha256": "2230d8a663af51c9a204088f6cd5e47436a20e32977194a22bacc1d59c64bd27"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1187,6 +1187,23 @@
       "development_sha256": "8253fedaf12feb4fae02b32655d02c8c86467085fb3631ba5e1d5c37cbad5ed2",
       "zh": "#11 的 Jina v3 压缩向量输出为 6×32，最大绝对误差约 0.000072。两端均注册 4 档分段图，Native 回放 25 次，Jittor 本次回放 0 次。数值对照通过，Jittor 图回放待验证。以上两项均未计入 RC1。",
       "en": "For #11, reduced Jina v3 outputs were 6×32 with a maximum absolute difference of about 0.000072. Both sides registered four PIECEWISE sizes. Native recorded 25 replays and Jittor recorded zero in this run. The numerical comparison passed. Jittor replay remains unverified. Both development results remain outside RC1."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference",
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "31693af61a1e1b3063fb531066ab5d53aa8dac62a23ed34ea4c6d10a98bba3b0",
+      "zh": "12 月 30 日的同一开发包完成了 #2 的 6 个 eager 入口（含分类）对照。E5 离线请求返回 4 个 384 维向量，最大绝对误差约 0.00009。#11 的 E5 在线客户端及两种传输入口也通过对照，后两项共 45 次请求。按实际安装包复核了旧脚本报错的版本标识。以上均为 FP32 eager 范围，不覆盖默认编译或图像输入。",
+      "en": "On December 30 one development build completed paired checks for six #2 eager entries including classification. The four 384-dimensional E5 embeddings had a maximum absolute difference of about 0.00009. The #11 E5 online client and two transport entries also passed, with 45 requests across the latter two. Stale version checks were reconciled against the installed build. This covers FP32 eager only and leaves default compilation and image inputs open."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/example_connector"
+      ],
+      "development_sha256": "31693af61a1e1b3063fb531066ab5d53aa8dac62a23ed34ea4c6d10a98bba3b0",
+      "zh": "#67 在同一开发包上通过 Qwen3-0.6B 的原始 10 项检查。两端各有 4 次外部缓存命中，均实际加载了 56 个缓存文件。若另要求每条请求都新增加载，只有 2/4 满足。该范围使用 FP32 eager 和 Triton Attention。",
+      "en": "On the same build #67 met the original ten checks for Qwen3-0.6B with FP32 eager and Triton Attention. Both backends reported four external cache hits and loaded all 56 cache files. Only two of four requests on each side required new loads under a separate stricter check."
     }
   ]
 }

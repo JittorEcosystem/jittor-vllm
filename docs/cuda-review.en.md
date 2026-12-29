@@ -2,7 +2,7 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [Published baseline](support.en.md)
 
-As of 2026-12-29, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
+As of 2026-12-30, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
 
 RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.
 
@@ -106,7 +106,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 27,780 unique unit nodes, including 15,233 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 28,348 unique unit nodes, including 15,801 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -116,6 +116,8 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - For #39, a separate development build completed 400 requests in the offline data-parallel script with Granite 3.1 1B-A400M, FP16, two GPUs, eager execution and expert parallelism. Inputs matched. With stochastic sampling, 372 text and token outputs matched exactly. The other 28 reached the requested length on both sides. No fallback was recorded. This does not verify the default model, the multi-instance script or overall quality equivalence.
 - For #11, a development environment with compiler and embedding fixes ran the six original Jina v3 inputs under default compilation. Regular outputs were 6×1024 with a maximum absolute difference of about 0.000027. Native and Jittor each used VLLM_COMPILE and PIECEWISE with four registered sizes and 25 replays. No compute fallback was recorded.
 - For #11, reduced Jina v3 outputs were 6×32 with a maximum absolute difference of about 0.000072. Both sides registered four PIECEWISE sizes. Native recorded 25 replays and Jittor recorded zero in this run. The numerical comparison passed. Jittor replay remains unverified. Both development results remain outside RC1.
+- On December 30 one development build completed paired checks for six #2 eager entries including classification. The four 384-dimensional E5 embeddings had a maximum absolute difference of about 0.00009. The #11 E5 online client and two transport entries also passed, with 45 requests across the latter two. Stale version checks were reconciled against the installed build. This covers FP32 eager only and leaves default compilation and image inputs open.
+- On the same build #67 met the original ten checks for Qwen3-0.6B with FP32 eager and Triton Attention. Both backends reported four external cache hits and loaded all 56 cache files. Only two of four requests on each side required new loads under a separate stricter check.
 
 ## Reviewed entries
 
