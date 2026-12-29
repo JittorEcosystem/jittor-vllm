@@ -11,7 +11,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | No. | Official task | Historical passes | RC1 | Reviewed configurations |
 |---:|---|---|---|---:|
 | 1 | Unit tests | Selected nodes | Partial inheritance | — |
-| 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial | 6 |
+| 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial (see below) | 6 |
 | 3 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | Original scope passed | Direct pass | 2 |
 | 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Partial with failure | 1 |
 | 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 |
@@ -84,7 +84,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 | No. | Gap and targeted checks |
 |---:|---|
-| 2 | RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. A separate development build passed the E5-small-v2 V2 eager comparison. Four 384-dimensional vectors had a maximum absolute difference of 0.000090 (rounded). |
+| 2 | RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. One new set of development packages passed both V1 and V2 eager checks for E5-small-v2. For the same four inputs, the 384-dimensional embeddings had maximum absolute differences of 0.000087 and 0.000090 respectively (rounded). |
 | 4 | The development build matched 9/9 choices with 525 replays per backend. |
 | 6 | The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified. |
 | 11 | Development builds replayed both standard and compressed Jina embeddings. The vision path is shared with #19. The combined release still needs validation. |
@@ -106,12 +106,13 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 27,725 unique unit nodes, including 15,178 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 27,738 unique unit nodes, including 15,191 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
 - The development runs below share the same attention implementation with separately built Core binaries. #4, #6, #30, #34 and #35 retained default compilation under selected model and resource settings. #23/#24 exercised eager mode. Entry results exclude performance, numerical equivalence and RC1 qualification.
 - Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY.
+- The same development packages as the #2 embedding rerun also passed the #11 long-text server and client comparison. E5-small-v2 ran nine requests in V1 eager mode with 94 chunks and up to 14,002 input tokens. The 17 vectors had a maximum absolute difference of about 0.000090 with no recorded fallback. This scope excludes the larger default checkpoint and default compilation.
 
 ## Reviewed entries
 

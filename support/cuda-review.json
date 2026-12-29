@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15178,
-    "historical_all": 27725,
-    "sha256": "00734f9040f71dc033afbb036ed7423c3ae351a793a8c53e5a7a4ba199f05a59"
+    "historical_cuda": 15191,
+    "historical_all": 27738,
+    "sha256": "9f18db04b2f16deee749d0ff7927b207c6a18046549a061589c8b4b8509e7e17"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -29,10 +29,11 @@
         "87134d94b78e24afc470bd77d0c76f986377cfe8c5a5ad8731fcae164871d1c8"
       ],
       "outstanding": {
-        "zh": "RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。另一个开发版通过 E5-small-v2 的 V2 eager 对照，4 条 384 维向量的最大绝对误差为 0.000090（四舍五入）。",
-        "en": "RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. A separate development build passed the E5-small-v2 V2 eager comparison. Four 384-dimensional vectors had a maximum absolute difference of 0.000090 (rounded)."
+        "zh": "RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。同一套新开发包分别通过 E5-small-v2 的 V1、V2 eager 对照。两组使用相同的 4 条输入，各输出 384 维向量，最大绝对误差分别为 0.000087 和 0.000090（四舍五入）。",
+        "en": "RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. One new set of development packages passed both V1 and V2 eager checks for E5-small-v2. For the same four inputs, the 384-dimensional embeddings had maximum absolute differences of 0.000087 and 0.000090 respectively (rounded)."
       },
-      "development_sha256": "6629aef835ac4663f0d4070c75eab23d86f8e2d5d5273b0b77cbf8dbaa6086b1"
+      "development_sha256": "6629aef835ac4663f0d4070c75eab23d86f8e2d5d5273b0b77cbf8dbaa6086b1",
+      "additional_review_sha256": "2d98e2a7c62bc62dc75f26ebfee3d7cf08b64c2b9804d7d3aa13c77be5f23faa"
     },
     "examples/basic/online_serving": {
       "legacy_group": [
@@ -1149,6 +1150,15 @@
       "development_sha256": "7e49d869842586bc0141bef5418a38d80e2301f75762f29a4b9b32dae954c632",
       "zh": "其他候选的整模记录中，E5、Jina 和 BGE 默认采用分段图，Qwen3 采用混合图。显式 eager 关闭编译和设备图。尚无足够整模证据确认 STOCK_TORCH_COMPILE、DYNAMO_TRACE_ONCE、纯 FULL 或 FULL_DECODE_ONLY。",
       "en": "Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference",
+        "examples/pooling/embed"
+      ],
+      "zh": "与 #2 向量复验相同的开发包还通过了 #11 的长文本服务和客户端对照。E5-small-v2 在 V1 eager 下完成 9 次请求，分成 94 块，最长输入 14,002 个 token。17 条向量的最大绝对误差约为 0.000090，未记录回退。该范围不含示例默认的大模型或默认编译。",
+      "en": "The same development packages as the #2 embedding rerun also passed the #11 long-text server and client comparison. E5-small-v2 ran nine requests in V1 eager mode with 94 chunks and up to 14,002 input tokens. The 17 vectors had a maximum absolute difference of about 0.000090 with no recorded fallback. This scope excludes the larger default checkpoint and default compilation.",
+      "development_sha256": "f1ec3aabbcf8e9ce5b5ca3199f34181ea1935a738ebb8ea5da014a25de66383e"
     }
   ]
 }
