@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 15887,
-    "historical_all": 28434,
-    "sha256": "08e58918d017dcc27fba580c20294bb651062d2d7aa3824f5c0fd56b50405a98"
+    "historical_cuda": 16236,
+    "historical_all": 28783,
+    "sha256": "153093bb3c6ff655b9c463745a7d77fe97bbd2108da97f6a9821177b5ec96cc2"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1247,6 +1247,38 @@
       "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
       "zh": "开发包 #54 以 Qwen3-0.6B FP32 eager 运行官方本地 SageMaker 入口，文本补全及对话各测流式与非流式。两端 52 个词元和文本一致，返回的概率分数有差异。所有进程正常退出。未在云上部署。",
       "en": "The development build ran the official local SageMaker entrypoint for #54 with Qwen3-0.6B in FP32 eager. Streaming and non-streaming completions and chat matched Native across 52 token IDs and all returned text. Log probabilities differed. All processes exited cleanly. Cloud deployment was outside the test."
+    },
+    {
+      "tasks": [
+        "examples/basic/online_serving"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #3 在 eager 模式下运行补全、聊天的流式与非流式客户端，双端 6 条结果的文本和词元均相同。原版服务和子进程正常退出，额外的空卡检查因其他进程在场失败。仅记录原客户端功能，不含默认编译或性能。",
+      "en": "For #3 the development build ran streaming and non-streaming completion and chat clients in eager mode. All six texts and token sequences matched. The Native service and workers exited cleanly. A separate idle-device check failed due to another process. This covers the original client functionality only."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #56 已测离线和在线实体识别。两端 14 个标签一致，518 个分数的最大绝对差约为 0.000026。这两项均使用 FP32 eager，不含语音对齐。",
+      "en": "For #56 the development build ran offline and online named entity recognition in FP32 eager mode. All 14 labels matched. The maximum absolute difference across 518 scores was about 0.000026. Audio alignment is separate."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #29 的 OPT-125M 单卡 FP16 eager 暂停和恢复功能通过，两端各生成 30 个词元。输出序列不同，跨暂停的词元间隔为原版 3.041 秒、Jittor 26.306 秒。未验证性能对等或多卡路径。",
+      "en": "For #29 single-GPU OPT-125M in FP16 eager mode paused and resumed on both sides, producing 30 tokens each. Token sequences differed. The inter-token gap spanning the pause was 3.041 s on Native and 26.306 s on Jittor. No performance parity or multi-GPU claim."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "另一个隔离候选在 #66 以 FP16 eager 完成 8 个图像请求，重启服务后各自从磁盘读回两次缓存。两端 8 条原始文本均有差异，重启后 2 条中 1 条词元序列相同。仅验证选定请求的缓存流程，未签收模型质量或完整功能。",
+      "en": "A separate candidate completed eight FP16 eager image requests for #66. Both servers reloaded their own disk caches twice after restart. All eight original texts differed across backends. One of two token sequences matched after restart. This verifies the selected cache workflow only. Model quality and full coverage remain open."
     }
   ]
 }

@@ -106,7 +106,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 28,434 unique unit nodes, including 15,887 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 28,783 unique unit nodes, including 16,236 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -123,6 +123,10 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - On this development build all four FP32 eager reward scripts for #23 matched Native token and sequence scores offline and online. All four #36 logging configurations met their original conditions and service liveness checks.
 - On the development build #61 matched cache event fields and the text and token IDs for all seven requests. #62 met all ten tracing protocol checks. Both used FP32 eager. Default compilation and performance remain outside these checks.
 - The development build ran the official local SageMaker entrypoint for #54 with Qwen3-0.6B in FP32 eager. Streaming and non-streaming completions and chat matched Native across 52 token IDs and all returned text. Log probabilities differed. All processes exited cleanly. Cloud deployment was outside the test.
+- For #3 the development build ran streaming and non-streaming completion and chat clients in eager mode. All six texts and token sequences matched. The Native service and workers exited cleanly. A separate idle-device check failed due to another process. This covers the original client functionality only.
+- For #56 the development build ran offline and online named entity recognition in FP32 eager mode. All 14 labels matched. The maximum absolute difference across 518 scores was about 0.000026. Audio alignment is separate.
+- For #29 single-GPU OPT-125M in FP16 eager mode paused and resumed on both sides, producing 30 tokens each. Token sequences differed. The inter-token gap spanning the pause was 3.041 s on Native and 26.306 s on Jittor. No performance parity or multi-GPU claim.
+- A separate candidate completed eight FP16 eager image requests for #66. Both servers reloaded their own disk caches twice after restart. All eight original texts differed across backends. One of two token sequences matched after restart. This verifies the selected cache workflow only. Model quality and full coverage remain open.
 
 ## Reviewed entries
 
