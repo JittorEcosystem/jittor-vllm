@@ -1,4 +1,6 @@
 """Host control contracts; actual CPU/CUDA evidence is recorded separately."""
+import hashlib
+import inspect
 import linecache
 from contextlib import contextmanager
 from types import SimpleNamespace, ModuleType
@@ -123,8 +125,8 @@ def test_registration_rollback_and_idempotence(fixture):
     assert module.no_init_weights is original and not hasattr(module,product._MARKER)
 
 def test_source_drift_is_rejected_before_install(fixture,monkeypatch):
-    _,module=fixture;original=module.no_init_weights;getsource=product.inspect.getsource
-    monkeypatch.setattr(product.inspect,'getsource',lambda fn:getsource(fn)+'# drift')
+    _,module=fixture;original=module.no_init_weights;getsource=inspect.getsource
+    monkeypatch.setattr(inspect,'getsource',lambda fn:getsource(fn)+'# drift')
     with pytest.raises(RuntimeError,match='source/signature'):product.patch_pooling_output_metadata(module)
     assert module.no_init_weights is original
 
@@ -205,9 +207,9 @@ def test_internlm_token_reward_scope_is_exact_and_guarded(monkeypatch, problem):
       'vllm.model_executor.models.internlm2': SimpleNamespace(InternLM2ForRewardModel=InternLM),
     }
     for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
-    original_source = product.inspect.getsource(InternLM.__init__)
+    original_source = inspect.getsource(InternLM.__init__)
     monkeypatch.setattr(product, '_INTERNLM_INIT_SOURCE',
-        product.hashlib.sha256(original_source.encode()).hexdigest())
+        hashlib.sha256(original_source.encode()).hexdigest())
     owner = InternLM()
     if problem == 'quant': config.quant_config = object()
     elif problem == 'runner': mc.runner_type = 'generate'
@@ -294,12 +296,12 @@ def test_qwen_reranker_scope_preserves_original_two_token_loader(monkeypatch, pr
       'vllm.model_executor.models': SimpleNamespace(adapters=helpers),
     }
     for name, module in modules.items(): monkeypatch.setitem(sys.modules, name, module)
-    sources = {name:(tuple(product.inspect.signature(getattr(helpers,name)).parameters),
-        product.hashlib.sha256(product.inspect.getsource(getattr(helpers,name)).encode()).hexdigest())
+    sources = {name:(tuple(inspect.signature(getattr(helpers,name)).parameters),
+        hashlib.sha256(inspect.getsource(getattr(helpers,name)).encode()).hexdigest())
         for name in product._QWEN_RERANKER_SOURCES}
     monkeypatch.setattr(product, '_QWEN_RERANKER_SOURCES', sources)
     monkeypatch.setattr(product, '_QWEN_INIT_SOURCE',
-        product.hashlib.sha256(product.inspect.getsource(Qwen3.__init__).encode()).hexdigest())
+        hashlib.sha256(inspect.getsource(Qwen3.__init__).encode()).hexdigest())
     owner, targets = Qwen3(), (Logits, Head)
     if problem == 'explicit_fp32_head': mc.head_dtype = 'torch.float32'
     elif problem == 'quant': config.quant_config = object()

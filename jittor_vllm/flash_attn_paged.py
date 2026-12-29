@@ -2,10 +2,18 @@
 from functools import lru_cache
 from importlib import import_module
 import hashlib
-import inspect
 from pathlib import Path
 
 import jittor as jt
+
+from ._guards import (
+    byte_span,
+    dtype_name as _dtype,
+    require_native_cuda_tensors,
+    source_sha256,
+    spans_overlap,
+    strided_byte_span,
+)
 
 
 _UPSTREAM_SOURCE_SHA256 = "7f622e55ccdbcee8f74e0eb9a20d42f42cd404feabda2a2939d76e0faa5f5b56"
@@ -15,13 +23,9 @@ _UPSTREAM_SOURCE_SHA256 = "7f622e55ccdbcee8f74e0eb9a20d42f42cd404feabda2a2939d76
 def _upstream():
     function = import_module(
         "vllm.v1.attention.ops.triton_unified_attention").unified_attention
-    if hashlib.sha256(inspect.getsource(function).encode()).hexdigest() != _UPSTREAM_SOURCE_SHA256:
+    if source_sha256(function) != _UPSTREAM_SOURCE_SHA256:
         raise RuntimeError("vLLM unified attention source changed")
     return function
-
-
-def _dtype(tensor):
-    return str(tensor.dtype).removeprefix("torch.")
 
 
 def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
@@ -67,13 +71,9 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
         raise NotImplementedError("paged FlashAttention supports global or causal left windows")
     if cu_k is not None or seqused_k is None:
         raise ValueError("paged FlashAttention requires seqused_k, not cu_seqlens_k")
-    capability = jt.capability.accelerator("cuda")
     tensors = (q, k, v, cu_q, seqused_k, table) + (() if out is None else (out,))
-    if (not capability.enabled or capability.evidence.get("build_backend") != "cuda"
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError("paged FlashAttention requires native CUDA tensors")
-    if any(t.device != q.device for t in tensors):
-        raise ValueError("paged FlashAttention tensors must share one CUDA device")
+    require_native_cuda_tensors(tensors, "paged FlashAttention requires native CUDA tensors",
+        "paged FlashAttention tensors must share one CUDA device", jittor_module=jt)
     if (_dtype(q) not in ("float16", "bfloat16")
             or any(_dtype(t) != _dtype(q) for t in (k, v))):
         raise NotImplementedError("paged FlashAttention requires matching FP16/BF16 QKV")
@@ -104,12 +104,10 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     if out is not None and (tuple(out.shape) != tuple(q.shape) or _dtype(out) != _dtype(q)):
         raise ValueError("paged FlashAttention output must match query shape and dtype")
     if out is not None:
-        start, stop = out.data_ptr(), out.data_ptr() + out.numel() * out.element_size()
+        out_span = byte_span(out)
         for t in tensors[:-1]:
-            other = t.data_ptr()
-            span = (t.numel() if t.is_contiguous() else
-                    1 + sum((int(n)-1)*int(st) for n, st in zip(t.shape, t.stride())))
-            if start < other + span * t.element_size() and other < stop:
+            other_span = byte_span(t) if t.is_contiguous() else strided_byte_span(t)
+            if spans_overlap(out_span, other_span):
                 raise ValueError("paged FlashAttention output must not overlap input")
     # Metadata values must describe valid query prefixes and in-range pages,
     # exactly as required by the Native kernel. Do not copy or transpose KV.

@@ -2,6 +2,7 @@
 from types import SimpleNamespace
 from uuid import uuid4
 import hashlib
+import inspect
 import math
 
 import jittor as jt
@@ -50,7 +51,7 @@ def fixture(monkeypatch):
         def apply_bias_gathered(self,markov_embed,logits,values,index,scale=1.0):
             calls.append(('upstream',));return 'upstream'
     module=SimpleNamespace(DSparkMarkovHead=Head,torch=SimpleNamespace(Tensor=Tensor,float32='fp32',int64='i64'))
-    monkeypatch.setattr(patch.inspect,'getsource',lambda fn:'frozen-source')
+    monkeypatch.setattr(inspect,'getsource',lambda fn:'frozen-source')
     monkeypatch.setattr(patch,'_SOURCE_SHA256',hashlib.sha256(b'frozen-source').hexdigest())
     monkeypatch.setattr(patch,'_native_cuda',lambda:True)
     obj=Head();obj.markov_w2=SimpleNamespace(weight=Tensor((7,3),calls,'weight'))
@@ -113,7 +114,7 @@ def test_zero_scale_inference_does_not_read_nonfinite_operands(monkeypatch):
 @pytest.mark.parametrize('case',['signature','source'])
 def test_source_drift_rejected_before_mutation(monkeypatch,case):
     module,obj,args,calls=fixture(monkeypatch);cls=module.DSparkMarkovHead
-    if case=='source':monkeypatch.setattr(patch.inspect,'getsource',lambda fn:'changed-source')
+    if case=='source':monkeypatch.setattr(inspect,'getsource',lambda fn:'changed-source')
     else:
         def changed(self,markov_embed,logits,values,index,scale,extra):pass
         cls.apply_bias_gathered=changed

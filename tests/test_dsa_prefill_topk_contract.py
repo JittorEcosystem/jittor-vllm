@@ -81,3 +81,39 @@ def test_empty_rows_do_not_import_kernel(monkeypatch):
     def refuse(name):raise AssertionError('empty launch')
     monkeypatch.setattr(api,'import_module',refuse)
     assert api.prefill(*inputs(rows=0))is None
+
+
+def test_prefill_launch_validates_before_ranks_power_of_two(monkeypatch):
+    import importlib, sys
+    triton_calls = []
+    def next_pow2(n):
+        triton_calls.append(n)
+        if len(triton_calls) == 2:
+            raise RuntimeError('pow2 failed')
+        p = 1
+        while p < n:
+            p <<= 1
+        return p
+    fake_triton = SimpleNamespace(jit=lambda fn: fn, next_power_of_2=next_pow2)
+    fake_tl = SimpleNamespace(constexpr=object)
+    monkeypatch.setitem(sys.modules, 'vllm', SimpleNamespace(triton_utils=SimpleNamespace(tl=fake_tl, triton=fake_triton)))
+    monkeypatch.setitem(sys.modules, 'vllm.triton_utils', SimpleNamespace(tl=fake_tl, triton=fake_triton))
+    monkeypatch.delitem(sys.modules, 'jittor_vllm.cuda_dsa_decode_topk', raising=False)
+    monkeypatch.delitem(sys.modules, 'jittor_vllm.cuda_dsa_prefill_topk', raising=False)
+    mod = importlib.import_module('jittor_vllm.cuda_dsa_prefill_topk')
+    monkeypatch.setitem(sys.modules, 'jittor_vllm.cuda_dsa_decode_topk', sys.modules['jittor_vllm.cuda_dsa_decode_topk'])
+    monkeypatch.setitem(sys.modules, 'jittor_vllm.cuda_dsa_prefill_topk', mod)
+    monkeypatch.setattr(mod.jt, 'sync_all', lambda *a: None, raising=False)
+    class _Kernel:
+        def __getitem__(self, grid):
+            return lambda *a, **kw: None
+    monkeypatch.setattr(mod, '_validate', _Kernel())
+    flags = SimpleNamespace(max=lambda: SimpleNamespace(item=lambda: 1))
+    logits = Tensor((2, 16), 65536)
+    starts = Tensor((2,), 98304, 'int32')
+    ends = Tensor((2,), 131072, 'int32')
+    starts.new_empty = lambda shape: flags
+    output = Tensor((2, 2), 262144, 'int32')
+    with pytest.raises(ValueError, match='DSA prefill TopK requires finite valid logits'):
+        mod.launch(logits, starts, ends, output, 2)
+    assert triton_calls == [16]

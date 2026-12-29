@@ -1,17 +1,14 @@
 """DSpark's FP32 candidate-bias update without adding a global Tensor API."""
 from functools import wraps
-import hashlib
-import inspect
 import math
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from ._guards import native_cuda, require_source_contract
+
 _SOURCE_SHA256 = '5b9a43df470988bd795c337e7d28a77baae931e93e24fd6e0dfbda73c5e9aeab'
 _MARKER = '_jittor_dspark_markov_update'
-
-
-from ._guards import native_cuda
 
 
 def _native_cuda():
@@ -26,11 +23,12 @@ def patch_markov_head(module):
     if hasattr(torch.Tensor, 'baddbmm_'):
         return False
     original = cls.apply_bias_gathered
-    if (tuple(inspect.signature(original).parameters) != (
-            'self', 'markov_embed', 'logits', 'values', 'index', 'scale')
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _SOURCE_SHA256):
-        raise RuntimeError('vLLM DSpark Markov source/signature changed')
+    require_source_contract(
+        original,
+        ('self', 'markov_embed', 'logits', 'values', 'index', 'scale'),
+        _SOURCE_SHA256,
+        'vLLM DSpark Markov',
+    )
 
     @wraps(original)
     def update(self, markov_embed, logits, values, index, scale=1.0):

@@ -137,7 +137,7 @@ def install():
     # what `jittor.__version__` says. Ask the compatibility layer to report the
     # API level instead: the decision, and its reversal, belong to the layer
     # that owns both numbers. Adapters must not assign to torch/jittor
-    # attributes at all; tests/structure/test_vllm_compat_structure.py enforces
+    # attributes at all; tests/test_structure.py enforces
     # that.
     report = getattr(torch, "compat_report_torch_api_version", None)
     if report is not None:

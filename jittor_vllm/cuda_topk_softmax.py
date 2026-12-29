@@ -18,22 +18,27 @@ def launch(weights, ids, sources, logits, renormalize, bias, padding):
     _route[(rows,)](
         weights, ids, sources, logits,
         logits if bias is None else bias, logits if padding is None else padding,
-        rows, experts, k, RENORM=renormalize, HAS_BIAS=bias is not None,
+        rows, experts, k, 1.0, RENORM=renormalize, HAS_BIAS=bias is not None,
         HAS_PADDING=padding is not None, SLOW=experts not in _SPECIALIZED,
+        IS_SIGMOID=False,
         EXPERT_TILE=triton.next_power_of_2(experts), K_TILE=triton.next_power_of_2(k))
 
 
 @triton.jit
-def _route(WEIGHTS, IDS, SOURCES, LOGITS, BIAS, PADDING, rows, experts, k,
+def _route(WEIGHTS, IDS, SOURCES, LOGITS, BIAS, PADDING, rows, experts, k, scaling,
            RENORM: tl.constexpr, HAS_BIAS: tl.constexpr, HAS_PADDING: tl.constexpr,
-           SLOW: tl.constexpr, EXPERT_TILE: tl.constexpr, K_TILE: tl.constexpr):
+           SLOW: tl.constexpr, IS_SIGMOID: tl.constexpr,
+           EXPERT_TILE: tl.constexpr, K_TILE: tl.constexpr):
     row = tl.program_id(0).to(tl.int64)
     e = tl.arange(0, EXPERT_TILE)
     x = tl.load(LOGITS + row * experts + e, mask=e < experts,
                 other=-float('inf')).to(tl.float32)
-    numerator = tl.where(e < experts, tl.exp(x - tl.max(x, 0)), 0.)
-    scores = numerator / tl.sum(numerator, 0)
-    # Native clamps nonfinite post-softmax scores, never the input logits.
+    if IS_SIGMOID:
+        scores = 1. / (1. + tl.exp(-x))
+    else:
+        numerator = tl.where(e < experts, tl.exp(x - tl.max(x, 0)), 0.)
+        scores = numerator / tl.sum(numerator, 0)
+    # Native clamps nonfinite post-activation scores, never the input logits.
     scores = tl.where((scores == scores) & (tl.abs(scores) != float('inf')), scores, 0.)
     choice = scores
     if HAS_BIAS:
@@ -61,9 +66,14 @@ def _route(WEIGHTS, IDS, SOURCES, LOGITS, BIAS, PADDING, rows, experts, k,
             choice = tl.where((e == winner) & ~padded, -float('inf'), choice)
         else:
             choice = tl.where(e == winner, -10000., choice)
-    scale = tl.full((), 1., tl.float32)
-    if RENORM:
-        scale = 1. / tl.where(total > 0., total, 1.)
+    if IS_SIGMOID:
+        scale = scaling.to(tl.float32)
+        if RENORM:
+            scale = scale / tl.where(total > 0., total, 1.)
+    else:
+        scale = tl.full((), 1., tl.float32)
+        if RENORM:
+            scale = 1. / tl.where(total > 0., total, 1.)
     offset = row * k + rank
     tl.store(WEIGHTS + offset, chosen_weights * scale, mask=rank < k)
     tl.store(IDS + offset, chosen_ids, mask=rank < k)

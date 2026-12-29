@@ -151,6 +151,32 @@ def patch(module):
         fn = getattr(obj, "to_cpu", None)
         return fn() if fn is not None else obj.to_cpu_nonblocking()
 
+    def materialize_host_output(target, sampler_output, num_sampled_tokens,
+                                mro, routed_experts, *, reset_optional=False):
+        target.sampled_token_ids = copy_to_np(sampler_output.sampled_token_ids)
+        if reset_optional:
+            target.logprobs_tensors = None
+        if sampler_output.logprobs_tensors is not None:
+            target.logprobs_tensors = to_cpu(sampler_output.logprobs_tensors)
+        if reset_optional:
+            target.num_nans = None
+        if sampler_output.num_nans is not None:
+            target.num_nans = copy_to_np(sampler_output.num_nans)
+        target.num_sampled_tokens_np = copy_to_np(num_sampled_tokens)
+        if reset_optional:
+            target.sampling_mask_tensors = None
+        if sampler_output.sampling_mask_tensors is not None:
+            target.sampling_mask_tensors = to_cpu(
+                sampler_output.sampling_mask_tensors)
+        if reset_optional:
+            target.routed_experts_cpu = None
+        if routed_experts is not None:
+            target.routed_experts_cpu = to_cpu(routed_experts)
+        target.prompt_logprobs_dict = {
+            k: to_cpu(v) if v is not None else None
+            for k, v in mro.prompt_logprobs_dict.items()
+        }
+
     def init(self, model_runner_output, sampler_output, num_sampled_tokens,
              main_stream, copy_stream, check_ep_fault=False,
              routed_experts=None):
@@ -181,25 +207,9 @@ def patch(module):
             self.routed_experts_cpu = None
             self.prompt_logprobs_dict = {}
             return
-        self.sampled_token_ids = copy_to_np(sampler_output.sampled_token_ids)
-        self.logprobs_tensors = None
-        if sampler_output.logprobs_tensors is not None:
-            self.logprobs_tensors = to_cpu(sampler_output.logprobs_tensors)
-        self.num_nans = None
-        if sampler_output.num_nans is not None:
-            self.num_nans = copy_to_np(sampler_output.num_nans)
-        self.num_sampled_tokens_np = copy_to_np(num_sampled_tokens)
-        self.sampling_mask_tensors = None
-        if sampler_output.sampling_mask_tensors is not None:
-            self.sampling_mask_tensors = (
-                to_cpu(sampler_output.sampling_mask_tensors))
-        self.routed_experts_cpu = None
-        if routed_experts is not None:
-            self.routed_experts_cpu = to_cpu(routed_experts)
-        self.prompt_logprobs_dict = {
-            k: to_cpu(v) if v is not None else None
-            for k, v in model_runner_output.prompt_logprobs_dict.items()
-        }
+        materialize_host_output(self, sampler_output, num_sampled_tokens,
+                                model_runner_output, routed_experts,
+                                reset_optional=True)
         if check_ep_fault:
             from vllm.v1.worker.gpu.eplb_utils import get_ep_all2all_manager
             has_fault = get_ep_all2all_manager().query_fault()
@@ -211,23 +221,7 @@ def patch(module):
         pending = getattr(self, "_pending", None)
         if pending is not None:
             object.__setattr__(self, "_pending", None)
-            sampler_output, num_sampled_tokens, mro, routed_experts = pending
-            self.sampled_token_ids = copy_to_np(
-                sampler_output.sampled_token_ids)
-            if sampler_output.logprobs_tensors is not None:
-                self.logprobs_tensors = to_cpu(sampler_output.logprobs_tensors)
-            if sampler_output.num_nans is not None:
-                self.num_nans = copy_to_np(sampler_output.num_nans)
-            self.num_sampled_tokens_np = copy_to_np(num_sampled_tokens)
-            if sampler_output.sampling_mask_tensors is not None:
-                self.sampling_mask_tensors = to_cpu(
-                    sampler_output.sampling_mask_tensors)
-            if routed_experts is not None:
-                self.routed_experts_cpu = to_cpu(routed_experts)
-            self.prompt_logprobs_dict = {
-                k: to_cpu(v) if v is not None else None
-                for k, v in mro.prompt_logprobs_dict.items()
-            }
+            materialize_host_output(self, *pending)
         return orig_get(self)
 
     set_attr(cls, "get_output", get_output)

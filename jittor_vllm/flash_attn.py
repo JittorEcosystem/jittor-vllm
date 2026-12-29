@@ -95,6 +95,13 @@ def host_lengths(tensor):
         return [int(value) for value in tensor]
 
 
+def _finalize_attention_output(combined, out):
+    if out is not None:
+        out.copy_(combined)
+        return out
+    return combined
+
+
 def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                            cu_seqlens_k=None,
                            max_seqlen_q=None, max_seqlen_k=None,
@@ -156,8 +163,12 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                 and starts_k[-1] == int(key.shape[0])
                 and all(starts_q[i] < starts_q[i + 1] and starts_k[i] < starts_k[i + 1]
                         for i in range(len(starts_q) - 1))):
-            from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
-            if has_acl_fused_infer_attention():
+            try:
+                from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+            except ImportError:
+                acl_fused_infer_attention = None
+                has_acl_fused_infer_attention = None
+            if has_acl_fused_infer_attention is not None and has_acl_fused_infer_attention():
                 q_c = query if query._storage_is_contiguous() else query.contiguous()
                 k_c = key if key._storage_is_contiguous() else key.contiguous()
                 v_c = value if value._storage_is_contiguous() else value.contiguous()
@@ -174,10 +185,7 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                         actual_seq_lengths=starts_q[1:],
                         actual_seq_lengths_kv=starts_k[1:],
                     )(q_c, k_c, v_c)
-                if out is not None:
-                    out.copy_(combined)
-                    return out
-                return combined
+                return _finalize_attention_output(combined, out)
         results = []
         for index in range(len(starts_q) - 1):
             sq0, sq1 = starts_q[index], starts_q[index + 1]
@@ -193,18 +201,12 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                 enable_gqa=(query_heads != int(k_i.shape[1])))
             results.append(attended.transpose(1, 2).squeeze(0))
         combined = torch.cat(results, dim=0) if len(results) > 1 else results[0]
-        if out is not None:
-            out.copy_(combined)
-            return out
-        return combined
+        return _finalize_attention_output(combined, out)
 
     # In fp32 throughout: query arrives fresh while key/value come back from a
     # cache, so the two can differ in dtype, and the attention itself loses
     # accuracy in fp16.
     query, key, value = query.float32(), key.float32(), value.float32()
-    query_heads, dim = query.shape[1], query.shape[2]
-    if softmax_scale is None:
-        softmax_scale = dim ** -0.5
     starts_q = host_lengths(cu_seqlens_q)
     starts_k = host_lengths(cu_seqlens_k)
     repeats = query_heads // key.shape[1]
@@ -224,10 +226,7 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
         results.append(
             attended.squeeze(0).transpose(0, 1).contiguous().cast(out_dtype))
     combined = torch.cat(results, dim=0) if len(results) > 1 else results[0]
-    if out is not None:
-        out.copy_(combined)
-        return out
-    return combined
+    return _finalize_attention_output(combined, out)
 
 
 def flash_attn_with_kvcache(query, key_cache, value_cache, key=None, value=None,
@@ -332,19 +331,20 @@ def install():
     if all(runtime_owns_module("vllm.flash_attention", sys.modules, name)
            for name in (_BUNDLE, _INTERFACE, layers_name, rotary_name)):
         return (_BUNDLE, _INTERFACE, layers_name, rotary_name)
+    def _bind_flash_attn_exports(mod):
+        mod.flash_attn_varlen_func = flash_attn_varlen_func
+        mod.flash_attn_with_kvcache = flash_attn_with_kvcache
+        mod.get_scheduler_metadata = _no_scheduler_metadata
+
     published = []
     bundle = PermissiveModule(_BUNDLE)
-    bundle.flash_attn_varlen_func = flash_attn_varlen_func
-    bundle.flash_attn_with_kvcache = flash_attn_with_kvcache
-    bundle.get_scheduler_metadata = _no_scheduler_metadata
     bundle.__version__ = "2.6.1"
+    _bind_flash_attn_exports(bundle)
     active_transaction().replace_module(sys.modules, _BUNDLE, bundle)
     published.append(_BUNDLE)
     # V1 reaches the same three entry points by this longer path as well.
     interface = PermissiveModule(_INTERFACE)
-    interface.flash_attn_varlen_func = flash_attn_varlen_func
-    interface.flash_attn_with_kvcache = flash_attn_with_kvcache
-    interface.get_scheduler_metadata = _no_scheduler_metadata
+    _bind_flash_attn_exports(interface)
     active_transaction().replace_module(sys.modules, _INTERFACE, interface)
     published.append(_INTERFACE)
     layers = PermissiveModule(layers_name)

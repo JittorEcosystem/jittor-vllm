@@ -9,7 +9,8 @@ MAX_COLUMNS = 32768
 MAX_TOPK = 4096
 
 
-from ._guards import native_cuda
+from ._guards import core_nn_op, native_cuda
+from .dsa_decode_topk import validate_dsa_topk
 
 
 def _native_cuda():
@@ -17,38 +18,62 @@ def _native_cuda():
 
 
 def prefill(logits, rowStarts, rowEnds, indices, numRows, stride0, stride1, topK):
-    tensors = (logits, rowStarts, rowEnds, indices)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('DSA prefill TopK requires native CUDA tensors')
-    if any(t.device != logits.device for t in tensors):
-        raise ValueError('DSA prefill TopK tensors must share a CUDA device')
-    if tuple(str(t.dtype).removeprefix('torch.') for t in tensors) != ('float32','int32','int32','int32'):
-        raise NotImplementedError('DSA prefill TopK requires FP32 logits and int32 metadata/output')
-    if (any(type(n) is not int for n in (numRows,stride0,stride1,topK))
-            or numRows < 0 or topK <= 0):
-        raise ValueError('invalid DSA prefill TopK integer dimensions')
-    if len(logits.shape) != 2 or logits.shape[0] != numRows:
-        raise ValueError('logits must have [numRows,columns] shape')
-    cols = int(logits.shape[1])
-    if cols > MAX_COLUMNS or topK > MAX_TOPK:
-        raise NotImplementedError('DSA prefill TopK currently supports <=32768 columns and <=4096 selections')
-    if (stride0 != logits.stride(0) or stride1 != logits.stride(1)
-            or stride0 < 0 or stride1 <= 0):
-        raise ValueError('DSA prefill TopK explicit strides must match actual nonnegative tensor strides')
-    if any(tuple(t.shape) != (numRows,) or not t.is_contiguous()
-           for t in (rowStarts, rowEnds)):
-        raise ValueError('row bounds must be contiguous [numRows] vectors')
-    if tuple(indices.shape) != (numRows,topK) or not indices.is_contiguous():
-        raise ValueError('indices must be contiguous [numRows,topK]')
-    regions = []
-    for t in tensors:
-        lo=t.data_ptr()
-        span=0 if not t.numel() else 1+sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo,lo+span*t.element_size()))
-    lo,hi=regions[3]
-    if any(lo<hi and a<b and lo<b and a<hi for a,b in regions[:3]):
-        raise ValueError('DSA prefill TopK output must not overlap inputs')
+    def check_dims():
+        if (any(type(n) is not int for n in (numRows, stride0, stride1, topK))
+                or numRows < 0 or topK <= 0):
+            raise ValueError('invalid DSA prefill TopK integer dimensions')
+
+    def check_metadata():
+        if any(tuple(t.shape) != (numRows,) or not t.is_contiguous()
+               for t in (rowStarts, rowEnds)):
+            raise ValueError('row bounds must be contiguous [numRows] vectors')
+
+    validate_dsa_topk(
+        'DSA prefill TopK',
+        (logits, rowStarts, rowEnds, indices),
+        ('float32', 'int32', 'int32', 'int32'),
+        logits,
+        (logits, rowStarts, rowEnds),
+        indices,
+        numRows,
+        stride0,
+        stride1,
+        topK,
+        MAX_COLUMNS,
+        MAX_TOPK,
+        native_cuda_fn=_native_cuda,
+        jittor_module=jt,
+        check_dims=check_dims,
+        check_metadata=check_metadata,
+    )
     if not numRows:
+        return None
+    core_fn = core_nn_op('ragged_topk_indices', jt)
+    sort_n = 1 << (topK - 1).bit_length()
+    if (
+        core_fn is not None
+        and numRows * sort_n <= (1 << 27)
+        and not getattr(logits, 'requires_grad', False)
+        and not getattr(rowStarts, 'requires_grad', False)
+        and not getattr(rowEnds, 'requires_grad', False)
+    ):
+        try:
+            result = core_fn(
+                logits,
+                topK,
+                starts=rowStarts,
+                ends=rowEnds,
+                pad_value=-1,
+                relative_indices=True,
+                check_bounds=True,
+            )
+        except ValueError as exc:
+            if 'ragged_topk_indices' in str(exc):
+                raise ValueError(
+                    'DSA prefill TopK requires finite valid logits and 0 <= rowStart <= rowEnd <= columns'
+                ) from exc
+            raise
+        indices.copy_(result)
         return None
     import_module('jittor_vllm.cuda_dsa_prefill_topk').launch(
         logits, rowStarts, rowEnds, indices, topK)

@@ -15,6 +15,8 @@ import jittor as jt
 
 from jittor.compat.transaction import TransactionConflict, set_attr
 
+from ._guards import source_sha256
+
 _MODULE_SHA256 = '973db848a790b2e8d99e728b2fc4f44b501bbe58c62747244ddff04cfcf11a85'
 _FUNCTION_SHA256 = 'be2a29a56278cf6db1dcf07213574df9c7b4e0b93398ae5a894cfa0f36855345'
 _NAME = 'chunked_prefill_paged_decode'
@@ -71,7 +73,7 @@ def patch_prefix_platform(module):
         return False
     source = inspect.getsource(original)
     signature = inspect.signature(original)
-    if (hashlib.sha256(inspect.getsource(module).encode()).hexdigest() != _MODULE_SHA256
+    if (source_sha256(module) != _MODULE_SHA256
             or hashlib.sha256(source.encode()).hexdigest() != _FUNCTION_SHA256
             or tuple(signature.parameters) != _PARAMETERS
             or any(p.kind != inspect.Parameter.POSITIONAL_OR_KEYWORD

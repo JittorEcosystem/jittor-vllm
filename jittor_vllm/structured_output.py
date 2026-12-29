@@ -1,8 +1,9 @@
 """CPU bitmask storage for vLLM's XGrammar backend.
 
-XGrammar writes masks through DLPack. Its vLLM scheduler later reads the
-same CPU storage as NumPy. Jittor's Torch facade does not expose DLPack, so
-keep this one vLLM-owned buffer in a writable NumPy allocation instead.
+XGrammar writes masks through DLPack, and vLLM's scheduler reads the same CPU
+storage directly as NumPy. Keeping this vLLM-owned buffer in a writable NumPy
+allocation guarantees external DLPack writes remain visible to NumPy views
+without copy-back.
 """
 
 import numpy as np

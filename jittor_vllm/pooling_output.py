@@ -5,11 +5,11 @@ undefined and cannot be executed, just as the original StageMissingLayer.
 """
 from contextlib import contextmanager
 from functools import wraps
-import hashlib
-import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import native_cuda, require_source_contract
 
 _SOURCE = '0a12c9a6636a8a786df3c8e53539303e458bc6aea2f72041919f3068ca8c735f'
 _INTERNLM_INIT_SOURCE = 'e61974b79a3f56a3d5f104f84f4d81a1223ebab52afce3065e4e26b0600b047a'
@@ -64,22 +64,18 @@ def _qwen_reranker_scope(module, config, qwen_cls):
         return False
     from vllm.model_executor.models import adapters
     for name, (parameters, source) in _QWEN_RERANKER_SOURCES.items():
-        original = getattr(adapters, name)
-        if (tuple(inspect.signature(original).parameters) != parameters
-                or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-                != source):
-            raise RuntimeError('vLLM Qwen3 reranker helper source/signature changed')
-    init = qwen_cls.__init__
-    if (tuple(inspect.signature(init).parameters) != ('self', 'vllm_config', 'prefix')
-            or hashlib.sha256(inspect.getsource(init).encode()).hexdigest()
-            != _QWEN_INIT_SOURCE):
-        raise RuntimeError('vLLM Qwen3 reranker initializer source/signature changed')
+        require_source_contract(
+            getattr(adapters, name), parameters, source, 'vLLM Qwen3 reranker helper'
+        )
+    require_source_contract(
+        qwen_cls.__init__, ('self', 'vllm_config', 'prefix'),
+        _QWEN_INIT_SOURCE, 'vLLM Qwen3 reranker initializer',
+    )
     return True
 
 
 def _scope(module, targets):
-    cap = jt.capability.accelerator('cuda')
-    if not cap.enabled or cap.evidence.get('build_backend') != 'cuda':
+    if not native_cuda(jt):
         return None
     from vllm.config import get_current_vllm_config_or_none
     from vllm.model_executor.layers.logits_processor import LogitsProcessor
@@ -152,12 +148,12 @@ def _scope(module, targets):
             and getattr(hf, 'tie_word_embeddings', None) is False)
         if not token_reward:
             return None
-        init = InternLM2ForRewardModel.__init__
-        if (tuple(inspect.signature(init).parameters)
-                != ('self', 'vllm_config', 'prefix', 'model_type')
-                or hashlib.sha256(inspect.getsource(init).encode()).hexdigest()
-                != _INTERNLM_INIT_SOURCE):
-            raise RuntimeError('vLLM InternLM2 reward initializer source/signature changed')
+        require_source_contract(
+            InternLM2ForRewardModel.__init__,
+            ('self', 'vllm_config', 'prefix', 'model_type'),
+            _INTERNLM_INIT_SOURCE,
+            'vLLM InternLM2 reward initializer',
+        )
     return LogitsProcessor, ParallelLMHead, UnquantizedEmbeddingMethod
 
 
@@ -209,10 +205,10 @@ def patch_pooling_output_metadata(module):
     if getattr(module, _MARKER, False):
         return False
     original = module.no_init_weights
-    if (tuple(inspect.signature(original).parameters)
-            != ('module', 'placeholder', 'targets')
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != _SOURCE):
-        raise RuntimeError('vLLM pooling no_init_weights source/signature changed')
+    require_source_contract(
+        original, ('module', 'placeholder', 'targets'), _SOURCE,
+        'vLLM pooling no_init_weights',
+    )
 
     @wraps(original)
     @contextmanager

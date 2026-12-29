@@ -6,18 +6,15 @@ Only this model-state metadata boundary builds an explicit host array; the
 Framework's Tensor/NumPy semantics and the legacy V1 runner remain unchanged.
 """
 from functools import wraps
-import hashlib
-import inspect
 import operator
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from ._guards import native_cuda, require_source_contract
+
 _SOURCE = '1a37f049c385fad8408574fdb1d57e984cd7947549db9691df059644851d655d'
 _MARKER = '_jittor_encoder_decoder_explicit_lengths'
-
-
-from ._guards import native_cuda
 
 
 def _native_cuda():
@@ -73,11 +70,12 @@ def patch_encoder_lengths(module):
     if cls is None or getattr(cls, _MARKER, False):
         return False
     original = cls._get_encoder_seq_lens
-    if (tuple(inspect.signature(original).parameters)
-            != ('self', 'req_ids', 'attn_groups', 'for_capture', 'num_reqs')
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _SOURCE):
-        raise RuntimeError('vLLM V2 encoder length metadata source/signature changed')
+    require_source_contract(
+        original,
+        ('self', 'req_ids', 'attn_groups', 'for_capture', 'num_reqs'),
+        _SOURCE,
+        'vLLM V2 encoder length metadata',
+    )
 
     @wraps(original)
     def lengths(self, req_ids, attn_groups, for_capture, num_reqs):

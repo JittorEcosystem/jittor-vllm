@@ -3,6 +3,8 @@ from importlib import import_module
 
 import jittor as jt
 
+from ._guards import dtype_name, require_native_cuda_tensors, spans_overlap, strided_byte_span
+
 NAME = 'cp_gather_indexer_k_quant_cache'
 SCHEMA = ('cp_gather_indexer_k_quant_cache(Tensor kv_cache, Tensor! dst_k, '
           'Tensor! dst_scale, Tensor block_table, Tensor cu_seq_lens) -> ()')
@@ -10,14 +12,9 @@ SCHEMA = ('cp_gather_indexer_k_quant_cache(Tensor kv_cache, Tensor! dst_k, '
 
 def gather(kv_cache, dst_k, dst_scale, block_table, cu_seq_lens):
     tensors = (kv_cache, dst_k, dst_scale, block_table, cu_seq_lens)
-    cap = jt.capability.accelerator('cuda')
-    if (not cap.enabled or cap.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('Indexer gather requires native CUDA tensors')
-    if any(t.device != kv_cache.device for t in tensors):
-        raise ValueError('Indexer gather tensors must share a CUDA device')
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    if any(dtype(t) != 'uint8' for t in tensors[:3]):
+    require_native_cuda_tensors(tensors, 'Indexer gather requires native CUDA tensors',
+        'Indexer gather tensors must share a CUDA device', jittor_module=jt)
+    if any(dtype_name(t) != 'uint8' for t in tensors[:3]):
         raise NotImplementedError('Indexer gather requires opaque uint8 cache and outputs')
     if (len(kv_cache.shape) != 3 or any(int(n) <= 0 for n in kv_cache.shape)
             or int(kv_cache.shape[2]) != 132
@@ -28,7 +25,7 @@ def gather(kv_cache, dst_k, dst_scale, block_table, cu_seq_lens):
             or tuple(cu_seq_lens.shape) != (int(block_table.shape[0])+1,)):
         raise ValueError('Indexer gather requires a table and batch+1 cumulative boundaries')
     for t in tensors[3:]:
-        if dtype(t) != 'int32' or not t.is_contiguous():
+        if dtype_name(t) != 'int32' or not t.is_contiguous():
             raise NotImplementedError('Indexer gather metadata must be contiguous int32')
     blocks, page, _ = map(int, kv_cache.shape)
     s0, s1, s2 = map(int, kv_cache.stride())
@@ -40,18 +37,12 @@ def gather(kv_cache, dst_k, dst_scale, block_table, cu_seq_lens):
     capacity = int(dst_k.shape[0])
     if max(capacity, page, int(block_table.shape[0]), int(block_table.shape[1])) > 2147483647:
         raise ValueError('Indexer gather dimensions must fit the Native int32 ABI')
-    def span(t):
-        if not t.numel():
-            return (0, 0)
-        size = sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))+1
-        lo = t.data_ptr()
-        return lo, lo+size*t.element_size()
-    def overlaps(a,b):
-        lo,hi = span(a);other,end = span(b)
-        return lo < end and other < hi
-    if any(overlaps(out,t) for out in (dst_k,dst_scale) for t in (kv_cache,block_table,cu_seq_lens)):
-        raise ValueError('Indexer gather outputs must not overlap read inputs')
-    if overlaps(dst_k,dst_scale):
+    for out in (dst_k, dst_scale):
+        out_span = strided_byte_span(out)
+        for t in (kv_cache, block_table, cu_seq_lens):
+            if spans_overlap(out_span, strided_byte_span(t)):
+                raise ValueError('Indexer gather outputs must not overlap read inputs')
+    if spans_overlap(strided_byte_span(dst_k), strided_byte_span(dst_scale)):
         raise ValueError('Indexer gather outputs must not overlap each other or metadata')
     # Native assumes valid prefix sums and referenced physical block IDs.
     # Validate small metadata on Host before any output store; unused table

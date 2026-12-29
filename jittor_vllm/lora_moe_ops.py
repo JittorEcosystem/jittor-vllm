@@ -10,7 +10,7 @@ SCHEMA = ('moe_lora_align_block_size(Tensor topk_ids, Tensor token_lora_mapping,
           'Tensor! adapter_enabled, Tensor! lora_ids, Tensor? maybe_expert_map) -> ()')
 
 
-from ._guards import native_cuda
+from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
 
 
 def _native_cuda():
@@ -26,13 +26,11 @@ def moe_lora_align_block_size(topk_ids, token_lora_mapping, num_experts, block_s
         inputs += (maybe_expert_map,)
     outputs = (sorted_token_ids, experts_ids, num_tokens_post_pad)
     tensors = inputs + outputs
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('LoRA MoE alignment requires native CUDA tensors')
-    if any(t.device != topk_ids.device for t in tensors):
-        raise ValueError('LoRA MoE alignment requires one CUDA device')
-    if str(topk_ids.dtype).removeprefix('torch.') not in ('int32', 'int64'):
+    require_native_cuda_tensors(tensors, 'LoRA MoE alignment requires native CUDA tensors',
+        'LoRA MoE alignment requires one CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    if dtype_name(topk_ids) not in ('int32', 'int64'):
         raise NotImplementedError('LoRA MoE routes must be int32/int64')
-    if any(str(t.dtype).removeprefix('torch.') != 'int32' for t in tensors[1:]):
+    if any(dtype_name(t) != 'int32' for t in tensors[1:]):
         raise ValueError('LoRA MoE metadata and outputs must be int32')
     if any(not t.is_contiguous() for t in tensors):
         raise ValueError('LoRA MoE alignment requires contiguous tensors')
@@ -60,12 +58,7 @@ def moe_lora_align_block_size(topk_ids, token_lora_mapping, num_experts, block_s
             or (maybe_expert_map is not None and tuple(maybe_expert_map.shape) != (num_experts,))):
         raise ValueError('LoRA MoE alignment shapes/capacities differ from the pinned ABI')
     # Native restrict buffers: do not initialize over a route/map or another output.
-    spans = [(t.data_ptr(), t.data_ptr() + t.numel() * t.element_size()) for t in tensors]
-    for i in range(len(inputs), len(tensors)):
-        lo, hi = spans[i]
-        if any(i != j and lo < hi and a < b and lo < b and a < hi
-               for j, (a, b) in enumerate(spans)):
-            raise ValueError('LoRA MoE alignment outputs must not overlap inputs or each other')
+    check_disjoint_outputs(outputs, inputs, 'LoRA MoE alignment outputs must not overlap inputs or each other')
     # External stores must follow pending lazy consumers of the caller's outputs.
     # Also orders repeated calls after routing/enable-state updates.
     jt.sync_all(True)

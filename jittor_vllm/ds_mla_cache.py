@@ -2,6 +2,15 @@
 from importlib import import_module
 import jittor as jt
 
+from ._guards import (
+    check_disjoint_outputs,
+    dtype_name as _dtype,
+    require_aligned_16_rows,
+    require_native_cuda_tensors,
+    require_nonoverlapping_3d_rows,
+    require_valid_distinct_slots,
+)
+
 REFERENCE_NAME = 'concat_and_cache_mla'
 REFERENCE_SCHEMA = ('concat_and_cache_mla(Tensor kv_c, Tensor k_pe, Tensor! kv_cache, '
                     'Tensor slot_mapping, str kv_cache_dtype, Tensor scale) -> ()')
@@ -16,34 +25,16 @@ DECODE_SCHEMA = (DECODE_NAME + '(Tensor ql_nope, Tensor q_pe, Tensor kv_c_normed
                  'int cache_block_size, Tensor? position_ids=None, Tensor? cos_sin_cache=None) -> ()')
 
 
-def _dtype(t):
-    return str(t.dtype).removeprefix('torch.')
-
-
 def _cuda(tensors):
-    cap = jt.capability.accelerator('cuda')
-    if (not cap.enabled or cap.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors)):
-        raise NotImplementedError('DS-MLA requires native CUDA tensors')
-    if any(t.device != tensors[0].device for t in tensors):
-        raise ValueError('DS-MLA tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'DS-MLA requires native CUDA tensors',
+        'DS-MLA tensors must share a CUDA device', jittor_module=jt)
     import torch
     if torch.cuda.get_device_capability(tensors[0].device) < (8, 9):
         raise NotImplementedError('DS-MLA E4M3 byte conversion requires SM89 or newer')
 
 
-def _region(t):
-    span = 0 if not t.numel() else 1 + sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-    return t.data_ptr(), t.data_ptr() + span*t.element_size()
-
-
 def _disjoint(outputs, inputs):
-    for i,out in enumerate(outputs):
-        a,b = _region(out)
-        for t in (*inputs, *outputs[i+1:]):
-            c,d = _region(t)
-            if a < b and c < d and a < d and c < b:
-                raise ValueError('DS-MLA writable buffers must not overlap other tensors')
+    check_disjoint_outputs(outputs, inputs, 'DS-MLA writable buffers must not overlap other tensors', strided=True)
 
 
 def _metadata(latent, pe, cache, slots):
@@ -64,9 +55,9 @@ def _metadata(latent, pe, cache, slots):
     s0,s1,s2 = map(int,cache.stride())
     if s2 != 1 or s1 < 656 or s0 < int(cache.shape[1])*s1:
         raise NotImplementedError('DS-MLA cache rows and blocks must not overlap')
-    for t in (latent,pe):
-        if t.numel() and (t.data_ptr()%16 or int(t.stride(0))%8):
-            raise NotImplementedError('DS-MLA inputs require Native 16-byte row alignment')
+    require_aligned_16_rows(
+        (latent, pe), 'DS-MLA inputs require Native 16-byte row alignment', axis=0,
+    )
     if cache.data_ptr()%16 or s0%16 or s1%16:
         raise NotImplementedError('DS-MLA cache requires Native 16-byte row alignment')
     return tokens
@@ -77,9 +68,10 @@ def _values(latent, slots, cache, tokens):
         return
     # This small CPU copy validates metadata only; quantization/storage remain
     # native CUDA. Reject invalid/racing slots before either output is written.
-    active = [int(v) for v in slots.detach().cpu().numpy().tolist() if int(v) >= 0]
-    if any(v >= int(cache.shape[0])*int(cache.shape[1]) for v in active) or len(set(active)) != len(active):
-        raise ValueError('DS-MLA active slots must be distinct and within the cache')
+    require_valid_distinct_slots(
+        slots, lambda: int(cache.shape[0]) * int(cache.shape[1]),
+        'DS-MLA active slots must be distinct and within the cache',
+    )
     if not bool(jt.isfinite(latent[:tokens]).all().item()):
         raise NotImplementedError('DS-MLA byte writer currently requires finite latent values')
 
@@ -120,9 +112,7 @@ def fused_insert(q, nope, pe, latent, out, cache, slots, cache_block_size,
             or not out.is_contiguous() or int(nope.stride(2)) != 1
             or any(int(s)<0 for t in tensors for s in t.stride())):
         raise ValueError('DS-MLA fused writer requires matching BF16 query/key/output shapes and packed output')
-    for t in (q,nope,out):
-        if t.numel() and (t.data_ptr()%16 or any(int(s)%8 for s in t.stride()[:-1])):
-            raise NotImplementedError('DS-MLA fused rows require Native 16-byte alignment')
+    require_aligned_16_rows((q, nope, out), 'DS-MLA fused rows require Native 16-byte alignment')
     _disjoint((out,cache),(q,nope,pe,latent,slots))
     _values(latent,slots,cache,tokens)
     if tokens:
@@ -154,16 +144,14 @@ def decode_insert(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
         raise ValueError('DS-MLA decode requires matching BF16 query/output and exact latent shapes')
     if tokens > (1 << 31)-1 or heads > 65535:
         raise NotImplementedError('DS-MLA decode query grid exceeds CUDA launch limits')
-    for t in (ql_nope,q_pe):
-        b,h,d = map(int,t.shape)
-        s0,s1,s2 = map(int,t.stride())
-        if s2 != 1 or (b and h and not ((s1 >= d and s0 >= h*s1) or (s0 >= d and s1 >= b*s0))):
-            raise NotImplementedError('DS-MLA decode query rows must not overlap')
+    require_nonoverlapping_3d_rows(
+        (ql_nope, q_pe), 'DS-MLA decode query rows must not overlap',
+    )
     if any(int(s)<0 for t in tensors for s in t.stride()):
         raise NotImplementedError('DS-MLA decode does not accept negative strides')
-    for t in (ql_nope,q_pe,mqa_q):
-        if t.numel() and (t.data_ptr()%16 or any(int(s)%8 for s in t.stride()[:-1])):
-            raise NotImplementedError('DS-MLA decode query rows require Native 16-byte alignment')
+    require_aligned_16_rows(
+        (ql_nope, q_pe, mqa_q), 'DS-MLA decode query rows require Native 16-byte alignment',
+    )
     _disjoint((mqa_q,k_cache),(ql_nope,q_pe,kv_c_normed,k_pe,slot_mapping))
     _values(kv_c_normed,slot_mapping,k_cache,tokens)
     if tokens:

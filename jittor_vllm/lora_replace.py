@@ -1,16 +1,13 @@
 """Replace existing named Sequential children at the pinned LoRA boundary."""
 from functools import wraps
-import hashlib
-import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from ._guards import native_cuda, require_source_contract
+
 _SOURCE = 'ff06b6c674567c1f3157f96986e0bda4e623cca6b37758b313b5d51c94802cff'
 _MARKER = '_jittor_lora_named_replace'
-
-
-from ._guards import native_cuda
 
 
 def _native_cuda():
@@ -21,9 +18,12 @@ def patch_replace(module):
     if getattr(module, _MARKER, False):
         return False
     original = module.replace_submodule
-    if (tuple(inspect.signature(original).parameters) != ('model', 'module_name', 'new_module')
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest() != _SOURCE):
-        raise RuntimeError('vLLM LoRA replacement source/signature changed')
+    require_source_contract(
+        original,
+        ('model', 'module_name', 'new_module'),
+        _SOURCE,
+        'vLLM LoRA replacement',
+    )
 
     @wraps(original)
     def replace(model, module_name, new_module):
