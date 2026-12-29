@@ -91,6 +91,15 @@ def shuffle_rows(input_tensor, dst2src_map, output_tensor):
     return None
 
 
+def _copy_padded(dst, src, src_len, cap, fill_value):
+    if src_len >= cap:
+        dst.copy_(src[:cap])
+    else:
+        dst.fill_(fill_value)
+        if src_len:
+            dst[:src_len].copy_(src)
+
+
 def moe_align_block_size(topk_ids, num_experts, block_size, sorted_token_ids,
                          experts_ids, num_tokens_post_pad, maybe_expert_map):
     """Ordinary vLLM route grouping ABI; not the batched counts interface."""
@@ -139,18 +148,8 @@ def moe_align_block_size(topk_ids, num_experts, block_size, sorted_token_ids,
         s_len = int(s_ids.shape[0])
         e_len = int(e_ids.shape[0])
         e_cap = int(experts_ids.shape[0])
-        if s_len >= capacity:
-            sorted_token_ids.copy_(s_ids[:capacity])
-        else:
-            sorted_token_ids.fill_(n)
-            if s_len:
-                sorted_token_ids[:s_len].copy_(s_ids)
-        if e_len >= e_cap:
-            experts_ids.copy_(e_ids[:e_cap])
-        else:
-            experts_ids.fill_(-1)
-            if e_len:
-                experts_ids[:e_len].copy_(e_ids)
+        _copy_padded(sorted_token_ids, s_ids, s_len, capacity, n)
+        _copy_padded(experts_ids, e_ids, e_len, e_cap, -1)
         num_tokens_post_pad.copy_(n_pad)
         return None
     import_module('jittor_vllm.cuda_moe_alignment').launch(

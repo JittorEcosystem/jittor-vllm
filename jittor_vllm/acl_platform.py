@@ -17,23 +17,28 @@ _VLLM_MARKER = "_jittor_acl_vllm_platform_patched"
 _OMNI_MARKER = "_jittor_acl_omni_platform_patched"
 
 
-def patch_vllm_platforms(module):
-    if getattr(module, _VLLM_MARKER, False):
-        return False
-    orig = getattr(module, "cuda_platform_plugin", None)
-    if orig is None:
-        return False
-
-    def cuda_platform_plugin():
+def _wrap_acl_platform_plugin(orig, fallback_cls, name):
+    def plugin():
         res = orig()
         if res is not None:
             return res
         if _acl_active(jt):
             import torch
             if torch.cuda.is_available():
-                return "vllm.platforms.cuda.NonNvmlCudaPlatform"
+                return fallback_cls
         return None
+    plugin.__name__ = name
+    return plugin
 
+
+def patch_vllm_platforms(module):
+    if getattr(module, _VLLM_MARKER, False):
+        return False
+    orig = getattr(module, "cuda_platform_plugin", None)
+    if orig is None:
+        return False
+    cuda_platform_plugin = _wrap_acl_platform_plugin(
+        orig, "vllm.platforms.cuda.NonNvmlCudaPlatform", "cuda_platform_plugin")
     set_attr(module, "cuda_platform_plugin", cuda_platform_plugin)
     builtin = getattr(module, "builtin_platform_plugins", None)
     if isinstance(builtin, dict) and "cuda" in builtin:
@@ -48,17 +53,9 @@ def patch_vllm_omni_platforms(module):
     orig = getattr(module, "cuda_omni_platform_plugin", None)
     if orig is None:
         return False
-
-    def cuda_omni_platform_plugin():
-        res = orig()
-        if res is not None:
-            return res
-        if _acl_active(jt):
-            import torch
-            if torch.cuda.is_available():
-                return "vllm_omni.platforms.cuda.platform.CudaOmniPlatform"
-        return None
-
+    cuda_omni_platform_plugin = _wrap_acl_platform_plugin(
+        orig, "vllm_omni.platforms.cuda.platform.CudaOmniPlatform",
+        "cuda_omni_platform_plugin")
     set_attr(module, "cuda_omni_platform_plugin", cuda_omni_platform_plugin)
     builtin = getattr(module, "builtin_omni_platform_plugins", None)
     if isinstance(builtin, dict) and "cuda" in builtin:
@@ -387,19 +384,20 @@ def patch_gpu_model_runner_replay(module):
         with jt.flag_scope(auto_graph_replay=0):
             return orig(self, *args, **kwargs)
 
-    orig_exec = getattr(cls, "execute_model", None)
-    if orig_exec is not None:
-        def acl_execute_model(self, *args, **kwargs):
+    def _wrap_no_auto_replay(fn, name):
+        def wrapped(self, *args, **kwargs):
             with jt.flag_scope(auto_graph_replay=0):
-                return orig_exec(self, *args, **kwargs)
-        set_attr(cls, "execute_model", acl_execute_model)
+                return fn(self, *args, **kwargs)
+        wrapped.__name__ = name
+        return wrapped
 
-    orig_samp = getattr(cls, "sample_tokens", None)
-    if orig_samp is not None:
-        def acl_sample_tokens(self, *args, **kwargs):
-            with jt.flag_scope(auto_graph_replay=0):
-                return orig_samp(self, *args, **kwargs)
-        set_attr(cls, "sample_tokens", acl_sample_tokens)
+    for attr_name, wrapper_name in (
+        ("execute_model", "acl_execute_model"),
+        ("sample_tokens", "acl_sample_tokens"),
+    ):
+        orig_fn = getattr(cls, attr_name, None)
+        if orig_fn is not None:
+            set_attr(cls, attr_name, _wrap_no_auto_replay(orig_fn, wrapper_name))
 
     set_attr(cls, "_model_forward", acl_model_forward)
     set_attr(cls, "_jittor_acl_prefill_noreplay_patched", True)

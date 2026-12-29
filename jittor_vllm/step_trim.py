@@ -22,6 +22,24 @@ def enabled():
     return os.environ.get("JITTOR_VLLM_SKIP_IDLE_STAGED_WRITES", "1") != "0"
 
 
+def _wrap_apply_staged_writes(orig_apply, skip_enabled, *, zero_args=False):
+    """Wrap ``apply_staged_writes`` to skip redundant copies when clean."""
+    if zero_args:
+        def apply_staged_writes(self):
+            if skip_enabled() and not getattr(self, "_jittor_staged", True):
+                return None
+            object.__setattr__(self, "_jittor_staged", False)
+            return orig_apply(self)
+        return apply_staged_writes
+
+    def apply_staged_writes(self, *args, **kwargs):
+        if skip_enabled() and not getattr(self, "_jittor_staged", True):
+            return None
+        object.__setattr__(self, "_jittor_staged", False)
+        return orig_apply(self, *args, **kwargs)
+    return apply_staged_writes
+
+
 def patch(module):
     from jittor.compat.transaction import set_attr
 
@@ -35,13 +53,11 @@ def patch(module):
         object.__setattr__(self, "_jittor_staged", True)
         return orig_add(self, *args, **kwargs)
 
-    def apply_staged_writes(self):
-        # A sampler that never staged anything still applies once: the
-        # default states (top_k, top_p) are written at construction.
-        if enabled() and not getattr(self, "_jittor_staged", True):
-            return None
-        object.__setattr__(self, "_jittor_staged", False)
-        return orig_apply(self)
+    # A sampler that never staged anything still applies once: the
+    # default states (top_k, top_p) are written at construction.
+    apply_staged_writes = _wrap_apply_staged_writes(
+        orig_apply, enabled, zero_args=True
+    )
 
     set_attr(cls, "add_request", add_request)
     set_attr(cls, "apply_staged_writes", apply_staged_writes)
@@ -78,14 +94,12 @@ def patch_block_tables(module):
         object.__setattr__(self, "_jittor_staged", True)
         return orig_append(self, *args, **kwargs)
 
-    def apply_staged_writes(self, *args, **kwargs):
-        # Only append_block_ids stages a write; without one this is a
-        # per-step kernel launch that rewrites the same rows.
-        if (os.environ.get("JITTOR_VLLM_SKIP_IDLE_APPLY", "1") != "0"
-                and not getattr(self, "_jittor_staged", True)):
-            return None
-        object.__setattr__(self, "_jittor_staged", False)
-        return orig_apply(self, *args, **kwargs)
+    # Only append_block_ids stages a write; without one this is a
+    # per-step kernel launch that rewrites the same rows.
+    apply_staged_writes = _wrap_apply_staged_writes(
+        orig_apply,
+        lambda: os.environ.get("JITTOR_VLLM_SKIP_IDLE_APPLY", "1") != "0",
+    )
 
     def gather_block_tables(self, idx_mapping, num_reqs_padded,
                             out=None, out_ptrs=None):

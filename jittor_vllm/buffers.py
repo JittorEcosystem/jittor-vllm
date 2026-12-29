@@ -406,6 +406,15 @@ def patch_model_runner_h2d_batch(module):
     original_execute = cls.execute_model
     original_prepare = cls.prepare_inputs
 
+    def _flush_h2d_batch(jt):
+        pending = getattr(_H2D_SYNC_BATCH, 'sources', None)
+        if pending is not None:
+            try:
+                if pending:
+                    jt.sync_all(True)
+            finally:
+                _H2D_SYNC_BATCH.sources = None
+
     @wraps(original_execute)
     def execute_model(self, scheduler_output, *args, **kwargs):
         import jittor as jt
@@ -427,26 +436,14 @@ def patch_model_runner_h2d_batch(module):
         try:
             return original_execute(self, scheduler_output, *args, **kwargs)
         finally:
-            pending = getattr(_H2D_SYNC_BATCH, 'sources', None)
-            if pending is not None:
-                try:
-                    if pending:
-                        jt.sync_all(True)
-                finally:
-                    _H2D_SYNC_BATCH.sources = None
+            _flush_h2d_batch(jt)
 
     @wraps(original_prepare)
     def prepare_inputs(self, *args, **kwargs):
         import jittor as jt
 
         result = original_prepare(self, *args, **kwargs)
-        pending = getattr(_H2D_SYNC_BATCH, 'sources', None)
-        if pending is not None:
-            try:
-                if pending:
-                    jt.sync_all(True)
-            finally:
-                _H2D_SYNC_BATCH.sources = None
+        _flush_h2d_batch(jt)
         return result
 
     set_attr(cls, 'execute_model', execute_model)
@@ -1958,11 +1955,10 @@ def patch_cpu_gpu_buffer(module):
             if _acl_active(jt):
                 # Direct async host->device prefix copy on compute stream (zero host sync).
                 from jittor.kernels import copy_prefix_async
-                if self.gpu._storage_is_contiguous():
-                    src = jt.array(arr, dtype=self.gpu.dtype)
-                    if copy_prefix_async(self.gpu, src):
-                        return self.gpu[:count]
+                contiguous = self.gpu._storage_is_contiguous()
                 src = jt.array(arr, dtype=self.gpu.dtype)
+                if contiguous and copy_prefix_async(self.gpu, src):
+                    return self.gpu[:count]
                 dst = self.gpu[:count]
                 dst.copy_(src, non_blocking=True)
                 return dst
