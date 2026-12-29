@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 17112,
-    "historical_all": 29659,
-    "sha256": "b50dfebee7e8cc30178dc6b5a774568e3e223d679100593cce31597279cda51e"
+    "historical_cuda": 17250,
+    "historical_all": 29797,
+    "sha256": "bdfe35be828e8497af9785001c5e658c0e8f9a0fcdfc904c92d6768cabcc1a93"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -497,7 +497,8 @@
     "examples/features/batch_invariance": {
       "entries": [
         "7d7d161e4d5451f1004e2570d5e2e4b4aad078fb41c871cad97191f295f90c70"
-      ]
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
     },
     "examples/features/kv_events": {
       "legacy_group": [
@@ -560,7 +561,7 @@
       "development_sha256": "c80e295039a2dc10c01fcb0214af67cb70bc020c1eefdea90724f5c0848dacdc"
     },
     "examples/features/data_parallel": {
-      "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661"
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
     },
     "examples/features/context_extension": {
       "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
@@ -569,7 +570,10 @@
       "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
     },
     "examples/pooling/token_embed": {
-      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3"
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
+    },
+    "examples/generate/multimodal": {
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
     }
   },
   "entries": {
@@ -1418,10 +1422,34 @@
       "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
       "zh": "开发包 #55 覆盖六个入口中的 E5 离线和在线检索。FP32 eager 下，两端 30 × 384 的向量矩阵最大绝对差小于 0.000142。两种入口的 MaxSim 排序均一致，分数最大绝对差小于 0.000208。此记录不含 Jina。",
       "en": "Development #55 verified the offline and online E5 retrieval scripts, two of six entries. With FP32 eager, the maximum absolute difference between the 30 × 384 embedding matrices was below 0.000142. MaxSim ranks matched for both entry points, with maximum absolute score difference below 0.000208. Jina is outside this result."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "#10 的两个 Whisper-tiny 离线入口使用带零丢弃率修复的独立候选，FP16 eager，缓存 256 MiB。三个音频结果中两个文本和词元完全相同，另一个从第 31 个词元开始不同。首步 51,865 个分数的最大绝对差为 0.0078125。两端正常退出，Jittor 无回退。仅记录该修复候选的功能。",
+      "en": "Two offline Whisper-tiny entry points for #10 ran with a separate zero-dropout fix in FP16 eager with a 256 MiB cache. Two of three transcripts matched exactly in text and token IDs. The third diverged at token 31. Maximum absolute difference over 51,865 first-step scores was 0.0078125. Both sides exited cleanly with no Jittor fallback. Evidence covers only this patched configuration."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_embed"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "开发包 #55 新增 Jina v3 离线和在线入口，连同 E5 已覆盖六个入口中的四个。FP32 eager 下显式指定 512 MiB 缓存，离线 12 个分数与在线 4 个分数的排序均一致，最大绝对差分别小于 6×10⁻⁸ 和 1.5×10⁻⁸。默认配置仍待验证。",
+      "en": "Development #55 added both Jina v3 entry points, reaching four of six with E5. With FP32 eager and an explicit 512 MiB cache, all 12 offline and four online scores preserved rank. Maximum absolute differences were below 6e-8 and 1.5e-8 respectively. Defaults remain unverified."
+    },
+    {
+      "tasks": [
+        "examples/features/batch_invariance"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "开发包 #60 复验 Qwen3-0.6B 的 FP16 eager 路径。两端各 12 个请求，输出词元、文本和结束原因一致。四条固定种子的输入按批和单独执行均一致。首步 151,936 个分数的最大绝对差为 0.017822265625。短时构建复查未采到显存峰值，两端模型运行均有独立显存记录。此处未测默认 OPT。",
+      "en": "Development #60 reran Qwen3-0.6B in FP16 eager. All 12 requests matched across engines in token IDs, text and stop reason. Four fixed-seed inputs matched in batches and individually. The maximum absolute difference over 151,936 first-step scores was 0.017822265625. The short build recheck had no peak-memory sample. Both inference runs recorded GPU memory separately. This run excluded default OPT."
     }
   ],
   "development_scripts": {
-    "snapshot_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+    "snapshot_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
     "groups": {
       "examples/basic/offline_inference": {
         "examples/basic/offline_inference/generate.py": {
