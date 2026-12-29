@@ -266,3 +266,138 @@ def test_unsupported_caps_and_combinations_fail_before_output(monkeypatch, extra
     monkeypatch.setattr(jt, 'sync_all', lambda *a: pytest.fail('unexpected synchronization'))
     with pytest.raises(NotImplementedError):
         bundle.flash_attn_varlen_func(**args)
+
+
+def test_specialized_lse_launcher_wires_2d_pointer_contract(monkeypatch):
+    import importlib.util
+    from pathlib import Path
+    import sys
+    import types
+
+    calls = []
+
+    class FakeKernel:
+        def __getitem__(self, grid):
+            def launch(**kwargs):
+                calls.append((grid, kwargs))
+            return launch
+
+    triton_mod = types.SimpleNamespace(
+        jit=lambda fn: FakeKernel(),
+        next_power_of_2=lambda n: 1 << (n - 1).bit_length(),
+    )
+    tl_mod = types.SimpleNamespace(constexpr=object, int32=object, int64=object)
+    fake_modules = {
+        'triton': types.ModuleType('triton'),
+        'triton.language': types.ModuleType('triton.language'),
+        'triton.language.extra': types.ModuleType('triton.language.extra'),
+        'triton.language.extra.cuda': types.SimpleNamespace(libdevice=object()),
+        'vllm': types.ModuleType('vllm'),
+        'vllm.triton_utils': types.SimpleNamespace(tl=tl_mod, triton=triton_mod),
+        'vllm.v1': types.ModuleType('vllm.v1'),
+        'vllm.v1.attention': types.ModuleType('vllm.v1.attention'),
+        'vllm.v1.attention.ops': types.ModuleType('vllm.v1.attention.ops'),
+        'vllm.v1.attention.ops.triton_attention_helpers': types.SimpleNamespace(
+            compute_kv_seq_mask=object(),
+            compute_tile_loop_bounds=object(),
+            init_softmax_M=object(),
+            resolve_seq_and_query_len=object(),
+            softmax_step=object(),
+        ),
+    }
+    for name, mod in fake_modules.items():
+        monkeypatch.setitem(sys.modules, name, mod)
+
+    lse_path = Path(paged.__file__).with_name('cuda_flash_attn_lse.py')
+    spec = importlib.util.spec_from_file_location('_isolated_cuda_flash_attn_lse', lse_path)
+    lse_mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(lse_mod)
+
+    class StridedTensor(Tensor):
+        def __init__(self, shape, strides, dtype="bfloat16"):
+            super().__init__(shape, dtype=dtype)
+            self._strides = strides
+
+        def stride(self, dim):
+            return self._strides[dim]
+
+    q = StridedTensor((10, 8, 96), (768, 96, 1))
+    k = StridedTensor((4, 16, 2, 96), (3072, 192, 96, 1))
+    v = StridedTensor((4, 16, 2, 96), (3072, 192, 96, 1))
+    out = StridedTensor((10, 8, 96), (768, 96, 1))
+    lse = StridedTensor((8, 10), (10, 1), dtype="float32")
+    cu_q = StridedTensor((3,), (1,), dtype="int32")
+    seq_k = StridedTensor((2,), (1,), dtype="int32")
+    table = StridedTensor((2, 8), (12, 1), dtype="int32")
+
+    lse_mod.attention_lse(
+        q=q, k=k, v=v, out=out, lse=lse, cu_seqlens_q=cu_q,
+        max_seqlen_q=6, seqused_k=seq_k, max_seqlen_k=24,
+        softmax_scale=0.125, causal=True, window_size=(63, 0),
+        block_table=table, softcap=50.0, q_descale=None,
+    )
+    assert len(calls) == 1
+    grid, kw = calls[0]
+    assert grid == (10 // 4 + 2, 2)
+    assert kw['lse_ptr'] is lse
+    assert kw['USE_SOFTCAP'] is True
+    assert kw['SLIDING_WINDOW'] == 64
+    assert kw['USE_CAUSAL'] is True
+    assert kw['HEAD_SIZE'] == 96 and kw['HEAD_SIZE_PADDED'] == 128
+    assert kw['block_table_stride'] == 12
+    assert kw['BLOCK_Q'] == 4 and kw['BLOCK_M'] == 16
+
+
+def test_acl_varlen_missing_core_kernel_falls_back_to_sdpa(monkeypatch):
+    import sys
+    import types
+    import jittor_vllm.buffers as buffers
+
+    sdpa_calls = []
+
+    class FakeArr:
+        def __init__(self, shape, dtype="bfloat16"):
+            self.shape = tuple(shape)
+            self.ndim = len(self.shape)
+            self.dtype = dtype
+
+        def unsqueeze(self, d):
+            return self
+
+        def squeeze(self, d):
+            return self
+
+        def transpose(self, a, b):
+            return self
+
+        def __getitem__(self, item):
+            return self
+
+    q = FakeArr((4, 4, 64))
+    k = FakeArr((4, 2, 64))
+    v = FakeArr((4, 2, 64))
+    cu = FakeArr((2,), dtype="int32")
+
+    def fake_sdpa(qi, ki, vi, *, is_causal, scale, enable_gqa):
+        sdpa_calls.append((is_causal, scale, enable_gqa))
+        return qi
+
+    fake_functional = types.SimpleNamespace(scaled_dot_product_attention=fake_sdpa)
+    fake_torch = types.ModuleType('torch')
+    fake_torch.nn = types.SimpleNamespace(functional=fake_functional)
+    fake_torch.cat = lambda seq, dim=0: seq[0]
+    fake_kernels = types.ModuleType('jittor.kernels')
+
+    monkeypatch.setitem(sys.modules, 'torch', fake_torch)
+    monkeypatch.setitem(sys.modules, 'torch.nn', fake_torch.nn)
+    monkeypatch.setitem(sys.modules, 'torch.nn.functional', fake_functional)
+    monkeypatch.setitem(sys.modules, 'jittor.kernels', fake_kernels)
+    monkeypatch.setattr(buffers, '_acl_active', lambda _jt: True)
+    monkeypatch.setattr(bundle, 'host_lengths', lambda _t: [0, 4])
+    monkeypatch.setattr(jt, 'flags', types.SimpleNamespace(no_grad=1), raising=False)
+
+    res = bundle.flash_attn_varlen_func(
+        q, k, v, cu, cu, 4, 4, causal=False,
+    )
+    assert res is q
+    assert sdpa_calls == [(False, 64 ** -0.5, True)]

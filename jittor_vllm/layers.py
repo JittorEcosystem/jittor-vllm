@@ -16,7 +16,6 @@ they do not hold, so a configuration these primitives do not cover still runs.
 """
 
 import os
-import sys
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -670,7 +669,6 @@ def patch_qwen3_attention(module):
     return True
 
 
-#: Module path -> the patch that runs once that module has defined its classes.
 def _sampling_is_plain_greedy(sampler, idx_mapping_np, return_logprobs):
     """Every active request is greedy with default parameters.
 
