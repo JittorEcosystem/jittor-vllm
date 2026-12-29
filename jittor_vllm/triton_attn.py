@@ -3074,16 +3074,21 @@ class _ReplayModel:
     def __getattr__(self, name):
         return getattr(object.__getattribute__(self, "_model"), name)
 
-    def _capture(self, metadata=None):
+    def _capture(self, metadata=None, *, record_delay=None):
         # KV mirrors are mutable state. The public step API records their
         # writes and preserves readers when those buffers are refreshed.
-        return jt.capture_step(
-            self._step,
-            record=os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1")
+        kwargs = {
+            "record": os.environ.get("JITTOR_VLLM_REPLAY_NO_DEVICE_GRAPH") != "1",
+        }
+        if record_delay is not None and core_op_accepts(jt.capture_step, "record_delay"):
+            kwargs["record_delay"] = record_delay
+        return jt.capture_step(self._step, **kwargs)
 
     def _capture_acl_prefill(self, metadata, call_args=None):
-        replay = self._capture(metadata)
-        replay._record_delay = 0
+        accepts_delay = core_op_accepts(jt.capture_step, "record_delay")
+        replay = self._capture(metadata, record_delay=0 if accepts_delay else None)
+        if not accepts_delay:
+            replay._record_delay = 0
         if call_args is not None and hasattr(replay, "_call_signature"):
             replay._seen = replay._call_signature(call_args, {})
         return replay

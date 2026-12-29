@@ -24,7 +24,7 @@ import math
 
 import jittor as jt
 
-from ._guards import dtype_name, native_cuda
+from ._guards import core_nn_op, dtype_name, native_cuda
 
 from .hadacore import SCHEMA as _HADACORE_SCHEMA, transform as _hadacore_transform
 
@@ -154,11 +154,19 @@ def _gelu_new(out, x):
 
 
 def _gelu_and_mul(out, x):
+    core_fn = core_nn_op("gelu_and_mul", jt)
+    if core_fn is not None:
+        out.assign(core_fn(x))
+        return
     d = int(x.shape[-1]) // 2
     out.assign(jt.nn.gelu(x[..., :d]) * x[..., d:])
 
 
 def _gelu_tanh_and_mul(out, x):
+    core_fn = core_nn_op("gelu_and_mul", jt)
+    if core_fn is not None:
+        out.assign(core_fn(x, approximate="tanh"))
+        return
     d = int(x.shape[-1]) // 2
     out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
 
@@ -299,6 +307,11 @@ def _apply_repetition_penalties_(logits, prompt_mask, output_mask,
                                  repetition_penalties):
     """Apply vLLM's per-request repetition factor once per seen token."""
     if int(logits.shape[0]) == 0:
+        return
+    core_fn = core_nn_op("apply_repetition_penalty", jt)
+    if core_fn is not None:
+        seen = jt.logical_or(prompt_mask, output_mask)
+        logits.assign(core_fn(logits, seen, repetition_penalties))
         return
     penalties = repetition_penalties.reshape((-1, 1))
     seen = jt.logical_or(prompt_mask, output_mask)
