@@ -8,77 +8,79 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 55 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
 
-| 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |
-|---:|---|---|---|---:|
-| 1 | 单测 | 部分节点 | 部分继承 | — |
-| 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 （见下） | 6 |
-| 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 |
-| 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 部分通过，另有失败 | 1 |
-| 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 |
-| 6 | [结构化输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | 原范围通过 | 部分通过 | 1 |
-| 7 | [工具调用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | 部分入口 | 部分通过，另有失败 | 3 |
-| 8 | [推理模型输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 原范围通过 | 实测通过 | 4 |
-| 9 | [LoRA 适配器推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — |
-| 10 | [多模态生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — |
-| 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 （见下） | 10 |
-| 12 | [匹配评分与重排](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | 部分通过 | 4 |
-| 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | 有失败记录 | — |
-| 14 | [推测解码](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | 部分入口 | 部分通过 | 1 |
-| 15 | [长上下文扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — |
-| 16 | [聊天机器人](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | 原范围通过 | 实测通过 | 3 |
-| 17 | [检索增强生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/rag) | 原范围通过 | 实测通过 | 2 |
-| 18 | [API 服务示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/api_server) | — | — | — |
-| 19 | [图像与多模态向量提取](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/vision_embedding_offline.py) | 原范围通过 | 部分通过 | 1 |
-| 20 | [长文本分块向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/openai_embedding_long_text) | 原范围通过 | 继承通过 | 2 |
-| 21 | [序列分类](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | 原范围通过 | 部分通过 | 1 |
-| 22 | [图像分类](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify/vision_classification_online.py) | — | — | — |
-| 23 | [序列奖励评分](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward) | 原范围通过 | 部分通过，另有失败 | 2 |
-| 24 | [逐 Token 奖励评分](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward/token_reward_offline.py) | 原范围通过 | 有失败记录 | — |
-| 25 | [语音转写与翻译](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | 原范围通过 | 实测通过 | 2 |
-| 26 | [实时语音识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | 原范围通过 | — | — |
-| 27 | [提示词向量输入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | 原范围通过 | 部分通过 | 2 |
-| 28 | [自定义 logits 处理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | 原范围通过 | 有失败记录 | — |
-| 29 | [暂停与恢复生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | 原范围通过 | — | — |
-| 30 | [重置 KV 缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | 原范围通过 | 部分通过 | 1 |
-| 31 | [分片权重保存与加载](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — |
-| 32 | [MCP 工具调用](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling/openai_responses_client_with_mcp_tools.py) | — | — | — |
-| 33 | [异步流式推理引擎](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/async_llm_streaming.py) | 原范围通过 | 实测通过 | 1 |
-| 34 | [同步推理引擎接入](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/llm_engine_example.py) | 原范围通过 | 部分通过 （见下） | 1 |
-| 35 | [推理指标监控](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | 原范围通过 | 部分通过 （见下） | 1 |
-| 36 | [推理日志配置](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | 原范围通过 | 继承通过 | 2 |
-| 37 | [Prometheus 与 Grafana 监控部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | 原范围通过 | 实测通过 | 2 |
-| 38 | [推理监控面板](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | 原范围通过 | 实测通过 | 4 |
-| 39 | [数据并行推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — |
-| 40 | [多进程推理启动](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — |
-| 41 | [Ray 批量离线推理](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — |
-| 42 | [Ray 推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — |
-| 43 | [推理服务横向扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 原范围通过 | 实测通过 | 2 |
-| 44 | [Kubernetes Helm 部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — |
-| 45 | [训练与推理之间的权重同步](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — |
-| 46 | [预填充与解码分离服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — |
-| 47 | [编码器分离部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder) | — | — | — |
-| 48 | [LMCache KV 缓存卸载](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/cpu_offload_lmcache.py) | — | — | — |
-| 49 | [LMCache KV 缓存共享](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py) | — | — | — |
-| 50 | [LMCache 预填充与解码分离](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1) | — | — | — |
-| 51 | [Mooncake 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector) | — | — | — |
-| 52 | [FlexKV 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector) | — | — | — |
-| 53 | [弹性专家并行服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | — | — | — |
-| 54 | [SageMaker 服务部署](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/sagemaker-entrypoint.sh) | 原范围通过 | 实测通过 | 1 |
-| 55 | [Token 与多向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — |
-| 56 | [命名实体识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | 原范围通过 | 继承通过 | 4 |
-| 57 | [语音文本强制对齐](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | 原范围通过 | 实测通过 | 1 |
-| 58 | [解码轨迹回放](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | 原范围通过 | 部分通过，另有失败 | 1 |
-| 59 | [推理性能分析](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — |
-| 60 | [批次变化下的结果一致性](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | 部分通过 | 1 |
-| 61 | [缓存事件订阅](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | 原范围通过 | 实测通过 | 1 |
-| 62 | [分布式链路追踪](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | 原范围通过 | 实测通过 | 1 |
-| 63 | [MoE 专家路由采集](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/routed_experts_e2e.py) | — | — | — |
-| 64 | [延迟加载推理权重](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/skip_loading_weights_in_engine_init.py) | — | — | — |
-| 65 | [缓存加载失败恢复](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline) | — | — | — |
-| 66 | [编码缓存读写复用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder) | 原范围通过 | — | — |
-| 67 | [缓存连接器示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector) | 原范围通过 | — | — |
-| 68 | [模型权重序列化](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — |
-| 69 | [池化处理插件](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — |
+**开发包历史入口覆盖**　同一个开发包已跑通 62/76 个历史入口，覆盖 28/36 组的全部历史脚本。共用脚本去重后为 57/71 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。
+
+| 编号 | 官方任务 | 历史通过 | RC1 | RC1 已核配置数 | Dev 历史入口 |
+|---:|---|---|---|---:|---:|
+| 1 | 单测 | 部分节点 | 部分继承 | — | — |
+| 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 （见下） | 6 | 5/5 |
+| 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 | 2/2 |
+| 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 部分通过，另有失败 | 1 | 1/1 |
+| 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 | 0/1 |
+| 6 | [结构化输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | 原范围通过 | 部分通过 | 1 | 2/2 |
+| 7 | [工具调用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | 部分入口 | 部分通过，另有失败 | 3 | — |
+| 8 | [推理模型输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 原范围通过 | 实测通过 | 4 | 4/4 |
+| 9 | [LoRA 适配器推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/lora) | — | — | — | — |
+| 10 | [多模态生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/multimodal) | — | — | — | — |
+| 11 | [文本向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed) | 原范围通过 | 部分通过 （见下） | 10 | 9/10 |
+| 12 | [匹配评分与重排](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/score) | — | 部分通过 | 4 | — |
+| 13 | [自动前缀缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/automatic_prefix_caching) | 原范围通过 | 有失败记录 | — | 2/2 |
+| 14 | [推测解码](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/speculative_decoding) | 部分入口 | 部分通过 | 1 | — |
+| 15 | [长上下文扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/context_extension) | — | — | — | — |
+| 16 | [聊天机器人](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/chatbot) | 原范围通过 | 实测通过 | 3 | 3/3 |
+| 17 | [检索增强生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/rag) | 原范围通过 | 实测通过 | 2 | 0/2 |
+| 18 | [API 服务示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/applications/api_server) | — | — | — | — |
+| 19 | [图像与多模态向量提取](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/vision_embedding_offline.py) | 原范围通过 | 部分通过 | 1 | 1/1 |
+| 20 | [长文本分块向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/embed/openai_embedding_long_text) | 原范围通过 | 继承通过 | 2 | 2/2 |
+| 21 | [序列分类](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify) | 原范围通过 | 部分通过 | 1 | 1/1 |
+| 22 | [图像分类](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/classify/vision_classification_online.py) | — | — | — | — |
+| 23 | [序列奖励评分](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward) | 原范围通过 | 部分通过，另有失败 | 2 | 4/4 |
+| 24 | [逐 Token 奖励评分](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/reward/token_reward_offline.py) | 原范围通过 | 有失败记录 | — | 1/1 |
+| 25 | [语音转写与翻译](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/openai) | 原范围通过 | 实测通过 | 2 | 0/2 |
+| 26 | [实时语音识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/speech_to_text/realtime) | 原范围通过 | — | — | 0/2 |
+| 27 | [提示词向量输入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/prompt_embed) | 原范围通过 | 部分通过 | 2 | 2/2 |
+| 28 | [自定义 logits 处理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logits_processor) | 原范围通过 | 有失败记录 | — | 3/3 |
+| 29 | [暂停与恢复生成](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/pause_resume) | 原范围通过 | — | — | 2/2 |
+| 30 | [重置 KV 缓存](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/reset_kv) | 原范围通过 | 部分通过 | 1 | 1/1 |
+| 31 | [分片权重保存与加载](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/sharded_state) | — | — | — | — |
+| 32 | [MCP 工具调用](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling/openai_responses_client_with_mcp_tools.py) | — | — | — | — |
+| 33 | [异步流式推理引擎](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/async_llm_streaming.py) | 原范围通过 | 实测通过 | 1 | 1/1 |
+| 34 | [同步推理引擎接入](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/llm_engine_example.py) | 原范围通过 | 部分通过 （见下） | 1 | 1/1 |
+| 35 | [推理指标监控](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | 原范围通过 | 部分通过 （见下） | 1 | 1/1 |
+| 36 | [推理日志配置](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | 原范围通过 | 继承通过 | 2 | 1/1 |
+| 37 | [Prometheus 与 Grafana 监控部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | 原范围通过 | 实测通过 | 2 | 1/1 |
+| 38 | [推理监控面板](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | 原范围通过 | 实测通过 | 4 | 0/3 |
+| 39 | [数据并行推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — | — |
+| 40 | [多进程推理启动](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
+| 41 | [Ray 批量离线推理](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
+| 42 | [Ray 推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — | — |
+| 43 | [推理服务横向扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 原范围通过 | 实测通过 | 2 | 0/2 |
+| 44 | [Kubernetes Helm 部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — | — |
+| 45 | [训练与推理之间的权重同步](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — | — |
+| 46 | [预填充与解码分离服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — | — |
+| 47 | [编码器分离部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_encoder) | — | — | — | — |
+| 48 | [LMCache KV 缓存卸载](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/cpu_offload_lmcache.py) | — | — | — | — |
+| 49 | [LMCache KV 缓存共享](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/kv_cache_sharing_lmcache_v1.py) | — | — | — | — |
+| 50 | [LMCache 预填充与解码分离](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/lmcache/disagg_prefill_lmcache_v1) | — | — | — | — |
+| 51 | [Mooncake 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/mooncake_connector) | — | — | — | — |
+| 52 | [FlexKV 缓存接入](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/flexkv_connector) | — | — | — | — |
+| 53 | [弹性专家并行服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/elastic_ep) | — | — | — | — |
+| 54 | [SageMaker 服务部署](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/sagemaker-entrypoint.sh) | 原范围通过 | 实测通过 | 1 | 1/1 |
+| 55 | [Token 与多向量提取](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_embed) | — | — | — | — |
+| 56 | [命名实体识别](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify) | 原范围通过 | 继承通过 | 4 | 4/4 |
+| 57 | [语音文本强制对齐](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/token_classify/forced_alignment_offline.py) | 原范围通过 | 实测通过 | 1 | 1/1 |
+| 58 | [解码轨迹回放](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/trace_replay_offline.py) | 原范围通过 | 部分通过，另有失败 | 1 | 1/1 |
+| 59 | [推理性能分析](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/profiling) | — | — | — | — |
+| 60 | [批次变化下的结果一致性](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/batch_invariance) | — | 部分通过 | 1 | — |
+| 61 | [缓存事件订阅](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/kv_events) | 原范围通过 | 实测通过 | 1 | 1/1 |
+| 62 | [分布式链路追踪](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/opentelemetry) | 原范围通过 | 实测通过 | 1 | 1/1 |
+| 63 | [MoE 专家路由采集](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/routed_experts_e2e.py) | — | — | — | — |
+| 64 | [延迟加载推理权重](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl/skip_loading_weights_in_engine_init.py) | — | — | — | — |
+| 65 | [缓存加载失败恢复](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/kv_load_failure_recovery_offline) | — | — | — | — |
+| 66 | [编码缓存读写复用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/ec_both_encoder) | 原范围通过 | — | — | 0/1 |
+| 67 | [缓存连接器示例](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/example_connector) | 原范围通过 | — | — | 3/3 |
+| 68 | [模型权重序列化](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/tensorize_vllm_model.py) | — | — | — | — |
+| 69 | [池化处理插件](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/pooling/plugin) | — | — | — | — |
 
 ## 历史通过但 RC1 尚未完整确认
 
@@ -106,7 +108,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 28,956 个，其中 16,409 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- 单测按原始节点去重。历史多版本、多后端至少通过 29,310 个，其中 16,763 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
 - #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
@@ -133,6 +135,10 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 - #17 使用含额外矩阵乘法修复的独立版本。LangChain 文本模式和 LlamaIndex 的 6 次问答中，检索结果和回答词元一致。此结果不计入未加修复的开发包。
 - 开发包 #56 已完成实体识别及语音对齐的在线和离线脚本。对齐样例用 5 秒静音和两个单词，两端时间戳及 73 个最大分值位置一致。每个入口比较 365000 个分数，最大绝对差低于 0.000277。未测试真实语音准确率。
 - #66 在另一个整合安装包上再次完成 8 张图片请求及两次磁盘缓存读取。首次服务的 8 条文本均有差异，重启后两条中仅一条词元相同。仅确认缓存流程，不主张输出质量一致。
+- 开发包 #37 在独立部署的 Prometheus 和 Grafana 上满足原 11 项条件，27 个面板查询都有数据。4 条请求的文字和词元相同，首步 151936 个分数相同。未覆盖 Docker 部署。
+- 开发包 #29 的四卡暂停和恢复也已完成，43 个流式事件的文本一致。恢复接口返回后，原版约 0.009 秒再次输出，Jittor 约 22.535 秒。程序没有记录词元编号。此结果只确认调度功能。
+- #56 与 #57 共用离线语音对齐脚本，复用同一份实测记录。在各自后端内，在线和离线的 365000 个分数全部一致。
+- 开发包 #12 另测了 BGE 的两个在线重排客户端。三个请求的排序一致，9 个分数最大绝对差小于 0.000001，原始模型输出最大绝对差约 0.0010934。
 
 ## 已核入口
 

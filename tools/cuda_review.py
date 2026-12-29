@@ -15,6 +15,26 @@ def validate(review, tasks, upstream):
     if not 0 <= units['historical_cuda'] <= units['historical_all']:
         raise ValueError('inconsistent historical counts')
     hashes = [review['ledger_sha256'], review['manifest_sha256'], units['sha256']]
+    development = review['development_scripts']
+    hashes.append(development['snapshot_sha256'])
+    legacy = {key for key, row in review['tasks'].items() if row.get('legacy_group')}
+    if set(development['groups']) != legacy:
+        raise ValueError('development coverage must include exactly the historical groups')
+    sources = {}
+    for scripts in development['groups'].values():
+        if not scripts:
+            raise ValueError('missing historical entry list')
+        for path, proof in scripts.items():
+            if (not re.fullmatch(r'examples/[a-zA-Z0-9_./-]+', path)
+                    or '..' in path or '//' in path):
+                raise ValueError('invalid upstream example path')
+            if proof is None:
+                continue
+            if not isinstance(proof, dict) or set(proof) != {'source_sha256', 'review_sha256'}:
+                raise ValueError('development entry requires source and review evidence')
+            hashes.extend(proof.values())
+            if sources.setdefault(path, proof['source_sha256']) != proof['source_sha256']:
+                raise ValueError('shared script has conflicting sources')
     for note in review['notes']:
         if 'development_sha256' in note:
             hashes.append(note['development_sha256'])
@@ -53,7 +73,7 @@ def validate(review, tasks, upstream):
             value = entry[field]
             if not re.fullmatch(r'[a-zA-Z0-9_. ()/+:-]+', value) or value.startswith('/') or '..' in value:
                 raise ValueError('invalid public field')
-    if any(not re.fullmatch('[0-9a-f]{64}', h) for h in hashes):
+    if any(not isinstance(h, str) or not re.fullmatch('[0-9a-f]{64}', h) for h in hashes):
         raise ValueError('invalid CUDA review digest')
 
 
@@ -62,6 +82,14 @@ def render(review, tasks, english):
         return en if english else zh
 
     rows, entries = review['tasks'], review['entries']
+    dev = review['development_scripts']['groups']
+    coverage = {task: (sum(bool(v) for v in paths.values()), len(paths))
+                for task, paths in dev.items()}
+    complete = sum(done == total for done, total in coverage.values())
+    checked = sum(done for done, _ in coverage.values())
+    required = sum(total for _, total in coverage.values())
+    unique = {name for paths in dev.values() for name, proof in paths.items() if proof}
+    scripts = {name for paths in dev.values() for name in paths}
     units = review['unit_snapshot']
     groups = Counter(r.get('accepted', 'partial') for r in rows.values() if r.get('entries'))
     kinds = Counter(e['kind'] for e in entries.values())
@@ -78,26 +106,30 @@ def render(review, tasks, english):
            'RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.'), '',
         tr(f"历史 {legacy} 项按原验收范围统计。入口按脚本和配置去重，实测 {kinds['direct']} 条、继承 {kinds['inherited']} 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。",
            f"The historical {legacy} groups use their original scope. The review covers {kinds['direct']} direct and {kinds['inherited']} inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim."), '',
-        tr('| 编号 | 官方任务 | 历史通过 | RC1 | 已核配置数 |', '| No. | Official task | Historical passes | RC1 | Reviewed configurations |'),
-        '|---:|---|---|---|---:|',
+        tr(f"**开发包历史入口覆盖**　同一个开发包已跑通 {checked}/{required} 个历史入口，覆盖 {complete}/{legacy} 组的全部历史脚本。共用脚本去重后为 {len(unique)}/{len(scripts)} 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。",
+           f"**Development coverage.** One build completed {checked}/{required} historical entries, covering all historical scripts in {complete}/{legacy} groups. Shared scripts count once in the {len(unique)}/{len(scripts)} distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately."), '',
+        tr('| 编号 | 官方任务 | 历史通过 | RC1 | RC1 已核配置数 | Dev 历史入口 |', '| No. | Official task | Historical passes | RC1 | RC1 configurations | Dev historical entries |'),
+        '|---:|---|---|---|---:|---:|',
     ]
     labels = {'direct': tr('实测通过', 'Direct pass'), 'inherited': tr('继承通过', 'Inherited pass')}
     for i, task in enumerate(tasks, 1):
         title = task['title']['en' if english else 'zh']
         if i == 1:
             lines.append(f"| 1 | {title} | " + tr('部分节点', 'Selected nodes') + ' | ' +
-                         tr('部分继承', 'Partial inheritance') + ' | — |')
+                         tr('部分继承', 'Partial inheritance') + ' | — | — |')
             continue
         row = rows.get(task['id'], {})
         history = (tr('原范围通过', 'Original scope passed') if row.get('legacy_group') else
                    tr('部分入口', 'Selected entries') if row.get('legacy_entry') else '—')
+        counts = coverage.get(task['id'])
+        progress = f'{counts[0]}/{counts[1]}' if counts else '—'
         n = len(row.get('entries', []))
         state = labels.get(row.get('accepted'), tr('部分通过', 'Partial') if n else '—')
         if row.get('failed_scope'):
             state = (tr('部分通过，另有失败', 'Partial with failure') if n else tr('有失败记录', 'Failure recorded'))
         elif row.get('additional_review_sha256'):
             state += ' ' + tr('（见下）', '(see below)')
-        lines.append(f"| {i} | [{title}]({task['url']}) | {history} | {state} | {n or '—'} |")
+        lines.append(f"| {i} | [{title}]({task['url']}) | {history} | {state} | {n or '—'} | {progress} |")
     remaining = [(i, rows[t['id']]['outstanding']) for i, t in enumerate(tasks, 1)
                  if rows.get(t['id'], {}).get('outstanding')]
     lines += ['', '## ' + tr('历史通过但 RC1 尚未完整确认', 'Historical passes pending full RC1 review'),

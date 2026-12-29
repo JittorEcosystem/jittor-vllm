@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 16409,
-    "historical_all": 28956,
-    "sha256": "2fc6e36fcab8e7f38095d21e6dd9c3dbdeca6caf5c30ded29468dd8b38a53323"
+    "historical_cuda": 16763,
+    "historical_all": 29310,
+    "sha256": "4b499daa22432462f393ea04eeb1b8cad99d48df467886875c8b25b77b7b6704"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1334,6 +1334,378 @@
       "development_sha256": "cf817849ff9785d97ff6e8620006694e4069190da92f7ff66a6bcd2bba23d20c",
       "zh": "#66 在另一个整合安装包上再次完成 8 张图片请求及两次磁盘缓存读取。首次服务的 8 条文本均有差异，重启后两条中仅一条词元相同。仅确认缓存流程，不主张输出质量一致。",
       "en": "A separate integrated wheel set repeated #66 with eight image requests and two disk cache reloads. All eight initial texts differed and one of two token sequences matched after restart. This verifies the cache workflow only. Output quality remains open."
+    },
+    {
+      "tasks": [
+        "examples/observability/prometheus_grafana"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #37 在独立部署的 Prometheus 和 Grafana 上满足原 11 项条件，27 个面板查询都有数据。4 条请求的文字和词元相同，首步 151936 个分数相同。未覆盖 Docker 部署。",
+      "en": "Development #37 met the 11 original conditions in standalone Prometheus and Grafana. All 27 panel queries returned data. Text and token IDs matched for four requests, as did 151936 scores at the first step. Docker deployment remains untested."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #29 的四卡暂停和恢复也已完成，43 个流式事件的文本一致。恢复接口返回后，原版约 0.009 秒再次输出，Jittor 约 22.535 秒。程序没有记录词元编号。此结果只确认调度功能。",
+      "en": "Development #29 also completed the four-GPU pause and resume check. Text matched across 43 stream events. The next text arrived about 0.009 s after the resume response on Native and 22.535 s on Jittor. The client did not record token IDs. Only scheduling was verified."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify",
+        "examples/pooling/token_classify/forced_alignment_offline.py"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "#56 与 #57 共用离线语音对齐脚本，复用同一份实测记录。在各自后端内，在线和离线的 365000 个分数全部一致。",
+      "en": "#56 and #57 share the same offline alignment script and execution record. On each backend, the 365000 scores matched between the online and offline paths."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #12 另测了 BGE 的两个在线重排客户端。三个请求的排序一致，9 个分数最大绝对差小于 0.000001，原始模型输出最大绝对差约 0.0010934。",
+      "en": "Development #12 added two BGE reranking clients. Rankings matched on three requests. Maximum absolute differences were below 0.000001 across nine scores and about 0.0010934 on raw model output."
     }
-  ]
+  ],
+  "development_scripts": {
+    "snapshot_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+    "groups": {
+      "examples/basic/offline_inference": {
+        "examples/basic/offline_inference/generate.py": {
+          "source_sha256": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be",
+          "review_sha256": "a54ff2316ef354b73df293dfc1e52877fcb9c0987b01262e6e7240878ac4e97b"
+        },
+        "examples/basic/offline_inference/chat.py": {
+          "source_sha256": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1",
+          "review_sha256": "1b47ee4653d2695edeee2d126002e4ed604882b792ce58922e845729942476b1"
+        },
+        "examples/basic/offline_inference/basic.py": {
+          "source_sha256": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291",
+          "review_sha256": "0d79cc0e16c540f716951ff7bd644f2447a2d7a1a5b2d51fef227c95d4a5c105"
+        },
+        "examples/basic/offline_inference/classify.py": {
+          "source_sha256": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003",
+          "review_sha256": "1b93d0e4b939ce45e9e7972445f4358c57bd434f25c0be1343b368d80674fcf5"
+        },
+        "examples/basic/offline_inference/embed.py": {
+          "source_sha256": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243",
+          "review_sha256": "f5fa4a157efa94e704d1b132ef2e4c33f091c391f0d71071298874d28e27fcf8"
+        }
+      },
+      "examples/basic/online_serving": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": {
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "review_sha256": "5993451e6aeb37eaa22baf67fd6a2742fc4c36975c0ca0f60fc25d38c2cc27fc"
+        },
+        "examples/basic/online_serving/openai_completion_client.py": {
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "review_sha256": "5993451e6aeb37eaa22baf67fd6a2742fc4c36975c0ca0f60fc25d38c2cc27fc"
+        }
+      },
+      "examples/generate/batched_chat_completions_online.py": {
+        "examples/generate/batched_chat_completions_online.py": {
+          "source_sha256": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6",
+          "review_sha256": "28e8d4616c04ae5e16741f25fb478205aa7021e7d286b60d465932b246f8549c"
+        }
+      },
+      "examples/features/openai_batch": {
+        "examples/features/openai_batch/README.md": null
+      },
+      "examples/features/structured_outputs": {
+        "examples/features/structured_outputs/structured_outputs_client.py": {
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "review_sha256": "79417a8f10ca900013df7070f23c3a7db31073854a5b4654e2f047c6a1272390"
+        },
+        "examples/features/structured_outputs/structured_outputs_offline.py": {
+          "source_sha256": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28",
+          "review_sha256": "31cb528cdcc8c32dcfcc32a5ed2df346216c70091754cbbcba320a98de5e00cf"
+        }
+      },
+      "examples/reasoning": {
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+          "source_sha256": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": {
+          "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+          "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_responses_client.py": {
+          "source_sha256": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        }
+      },
+      "examples/pooling/embed": {
+        "examples/pooling/embed/embed_jina_embeddings_v3_offline.py": {
+          "source_sha256": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b",
+          "review_sha256": "e51273e8318598419986cc56b33b55db66131aeac4d05a9cc183005196818e81"
+        },
+        "examples/pooling/embed/embed_matryoshka_fy_offline.py": {
+          "source_sha256": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+          "review_sha256": "102867c4784a579b65d862fbe5cf2877fbcf486d4db8492907471f59d5173cdb"
+        },
+        "examples/pooling/embed/embedding_requests_base64_online.py": {
+          "source_sha256": "a6a05fdd1bda2f08783b2746b15f9c5091c82ff91d16cb38f640198824c2a9d0",
+          "review_sha256": "0ff8989c78ec474b1271b980322de8222c985765df5342c83f694a9a6ca5dc0c"
+        },
+        "examples/pooling/embed/embedding_requests_bytes_online.py": {
+          "source_sha256": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5",
+          "review_sha256": "0ff8989c78ec474b1271b980322de8222c985765df5342c83f694a9a6ca5dc0c"
+        },
+        "examples/pooling/embed/openai_embedding_client.py": {
+          "source_sha256": "0d2acc38dc4ef9dbfd20d971e915f7be0a473b78b6d93f3e35a69ac76a2f2f45",
+          "review_sha256": "208abff51b5f49ba9597c22282bdc7f5e2f0582a539dd06fb220536edb850c5b"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/client.py": {
+          "source_sha256": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": {
+          "source_sha256": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_matryoshka_fy_client.py": {
+          "source_sha256": "19e0217cb7dad4a3eae8c76f9b172ed81ea61be0ec420859732034df80dee1b8",
+          "review_sha256": "265a2b2d08ff8c6d33db5ac5e43ee73abd9657ccbb49edc62fd4f71e5893c943"
+        },
+        "examples/pooling/embed/vision_embedding_offline.py": {
+          "source_sha256": "08ac687e13d6a6f41df3b1a049c9204488bb1c9e9552d7f7d43fa9e136eddccd",
+          "review_sha256": "3dc77a5b3a72cbad55fa7de77503654867e2cd414bc92a599caad6341bdece34"
+        },
+        "examples/pooling/embed/vision_embedding_online.py": null
+      },
+      "examples/features/automatic_prefix_caching": {
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+          "source_sha256": "29bf5318154e8b862ea7b79a7db7c88a29f0c8432ea53c70abed65e7d2ef8304",
+          "review_sha256": "10eac7c1dfe119c93d73efb454c1a900374983cd231158856532fe7e6bbb156e"
+        },
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+          "source_sha256": "f3ff549a1ff2eff5fc34558ef4c97866380147f352eb7c45a358153846f70dba",
+          "review_sha256": "1263d5f49ba4561cd678ab24f2061299cd704062c97f619f493661b57538c3c6"
+        }
+      },
+      "examples/applications/chatbot": {
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+          "source_sha256": "52e7cd6ba8c66e146eb1515d9c262a107ea1a7df8e7ed753e8463282655f852d",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        },
+        "examples/applications/chatbot/gradio_webserver.py": {
+          "source_sha256": "60bc74c90baa576deb6379aaff32d85ca59193380e361e93ccbb821daa56a690",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        },
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+          "source_sha256": "e6f6ba0f9c1da34a05fb343d3f5075d1c89b3821dd1eff9f31bd6e3b9939ab07",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        }
+      },
+      "examples/applications/rag": {
+        "examples/applications/rag/retrieval_augmented_generation_with_langchain.py": null,
+        "examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py": null
+      },
+      "examples/pooling/embed/vision_embedding_offline.py": {
+        "examples/pooling/embed/vision_embedding_offline.py": {
+          "source_sha256": "08ac687e13d6a6f41df3b1a049c9204488bb1c9e9552d7f7d43fa9e136eddccd",
+          "review_sha256": "3dc77a5b3a72cbad55fa7de77503654867e2cd414bc92a599caad6341bdece34"
+        }
+      },
+      "examples/pooling/embed/openai_embedding_long_text": {
+        "examples/pooling/embed/openai_embedding_long_text/client.py": {
+          "source_sha256": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": {
+          "source_sha256": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        }
+      },
+      "examples/pooling/classify": {
+        "examples/pooling/classify/classification_online.py": {
+          "source_sha256": "f6c5f05ce327b16fa51273d2ff8421e119cb66aac4a0a382d5eb3e1978bb61ed",
+          "review_sha256": "b3c4dbe97b7264d255d1013685b48b35ce53d56faf76fcca7ce253882e645e05"
+        }
+      },
+      "examples/pooling/reward": {
+        "examples/pooling/reward/sequence_reward_offline.py": {
+          "source_sha256": "02786ef5a978c906b8dfece6812ed303e0695832320cce068be43b08737ab77d",
+          "review_sha256": "c9951bc8b656b41f3f3ee871cc481c877fe2bba9c0b741d0b89a12130b034b9e"
+        },
+        "examples/pooling/reward/sequence_reward_online.py": {
+          "source_sha256": "40dc5e1c7d31952b531b6639972660b717bea2920afd1c306b7f50cc8457f816",
+          "review_sha256": "c9951bc8b656b41f3f3ee871cc481c877fe2bba9c0b741d0b89a12130b034b9e"
+        },
+        "examples/pooling/reward/token_reward_offline.py": {
+          "source_sha256": "511d7c79aab97fe6efbb4a6dc783ac604c97bb744f85f068e0e0f2675d2e98d3",
+          "review_sha256": "b5639a3c1ddbde6f9ba8ad9c5bf86bdb4d847f087e71412b84369aa5df6a2779"
+        },
+        "examples/pooling/reward/token_reward_online.py": {
+          "source_sha256": "90c3282ee5babb268e6eb6714d2fc82d0da0ab46a458998d895ccbd6399c7be2",
+          "review_sha256": "bd258018306219e1b0ee23de5b9f575d754765310884e5812168745ca5b56ad9"
+        }
+      },
+      "examples/pooling/reward/token_reward_offline.py": {
+        "examples/pooling/reward/token_reward_offline.py": {
+          "source_sha256": "511d7c79aab97fe6efbb4a6dc783ac604c97bb744f85f068e0e0f2675d2e98d3",
+          "review_sha256": "b5639a3c1ddbde6f9ba8ad9c5bf86bdb4d847f087e71412b84369aa5df6a2779"
+        }
+      },
+      "examples/speech_to_text/openai": {
+        "examples/speech_to_text/openai/openai_transcription_client.py": null,
+        "examples/speech_to_text/openai/openai_translation_client.py": null
+      },
+      "examples/speech_to_text/realtime": {
+        "examples/speech_to_text/realtime/openai_realtime_client.py": null,
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py": null
+      },
+      "examples/features/prompt_embed": {
+        "examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+          "source_sha256": "8d13fbdfaf9fd03d94e4c3063e99cfc2a77dd49c6fcd1f782cd55ebb8f98348a",
+          "review_sha256": "3a1a94e9c8045086226ec579ecab83fd19d3d771dde1421888b7ad5e965a11cd"
+        },
+        "examples/features/prompt_embed/prompt_embed_offline.py": {
+          "source_sha256": "2c4550aad7218dd317b3c2ecca97a7261c646f6a3bf244f871bfd5f4af72e57b",
+          "review_sha256": "3a1a94e9c8045086226ec579ecab83fd19d3d771dde1421888b7ad5e965a11cd"
+        }
+      },
+      "examples/features/logits_processor": {
+        "examples/features/logits_processor/custom.py": {
+          "source_sha256": "122d92c14cfdc17063950e378a3f839039bab4e01aa84b746f0ccd4f41f81732",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        },
+        "examples/features/logits_processor/custom_req.py": {
+          "source_sha256": "6548fab2dbeed529a092461820254ed0a8bae03e379458593210d888b1acec48",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        },
+        "examples/features/logits_processor/custom_req_init.py": {
+          "source_sha256": "b5ffd9ba9090c99558275702ad21a8249f256adb9dc8913fe8d1873793b5b017",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        }
+      },
+      "examples/features/pause_resume": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": {
+          "source_sha256": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454",
+          "review_sha256": "258cbb71774d681d8503714eda487ed01b04921cffd7a9c01a76202826f73fd4"
+        },
+        "examples/features/pause_resume/pause_resume_offline.py": {
+          "source_sha256": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83",
+          "review_sha256": "80d9a36ac4b4b02cffe06c353ead16e9fe45871dce72fd3d71b0ed402e3db562"
+        }
+      },
+      "examples/features/reset_kv": {
+        "examples/features/reset_kv/reset_kv_offline.py": {
+          "source_sha256": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400",
+          "review_sha256": "0a216174a8bf496e3593572580571876f1981c78152162ff3e10998e48f82634"
+        }
+      },
+      "examples/deployment/async_llm_streaming.py": {
+        "examples/deployment/async_llm_streaming.py": {
+          "source_sha256": "7d1a2b6aca3de0fd457c54d46de4aa1b079647a801de4dbe40d0400146b40e2a",
+          "review_sha256": "97a2d986bc8e2ef3429922fc7504e0051589f9f9332fc979f0936092a578200c"
+        }
+      },
+      "examples/deployment/llm_engine_example.py": {
+        "examples/deployment/llm_engine_example.py": {
+          "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "review_sha256": "0e63f7ed88b7074ef16cd6aeafde59a435468949e994cac03b9773291982f132"
+        }
+      },
+      "examples/observability/metrics": {
+        "examples/observability/metrics/offline.py": {
+          "source_sha256": "7bb671424ff9f2393db370e1547e13d762a73173c6153c877ef3311ea6895ae8",
+          "review_sha256": "888214bef2c0b366df693f1ac143c278702ac31808054fb6fc991af23dc72f5e"
+        }
+      },
+      "examples/features/logging_configuration.md": {
+        "examples/features/logging_configuration.md": {
+          "source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "review_sha256": "618b873e47f42136aebc81cbdbdb2d750ba3ff5fe3450435b7c3ead9e8b9ae24"
+        }
+      },
+      "examples/observability/prometheus_grafana": {
+        "examples/observability/prometheus_grafana/README.md": {
+          "source_sha256": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6",
+          "review_sha256": "2f0c7f5d1c3a0ee6d5ba918f460a068a1d2220c4b77fee2cbb5612c4174a13af"
+        }
+      },
+      "examples/observability/dashboards": {
+        "examples/observability/dashboards/README.md": null,
+        "examples/observability/dashboards/grafana/README.md": null,
+        "examples/observability/dashboards/perses/README.md": null
+      },
+      "examples/scale_out": {
+        "examples/scale_out/example_mm_serve.py": null,
+        "examples/scale_out/token_generation_client.py": null
+      },
+      "examples/deployment/sagemaker-entrypoint.sh": {
+        "examples/deployment/sagemaker-entrypoint.sh": {
+          "source_sha256": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa",
+          "review_sha256": "5678c3418b1bc0c23c40f861101f333a3df5f7a444628dbc504368cff075627b"
+        }
+      },
+      "examples/pooling/token_classify": {
+        "examples/pooling/token_classify/forced_alignment_offline.py": {
+          "source_sha256": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6",
+          "review_sha256": "a6286b29e628a0dbd4cb1d93ce548be3144068930a4e0894d366145a18d0f80e"
+        },
+        "examples/pooling/token_classify/forced_alignment_online.py": {
+          "source_sha256": "6235c0113d5f85826ca5e564cf08b66ceac7ace706fe9c276b057419b35bd07d",
+          "review_sha256": "8ac97faf3c55ddc0df5685b3b77f10340b57af9f48743c427e8a4bef0aad4177"
+        },
+        "examples/pooling/token_classify/ner_offline.py": {
+          "source_sha256": "a255c6a7ccb6353cf551e7048e0727c449d33bb7831656651d8089fb426ee313",
+          "review_sha256": "1f59246af6ad4b1af41ec3a01e0ccf9953e798c3e290338c778ceccba0a95570"
+        },
+        "examples/pooling/token_classify/ner_online.py": {
+          "source_sha256": "17dae4ac742fd713223f191402df1e9c8d07a9d3f8cd8cc8b72e96d0718bbf2a",
+          "review_sha256": "1f59246af6ad4b1af41ec3a01e0ccf9953e798c3e290338c778ceccba0a95570"
+        }
+      },
+      "examples/pooling/token_classify/forced_alignment_offline.py": {
+        "examples/pooling/token_classify/forced_alignment_offline.py": {
+          "source_sha256": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6",
+          "review_sha256": "a6286b29e628a0dbd4cb1d93ce548be3144068930a4e0894d366145a18d0f80e"
+        }
+      },
+      "examples/generate/trace_replay_offline.py": {
+        "examples/generate/trace_replay_offline.py": {
+          "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+          "review_sha256": "8b5651aad796a40f14bf63ee298b0dbf6ba3d7d06d608c00579bf2555fbf4f05"
+        }
+      },
+      "examples/features/kv_events": {
+        "examples/features/kv_events/kv_events_subscriber.py": {
+          "source_sha256": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da",
+          "review_sha256": "976284e7c6975a413e7c0af3389716ff1f84c2408561ff69046af7457b3cc9f1"
+        }
+      },
+      "examples/observability/opentelemetry": {
+        "examples/observability/opentelemetry/dummy_client.py": {
+          "source_sha256": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c",
+          "review_sha256": "561a80299521b58407ecf1bd5269306db93dbb6b2f32f52e228f3a08dd18f154"
+        }
+      },
+      "examples/disaggregated/ec_both_encoder": {
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh": null
+      },
+      "examples/disaggregated/example_connector": {
+        "examples/disaggregated/example_connector/decode_example.py": {
+          "source_sha256": "7bcfc424b16b097facd07ae04f97bfa9a25ed443a2afea34a7e61e64275f26dc",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        },
+        "examples/disaggregated/example_connector/prefill_example.py": {
+          "source_sha256": "0b113df960f4f89c289688fe67ab410d9419e4770b7752312f0fbb96ea3df970",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        },
+        "examples/disaggregated/example_connector/run.sh": {
+          "source_sha256": "c8eca5c75f2b02078da999b786710b3bfcb826ac703bdbbfeb93751b9572aba6",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        }
+      }
+    }
+  }
 }
