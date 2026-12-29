@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 16876,
-    "historical_all": 29423,
-    "sha256": "d3a95c83c69058a0150797096c41fc4e2cfc24abeacb3c9901c4b012b7db7883"
+    "historical_cuda": 17112,
+    "historical_all": 29659,
+    "sha256": "b50dfebee7e8cc30178dc6b5a774568e3e223d679100593cce31597279cda51e"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -567,6 +567,9 @@
     },
     "examples/features/sharded_state": {
       "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
+    },
+    "examples/pooling/token_embed": {
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3"
     }
   },
   "entries": {
@@ -1391,10 +1394,34 @@
       "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
       "zh": "开发包 #12 的 E5 在线评分使用 FP32 eager。三个请求共五个分数，最大绝对差小于 0.000014。九条 384 维向量的最大绝对差小于 0.000089。",
       "en": "Development #12 tested online E5 scoring in FP32 eager mode. The maximum absolute difference was below 0.000014 across five scores from three requests and below 0.000089 across nine 384-dimensional embeddings."
+    },
+    {
+      "tasks": [
+        "examples/observability/dashboards"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #38 以 FP32 eager 执行，4 条输出的文字和词元均一致。Grafana 的 70 条查询和 Perses 的 86 条查询均通过。Perses 直接提交原文件返回 HTTP 400，按约定的 API 格式封装后导入成功。修正 Grafana 插件目录后复用了本次采集的数据。",
+      "en": "Development #38 used FP32 eager. Text and token IDs matched for all four responses. All 70 Grafana and 86 Perses queries passed. Perses rejected direct file submission with HTTP 400 and accepted the required API envelopes. The Grafana check reused the captured data after correcting the plugin path."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #12 新增 ColBERT 在线重排与评分。FP32 eager 下六个分数的最大绝对差小于 0.000064，排序一致。该组已覆盖 15 个入口中的 7 个，包含一个单独核验的 CPU 模型转换入口。",
+      "en": "Development #12 added online ColBERT reranking and scoring. In FP32 eager mode, six scores matched in rank with maximum absolute difference below 0.000064. Coverage reached seven of 15 entries, including a separate CPU model conversion check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_embed"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #55 覆盖六个入口中的 E5 离线和在线检索。FP32 eager 下，两端 30 × 384 的向量矩阵最大绝对差小于 0.000142。两种入口的 MaxSim 排序均一致，分数最大绝对差小于 0.000208。此记录不含 Jina。",
+      "en": "Development #55 verified the offline and online E5 retrieval scripts, two of six entries. With FP32 eager, the maximum absolute difference between the 30 × 384 embedding matrices was below 0.000142. MaxSim ranks matched for both entry points, with maximum absolute score difference below 0.000208. Jina is outside this result."
     }
   ],
   "development_scripts": {
-    "snapshot_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+    "snapshot_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
     "groups": {
       "examples/basic/offline_inference": {
         "examples/basic/offline_inference/generate.py": {
@@ -1660,9 +1687,18 @@
         }
       },
       "examples/observability/dashboards": {
-        "examples/observability/dashboards/README.md": null,
-        "examples/observability/dashboards/grafana/README.md": null,
-        "examples/observability/dashboards/perses/README.md": null
+        "examples/observability/dashboards/README.md": {
+          "source_sha256": "30aa418fb587af757ecefa368a7f470a1f54686bc0408b60ada3aa18274f87bb",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        },
+        "examples/observability/dashboards/grafana/README.md": {
+          "source_sha256": "ad7e466fcb9212db2b07ea532c447944d37ee2107be9bd7e1d6d9a546798911b",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        },
+        "examples/observability/dashboards/perses/README.md": {
+          "source_sha256": "280a59cef6a0a05212b0dc16acea2e6fa1d35298ff7b5a3323fc735b7482611f",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        }
       },
       "examples/scale_out": {
         "examples/scale_out/example_mm_serve.py": null,

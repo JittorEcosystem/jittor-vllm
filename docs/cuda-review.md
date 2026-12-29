@@ -8,7 +8,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 55 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
 
-**开发包历史入口覆盖**　同一个开发包已跑通 64/76 个历史入口，覆盖 29/36 组的全部历史脚本。共用脚本去重后为 59/71 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。
+**开发包历史入口覆盖**　同一个开发包已跑通 67/76 个历史入口，覆盖 30/36 组的全部历史脚本。共用脚本去重后为 62/71 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。
 
 | 编号 | 官方任务 | 历史通过 | RC1 | RC1 已核配置数 | Dev 历史入口 |
 |---:|---|---|---|---:|---:|
@@ -49,7 +49,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 35 | [推理指标监控](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | 原范围通过 | 部分通过 （见下） | 1 | 1/1 |
 | 36 | [推理日志配置](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | 原范围通过 | 继承通过 | 2 | 1/1 |
 | 37 | [Prometheus 与 Grafana 监控部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | 原范围通过 | 实测通过 | 2 | 1/1 |
-| 38 | [推理监控面板](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | 原范围通过 | 实测通过 | 4 | 0/3 |
+| 38 | [推理监控面板](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | 原范围通过 | 实测通过 | 4 | 3/3 |
 | 39 | [数据并行推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — | — |
 | 40 | [多进程推理启动](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
 | 41 | [Ray 批量离线推理](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
@@ -108,7 +108,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 29,423 个，其中 16,876 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- 单测按原始节点去重。历史多版本、多后端至少通过 29,659 个，其中 17,112 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
 - #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
@@ -142,6 +142,9 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 - 开发包 #5 的四种批处理方式均通过 FP32 eager 验证。复用同卡原版对照，8 条输出文本和 32 个生成词元一致。所选词元和前两名的对数概率最大绝对差分别约为 0.005468 和 0.016814。
 - 开发包 #43 已核对单卡文本 HTTP 客户端。FP32 eager 下，16 个生成词元和首步 151936 个分数完全一致。此记录不包括多模态服务或多机测试。
 - 开发包 #12 的 E5 在线评分使用 FP32 eager。三个请求共五个分数，最大绝对差小于 0.000014。九条 384 维向量的最大绝对差小于 0.000089。
+- 开发包 #38 以 FP32 eager 执行，4 条输出的文字和词元均一致。Grafana 的 70 条查询和 Perses 的 86 条查询均通过。Perses 直接提交原文件返回 HTTP 400，按约定的 API 格式封装后导入成功。修正 Grafana 插件目录后复用了本次采集的数据。
+- 开发包 #12 新增 ColBERT 在线重排与评分。FP32 eager 下六个分数的最大绝对差小于 0.000064，排序一致。该组已覆盖 15 个入口中的 7 个，包含一个单独核验的 CPU 模型转换入口。
+- 开发包 #55 覆盖六个入口中的 E5 离线和在线检索。FP32 eager 下，两端 30 × 384 的向量矩阵最大绝对差小于 0.000142。两种入口的 MaxSim 排序均一致，分数最大绝对差小于 0.000208。此记录不含 Jina。
 
 ## 已核入口
 

@@ -8,7 +8,7 @@ RC1 used separate framework, adapter and Core builds. This review does not quali
 
 The historical 36 groups use their original scope. The review covers 55 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
 
-**Development coverage.** One build completed 64/76 historical entries, covering all historical scripts in 29/36 groups. Shared scripts count once in the 59/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
+**Development coverage.** One build completed 67/76 historical entries, covering all historical scripts in 30/36 groups. Shared scripts count once in the 62/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
 
 | No. | Official task | Historical passes | RC1 | RC1 configurations | Dev historical entries |
 |---:|---|---|---|---:|---:|
@@ -49,7 +49,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 35 | [Inference metrics](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/metrics) | Original scope passed | Partial (see below) | 1 | 1/1 |
 | 36 | [Inference logging configuration](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/logging_configuration.md) | Original scope passed | Inherited pass | 2 | 1/1 |
 | 37 | [Prometheus and Grafana monitoring deployment](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/prometheus_grafana) | Original scope passed | Direct pass | 2 | 1/1 |
-| 38 | [Inference monitoring dashboards](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | Original scope passed | Direct pass | 4 | 0/3 |
+| 38 | [Inference monitoring dashboards](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/observability/dashboards) | Original scope passed | Direct pass | 4 | 3/3 |
 | 39 | [Data-parallel inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/data_parallel) | — | — | — | — |
 | 40 | [Torchrun inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
 | 41 | [Ray offline batch inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 29,423 unique unit nodes, including 16,876 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 29,659 unique unit nodes, including 17,112 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -142,6 +142,9 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Development #5 passed four batch workflows in FP32 eager mode. Compared with the retained Native run on the same GPU, all eight texts and 32 generated tokens matched. Maximum absolute log probability differences were about 0.005468 for selected tokens and 0.016814 for the top two.
 - Development #43 verified the single-GPU text HTTP client in FP32 eager mode. The 16 generated tokens and 151936 first-step scores matched exactly. This result excludes multimodal serving and multi-node tests.
 - Development #12 tested online E5 scoring in FP32 eager mode. The maximum absolute difference was below 0.000014 across five scores from three requests and below 0.000089 across nine 384-dimensional embeddings.
+- Development #38 used FP32 eager. Text and token IDs matched for all four responses. All 70 Grafana and 86 Perses queries passed. Perses rejected direct file submission with HTTP 400 and accepted the required API envelopes. The Grafana check reused the captured data after correcting the plugin path.
+- Development #12 added online ColBERT reranking and scoring. In FP32 eager mode, six scores matched in rank with maximum absolute difference below 0.000064. Coverage reached seven of 15 entries, including a separate CPU model conversion check.
+- Development #55 verified the offline and online E5 retrieval scripts, two of six entries. With FP32 eager, the maximum absolute difference between the 30 × 384 embedding matrices was below 0.000142. MaxSim ranks matched for both entry points, with maximum absolute score difference below 0.000208. Jina is outside this result.
 
 ## Reviewed entries
 
