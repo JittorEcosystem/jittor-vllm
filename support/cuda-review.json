@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 16236,
-    "historical_all": 28783,
-    "sha256": "153093bb3c6ff655b9c463745a7d77fe97bbd2108da97f6a9821177b5ec96cc2"
+    "historical_cuda": 16409,
+    "historical_all": 28956,
+    "sha256": "2fc6e36fcab8e7f38095d21e6dd9c3dbdeca6caf5c30ded29468dd8b38a53323"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -561,6 +561,12 @@
     },
     "examples/features/data_parallel": {
       "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661"
+    },
+    "examples/features/context_extension": {
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
+    },
+    "examples/features/sharded_state": {
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
     }
   },
   "entries": {
@@ -1279,6 +1285,55 @@
       "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
       "zh": "另一个隔离候选在 #66 以 FP16 eager 完成 8 个图像请求，重启服务后各自从磁盘读回两次缓存。两端 8 条原始文本均有差异，重启后 2 条中 1 条词元序列相同。仅验证选定请求的缓存流程，未签收模型质量或完整功能。",
       "en": "A separate candidate completed eight FP16 eager image requests for #66. Both servers reloaded their own disk caches twice after restart. All eight original texts differed across backends. One of two token sequences matched after restart. This verifies the selected cache workflow only. Model quality and full coverage remain open."
+    },
+    {
+      "tasks": [
+        "examples/reasoning"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #8 完成 4 个推理脚本，9 次请求中 6 次的输出词元完全一致。另一次 128 词元对照中，对数概率最大绝对差为 0.01203。保留不同输出，未据此认定全面数值一致。",
+      "en": "Development #8 completed four reasoning scripts. Output IDs matched on six of nine requests. A separate 128-token comparison measured a maximum absolute log-probability difference of 0.01203. Output differences remain open."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #12 的 Qwen3 离线重排在 CUDA FP32 eager 下完成两条评分，最大绝对差小于 0.000002。分类模型转换另做 CPU 对照，不能代替 GPU 评分或其他入口。",
+      "en": "For #12 the development build ran Qwen3 offline reranking on CUDA with FP32 eager. The maximum absolute difference across two scores was below 0.000002. The separate CPU conversion check does not establish GPU scoring or coverage of other entries."
+    },
+    {
+      "tasks": [
+        "examples/features/context_extension",
+        "examples/features/sharded_state"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #15 配置了 131072 的上下文上限，实际输入 37 个词元，两端输出的 12 个词元一致。未测满长度。#31 分片保存和加载的 16 个分片内容对照通过，16 个输出词元一致。两项均仅记录功能范围。",
+      "en": "Development #15 configured a 131072-token limit and used 37 input tokens. Both runs returned the same 12 output IDs. Full-length input remains untested. For #31 the 16 saved shards matched in payload checks and reloading produced 16 identical output IDs. Both results cover functional checks only."
+    },
+    {
+      "tasks": [
+        "examples/applications/rag"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "#17 使用含额外矩阵乘法修复的独立版本。LangChain 文本模式和 LlamaIndex 的 6 次问答中，检索结果和回答词元一致。此结果不计入未加修复的开发包。",
+      "en": "#17 used a separate build with an additional matrix multiplication fix. Retrieval results and answer IDs matched across six requests in LangChain text mode and LlamaIndex. This result is tracked separately from the unmodified development package."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发包 #56 已完成实体识别及语音对齐的在线和离线脚本。对齐样例用 5 秒静音和两个单词，两端时间戳及 73 个最大分值位置一致。每个入口比较 365000 个分数，最大绝对差低于 0.000277。未测试真实语音准确率。",
+      "en": "Development #56 covered the online and offline scripts for named entities and forced alignment. For five seconds of silence and two words, both backends agreed on timestamps and all 73 argmax positions. The maximum absolute difference across 365000 scores per entry was below 0.000277. Real speech accuracy remains untested."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "cf817849ff9785d97ff6e8620006694e4069190da92f7ff66a6bcd2bba23d20c",
+      "zh": "#66 在另一个整合安装包上再次完成 8 张图片请求及两次磁盘缓存读取。首次服务的 8 条文本均有差异，重启后两条中仅一条词元相同。仅确认缓存流程，不主张输出质量一致。",
+      "en": "A separate integrated wheel set repeated #66 with eight image requests and two disk cache reloads. All eight initial texts differed and one of two token sequences matched after restart. This verifies the cache workflow only. Output quality remains open."
     }
   ]
 }

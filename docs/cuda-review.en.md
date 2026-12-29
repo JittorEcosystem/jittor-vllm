@@ -106,7 +106,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 28,783 unique unit nodes, including 16,236 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 28,956 unique unit nodes, including 16,409 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -127,6 +127,12 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - For #56 the development build ran offline and online named entity recognition in FP32 eager mode. All 14 labels matched. The maximum absolute difference across 518 scores was about 0.000026. Audio alignment is separate.
 - For #29 single-GPU OPT-125M in FP16 eager mode paused and resumed on both sides, producing 30 tokens each. Token sequences differed. The inter-token gap spanning the pause was 3.041 s on Native and 26.306 s on Jittor. No performance parity or multi-GPU claim.
 - A separate candidate completed eight FP16 eager image requests for #66. Both servers reloaded their own disk caches twice after restart. All eight original texts differed across backends. One of two token sequences matched after restart. This verifies the selected cache workflow only. Model quality and full coverage remain open.
+- Development #8 completed four reasoning scripts. Output IDs matched on six of nine requests. A separate 128-token comparison measured a maximum absolute log-probability difference of 0.01203. Output differences remain open.
+- For #12 the development build ran Qwen3 offline reranking on CUDA with FP32 eager. The maximum absolute difference across two scores was below 0.000002. The separate CPU conversion check does not establish GPU scoring or coverage of other entries.
+- Development #15 configured a 131072-token limit and used 37 input tokens. Both runs returned the same 12 output IDs. Full-length input remains untested. For #31 the 16 saved shards matched in payload checks and reloading produced 16 identical output IDs. Both results cover functional checks only.
+- #17 used a separate build with an additional matrix multiplication fix. Retrieval results and answer IDs matched across six requests in LangChain text mode and LlamaIndex. This result is tracked separately from the unmodified development package.
+- Development #56 covered the online and offline scripts for named entities and forced alignment. For five seconds of silence and two words, both backends agreed on timestamps and all 73 argmax positions. The maximum absolute difference across 365000 scores per entry was below 0.000277. Real speech accuracy remains untested.
+- A separate integrated wheel set repeated #66 with eight image requests and two disk cache reloads. All eight initial texts differed and one of two token sequences matched after restart. This verifies the cache workflow only. Output quality remains open.
 
 ## Reviewed entries
 
