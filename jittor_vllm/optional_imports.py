@@ -38,10 +38,7 @@ import importlib.machinery
 import os
 import sys
 
-try:
-    from importlib import metadata
-except ImportError:  # Python 3.7 package import support; vLLM itself needs newer Python.
-    import importlib_metadata as metadata
+from importlib import metadata
 
 
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"

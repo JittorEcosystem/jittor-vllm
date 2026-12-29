@@ -407,8 +407,6 @@ def register(torch_module):
                         raise TransactionConflict("vLLM operator namespace changed externally")
                     del namespaces["_C"]
                 hook.record_undo(undo_namespace)
-            names = ([name for name, _ in operators]
-                 + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
             if any(name in owned_ops for name in names):
                 raise TransactionConflict("vLLM cannot replace an existing _C operator")
 

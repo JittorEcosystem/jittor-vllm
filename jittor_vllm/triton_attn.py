@@ -24,7 +24,6 @@ import weakref
 import jittor as jt
 from jittor.compat.transaction import set_attr
 from ._guards import (
-    compat_tensor_cls,
     core_nn_op,
     core_op_accepts,
     dtype_name,
@@ -32,7 +31,7 @@ from ._guards import (
     jittor_float_dtype,
     tensor_method_call,
 )
-from .buffers import _acl_active, _native_cuda_active
+from .buffers import _acl_active
 
 _PATCHED = "_jittor_decode_attention"
 _ORIGINAL = "_jittor_original_forward"
@@ -116,9 +115,8 @@ def _copy_scatter(key, value, kv_cache, slot_mapping):
     if elements * _element_size(kv_cache.dtype) > limit:
         return None
     rows = jt.concat([key, value], dim=-1)
-    source = _COPY_SCATTER_SRC.replace("__H__", "")
     return jt.code(tuple(kv_cache.shape), kv_cache.dtype,
-                   [rows, kv_cache, slot_mapping], cuda_src=source)
+                   [rows, kv_cache, slot_mapping], cuda_src=_COPY_SCATTER_SRC)
 
 
 _HEAD_IDS_CACHE = {}
@@ -348,10 +346,6 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
 
 
 _PHYS_CACHES = {}
-
-
-def _compat_tensor_cls():
-    return compat_tensor_cls(jt)
 
 
 def _tensor_is_contiguous(t):

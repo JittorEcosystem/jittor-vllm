@@ -8,7 +8,7 @@ from jittor.compat.transaction import set_attr
 def allow_experimental_qwen2_v2_runner(module):
     """Enable V2 only for the text Qwen2 architecture when explicitly asked.
 
-    vLLM 0.24 does not include Qwen2ForCausalLM in its default V2 list. The
+    vLLM 0.29 does not include Qwen2ForCausalLM in its default V2 list. The
     global VLLM_USE_V2_MODEL_RUNNER switch also opts unrelated architectures
     in, so modify its model-specific architecture list for this experiment.
     """

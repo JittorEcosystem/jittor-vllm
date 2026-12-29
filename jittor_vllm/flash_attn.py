@@ -156,8 +156,12 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
                 and starts_k[-1] == int(key.shape[0])
                 and all(starts_q[i] < starts_q[i + 1] and starts_k[i] < starts_k[i + 1]
                         for i in range(len(starts_q) - 1))):
-            from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
-            if has_acl_fused_infer_attention():
+            try:
+                from jittor.kernels import acl_fused_infer_attention, has_acl_fused_infer_attention
+            except ImportError:
+                acl_fused_infer_attention = None
+                has_acl_fused_infer_attention = None
+            if has_acl_fused_infer_attention is not None and has_acl_fused_infer_attention():
                 q_c = query if query._storage_is_contiguous() else query.contiguous()
                 k_c = key if key._storage_is_contiguous() else key.contiguous()
                 v_c = value if value._storage_is_contiguous() else value.contiguous()
@@ -202,9 +206,6 @@ def flash_attn_varlen_func(query=None, key=None, value=None, cu_seqlens_q=None,
     # cache, so the two can differ in dtype, and the attention itself loses
     # accuracy in fp16.
     query, key, value = query.float32(), key.float32(), value.float32()
-    query_heads, dim = query.shape[1], query.shape[2]
-    if softmax_scale is None:
-        softmax_scale = dim ** -0.5
     starts_q = host_lengths(cu_seqlens_q)
     starts_k = host_lengths(cu_seqlens_k)
     repeats = query_heads // key.shape[1]
