@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 16763,
-    "historical_all": 29310,
-    "sha256": "4b499daa22432462f393ea04eeb1b8cad99d48df467886875c8b25b77b7b6704"
+    "historical_cuda": 16876,
+    "historical_all": 29423,
+    "sha256": "d3a95c83c69058a0150797096c41fc4e2cfc24abeacb3c9901c4b012b7db7883"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1367,10 +1367,34 @@
       "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
       "zh": "开发包 #12 另测了 BGE 的两个在线重排客户端。三个请求的排序一致，9 个分数最大绝对差小于 0.000001，原始模型输出最大绝对差约 0.0010934。",
       "en": "Development #12 added two BGE reranking clients. Rankings matched on three requests. Maximum absolute differences were below 0.000001 across nine scores and about 0.0010934 on raw model output."
+    },
+    {
+      "tasks": [
+        "examples/features/openai_batch"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #5 的四种批处理方式均通过 FP32 eager 验证。复用同卡原版对照，8 条输出文本和 32 个生成词元一致。所选词元和前两名的对数概率最大绝对差分别约为 0.005468 和 0.016814。",
+      "en": "Development #5 passed four batch workflows in FP32 eager mode. Compared with the retained Native run on the same GPU, all eight texts and 32 generated tokens matched. Maximum absolute log probability differences were about 0.005468 for selected tokens and 0.016814 for the top two."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #43 已核对单卡文本 HTTP 客户端。FP32 eager 下，16 个生成词元和首步 151936 个分数完全一致。此记录不包括多模态服务或多机测试。",
+      "en": "Development #43 verified the single-GPU text HTTP client in FP32 eager mode. The 16 generated tokens and 151936 first-step scores matched exactly. This result excludes multimodal serving and multi-node tests."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #12 的 E5 在线评分使用 FP32 eager。三个请求共五个分数，最大绝对差小于 0.000014。九条 384 维向量的最大绝对差小于 0.000089。",
+      "en": "Development #12 tested online E5 scoring in FP32 eager mode. The maximum absolute difference was below 0.000014 across five scores from three requests and below 0.000089 across nine 384-dimensional embeddings."
     }
   ],
   "development_scripts": {
-    "snapshot_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+    "snapshot_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
     "groups": {
       "examples/basic/offline_inference": {
         "examples/basic/offline_inference/generate.py": {
@@ -1411,7 +1435,10 @@
         }
       },
       "examples/features/openai_batch": {
-        "examples/features/openai_batch/README.md": null
+        "examples/features/openai_batch/README.md": {
+          "source_sha256": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147",
+          "review_sha256": "2d9c164d8a4b889d76e99830fa1077c7598548aafd07eb86a59d61a0d4b2d65b"
+        }
       },
       "examples/features/structured_outputs": {
         "examples/features/structured_outputs/structured_outputs_client.py": {
@@ -1639,7 +1666,10 @@
       },
       "examples/scale_out": {
         "examples/scale_out/example_mm_serve.py": null,
-        "examples/scale_out/token_generation_client.py": null
+        "examples/scale_out/token_generation_client.py": {
+          "source_sha256": "cdf8e5eed4c2f71ea0e354c0fbbf4fbafe6d5d8ebfeef528d0d2ec95f7bad0f8",
+          "review_sha256": "8f46805ad9bd8709fe0cef2f41d4aed108b6074b359a8eb1eca39c1f0f53a8db"
+        }
       },
       "examples/deployment/sagemaker-entrypoint.sh": {
         "examples/deployment/sagemaker-entrypoint.sh": {

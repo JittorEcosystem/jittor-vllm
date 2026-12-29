@@ -8,7 +8,7 @@ RC1 used separate framework, adapter and Core builds. This review does not quali
 
 The historical 36 groups use their original scope. The review covers 55 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
 
-**Development coverage.** One build completed 62/76 historical entries, covering all historical scripts in 28/36 groups. Shared scripts count once in the 57/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
+**Development coverage.** One build completed 64/76 historical entries, covering all historical scripts in 29/36 groups. Shared scripts count once in the 59/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
 
 | No. | Official task | Historical passes | RC1 | RC1 configurations | Dev historical entries |
 |---:|---|---|---|---:|---:|
@@ -16,7 +16,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 2 | [Offline inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | Original scope passed | Partial (see below) | 6 | 5/5 |
 | 3 | [Online serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | Original scope passed | Direct pass | 2 | 2/2 |
 | 4 | [Batched chat API](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | Original scope passed | Partial with failure | 1 | 1/1 |
-| 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 | 0/1 |
+| 5 | [OpenAI Batch file inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | Original scope passed | Direct pass | 1 | 1/1 |
 | 6 | [Structured outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | Original scope passed | Partial | 1 | 2/2 |
 | 7 | [Tool calling](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | Selected entries | Partial with failure | 3 | — |
 | 8 | [Reasoning outputs](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | Original scope passed | Direct pass | 4 | 4/4 |
@@ -54,7 +54,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 40 | [Torchrun inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
 | 41 | [Ray offline batch inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
 | 42 | [Ray serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — | — |
-| 43 | [Serving scale-out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | Original scope passed | Direct pass | 2 | 0/2 |
+| 43 | [Serving scale-out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | Original scope passed | Direct pass | 2 | 1/2 |
 | 44 | [Kubernetes Helm deployment](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — | — |
 | 45 | [Training-to-inference weight synchronization](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — | — |
 | 46 | [Disaggregated serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — | — |
@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 29,310 unique unit nodes, including 16,763 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 29,423 unique unit nodes, including 16,876 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -139,6 +139,9 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Development #29 also completed the four-GPU pause and resume check. Text matched across 43 stream events. The next text arrived about 0.009 s after the resume response on Native and 22.535 s on Jittor. The client did not record token IDs. Only scheduling was verified.
 - #56 and #57 share the same offline alignment script and execution record. On each backend, the 365000 scores matched between the online and offline paths.
 - Development #12 added two BGE reranking clients. Rankings matched on three requests. Maximum absolute differences were below 0.000001 across nine scores and about 0.0010934 on raw model output.
+- Development #5 passed four batch workflows in FP32 eager mode. Compared with the retained Native run on the same GPU, all eight texts and 32 generated tokens matched. Maximum absolute log probability differences were about 0.005468 for selected tokens and 0.016814 for the top two.
+- Development #43 verified the single-GPU text HTTP client in FP32 eager mode. The 16 generated tokens and 151936 first-step scores matched exactly. This result excludes multimodal serving and multi-node tests.
+- Development #12 tested online E5 scoring in FP32 eager mode. The maximum absolute difference was below 0.000014 across five scores from three requests and below 0.000089 across nine 384-dimensional embeddings.
 
 ## Reviewed entries
 

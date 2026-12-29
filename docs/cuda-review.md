@@ -8,7 +8,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 历史 36 项按原验收范围统计。入口按脚本和配置去重，实测 55 条、继承 13 条。部分入口由多项共用。eager 表示显式关闭编译，不能据此推断默认编译、设备图或性能。
 
-**开发包历史入口覆盖**　同一个开发包已跑通 62/76 个历史入口，覆盖 28/36 组的全部历史脚本。共用脚本去重后为 57/71 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。
+**开发包历史入口覆盖**　同一个开发包已跑通 64/76 个历史入口，覆盖 29/36 组的全部历史脚本。共用脚本去重后为 59/71 个。这里只统计已核对的功能范围，不计入 RC1，也不代表默认编译、全部模型或性能通过。
 
 | 编号 | 官方任务 | 历史通过 | RC1 | RC1 已核配置数 | Dev 历史入口 |
 |---:|---|---|---|---:|---:|
@@ -16,7 +16,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 2 | [离线推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/offline_inference) | 原范围通过 | 部分通过 （见下） | 6 | 5/5 |
 | 3 | [在线推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/basic/online_serving) | 原范围通过 | 实测通过 | 2 | 2/2 |
 | 4 | [批量对话接口](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/generate/batched_chat_completions_online.py) | 原范围通过 | 部分通过，另有失败 | 1 | 1/1 |
-| 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 | 0/1 |
+| 5 | [OpenAI Batch 文件推理](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/openai_batch) | 原范围通过 | 实测通过 | 1 | 1/1 |
 | 6 | [结构化输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/structured_outputs) | 原范围通过 | 部分通过 | 1 | 2/2 |
 | 7 | [工具调用](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/tool_calling) | 部分入口 | 部分通过，另有失败 | 3 | — |
 | 8 | [推理模型输出](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/reasoning) | 原范围通过 | 实测通过 | 4 | 4/4 |
@@ -54,7 +54,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 | 40 | [多进程推理启动](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
 | 41 | [Ray 批量离线推理](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
 | 42 | [Ray 推理服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — | — |
-| 43 | [推理服务横向扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 原范围通过 | 实测通过 | 2 | 0/2 |
+| 43 | [推理服务横向扩展](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | 原范围通过 | 实测通过 | 2 | 1/2 |
 | 44 | [Kubernetes Helm 部署](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — | — |
 | 45 | [训练与推理之间的权重同步](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — | — |
 | 46 | [预填充与解码分离服务](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — | — |
@@ -108,7 +108,7 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 
 ## 范围与限制
 
-- 单测按原始节点去重。历史多版本、多后端至少通过 29,310 个，其中 16,763 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
+- 单测按原始节点去重。历史多版本、多后端至少通过 29,423 个，其中 16,876 个有完整 CUDA 证据。RC1 已复核继承 170 个节点，未将历史总数计入。
 - #4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。
 - #11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。
 - #23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。
@@ -139,6 +139,9 @@ RC1 使用独立的框架、适配器和 Core 构建。此页不改变 main 的�
 - 开发包 #29 的四卡暂停和恢复也已完成，43 个流式事件的文本一致。恢复接口返回后，原版约 0.009 秒再次输出，Jittor 约 22.535 秒。程序没有记录词元编号。此结果只确认调度功能。
 - #56 与 #57 共用离线语音对齐脚本，复用同一份实测记录。在各自后端内，在线和离线的 365000 个分数全部一致。
 - 开发包 #12 另测了 BGE 的两个在线重排客户端。三个请求的排序一致，9 个分数最大绝对差小于 0.000001，原始模型输出最大绝对差约 0.0010934。
+- 开发包 #5 的四种批处理方式均通过 FP32 eager 验证。复用同卡原版对照，8 条输出文本和 32 个生成词元一致。所选词元和前两名的对数概率最大绝对差分别约为 0.005468 和 0.016814。
+- 开发包 #43 已核对单卡文本 HTTP 客户端。FP32 eager 下，16 个生成词元和首步 151936 个分数完全一致。此记录不包括多模态服务或多机测试。
+- 开发包 #12 的 E5 在线评分使用 FP32 eager。三个请求共五个分数，最大绝对差小于 0.000014。九条 384 维向量的最大绝对差小于 0.000089。
 
 ## 已核入口
 
