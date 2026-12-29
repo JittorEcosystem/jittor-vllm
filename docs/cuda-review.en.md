@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 29,797 unique unit nodes, including 17,250 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 29,916 unique unit nodes, including 17,369 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -148,6 +148,9 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Two offline Whisper-tiny entry points for #10 ran with a separate zero-dropout fix in FP16 eager with a 256 MiB cache. Two of three transcripts matched exactly in text and token IDs. The third diverged at token 31. Maximum absolute difference over 51,865 first-step scores was 0.0078125. Both sides exited cleanly with no Jittor fallback. Evidence covers only this patched configuration.
 - Development #55 added both Jina v3 entry points, reaching four of six with E5. With FP32 eager and an explicit 512 MiB cache, all 12 offline and four online scores preserved rank. Maximum absolute differences were below 6e-8 and 1.5e-8 respectively. Defaults remain unverified.
 - Development #60 reran Qwen3-0.6B in FP16 eager. All 12 requests matched across engines in token IDs, text and stop reason. Four fixed-seed inputs matched in batches and individually. The maximum absolute difference over 151,936 first-step scores was 0.017822265625. The short build recheck had no peak-memory sample. Both inference runs recorded GPU memory separately. This run excluded default OPT.
+- The multimodal HTTP example for #43 passed on a separate integrated build with Qwen3-VL-2B in BF16 eager. Both output tokens matched. Maximum absolute difference across 151,936 first-step scores was 0.486328125. Map key order differed, while the decoded input tensors and metadata matched. The text client used another version, leaving the group open.
+- Another integrated build ran the single-image offline example for #10 with Qwen3-VL-2B in FP16 eager. The Native reference from the same GPU was reused. Each engine generated 64 tokens, diverging at token 34. The maximum absolute difference across 151,936 first-step scores was 1.0625. This establishes completion for that configuration only. Quality equivalence remains open.
+- An isolated fix for #26 still failed the live interface check. Final text delivered over the protocol matched Native for file and microphone input. After the stop acknowledgement Jittor emitted 27 late results, the last about 3.48 seconds later. Native emitted no late results.
 
 ## Reviewed entries
 

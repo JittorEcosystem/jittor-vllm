@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 17250,
-    "historical_all": 29797,
-    "sha256": "bdfe35be828e8497af9785001c5e658c0e8f9a0fcdfc904c92d6768cabcc1a93"
+    "historical_cuda": 17369,
+    "historical_all": 29916,
+    "sha256": "ee1c02a9852847083a90ff05eaa9ef169b15c8687a0f4024bc93fc8a9168137e"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -279,7 +279,8 @@
       "outstanding": {
         "zh": "两条实时语音入口涉及张量布局变化，保留原生对照。",
         "en": "Both real-time speech clients depend on changed tensor layout handling. The Native baseline is retained."
-      }
+      },
+      "development_sha256": "6fbcdd1e057cc39ce3dc01049e9721872c360972d5c6b54271208ff35692205f"
     },
     "examples/features/prompt_embed": {
       "legacy_group": [
@@ -435,7 +436,8 @@
         "5fd5b8a1b1778fdfdfabdbfca356bbcb461f0f372985fdaa08111191371809ff",
         "8c7117833c3d842acf68513f3ebe7612bb44d2ae2f4a1845524a1b1017a8fe37"
       ],
-      "accepted": "direct"
+      "accepted": "direct",
+      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5"
     },
     "examples/deployment/sagemaker-entrypoint.sh": {
       "legacy_group": [
@@ -573,7 +575,7 @@
       "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
     },
     "examples/generate/multimodal": {
-      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
+      "development_sha256": "b06bb022549ef6fe118946622236fa56d9aae4db8d0e71ab1116112b6e280c95"
     }
   },
   "entries": {
@@ -1446,6 +1448,30 @@
       "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
       "zh": "开发包 #60 复验 Qwen3-0.6B 的 FP16 eager 路径。两端各 12 个请求，输出词元、文本和结束原因一致。四条固定种子的输入按批和单独执行均一致。首步 151,936 个分数的最大绝对差为 0.017822265625。短时构建复查未采到显存峰值，两端模型运行均有独立显存记录。此处未测默认 OPT。",
       "en": "Development #60 reran Qwen3-0.6B in FP16 eager. All 12 requests matched across engines in token IDs, text and stop reason. Four fixed-seed inputs matched in batches and individually. The maximum absolute difference over 151,936 first-step scores was 0.017822265625. The short build recheck had no peak-memory sample. Both inference runs recorded GPU memory separately. This run excluded default OPT."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5",
+      "zh": "#43 的多模态 HTTP 示例在另一套整合包上用 Qwen3-VL-2B、BF16 eager 通过。两端返回相同的两个词元，首步 151,936 个分数最大绝对差 0.486328125。请求的键排列有差异，解码后的输入张量和元数据一致。文本入口使用了不同版本，整组仍待核定。",
+      "en": "The multimodal HTTP example for #43 passed on a separate integrated build with Qwen3-VL-2B in BF16 eager. Both output tokens matched. Maximum absolute difference across 151,936 first-step scores was 0.486328125. Map key order differed, while the decoded input tensors and metadata matched. The text client used another version, leaving the group open."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "b06bb022549ef6fe118946622236fa56d9aae4db8d0e71ab1116112b6e280c95",
+      "zh": "另一套整合包在 #10 用 Qwen3-VL-2B 执行了单图离线示例，FP16 eager。复用同卡 Native 对照，两端均生成 64 个词元，第 34 个开始不同。首步 151,936 个分数最大绝对差 1.0625。仅确认该配置能完成请求，未确认模型质量等价。",
+      "en": "Another integrated build ran the single-image offline example for #10 with Qwen3-VL-2B in FP16 eager. The Native reference from the same GPU was reused. Each engine generated 64 tokens, diverging at token 34. The maximum absolute difference across 151,936 first-step scores was 1.0625. This establishes completion for that configuration only. Quality equivalence remains open."
+    },
+    {
+      "tasks": [
+        "examples/speech_to_text/realtime"
+      ],
+      "development_sha256": "6fbcdd1e057cc39ce3dc01049e9721872c360972d5c6b54271208ff35692205f",
+      "zh": "#26 的独立修复候选仍未通过实时界面检查。文件和麦克风输入的最终传输文本与 Native 相同，但用户停止录音后 Jittor 仍有 27 条结果晚到，最后一条晚约 3.48 秒。Native 没有晚到结果。",
+      "en": "An isolated fix for #26 still failed the live interface check. Final text delivered over the protocol matched Native for file and microphone input. After the stop acknowledgement Jittor emitted 27 late results, the last about 3.48 seconds later. Native emitted no late results."
     }
   ],
   "development_scripts": {
