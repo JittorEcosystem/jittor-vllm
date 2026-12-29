@@ -3,6 +3,7 @@
 from functools import wraps
 import inspect
 import os
+import sys
 from threading import local
 from weakref import WeakKeyDictionary
 
@@ -1954,10 +1955,11 @@ def patch_cpu_gpu_buffer(module):
             arr = np.ascontiguousarray(mirror[:count])
             if _acl_active(jt):
                 # Direct async host->device prefix copy on compute stream (zero host sync).
-                from jittor.kernels import copy_prefix_async
+                import jittor.kernels as jt_kernels
+                copy_prefix_async = getattr(jt_kernels, 'copy_prefix_async', None)
                 contiguous = self.gpu._storage_is_contiguous()
                 src = jt.array(arr, dtype=self.gpu.dtype)
-                if contiguous and copy_prefix_async(self.gpu, src):
+                if callable(copy_prefix_async) and contiguous and copy_prefix_async(self.gpu, src):
                     return self.gpu[:count]
                 dst = self.gpu[:count]
                 dst.copy_(src, non_blocking=True)
@@ -1982,6 +1984,47 @@ def patch_compile_only_triton_warmup(module):
     if original is None or getattr(current, '_jittor_compile_only_warmup', False):
         return False
     descriptor = module.TritonWarmupTensor
+    triton_compat = sys.modules.get('jittor.compat.triton')
+    register_desc = getattr(triton_compat, 'register_compile_only_descriptor', None)
+    unregister_desc = getattr(triton_compat, 'unregister_compile_only_descriptor', None)
+    supports_token = False
+    if callable(register_desc) and callable(unregister_desc):
+        try:
+            supports_token = (
+                'return_token' in inspect.signature(register_desc).parameters
+                and 'token' in inspect.signature(unregister_desc).parameters
+            )
+        except (TypeError, ValueError):
+            supports_token = False
+    if getattr(JITFunction, '_jittor_bridge', False) and supports_token:
+        registered = getattr(JITFunction, '_jittor_compile_only_descriptors', None)
+        if registered is not None and descriptor in registered:
+            return False
+        from jittor.compat.transaction import active_transaction
+        tx = active_transaction()
+        next_registered = set() if registered is None else set(registered)
+        next_registered.add(descriptor)
+        # Update the marker before registering so any set_attr failure (even if
+        # caught inside an active transaction) leaves Core's registry untouched.
+        set_attr(
+            JITFunction,
+            '_jittor_compile_only_descriptors',
+            frozenset(next_registered),
+        )
+        try:
+            _, token = register_desc(descriptor, return_token=True)
+        except BaseException:
+            if tx is None:
+                if registered is None:
+                    delattr(JITFunction, '_jittor_compile_only_descriptors')
+                else:
+                    setattr(JITFunction, '_jittor_compile_only_descriptors', registered)
+            raise
+        if tx is not None and token is not None:
+            tx.record_undo(
+                lambda d=descriptor, tok=token, fn=unregister_desc: fn(d, token=tok)
+            )
+        return True
 
     @wraps(current)
     def run(self, *args, grid=None, warmup=False, **kwargs):

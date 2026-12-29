@@ -205,6 +205,18 @@ def register_library_fragment(
     owner_message,
 ):
     """Register ``(name, schema, impl)`` entries under an owned transactional Library."""
+    library = getattr(torch_module, "library", None)
+    core_register = getattr(library, "register_fragment", None)
+    if callable(core_register):
+        lib_cls = getattr(library, "Library", None)
+        if not getattr(lib_cls, "_transactional_registry", False):
+            raise RuntimeError(owner_message)
+        return core_register(
+            namespace_name,
+            operators,
+            allow_existing=False,
+            conflict_message=conflict_message,
+        )
     namespaces = vars(torch_module.ops).get("_namespaces", {})
     namespace = namespaces.get(namespace_name)
     if namespace is not None and any(

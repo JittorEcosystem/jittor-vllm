@@ -9,7 +9,7 @@ MAX_COLUMNS = 32768
 MAX_TOPK = 4096
 
 
-from ._guards import native_cuda
+from ._guards import core_nn_op, native_cuda
 from .dsa_decode_topk import validate_dsa_topk
 
 
@@ -47,6 +47,33 @@ def prefill(logits, rowStarts, rowEnds, indices, numRows, stride0, stride1, topK
         check_metadata=check_metadata,
     )
     if not numRows:
+        return None
+    core_fn = core_nn_op('ragged_topk_indices', jt)
+    sort_n = 1 << (topK - 1).bit_length()
+    if (
+        core_fn is not None
+        and numRows * sort_n <= (1 << 27)
+        and not getattr(logits, 'requires_grad', False)
+        and not getattr(rowStarts, 'requires_grad', False)
+        and not getattr(rowEnds, 'requires_grad', False)
+    ):
+        try:
+            result = core_fn(
+                logits,
+                topK,
+                starts=rowStarts,
+                ends=rowEnds,
+                pad_value=-1,
+                relative_indices=True,
+                check_bounds=True,
+            )
+        except ValueError as exc:
+            if 'ragged_topk_indices' in str(exc):
+                raise ValueError(
+                    'DSA prefill TopK requires finite valid logits and 0 <= rowStart <= rowEnd <= columns'
+                ) from exc
+            raise
+        indices.copy_(result)
         return None
     import_module('jittor_vllm.cuda_dsa_prefill_topk').launch(
         logits, rowStarts, rowEnds, indices, topK)

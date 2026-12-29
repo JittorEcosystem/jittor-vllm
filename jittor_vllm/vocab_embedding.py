@@ -15,7 +15,13 @@ SCHEMA = ('vocab_parallel_embedding(Tensor! out, Tensor input_ids, Tensor weight
           'int added_vocab_end_index) -> ()')
 
 
-from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
+from ._guards import (
+    check_disjoint_outputs,
+    core_nn_op,
+    dtype_name,
+    native_cuda,
+    require_native_cuda_tensors,
+)
 
 
 def _native_cuda():
@@ -61,6 +67,30 @@ def embedding(out, input_ids, weight, org_vocab_start_index,
         (out,), (input_ids, weight),
         'vocab embedding output must not overlap inputs',
     )
+    core_fn = core_nn_op('vocab_parallel_embedding', jt)
+    added_base = org_rows + num_org_vocab_padding
+    if (
+        core_fn is not None
+        and max(
+            org_vocab_start_index,
+            org_vocab_end_index,
+            added_vocab_start_index,
+            added_vocab_end_index,
+            added_base,
+        ) <= (1 << 53)
+        and not getattr(weight, 'requires_grad', False)
+        and not getattr(input_ids, 'requires_grad', False)
+    ):
+        out.copy_(
+            core_fn(
+                input_ids,
+                weight,
+                vocab_range=(org_vocab_start_index, org_vocab_end_index),
+                added_range=(added_vocab_start_index, added_vocab_end_index),
+                padding=num_org_vocab_padding,
+            )
+        )
+        return None
     # Triton writes caller storage externally; complete pending old readers.
     jt.sync_all(True)
     import_module('jittor_vllm.cuda_vocab_embedding').launch(

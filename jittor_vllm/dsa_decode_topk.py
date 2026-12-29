@@ -9,7 +9,13 @@ MAX_COLUMNS = 300000
 MAX_TOPK = 4096
 
 
-from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
+from ._guards import (
+    check_disjoint_outputs,
+    core_nn_op,
+    dtype_name,
+    native_cuda,
+    require_native_cuda_tensors,
+)
 
 
 def _native_cuda():
@@ -97,6 +103,32 @@ def decode(logits, next_n, seq_lens, indices, numRows, stride0, stride1, topK):
         check_metadata=check_metadata,
     )
     if not numRows:
+        return None
+    core_fn = core_nn_op('ragged_topk_indices', jt)
+    sort_n = 1 << (topK - 1).bit_length()
+    if (
+        core_fn is not None
+        and numRows * sort_n <= (1 << 27)
+        and not getattr(logits, 'requires_grad', False)
+        and not getattr(seq_lens, 'requires_grad', False)
+    ):
+        try:
+            result = core_fn(
+                logits,
+                topK,
+                lengths=seq_lens,
+                next_n=next_n,
+                pad_value=-1,
+                relative_indices=True,
+                check_bounds=True,
+            )
+        except ValueError as exc:
+            if 'ragged_topk_indices' in str(exc):
+                raise ValueError(
+                    'DSA decode TopK requires finite valid logits and effective lengths within columns'
+                ) from exc
+            raise
+        indices.copy_(result)
         return None
     import_module('jittor_vllm.cuda_dsa_decode_topk').launch(
         logits, seq_lens, indices, next_n, topK)

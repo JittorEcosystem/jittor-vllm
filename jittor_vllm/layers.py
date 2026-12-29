@@ -15,7 +15,9 @@ Each patch keeps vLLM's guard conditions and defers to the original method when
 they do not hold, so a configuration these primitives do not cover still runs.
 """
 
+import math
 import os
+import struct
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
@@ -98,6 +100,40 @@ inv_freq<<<(in0_shape0 + 127) / 128, 128>>>(@ARGS);
 """
 
 
+def _resolve_cos_sin_cache(owner, tensor, attr=None):
+    # The helper aligns the cache with the tensor's device and dtype. Older
+    # vLLM only mutates the attribute and returns nothing; newer versions hand
+    # the aligned cache back to avoid re-reading it. Re-read ``owner.<attr>``
+    # on fallback so attribute access order matches the inline two-step form.
+    rotary_emb = owner if attr is None else getattr(owner, attr)
+    cache = rotary_emb._match_cos_sin_cache_dtype(tensor)
+    if cache is None:
+        rotary_emb = owner if attr is None else getattr(owner, attr)
+        cache = rotary_emb.cos_sin_cache
+    return cache
+
+
+def _can_delegate_rotary_inv_freq(rotary_dim, base):
+    if (
+        isinstance(rotary_dim, bool)
+        or not isinstance(rotary_dim, int)
+        or rotary_dim < 0
+        or (rotary_dim % 2) != 0
+        or (rotary_dim // 2) > (((1 << 63) - 1) // 4)
+    ):
+        return False
+    if isinstance(base, bool) or not isinstance(base, (int, float)):
+        return False
+    base_f = float(base)
+    if not math.isfinite(base_f) or base_f <= 0.0:
+        return False
+    try:
+        base_f32 = struct.unpack("f", struct.pack("f", base_f))[0]
+    except OverflowError:
+        return False
+    return math.isfinite(base_f32) and base_f32 > 0.0
+
+
 def patch_rotary_embedding(module):
     """Route rotary position embedding through jt.nn."""
 
@@ -108,12 +144,7 @@ def patch_rotary_embedding(module):
 
     def forward(self, positions, query, key=None):
         if key is not None:
-            # The helper aligns the cache with the query's device and dtype.
-            # Older vLLM only mutates the attribute and returns nothing; newer
-            # versions hand the aligned cache back to avoid re-reading it.
-            cache = self._match_cos_sin_cache_dtype(query)
-            if cache is None:
-                cache = self.cos_sin_cache
+            cache = _resolve_cos_sin_cache(self, query)
             # vLLM accepts explicit Head axes as well as packed token rows.
             # jt.nn interprets the last axis as heads * head_size; passing
             # [B,S,H,D] unchanged would turn H into extra token positions.
@@ -153,6 +184,9 @@ def patch_rotary_embedding(module):
                 indices = module.torch.arange(0, self.rotary_dim, 2, dtype=module.torch.float)
                 if not indices.is_cuda:
                     return original_inv_freq(self, base)
+                core_inv_freq = core_nn_op("rotary_inv_freq", jt)
+                if core_inv_freq is not None and _can_delegate_rotary_inv_freq(self.rotary_dim, base):
+                    return core_inv_freq(self.rotary_dim, base=base)
                 exponent = indices / self.rotary_dim
                 base_tensor = jt.array([base], dtype="float32")
                 return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
@@ -583,9 +617,7 @@ def patch_qwen3_attention(module):
         q_weight, k_weight, acl_active, tp_size, grouped_available = state
 
         qkv, _ = self.qkv_proj(hidden_states)
-        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(qkv)
-        if rope_cache is None:
-            rope_cache = self.rotary_emb.cos_sin_cache
+        rope_cache = _resolve_cos_sin_cache(self, qkv, "rotary_emb")
         packed = _qkv_norm_rope(
             qkv, q_weight, k_weight, positions, rope_cache,
             self.head_dim, self.q_size // self.head_dim,
@@ -617,9 +649,7 @@ def patch_qwen3_attention(module):
             cache = (self.__dict__.get("_jittor_qk_rope_cache")
                      if static_cache_enabled else None)
             if cache is None:
-                cache = self.rotary_emb._match_cos_sin_cache_dtype(q)
-                if cache is None:
-                    cache = self.rotary_emb.cos_sin_cache
+                cache = _resolve_cos_sin_cache(self, q, "rotary_emb")
                 if static_cache_enabled:
                     self.__dict__["_jittor_qk_rope_cache"] = cache
             grouped = jt.nn.qk_rms_norm_rotary(
@@ -638,9 +668,7 @@ def patch_qwen3_attention(module):
             q, k = grouped
             output, _ = self.o_proj(self.attn(q, k, v))
             return output
-        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(q)
-        if rope_cache is None:
-            rope_cache = self.rotary_emb.cos_sin_cache
+        rope_cache = _resolve_cos_sin_cache(self, q, "rotary_emb")
         fused = _qk_norm_rope(
             positions, q, k, q_weight, k_weight, rope_cache,
             self.head_dim, self.rotary_emb.rotary_dim,
