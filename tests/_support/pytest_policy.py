@@ -20,6 +20,7 @@ HOST_FILES = frozenset((
     'tests/test_wave10_core_delegation.py',
     'tests/test_wave11_core_delegation.py',
     'tests/test_wave12_core_delegation.py',
+    'tests/test_wave13_core_delegation.py',
     'tests/test_guards_and_core_compat.py',
     'tests/test_lora_pdl_contract.py',
     'tests/test_fp32_grouped_topk_contract.py',
