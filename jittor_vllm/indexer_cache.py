@@ -2,7 +2,13 @@
 from importlib import import_module
 import jittor as jt
 
-from ._guards import dtype_name, require_native_cuda_tensors, require_valid_distinct_slots
+from ._guards import (
+    core_nn_op,
+    dtype_name,
+    is_root_contiguous_var,
+    require_native_cuda_tensors,
+    require_valid_distinct_slots,
+)
 
 NAME = 'indexer_k_quant_and_cache'
 SCHEMA = ('indexer_k_quant_and_cache(Tensor k, Tensor! kv_cache, '
@@ -53,6 +59,13 @@ def write(k, kv_cache, slot_mapping, quant_block_size, kv_cache_dtype):
     )
     if not bool(jt.isfinite(k).all().item()):
         raise NotImplementedError('Indexer byte writer currently requires finite keys')
+    core_fn = core_nn_op('quantize_and_cache_indexer', jt)
+    if core_fn is not None and is_root_contiguous_var(kv_cache):
+        core_fn(
+            k, kv_cache, slot_mapping,
+            quant_block_size=128, scale_mode='ue8m0', inplace=True,
+        )
+        return None
     # Preserve eager ordering for pending clones/readers of caller-owned cache.
     # No cache clone, layout conversion, rebinding or Framework FP8 allocation.
     jt.sync_all(True)

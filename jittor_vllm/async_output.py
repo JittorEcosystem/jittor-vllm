@@ -8,9 +8,12 @@ When disabled or off native CUDA, synchronous readback is deferred until
 """
 
 import inspect
+import math
 import os
 import time
 from threading import Event
+
+from ._guards import core_kernel_op
 
 
 class _QueuedHostCopies:
@@ -24,6 +27,22 @@ class _QueuedHostCopies:
         self._arrays = None
         self._error = None
         self._timeout = timeout
+        self._handle = None
+        core_fetch = core_kernel_op('fetch_async', jt)
+        var_cls = getattr(jt, 'Var', None)
+        positive_timeout = (
+            isinstance(timeout, (int, float))
+            and not isinstance(timeout, bool)
+            and math.isfinite(timeout)
+            and timeout > 0
+        )
+        if (core_fetch is not None and positive_timeout and isinstance(var_cls, type)
+                and values and all(isinstance(v, var_cls) for v in values)):
+            self._handle = core_fetch(
+                *values, timeout=timeout, sync=False,
+                label='vLLM asynchronous output fetch',
+            )
+            return
 
         def complete(*arrays):
             try:
@@ -36,6 +55,9 @@ class _QueuedHostCopies:
         jt.fetch(*values, complete)
 
     def synchronize(self):
+        if self._handle is not None:
+            self._arrays = self._handle.arrays()
+            return
         import jittor as jt
 
         deadline = time.monotonic() + self._timeout
@@ -51,6 +73,8 @@ class _QueuedHostCopies:
             raise RuntimeError('vLLM asynchronous output fetch failed') from self._error
 
     def query(self):
+        if self._handle is not None:
+            return self._handle.query()
         return self._ready.is_set()
 
     def wait(self, stream=None):

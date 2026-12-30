@@ -3,7 +3,13 @@ from importlib import import_module
 
 import jittor as jt
 
-from ._guards import dtype_name, require_native_cuda_tensors, spans_overlap, strided_byte_span
+from ._guards import (
+    core_nn_op,
+    dtype_name,
+    require_native_cuda_tensors,
+    spans_overlap,
+    strided_byte_span,
+)
 
 NAME = 'cp_gather_indexer_k_quant_cache'
 SCHEMA = ('cp_gather_indexer_k_quant_cache(Tensor kv_cache, Tensor! dst_k, '
@@ -58,6 +64,15 @@ def gather(kv_cache, dst_k, dst_scale, block_table, cu_seq_lens):
         if any(not 0 <= int(v) < blocks for v in table[row,:count]):
             raise ValueError('Indexer gather referenced physical blocks must be in range')
     if cu[-1] == 0:
+        return None
+    core_fn = core_nn_op('paged_indexer_gather', jt)
+    if core_fn is not None and kv_cache.is_contiguous():
+        keys_g, scales_g = core_fn(
+            kv_cache, block_table, cu_seq_lens,
+            num_tokens=cu[-1], quant_block_size=128,
+        )
+        dst_k[:cu[-1]].copy_(keys_g)
+        dst_scale[:cu[-1]].copy_(scales_g)
         return None
     # External stores must follow existing lazy readers of either destination.
     # Preserve original caller storage, aliases and upper-bound padding.
