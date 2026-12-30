@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 18030,
-    "historical_all": 30577,
-    "sha256": "990759b9c65c63f5fcc2c4a3f33fb87e18b0796ff43d1bb9465f846055b2825a"
+    "historical_cuda": 19005,
+    "historical_all": 31552,
+    "sha256": "da2f8e8248e4f29e13aed6cda211aa4d59e818365b5f7038c665a93e08bf9c85"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1487,6 +1487,22 @@
       ],
       "zh": "同一开发包跑齐了 36 项历史功能中 31 项的旧脚本。核对执行模式和现有入口后，28 项覆盖原验收范围。#2、#19 缺默认路径，#21 缺在线图像分类。#67 通过原有 10 项检查，另列的新增缓存加载检查两端均为 2/4。RC1 正式签收数不变。",
       "en": "One development build covered the historical scripts for 31 of 36 groups. After reviewing execution modes and current entry points, 28 groups covered the original acceptance scope. Default paths remain open for #2 and #19, as does online image classification for #21. For #67 all ten original checks passed. A separate check for new cache loads reached 2/4 on each backend. RC1 acceptance is unchanged."
+    },
+    {
+      "tasks": [
+        "examples/features/automatic_prefix_caching"
+      ],
+      "development_sha256": "05786be9ce2cf24cfaaec31c27ebb199a5b793abb2c89d10e50ae84e3634e26c",
+      "zh": "新开发包在 #13 两个前缀缓存示例上完成 11 个请求。Native 和 Jittor 的输出和缓存命中长度均一致。使用 Qwen3-0.6B、FP32、单卡、指定 Triton 注意力及同步调度，调整了长度和缓存预算。省略编译参数，两端均为 O2、VLLM_COMPILE 和 FULL_AND_PIECEWISE，记录到 FULL 回放，Jittor 计算回退为零。首次汇总把 2 个请求误按 9 个检查，保存的原始输出已按各示例的 2 和 9 个请求重新核对。仅覆盖该配置。",
+      "en": "On a new development build, both #13 prefix caching examples produced matching Native and Jittor outputs and cached lengths for 11 requests. The scope was Qwen3-0.6B, FP32, one GPU, explicit Triton attention, synchronous scheduling and adjusted length and cache budgets. With compilation options omitted, both used O2, VLLM_COMPILE and FULL_AND_PIECEWISE with observed FULL replays and zero Jittor compute fallbacks. The first report expected nine requests for a two-request example. Archived outputs were rechecked against the two and nine requests in the respective examples."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "05786be9ce2cf24cfaaec31c27ebb199a5b793abb2c89d10e50ae84e3634e26c",
+      "zh": "同一新开发包在 #10 使用 Qwen3-VL-2B 和限定图片输入。FP16 eager 离线单图、双图生成和双图对话的 64、127、147 个输出词元及文本分别与 Native 一致。BF16 eager 在线两种图片输入均能返回，但随机采样在第 22 和第 12 个词元出现差异。未签收整个多模态功能组。",
+      "en": "On the same new build, #10 used Qwen3-VL-2B and selected image inputs. In FP16 eager mode, all 64, 127 and 147 generated tokens and text matched Native for single image, multi-image generation and multi-image chat respectively. Both BF16 eager online image requests completed, but sampling diverged at tokens 22 and 12. This does not certify the whole multimodal group."
     }
   ],
   "development_scripts": {
