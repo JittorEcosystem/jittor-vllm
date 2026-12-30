@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 19308,
-    "historical_all": 31855,
-    "sha256": "bcfd6830308cb8fdf7e6aa74a694b53e9d110f20583bd7cbac6faa9434b9eb09"
+    "historical_cuda": 19757,
+    "historical_all": 32304,
+    "sha256": "11108d261af08cdc028f0f163aa689eef4da9aef0eb8a09e4cfb6cebef444f32"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1527,6 +1527,54 @@
       "development_sha256": "a311f359f1e38c40609f07c5e85f241902df52add9688d2c0b2041c7d80e3ecb",
       "zh": "同一新开发包在 #33 按示例显式使用 eager。Qwen3-0.6B FP32 的 3 个流式请求输出词元和文本一致，首轮预填充抽取的 455808 个数值全部一致。",
       "en": "On the same newer package, #33 used explicit eager as in the example. Qwen3-0.6B FP32 matched Native on text and token IDs for all three streaming requests. All 455,808 values sampled at first prefill matched exactly."
+    },
+    {
+      "tasks": [
+        "examples/observability/metrics"
+      ],
+      "development_sha256": "95a1cb0a3d862678091db8c40f762ffe92387bc1a1dfefd424196ba844648994",
+      "zh": "同一新开发包验证了 #35 指标示例。Qwen3-0.6B FP32 使用默认 VLLM_COMPILE 和 FULL_AND_PIECEWISE，双方各回放 44 次，4 份输出的文本与词元均一致。",
+      "en": "The newer package ran the #35 metrics example on Qwen3-0.6B FP32 with default VLLM_COMPILE and FULL_AND_PIECEWISE. Both backends recorded 44 replays each. All four completions matched in text and token IDs."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward/token_reward_offline.py"
+      ],
+      "development_sha256": "3bcfea91bac4d3e9d1019371814ac358d76ad1e0d1b2d20e606a9c0809d526c7",
+      "zh": "新开发包在 #24 离线示例使用 InternLM2-1.8B FP32 eager，26 个公开分数与对应原始分数均与 Native 一致。",
+      "en": "On the newer package, #24 ran the offline example with InternLM2-1.8B FP32 eager. All 26 public and corresponding raw scores matched Native."
+    },
+    {
+      "tasks": [
+        "examples/features/logits_processor"
+      ],
+      "development_sha256": "e90711dba9a758222b27403f89ed98e0105d9c7f36eb24c4ade8106cb386d8c7",
+      "zh": "新开发包在 #28 用 OPT-125M FP32 跑完 3 个示例，沿用 vLLM 默认编译和设备图配置，12 个请求输出一致。只使用 vLLM 图管理，未启用额外的自动图回放和独立解码回放。",
+      "en": "The newer package ran all three #28 examples on OPT-125M FP32 with default vLLM compilation and graph settings. All 12 requests matched. Only vLLM managed graphs. Additional automatic replay and standalone decode replay were disabled."
+    },
+    {
+      "tasks": [
+        "examples/speech_to_text/openai"
+      ],
+      "development_sha256": "4e17f8d2b87f2a701c5a32973652392c0e51ef414d8495334e132a4102a80050",
+      "zh": "新开发包在 #25 使用 Whisper tiny FP32 eager。转写和翻译的同步与流式调用都完成。4 组中 3 组词元完全一致，同步翻译长度分别为 95 和 92。",
+      "en": "With Whisper tiny FP32 eager, #25 completed both synchronous and streaming transcription and translation on the newer package. Three of four token sequences matched. Synchronous translation lengths were 95 and 92."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "fb3d4cf62aca3ff8da85a826425826f5a78cab7c72fe8c9c859e5c4d6ef146d0",
+      "zh": "新开发包在 #66 首次冷启动超时。预热编译后，磁盘缓存写入与读取功能跑通，重新加载后 2 条输出一致，暖运行的 8 条文本均有差异。完整质量尚未通过。",
+      "en": "The first cold start timed out on the newer package in #66. After compilation warmup, disk cache writes and loads worked. Both reloaded outputs matched, but all eight warm texts differed. Full quality remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/example_connector"
+      ],
+      "development_sha256": "b7e070f1d146ea60c60191ca0696e7aa0da736ff3b7be0f7dc078e8232b05c1e",
+      "zh": "新开发包复验 #67 的 3 个原始入口，原范围 10 项条件满足，8 条输出一致。按新增加载统计，两端均为 2/4，缓存文件字节有差异。此补充检查仍为部分完成。",
+      "en": "The newer package met all ten original conditions across three #67 entry points, with eight matching outputs. Each side recorded two net-new loads out of four and cache files differed in bytes. The supplementary check remains partial."
     }
   ],
   "development_scripts": {
