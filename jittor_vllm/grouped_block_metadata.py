@@ -4,7 +4,7 @@ from functools import lru_cache
 import jittor as jt
 import torch
 
-from ._guards import dtype_name
+from ._guards import core_nn_op, dtype_name
 
 
 _HEADER = r"""
@@ -99,6 +99,24 @@ def submit_grouped_metadata(table, indices, starts, positions, pad_id, reuse_row
     expected = ("int32", "int64", "int32") + ("int32",) * (2 * groups) + ("int64",)
     if types[0] not in ("int32", "int64") or types[1:] != expected:
         return False
+
+    core_fn = core_nn_op("paged_block_metadata", jt)
+    if core_fn is not None:
+        core_fn(
+            indices,
+            starts,
+            positions,
+            [entry.gpu for entry in table.block_tables],
+            table.num_blocks.gpu,
+            [int(size) for size in table.kernel_block_sizes],
+            dst_block_tables=list(table.input_block_tables),
+            out_slot_mappings=table.slot_mappings,
+            slot_enabled=[bool(flag) for flag in mapping],
+            reuse_rows=bool(reuse_rows),
+            pad_value=int(pad_id),
+        )
+        jt.sync(outputs, False, False)
+        return True
 
     data = {"reuse_rows": int(reuse_rows), "pad_id": int(pad_id),
             "_order_prepared_storage_writes": 1}

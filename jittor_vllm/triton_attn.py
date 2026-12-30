@@ -26,6 +26,7 @@ from jittor.compat.transaction import set_attr
 from ._guards import (
     core_nn_op,
     core_op_accepts,
+    core_ops_enabled,
     dtype_name,
     is_float_dtype as _is_float_dtype,
     jittor_float_dtype,
@@ -3089,8 +3090,12 @@ class _ReplayModel:
         replay = self._capture(metadata, record_delay=0 if accepts_delay else None)
         if not accepts_delay:
             replay._record_delay = 0
-        if call_args is not None and hasattr(replay, "_call_signature"):
-            replay._seen = replay._call_signature(call_args, {})
+        if call_args is not None:
+            prime = getattr(replay, "prime", None) if core_ops_enabled() else None
+            if callable(prime):
+                prime(*call_args)
+            elif hasattr(replay, "_call_signature"):
+                replay._seen = replay._call_signature(call_args, {})
         return replay
 
     def _invoke_step(self, step_obj, *step_args):

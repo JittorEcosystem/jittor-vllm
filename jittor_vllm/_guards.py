@@ -46,6 +46,35 @@ def core_nn_op(name, jittor_module=None):
     return fn if callable(fn) else None
 
 
+def core_kernel_op(name, jittor_module=None):
+    """Return public ``jittor.kernels.<name>`` when enabled and callable, else None."""
+    if not core_ops_enabled():
+        return None
+    backend = jt if jittor_module is None else jittor_module
+    kernels_mod = getattr(backend, "kernels", None)
+    fn = getattr(kernels_mod, name, None) if kernels_mod is not None else None
+    return fn if callable(fn) else None
+
+
+def is_root_contiguous_var(tensor):
+    """Return True when ``tensor`` is a contiguous zero-offset non-view root buffer."""
+    if not tensor.is_contiguous():
+        return False
+    if getattr(tensor, "_base", None) is not None:
+        return False
+    is_view = getattr(tensor, "_is_view", None)
+    if callable(is_view) and is_view():
+        return False
+    if not bool(getattr(tensor, "is_finished", True)):
+        prod_view = getattr(tensor, "_producer_is_view", None)
+        if callable(prod_view) and prod_view():
+            return False
+    off_fn = getattr(tensor, "storage_offset", None)
+    if callable(off_fn) and int(off_fn()) != 0:
+        return False
+    return True
+
+
 def core_op_accepts(fn, param_name):
     """Return True when callable ``fn`` declares parameter ``param_name``."""
     if fn is None:
