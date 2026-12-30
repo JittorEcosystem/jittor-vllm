@@ -11,7 +11,9 @@ SCHEMA = ('fused_kimi_k3_mla_key_concat_kv_cache_insert(Tensor! q, Tensor k_nope
 
 from ._guards import (
     check_disjoint_outputs,
+    core_nn_op,
     dtype_name,
+    is_root_contiguous_var,
     native_cuda,
     require_aligned_16_rows,
     require_native_cuda_tensors,
@@ -79,6 +81,17 @@ def prefill(q, k_nope, k_pe, kv_c_normed, k_out, k_cache, slot_mapping,
         return None
     # Nonnegative slots must be valid and distinct, as required by Native's
     # caller contract. Negative slots suppress only cache writes, never K.
+    concat_fn = core_nn_op('mla_concat', jt)
+    cache_fn = core_nn_op('mla_concat_and_cache', jt)
+    if (concat_fn is not None and cache_fn is not None
+            and is_root_contiguous_var(k_cache)
+            and not any(getattr(t, 'requires_grad', False)
+                        for t in (k_nope, k_pe, kv_c_normed, k_out, k_cache,
+                                  slot_mapping))):
+        if heads:
+            k_out.copy_(concat_fn(k_nope, k_pe, broadcast_pe=True))
+        cache_fn(kv_c_normed, k_pe, k_cache, slot_mapping, inplace=True)
+        return None
     import_module('jittor_vllm.cuda_kimi_prefill').launch(
         k_nope, k_pe, kv_c_normed, k_out, k_cache, slot_mapping, cache_block_size)
     return None

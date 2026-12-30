@@ -72,6 +72,22 @@ def _permute(input,topk_ids,token_expert_indices,expert_map,n_expert,n_local_exp
     canonical=torch.arange(expanded,dtype=torch.int32,device=dev)
     if not bool((token_expert_indices.reshape(-1)==canonical).all().item()):
         raise NotImplementedError('MoE permutation requires canonical expanded token indices')
+    core_fn = core_nn_op('moe_permute', jt)
+    if (core_fn is not None
+            and not getattr(input, 'requires_grad', False)
+            and not getattr(topk_ids, 'requires_grad', False)):
+        perm_x, offsets, inv_idx, order = core_fn(
+            input, topk_ids, n_expert, stable=True,
+        )
+        permuted_input.copy_(perm_x)
+        expert_first_token_offset.copy_(offsets)
+        inv_permuted_idx.copy_(inv_idx)
+        permuted_idx.copy_(order)
+        if extras is not None:
+            sorted_ids = topk_ids.reshape(-1)[order]
+            extras[1].copy_(sorted_ids.reshape(tokens, topk))
+            extras[2].copy_(order.reshape(tokens, topk))
+        return None
     sorted_ids,order=torch.sort(topk_ids.reshape(-1),stable=True)
     order=order.to(torch.int32)
     offsets=torch.searchsorted(sorted_ids,torch.arange(n_expert+1,dtype=torch.int32,device=dev)).to(torch.int64)

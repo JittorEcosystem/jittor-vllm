@@ -5,7 +5,16 @@ import inspect
 
 import jittor as jt
 
-from ._guards import dtype_name, native_cuda, register_library_fragment, require_native_cuda_tensors
+from ._guards import (
+    byte_span,
+    core_nn_op,
+    dtype_name,
+    is_root_contiguous_var,
+    native_cuda,
+    register_library_fragment,
+    require_native_cuda_tensors,
+    spans_overlap,
+)
 from .indexer_gather import NAME as _INDEXER_GATHER_NAME, SCHEMA as _INDEXER_GATHER_SCHEMA, gather as gather_indexer_cache
 from .indexer_cache import NAME as _INDEXER_NAME, SCHEMA as _INDEXER_SCHEMA, write as write_indexer_cache
 from .ds_mla_cache import REFERENCE_NAME as _DS_NAME, REFERENCE_SCHEMA as _DS_SCHEMA, concat_and_cache as concat_ds_cache
@@ -73,6 +82,17 @@ def reshape_and_cache_flash(key, value, key_cache, value_cache, slot_mapping,
     if not isinstance(k_scale, jt.Var) or not isinstance(v_scale, jt.Var):
         raise TypeError('cache scales must be tensors')
     if int(key.shape[0]) == 0:
+        return None
+    core_fn = core_nn_op('reshape_and_cache_separate', jt)
+    if (core_fn is not None
+            and is_root_contiguous_var(key_cache)
+            and is_root_contiguous_var(value_cache)
+            and not spans_overlap(byte_span(key_cache), byte_span(value_cache))
+            and not any(getattr(t, 'requires_grad', False) for t in tensors)):
+        core_fn(
+            key, value, key_cache, value_cache, slot_mapping,
+            layout='nhd', inplace=True,
+        )
         return None
     # Slots are caller-owned metadata, as in Native: negative entries are
     # skipped; nonnegative entries must be in range and not race each other.

@@ -23,8 +23,15 @@ import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
-from ._guards import align16_bf16, core_nn_op, core_op_accepts, is_float_dtype as _is_float_dtype, jittor_float_dtype
-from .buffers import _acl_active, _native_cuda_active
+from ._guards import (
+    align16_bf16,
+    core_nn_op,
+    core_op_accepts,
+    dtype_name,
+    is_float_dtype as _is_float_dtype,
+    jittor_float_dtype,
+)
+from .buffers import _acl_active, _native_cuda_active, _single_cuda_placement
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
 _BF16 = ("bfloat16", "torch.bfloat16")
@@ -305,6 +312,48 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
         return None
     if not _is_float_dtype(query.dtype):
         return None
+    core_qk = core_nn_op("qk_rms_norm_rotary_separate", jt)
+    if core_qk is not None:
+        qk_tensors = (query, key, q_weight, k_weight, cache, positions)
+        no_grad = bool(getattr(getattr(jt, "flags", None), "no_grad", 0))
+        if (isinstance(is_neox, bool)
+                and isinstance(head_dim, int) and not isinstance(head_dim, bool)
+                and isinstance(rotary_dim, int) and not isinstance(rotary_dim, bool)
+                and head_dim >= 2 and (rotary_dim % 2) == 0
+                and isinstance(eps, (int, float)) and not isinstance(eps, bool)
+                and math.isfinite(float(eps)) and float(eps) >= 0.0
+                and all(isinstance(t, jt.Var) for t in qk_tensors)
+                and _single_cuda_placement(qk_tensors)
+                and (no_grad or not any(bool(getattr(t, "requires_grad", False))
+                                        for t in (query, key, q_weight, k_weight, cache)))
+                and dtype_name(key) == dtype_name(query)
+                and _is_float_dtype(q_weight.dtype)
+                and _is_float_dtype(k_weight.dtype)
+                and _is_float_dtype(cache.dtype)
+                and dtype_name(positions) in ("int32", "int64")
+                and len(query.shape) == 2 and len(key.shape) == 2
+                and int(query.shape[0]) > 0
+                and int(query.shape[0]) == int(key.shape[0])
+                and int(query.shape[1]) > 0 and (int(query.shape[1]) % head_dim) == 0
+                and int(key.shape[1]) > 0 and (int(key.shape[1]) % head_dim) == 0
+                and tuple(int(s) for s in q_weight.shape) == (head_dim,)
+                and tuple(int(s) for s in k_weight.shape) == (head_dim,)
+                and len(positions.shape) == 1
+                and int(positions.shape[0]) == int(query.shape[0])
+                and len(cache.shape) == 2
+                and int(cache.shape[0]) > 0
+                and int(cache.shape[1]) == rotary_dim):
+            return core_qk(
+                query,
+                key,
+                q_weight,
+                k_weight,
+                cache,
+                positions,
+                eps=float(eps),
+                rotary_dim=rotary_dim,
+                is_neox_style=True,
+            )
     source = _QK_ONE_SRC.replace("__EPS__", repr(float(eps)))
     rotated = []
     for packed, weight in ((query, q_weight), (key, k_weight)):

@@ -8,7 +8,7 @@ RC1 used separate framework, adapter and Core builds. This review does not quali
 
 The historical 36 groups use their original scope. The review covers 55 direct and 13 inherited entry configurations after deduplication. Some entries serve multiple groups. An eager run disables compilation and establishes no default graph or performance claim.
 
-**Development coverage.** One build completed 67/76 historical entries, covering all historical scripts in 30/36 groups. Shared scripts count once in the 62/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
+**Development coverage.** One build completed 68/76 historical entries, covering all historical scripts in 31/36 groups. Shared scripts count once in the 63/71 distinct scripts. This measures reviewed functionality only. RC1, default compilation, broader model coverage and performance are evaluated separately.
 
 | No. | Official task | Historical passes | RC1 | RC1 configurations | Dev historical entries |
 |---:|---|---|---|---:|---:|
@@ -54,7 +54,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 | 40 | [Torchrun inference](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/features/torchrun) | — | — | — | — |
 | 41 | [Ray offline batch inference](https://github.com/vllm-project/vllm/blob/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving/batch_llm_inference.py) | — | — | — | — |
 | 42 | [Ray serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/ray_serving) | — | — | — | — |
-| 43 | [Serving scale-out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | Original scope passed | Direct pass | 2 | 1/2 |
+| 43 | [Serving scale-out](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/scale_out) | Original scope passed | Direct pass (see below) | 2 | 2/2 |
 | 44 | [Kubernetes Helm deployment](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/deployment/chart-helm) | — | — | — | — |
 | 45 | [Training-to-inference weight synchronization](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/rl) | — | — | — | — |
 | 46 | [Disaggregated serving](https://github.com/vllm-project/vllm/tree/98dff2a81d747d1dba01a47f939f48c3526d4206/examples/disaggregated/disaggregated_serving) | — | — | — | — |
@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 29,916 unique unit nodes, including 17,369 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 30,577 unique unit nodes, including 18,030 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -151,6 +151,8 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - The multimodal HTTP example for #43 passed on a separate integrated build with Qwen3-VL-2B in BF16 eager. Both output tokens matched. Maximum absolute difference across 151,936 first-step scores was 0.486328125. Map key order differed, while the decoded input tensors and metadata matched. The text client used another version, leaving the group open.
 - Another integrated build ran the single-image offline example for #10 with Qwen3-VL-2B in FP16 eager. The Native reference from the same GPU was reused. Each engine generated 64 tokens, diverging at token 34. The maximum absolute difference across 151,936 first-step scores was 1.0625. This establishes completion for that configuration only. Quality equivalence remains open.
 - An isolated fix for #26 still failed the live interface check. Final text delivered over the protocol matched Native for file and microphone input. After the stop acknowledgement Jittor emitted 27 late results, the last about 3.48 seconds later. Native emitted no late results.
+- The same development build now covers the multimodal HTTP client for #43. Both output tokens matched for Qwen3-VL-2B in BF16 eager mode. The maximum absolute first-step score difference was 0.40625. This covers local clients on one GPU. Multi-node deployment remains unverified.
+- One development build covered the historical scripts for 31 of 36 groups. After reviewing execution modes and current entry points, 28 groups covered the original acceptance scope. Default paths remain open for #2 and #19, as does online image classification for #21. For #67 all ten original checks passed. A separate check for new cache loads reached 2/4 on each backend. RC1 acceptance is unchanged.
 
 ## Reviewed entries
 

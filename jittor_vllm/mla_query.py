@@ -4,7 +4,13 @@ from importlib import import_module
 import jittor as jt
 
 
-from ._guards import dtype_name, native_cuda, require_native_cuda_tensors, require_nonoverlapping_3d_rows
+from ._guards import (
+    core_nn_op,
+    dtype_name,
+    native_cuda,
+    require_native_cuda_tensors,
+    require_nonoverlapping_3d_rows,
+)
 
 
 def _native_cuda():
@@ -33,6 +39,14 @@ def concat_mla_q(ql_nope, q_pe, q_out):
         allow_empty=False,
     )
     if tokens == 0 or heads == 0:
+        return None
+    core_fn = core_nn_op('mla_concat', jt)
+    if core_fn is not None and not any(getattr(t, 'requires_grad', False) for t in tensors):
+        res = core_fn(ql_nope, q_pe, broadcast_pe=False)
+        if int(q_out.shape[1]) == heads:
+            q_out.copy_(res)
+        else:
+            q_out[:, :heads, :].copy_(res)
         return None
     # Input/output allocations must not overlap, as for the Native restrict
     # kernel. No concatenated temporary or output rebinding is introduced.

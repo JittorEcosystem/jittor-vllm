@@ -2,12 +2,14 @@
 from functools import lru_cache
 from importlib import import_module
 import hashlib
+import math
 from pathlib import Path
 
 import jittor as jt
 
 from ._guards import (
     byte_span,
+    core_nn_op,
     dtype_name as _dtype,
     require_native_cuda_tensors,
     source_sha256,
@@ -114,6 +116,23 @@ def attention(q, k, v, cu_q, cu_k, max_q, max_k, scale, causal,
     function = _upstream()
     if use_derived:
         _validate_lse_metadata(q, k, v, cu_q, seqused_k, table, max_q, max_k)
+        eff_scale = q.shape[2] ** -0.5 if scale is None else float(scale)
+        core_fn = core_nn_op("paged_attention_lse", jt) if math.isfinite(eff_scale) else None
+        if core_fn is not None:
+            res = core_fn(
+                q, k, v, cu_q, seqused_k, table,
+                scale=eff_scale,
+                causal=causal,
+                window_size=window,
+                softcap=softcap,
+                return_lse=return_lse,
+                layout="nhd",
+                out=out,
+                check_bounds=False,
+            )
+            if out is not None:
+                return (out, res[1]) if return_lse else out
+            return res
         function = _lse_kernel()
     if out is None:
         import torch

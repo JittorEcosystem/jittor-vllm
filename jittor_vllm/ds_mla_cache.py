@@ -4,7 +4,9 @@ import jittor as jt
 
 from ._guards import (
     check_disjoint_outputs,
+    core_nn_op,
     dtype_name as _dtype,
+    is_root_contiguous_var,
     require_aligned_16_rows,
     require_native_cuda_tensors,
     require_nonoverlapping_3d_rows,
@@ -87,6 +89,12 @@ def concat_and_cache(latent, pe, cache, slots, kv_cache_dtype, scale):
     _disjoint((cache,),(latent,pe,slots,scale))
     _values(latent,slots,cache,tokens)
     if tokens:
+        core_fn = core_nn_op('quantize_and_cache_mla', jt)
+        if (core_fn is not None and is_root_contiguous_var(cache)
+                and int(latent.shape[0]) == tokens
+                and int(pe.shape[0]) == tokens and pe.is_contiguous()):
+            core_fn(latent, pe, cache, slots, quant_block_size=128, inplace=True)
+            return None
         jt.sync_all(True)
         import_module('jittor_vllm.cuda_ds_mla_cache').launch(latent,pe,cache,slots,tokens)
     return None
@@ -116,6 +124,14 @@ def fused_insert(q, nope, pe, latent, out, cache, slots, cache_block_size,
     _disjoint((out,cache),(q,nope,pe,latent,slots))
     _values(latent,slots,cache,tokens)
     if tokens:
+        core_concat = core_nn_op('mla_concat', jt)
+        core_qcache = core_nn_op('quantize_and_cache_mla', jt)
+        if (core_concat is not None and core_qcache is not None
+                and is_root_contiguous_var(cache)
+                and nope.is_contiguous() and pe.is_contiguous()):
+            out.copy_(core_concat(nope, pe, broadcast_pe=True))
+            core_qcache(latent, pe, cache, slots, quant_block_size=128, inplace=True)
+            return None
         jt.sync_all(True)
         import_module('jittor_vllm.cuda_ds_mla_cache').launch(latent,pe,cache,slots,tokens,nope,out)
     return None
@@ -155,6 +171,15 @@ def decode_insert(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
     _disjoint((mqa_q,k_cache),(ql_nope,q_pe,kv_c_normed,k_pe,slot_mapping))
     _values(kv_c_normed,slot_mapping,k_cache,tokens)
     if tokens:
+        core_concat = core_nn_op('mla_concat', jt)
+        core_qcache = core_nn_op('quantize_and_cache_mla', jt)
+        if (core_concat is not None and core_qcache is not None
+                and is_root_contiguous_var(k_cache)
+                and ql_nope.is_contiguous() and q_pe.is_contiguous()
+                and k_pe.is_contiguous()):
+            mqa_q.copy_(core_concat(ql_nope, q_pe, broadcast_pe=False))
+            core_qcache(kv_c_normed, k_pe, k_cache, slot_mapping, quant_block_size=128, inplace=True)
+            return None
         # Finish pending snapshots/expressions before either external write.
         jt.sync_all(True)
         import_module('jittor_vllm.cuda_ds_mla_cache').launch_decode(

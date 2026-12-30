@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 17369,
-    "historical_all": 29916,
-    "sha256": "ee1c02a9852847083a90ff05eaa9ef169b15c8687a0f4024bc93fc8a9168137e"
+    "historical_cuda": 18030,
+    "historical_all": 30577,
+    "sha256": "990759b9c65c63f5fcc2c4a3f33fb87e18b0796ff43d1bb9465f846055b2825a"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -437,7 +437,8 @@
         "8c7117833c3d842acf68513f3ebe7612bb44d2ae2f4a1845524a1b1017a8fe37"
       ],
       "accepted": "direct",
-      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5"
+      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5",
+      "additional_review_sha256": "7ebbe2738f2f7bf65bbcb36811babeb9b79e302c6a8a93db7e15ffe4d6ca2ac4"
     },
     "examples/deployment/sagemaker-entrypoint.sh": {
       "legacy_group": [
@@ -1472,10 +1473,24 @@
       "development_sha256": "6fbcdd1e057cc39ce3dc01049e9721872c360972d5c6b54271208ff35692205f",
       "zh": "#26 的独立修复候选仍未通过实时界面检查。文件和麦克风输入的最终传输文本与 Native 相同，但用户停止录音后 Jittor 仍有 27 条结果晚到，最后一条晚约 3.48 秒。Native 没有晚到结果。",
       "en": "An isolated fix for #26 still failed the live interface check. Final text delivered over the protocol matched Native for file and microphone input. After the stop acknowledgement Jittor emitted 27 late results, the last about 3.48 seconds later. Native emitted no late results."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "zh": "同一开发包已补齐 #43 的多模态 HTTP 客户端。Qwen3-VL-2B 在 BF16 eager 下，两端返回的两个词元一致，首步分数最大绝对差为 0.40625。此结果仅覆盖单卡本地客户端，未验证多机部署。",
+      "en": "The same development build now covers the multimodal HTTP client for #43. Both output tokens matched for Qwen3-VL-2B in BF16 eager mode. The maximum absolute first-step score difference was 0.40625. This covers local clients on one GPU. Multi-node deployment remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference"
+      ],
+      "zh": "同一开发包跑齐了 36 项历史功能中 31 项的旧脚本。核对执行模式和现有入口后，28 项覆盖原验收范围。#2、#19 缺默认路径，#21 缺在线图像分类。#67 通过原有 10 项检查，另列的新增缓存加载检查两端均为 2/4。RC1 正式签收数不变。",
+      "en": "One development build covered the historical scripts for 31 of 36 groups. After reviewing execution modes and current entry points, 28 groups covered the original acceptance scope. Default paths remain open for #2 and #19, as does online image classification for #21. For #67 all ten original checks passed. A separate check for new cache loads reached 2/4 on each backend. RC1 acceptance is unchanged."
     }
   ],
   "development_scripts": {
-    "snapshot_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+    "snapshot_sha256": "23fd2d64f0ed0f44c8462d80e4de9f94608cd71f83bde00d5a22899b3a376525",
     "groups": {
       "examples/basic/offline_inference": {
         "examples/basic/offline_inference/generate.py": {
@@ -1755,7 +1770,10 @@
         }
       },
       "examples/scale_out": {
-        "examples/scale_out/example_mm_serve.py": null,
+        "examples/scale_out/example_mm_serve.py": {
+          "source_sha256": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7",
+          "review_sha256": "7ebbe2738f2f7bf65bbcb36811babeb9b79e302c6a8a93db7e15ffe4d6ca2ac4"
+        },
         "examples/scale_out/token_generation_client.py": {
           "source_sha256": "cdf8e5eed4c2f71ea0e354c0fbbf4fbafe6d5d8ebfeef528d0d2ec95f7bad0f8",
           "review_sha256": "8f46805ad9bd8709fe0cef2f41d4aed108b6074b359a8eb1eca39c1f0f53a8db"
