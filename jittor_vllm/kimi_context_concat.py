@@ -8,6 +8,7 @@ SCHEMA = 'fused_kimi_k3_mla_kv_concat(Tensor k_nope, Tensor k_pe, Tensor! k_out)
 
 from ._guards import (
     check_disjoint_outputs,
+    core_nn_op,
     dtype_name,
     native_cuda,
     require_aligned_16_rows,
@@ -45,6 +46,10 @@ def concat(k_nope, k_pe, k_out):
         strided=True,
     )
     if not tokens or not heads:
+        return None
+    core_fn = core_nn_op('mla_concat', jt)
+    if core_fn is not None and not any(getattr(t, 'requires_grad', False) for t in tensors):
+        k_out.copy_(core_fn(k_nope, k_pe, broadcast_pe=True))
         return None
     import_module('jittor_vllm.cuda_kimi_context_concat').launch(k_nope, k_pe, k_out)
     return None

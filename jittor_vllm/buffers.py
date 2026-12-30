@@ -2,12 +2,21 @@
 
 from functools import wraps
 import inspect
+import math
 import os
 import sys
 from threading import local
 from weakref import WeakKeyDictionary
 
 from jittor.compat.transaction import set_attr
+from ._guards import (
+    byte_span,
+    core_kernel_op,
+    core_nn_op,
+    dtype_name,
+    is_root_contiguous_var,
+    spans_overlap,
+)
 
 
 _READONLY_SAMPLE_META = '_jittor_readonly_sample_meta'
@@ -34,6 +43,21 @@ class _PendingHostCopy:
         self._error = None
         self._label = label
         self._timeout = timeout
+        self._handle = None
+        core_fetch = core_kernel_op('fetch_async', jt)
+        var_cls = getattr(jt, 'Var', None)
+        positive_timeout = (
+            isinstance(timeout, (int, float))
+            and not isinstance(timeout, bool)
+            and math.isfinite(timeout)
+            and timeout > 0
+        )
+        if (core_fetch is not None and positive_timeout
+                and isinstance(var_cls, type) and isinstance(value, var_cls)):
+            self._handle = core_fetch(
+                value, timeout=timeout, sync=sync, label=label,
+            )
+            return
 
         def complete(array):
             try:
@@ -48,12 +72,17 @@ class _PendingHostCopy:
             jt.sync_all(False)
 
     def synchronize(self):
+        if self._handle is not None:
+            self._array = self._handle.arrays()[0]
+            return
         if not self._ready.wait(self._timeout):
             raise TimeoutError('%s did not finish' % self._label)
         if self._error is not None:
             raise RuntimeError('%s failed' % self._label) from self._error
 
     def query(self):
+        if self._handle is not None:
+            return self._handle.query()
         return self._ready.is_set()
 
     def wait(self, stream=None):
@@ -1445,6 +1474,55 @@ def patch_block_table_metadata(module):
             'block_size': block_size,
         }
         combine = _pop_pending_combine(idx_mapping)
+        nb = self.num_blocks.gpu
+        core_fn = core_nn_op('paged_block_metadata', jt) if combine is None else None
+        meta_tensors = (idx_mapping, query_start_loc, positions, src, nb, dst, slots)
+        cuda_dev_ids = {
+            int(did) for t in meta_tensors
+            for did in (getattr(t, 'device_id', -1),)
+            if isinstance(did, int) and did >= 0
+        }
+        if (core_fn is not None
+                and all(isinstance(t, jt.Var)
+                        and dtype_name(t) in ('int32', 'int64')
+                        and getattr(t, 'placement_backend', -1) in (-1, 1)
+                        for t in meta_tensors)
+                and len(cuda_dev_ids) <= 1
+                and len(idx_mapping.shape) == 1
+                and len(query_start_loc.shape) == 1
+                and int(query_start_loc.shape[0]) == int(idx_mapping.shape[0]) + 1
+                and len(positions.shape) == 1
+                and len(src.shape) == 2
+                and ((len(nb.shape) == 1 and int(nb.shape[0]) == int(src.shape[0]))
+                     or (len(nb.shape) == 2 and int(nb.shape[0]) == 1
+                         and int(nb.shape[1]) == int(src.shape[0])))
+                and len(dst.shape) == 2
+                and int(dst.shape[0]) >= int(idx_mapping.shape[0])
+                and len(slots.shape) == 2 and int(slots.shape[0]) == 1
+                and isinstance(block_size, int) and not isinstance(block_size, bool)
+                and 0 < block_size <= (1 << 53)
+                and isinstance(pad_id, int) and not isinstance(pad_id, bool)
+                and abs(pad_id) <= (1 << 53)
+                and dst is not slots
+                and all(callable(getattr(t, m, None))
+                        for t in (dst, slots)
+                        for m in ('is_contiguous', 'data_ptr', 'element_size', 'numel'))
+                and is_root_contiguous_var(dst)
+                and is_root_contiguous_var(slots)
+                and not spans_overlap(byte_span(dst), byte_span(slots))
+                and not any(getattr(t, 'requires_grad', False)
+                            for t in meta_tensors)):
+            core_fn(
+                idx_mapping, query_start_loc, positions,
+                [src], nb, [block_size],
+                dst_block_tables=[dst],
+                out_slot_mappings=slots,
+                slot_enabled=[True],
+                reuse_rows=bool(deferred[2]),
+                pad_value=pad_id,
+            )
+            jt.sync([dst, slots], False)
+            return slots[:, :num_tokens_padded]
         dependencies = [] if combine is None else [combine[2]]
         jt.code(
             inputs=[idx_mapping, query_start_loc, positions, src,
