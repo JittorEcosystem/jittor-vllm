@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 20294,
-    "historical_all": 32841,
-    "sha256": "97cb4daf1adedd8c373b612fd448f9eb81e8fe0fbca938f98d7574bb872b2230"
+    "historical_cuda": 20490,
+    "historical_all": 33037,
+    "sha256": "215c04caf6687c57158e626428604ce41bce43c80a12b666c25bbd778bb718ae"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1599,6 +1599,30 @@
       "development_sha256": "1dfcfce81e6d70588cfb5ba880d39136c78e2c4d94622c770a667769929607cf",
       "zh": "Dev8 同一套安装包完成文本和多模态两个本地客户端的双端验证。范围限本地请求，集群部署和多副本性能尚未验证。",
       "en": "Dev8 verified both local text and multimodal clients against Native using one package set. Cluster deployment and multi-replica performance remain unverified."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "21a9d4e50e3d2bf759ae62ffaddbdce6b85bbb4f065abac1251d929adec90042",
+      "zh": "Dev8 显式 eager 复验单卡和四卡的暂停恢复调度。单卡两端输出的 30 个词元一致。四卡只核对调度协议，恢复接口返回至再次输出约为原版 0.009 秒、Jittor 4.378 秒。两端协调进程均收到 SIGTERM，未采集每个子进程的退出码。不声明性能对等。",
+      "en": "Dev8 repeated the single-device and four-device eager pause/resume checks. All 30 tokens matched on one device. The four-device check covered scheduling only. After resume returned, output resumed in about 0.009 s for Native and 4.378 s for Jittor. Both coordinators received SIGTERM. Individual worker exit codes were unavailable. No performance parity claim."
+    },
+    {
+      "tasks": [
+        "examples/features/kv_events"
+      ],
+      "development_sha256": "31f7e3fe6871580994d5ae8876152636928504057fa5bc5456c389d54c95651e",
+      "zh": "Dev8 FP32 eager 复验缓存事件订阅，覆盖实时事件、回放、逐出和重置。12 个条件满足，7 条请求的文本和词元及事件字段一致。",
+      "en": "Dev8 repeated the FP32 eager cache subscriber workflow, including live events, replay, eviction and reset. All 12 conditions held. Event fields matched, as did text and token IDs across seven requests."
+    },
+    {
+      "tasks": [
+        "examples/observability/opentelemetry"
+      ],
+      "development_sha256": "ef5cc7f44621ed605236a061ee89396fc78bdf92c647b874773603a443dd96cc",
+      "zh": "Dev8 FP32 eager 复验 OTLP gRPC，10 个条件满足，3 路生成结果均一致。首轮 50,272 个分数最大绝对差 0.000845，供参考，未验收可视化界面。",
+      "en": "Dev8 repeated the FP32 eager OTLP gRPC workflow. All ten conditions held and all three beam outputs matched. The first prefill had a maximum absolute difference of about 0.000845 over 50,272 logits. This is descriptive. No dashboard UI was tested."
     }
   ],
   "development_scripts": {
