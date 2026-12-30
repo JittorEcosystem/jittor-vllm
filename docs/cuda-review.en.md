@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 32,304 unique unit nodes, including 19,757 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 32,841 unique unit nodes, including 20,294 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -164,6 +164,9 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - With Whisper tiny FP32 eager, #25 completed both synchronous and streaming transcription and translation on the newer package. Three of four token sequences matched. Synchronous translation lengths were 95 and 92.
 - The first cold start timed out on the newer package in #66. After compilation warmup, disk cache writes and loads worked. Both reloaded outputs matched, but all eight warm texts differed. Full quality remains unverified.
 - The newer package met all ten original conditions across three #67 entry points, with eight matching outputs. Each side recorded two net-new loads out of four and cache files differed in bytes. The supplementary check remains partial.
+- Dev8 ran all four reward scoring examples in explicit eager mode. Offline sequence scores matched with the same batching on both sides. Native scores varied with batching, so cross-batch stability remains open.
+- Dev8 reran completion and chat clients on the same device with and without streaming. All six outputs matched in text and token IDs. Both engines exited normally and released the device.
+- Dev8 verified both local text and multimodal clients against Native using one package set. Cluster deployment and multi-replica performance remain unverified.
 
 ## Reviewed entries
 
