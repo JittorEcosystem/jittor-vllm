@@ -6,12 +6,13 @@ not changed. The original constructor, buffer registration and forward remain
 in control outside the validated Voxtral configuration.
 """
 from functools import wraps
-import hashlib
 import inspect
 import math
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import native_cuda, source_sha256
 
 UPSTREAM_VERSION = '0.29.0'
 UPSTREAM_COMMIT = '98dff2a81d747d1dba01a47f939f48c3526d4206'
@@ -22,8 +23,7 @@ _MARKER = '_jittor_native_cuda_time_frequency'
 
 
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _frequency(torch, dim, theta, device):
@@ -47,7 +47,7 @@ def patch_time_embedding(module):
             tuple(inspect.signature(original).parameters) == ('self', 'dim', 'theta')
             and inspect.signature(original).parameters['theta'].default == 10000.0
             and tuple(inspect.signature(forward).parameters) == ('self', 't')
-            and all(hashlib.sha256(inspect.getsource(obj).encode()).hexdigest() == expected
+            and all(source_sha256(obj) == expected
                     for obj, expected in ((module, MODULE_SOURCE_SHA256),
                                           (original, INIT_SOURCE_SHA256),
                                           (forward, FORWARD_SOURCE_SHA256))))

@@ -45,9 +45,33 @@ def _configure_engine_thread_scheduling(scope):
     scope.callback(restore)
 
 
+def _activate_worker_scope(jt, torch, checks, *, error_prefix, session,
+                           parent_pid, extra_factory=None):
+    global _STATE, _SCOPE
+    scope = ExitStack()
+    try:
+        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
+        baseline = int(jt.core.backend_fallback_count())
+        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
+        if not contracts["ok"]:
+            raise runtime.PrerequisiteError(error_prefix + ": %r" % contracts["checks"])
+        _configure_engine_thread_scheduling(scope)
+    except BaseException:
+        scope.close()
+        raise
+    _SCOPE = scope
+    state = {"pid": os.getpid(), "session": session,
+             "parent_pid": parent_pid() if callable(parent_pid) else parent_pid,
+             "fallback_baseline": baseline, "runtime_checks": contracts["checks"],
+             "versions": checks["versions"], "target": contracts["device"]}
+    if extra_factory is not None:
+        state.update(extra_factory())
+    _STATE = state
+    atexit.register(_close_scope)
+
+
 def bootstrap():
     """Called by vLLM in EngineCore before model construction; errors escape."""
-    global _STATE, _SCOPE
     flag = os.environ.get("JITTOR_VLLM_SERVE")
     if flag in (None, "", "0"):
         if os.environ.get("JITTOR_VLLM_EXPERIMENTAL_ENGINE") == "1":
@@ -78,27 +102,15 @@ def bootstrap():
     # ownership and the adapter registration without trying to activate again.
     runtime._install_adapter_patches()
     runtime._assert_frontend(jt, torch)
-    scope = ExitStack()
-    try:
-        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
-        baseline = int(jt.core.backend_fallback_count())
-        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
-        if not contracts["ok"]:
-            raise runtime.PrerequisiteError("Worker runtime contracts failed: %r" % contracts["checks"])
-        _configure_engine_thread_scheduling(scope)
-    except BaseException:
-        scope.close()
-        raise
-    _SCOPE = scope
-    _STATE = {"pid": os.getpid(), "session": session, "parent_pid": int(parent),
-              "fallback_baseline": baseline, "runtime_checks": contracts["checks"],
-              "versions": checks["versions"], "target": contracts["device"]}
-    atexit.register(_close_scope)
+    _activate_worker_scope(
+        jt, torch, checks,
+        error_prefix="Worker runtime contracts failed",
+        session=session, parent_pid=int(parent),
+    )
 
 
 def _bootstrap_upstream():
     """Verify the official launcher/API; the Torch shim must activate first."""
-    global _STATE, _SCOPE
     # Humming's import-time background builds start CUDA subprocesses. Their
     # exit can increase free GPU memory between vLLM's profiling snapshots.
     # Keep on-demand Humming compilation available in this worker.
@@ -117,23 +129,18 @@ def _bootstrap_upstream():
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))
     runtime._install_adapter_patches()
-    scope = ExitStack()
-    try:
-        scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
-        baseline = int(jt.core.backend_fallback_count())
-        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
-        if not contracts["ok"]:
-            raise runtime.PrerequisiteError("Runtime contracts failed: %r" % contracts["checks"])
-        _configure_engine_thread_scheduling(scope)
-    except BaseException:
-        scope.close()
-        raise
-    _SCOPE = scope
-    _STATE = {"pid": os.getpid(), "session": None, "parent_pid": os.getppid(),
-              "fallback_baseline": baseline, "runtime_checks": contracts["checks"],
-              "versions": checks["versions"], "target": contracts["device"],
-              "start_method": "in_process" if os.environ.get("VLLM_ENABLE_V1_MULTIPROCESSING") == "0" else "spawn"}
-    atexit.register(_close_scope)
+    _activate_worker_scope(
+        jt, torch, checks,
+        error_prefix="Runtime contracts failed",
+        session=None, parent_pid=os.getppid,
+        extra_factory=lambda: {
+            "start_method": (
+                "in_process"
+                if os.environ.get("VLLM_ENABLE_V1_MULTIPROCESSING") == "0"
+                else "spawn"
+            )
+        },
+    )
 
 
 class RuntimeEvidenceExtension:

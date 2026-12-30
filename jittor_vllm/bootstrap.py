@@ -24,6 +24,7 @@ compatibility hook contracts. Its entry point arms the pre-import finder and
 registers post-import layer callbacks without importing vLLM.
 """
 
+import importlib
 import importlib.abc
 import importlib.machinery
 import os
@@ -34,9 +35,42 @@ import types
 from jittor.compat.module_patcher import register_module_patch
 from jittor.compat.transaction import TransactionConflict, owned_runtime_hook, active_transaction, set_attr
 from .optional_imports import UPSTREAM_VERSION
-from . import acl_platform
-from . import async_output
-from . import step_trim
+
+# Ordered registry of module-patch providers armed after vLLM modules import.
+_PATCH_MODULES = (
+    "runner_policy",
+    "backend",
+    "layers",
+    "flash_attn",
+    "triton_attn",
+    "model_loader",
+    "pooling_output",
+    "buffers",
+    "structured_output",
+    "prompt_embeds",
+    "multimodal",
+    "time_embedding",
+    "head_dtype",
+    "bert_tokens",
+    "dspark_markov",
+    "pooling_wire",
+    "pooling_serialization",
+    "pooling_fp8_wire",
+    "whisper_inputs",
+    "encoder_lengths",
+    "lora_replace",
+    "lora_pdl",
+    "moe_relu2",
+    "step_trim",
+    "prefix_platform",
+    "int8_kv_readers",
+    "dsv4_topk_launch",
+    "qkv_rmsnorm_launch",
+    "kda_metadata_launch",
+    "qwen35",
+    "async_output",
+    "acl_platform",
+)
 
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
@@ -103,7 +137,7 @@ def install():
     # what `jittor.__version__` says. Ask the compatibility layer to report the
     # API level instead: the decision, and its reversal, belong to the layer
     # that owns both numbers. Adapters must not assign to torch/jittor
-    # attributes at all; tests/structure/test_vllm_compat_structure.py enforces
+    # attributes at all; tests/test_structure.py enforces
     # that.
     report = getattr(torch, "compat_report_torch_api_version", None)
     if report is not None:
@@ -200,11 +234,14 @@ def arm(transaction=None, *, register_callback=None):
     if _installed:
         _require_supported_version()
 
-    from . import (backend, layers, flash_attn, triton_attn, model_loader,
-                   buffers, runner_policy, structured_output, prompt_embeds,
-                   multimodal, time_embedding, head_dtype, bert_tokens, dspark_markov, pooling_wire, pooling_fp8_wire,
-                   pooling_serialization, pooling_output, whisper_inputs, encoder_lengths, lora_replace, lora_pdl, moe_relu2, prefix_platform,
-                   int8_kv_readers, dsv4_topk_launch, qkv_rmsnorm_launch, kda_metadata_launch, qwen35)
+    # Load all patch providers and resolve their PATCHES tables up front so an
+    # import or attribute error leaves no env flag, meta_path finder, or
+    # partial callback registrations behind.
+    patch_entries = tuple(
+        (path, patch)
+        for name in _PATCH_MODULES
+        for path, patch in importlib.import_module("." + name, __package__).PATCHES.items()
+    )
     registrar = register_module_patch if register_callback is None else register_callback
 
     # vLLM's Triton kernels are bounds-correct by construction, but Jittor's
@@ -235,19 +272,7 @@ def arm(transaction=None, *, register_callback=None):
                     )
                 sys.meta_path.pop(i)
             transaction.record_undo(restore_finder)
-    for patches in (runner_policy.PATCHES, backend.PATCHES, layers.PATCHES,
-                    flash_attn.PATCHES, triton_attn.PATCHES,
-                    model_loader.PATCHES, pooling_output.PATCHES, buffers.PATCHES,
-                    structured_output.PATCHES, prompt_embeds.PATCHES,
-                    multimodal.PATCHES, time_embedding.PATCHES, head_dtype.PATCHES, bert_tokens.PATCHES,
-                    dspark_markov.PATCHES,
-                    pooling_wire.PATCHES, pooling_serialization.PATCHES, pooling_fp8_wire.PATCHES,
-                    whisper_inputs.PATCHES, encoder_lengths.PATCHES,
-                    lora_replace.PATCHES, lora_pdl.PATCHES, moe_relu2.PATCHES,
-                    step_trim.PATCHES, prefix_platform.PATCHES, int8_kv_readers.PATCHES,
-                    dsv4_topk_launch.PATCHES, qkv_rmsnorm_launch.PATCHES, kda_metadata_launch.PATCHES,
-                    qwen35.PATCHES, async_output.PATCHES, acl_platform.PATCHES):
-        for path, patch in patches.items():
-            registrar(path, patch)
+    for path, patch in patch_entries:
+        registrar(path, patch)
     return True
 

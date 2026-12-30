@@ -6,20 +6,26 @@ import jittor as jt
 SCHEMA = 'fused_kimi_k3_mla_kv_concat(Tensor k_nope, Tensor k_pe, Tensor! k_out) -> ()'
 
 
+from ._guards import (
+    check_disjoint_outputs,
+    dtype_name,
+    native_cuda,
+    require_aligned_16_rows,
+    require_native_cuda_tensors,
+)
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def concat(k_nope, k_pe, k_out):
     tensors = (k_nope, k_pe, k_out)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('Kimi context concat requires native CUDA tensors')
-    if any(t.device != k_nope.device for t in tensors):
-        raise ValueError('Kimi context concat tensors must share a CUDA device')
-    dtype = str(k_nope.dtype).removeprefix('torch.')
+    require_native_cuda_tensors(tensors, 'Kimi context concat requires native CUDA tensors',
+        'Kimi context concat tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(k_nope)
     if dtype not in ('float16', 'bfloat16') or any(
-            str(t.dtype).removeprefix('torch.') != dtype for t in tensors):
+            dtype_name(t) != dtype for t in tensors):
         raise NotImplementedError('Kimi context concat requires matching FP16/BF16 tensors')
     if len(k_nope.shape) != 3 or k_nope.shape[2] != 128:
         raise ValueError('k_nope must have [tokens,heads,128] shape')
@@ -32,17 +38,12 @@ def concat(k_nope, k_pe, k_out):
             or any(int(s) < 0 for t in tensors for s in t.stride())):
         raise NotImplementedError('Kimi context concat requires nonnegative strides and unit inner input stride')
     # Native packs vectors of eight 16-bit elements. Keep that alignment scope.
-    for t in tensors:
-        if t.numel() and (t.data_ptr() % 16 or any(int(s) % 8 for s in t.stride()[:-1])):
-            raise NotImplementedError('Kimi context concat requires Native 16-byte row alignment')
-    regions = []
-    for t in tensors:
-        lo = t.data_ptr()
-        span = 0 if not t.numel() else 1 + sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo, lo + span*t.element_size()))
-    lo, hi = regions[2]
-    if any(lo < hi and a < b and lo < b and a < hi for a,b in regions[:2]):
-        raise ValueError('Kimi context output must not overlap either input')
+    require_aligned_16_rows(tensors, 'Kimi context concat requires Native 16-byte row alignment')
+    check_disjoint_outputs(
+        (k_out,), (k_nope, k_pe),
+        'Kimi context output must not overlap either input',
+        strided=True,
+    )
     if not tokens or not heads:
         return None
     import_module('jittor_vllm.cuda_kimi_context_concat').launch(k_nope, k_pe, k_out)

@@ -6,12 +6,12 @@ calls use the public frontend's supported input shape. The original encoder
 joins these singleton batches into the same (B,T,D) output as its stack path.
 """
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
+from ._guards import native_cuda, require_source_contract, source_sha256
 
 _FORWARD_SOURCE_SHA256 = '4bb62dcd21f5685dbade12d1c1e1a3bff546637951d8acb41908f53065fcdd26'
 _MARKER = '_jittor_whisper_singleton_audio_batch'
@@ -23,8 +23,7 @@ _CAUSAL_MARKER = '_jittor_whisper_causal_singleton_conv_batch'
 
 
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_encoder_inputs(module):
@@ -32,10 +31,10 @@ def patch_encoder_inputs(module):
     if encoder is None or getattr(encoder, _MARKER, False):
         return False
     original = encoder.forward
-    if (tuple(inspect.signature(original).parameters) != ('self', 'input_features')
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _FORWARD_SOURCE_SHA256):
-        raise RuntimeError('vLLM WhisperEncoder forward source/signature changed')
+    require_source_contract(
+        original, ('self', 'input_features'), _FORWARD_SOURCE_SHA256,
+        'vLLM WhisperEncoder forward',
+    )
 
     @wraps(original)
     def forward(self, input_features):
@@ -77,8 +76,7 @@ def patch_causal_conv_inputs(module):
                    (encoder, _CAUSAL_ENCODER_SOURCE_SHA256))
         matches = (all(tuple(inspect.signature(fn).parameters) == expected
                        for fn, expected in signatures)
-                   and all(hashlib.sha256(inspect.getsource(obj).encode()).hexdigest()
-                           == expected for obj, expected in sources))
+                   and all(source_sha256(obj) == expected for obj, expected in sources))
         dtypes = (module.torch.float32, module.torch.float16,
                   module.torch.bfloat16)
     except (AttributeError, OSError, TypeError) as error:

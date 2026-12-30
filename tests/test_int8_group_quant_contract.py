@@ -1,4 +1,5 @@
 """Metadata guards and owned ABI; CUDA data checks live in the runtime suite."""
+import inspect
 from types import SimpleNamespace
 
 import jittor as jt
@@ -89,6 +90,6 @@ def test_changed_upstream_source_is_rejected(monkeypatch):
     ops._upstream_kernel.cache_clear()
     monkeypatch.setattr(ops, 'import_module', lambda name:
         SimpleNamespace(_per_token_group_quant_int8=SimpleNamespace(fn=object())))
-    monkeypatch.setattr(ops.inspect, 'getsource', lambda fn: 'changed implementation')
+    monkeypatch.setattr(inspect, 'getsource', lambda fn: 'changed implementation')
     with pytest.raises(RuntimeError, match='source changed'): ops._upstream_kernel()
     ops._upstream_kernel.cache_clear()

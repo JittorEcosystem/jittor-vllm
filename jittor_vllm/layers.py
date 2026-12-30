@@ -15,13 +15,15 @@ Each patch keeps vLLM's guard conditions and defers to the original method when
 they do not hold, so a configuration these primitives do not cover still runs.
 """
 
+import math
 import os
-import sys
+import struct
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
 
 from .cuda_rms_norm import HAS_KERNEL_FRONTEND, cuda_rms_norm, kernel_api
+from ._guards import align16_bf16, core_nn_op, core_op_accepts, is_float_dtype as _is_float_dtype, jittor_float_dtype
 from .buffers import _acl_active, _native_cuda_active
 
 _VLLM_NORM_DTYPES = ("bfloat16", "torch.bfloat16", "float32", "torch.float32")
@@ -98,6 +100,40 @@ inv_freq<<<(in0_shape0 + 127) / 128, 128>>>(@ARGS);
 """
 
 
+def _resolve_cos_sin_cache(owner, tensor, attr=None):
+    # The helper aligns the cache with the tensor's device and dtype. Older
+    # vLLM only mutates the attribute and returns nothing; newer versions hand
+    # the aligned cache back to avoid re-reading it. Re-read ``owner.<attr>``
+    # on fallback so attribute access order matches the inline two-step form.
+    rotary_emb = owner if attr is None else getattr(owner, attr)
+    cache = rotary_emb._match_cos_sin_cache_dtype(tensor)
+    if cache is None:
+        rotary_emb = owner if attr is None else getattr(owner, attr)
+        cache = rotary_emb.cos_sin_cache
+    return cache
+
+
+def _can_delegate_rotary_inv_freq(rotary_dim, base):
+    if (
+        isinstance(rotary_dim, bool)
+        or not isinstance(rotary_dim, int)
+        or rotary_dim < 0
+        or (rotary_dim % 2) != 0
+        or (rotary_dim // 2) > (((1 << 63) - 1) // 4)
+    ):
+        return False
+    if isinstance(base, bool) or not isinstance(base, (int, float)):
+        return False
+    base_f = float(base)
+    if not math.isfinite(base_f) or base_f <= 0.0:
+        return False
+    try:
+        base_f32 = struct.unpack("f", struct.pack("f", base_f))[0]
+    except OverflowError:
+        return False
+    return math.isfinite(base_f32) and base_f32 > 0.0
+
+
 def patch_rotary_embedding(module):
     """Route rotary position embedding through jt.nn."""
 
@@ -108,12 +144,7 @@ def patch_rotary_embedding(module):
 
     def forward(self, positions, query, key=None):
         if key is not None:
-            # The helper aligns the cache with the query's device and dtype.
-            # Older vLLM only mutates the attribute and returns nothing; newer
-            # versions hand the aligned cache back to avoid re-reading it.
-            cache = self._match_cos_sin_cache_dtype(query)
-            if cache is None:
-                cache = self.cos_sin_cache
+            cache = _resolve_cos_sin_cache(self, query)
             # vLLM accepts explicit Head axes as well as packed token rows.
             # jt.nn interprets the last axis as heads * head_size; passing
             # [B,S,H,D] unchanged would turn H into extra token positions.
@@ -153,6 +184,9 @@ def patch_rotary_embedding(module):
                 indices = module.torch.arange(0, self.rotary_dim, 2, dtype=module.torch.float)
                 if not indices.is_cuda:
                     return original_inv_freq(self, base)
+                core_inv_freq = core_nn_op("rotary_inv_freq", jt)
+                if core_inv_freq is not None and _can_delegate_rotary_inv_freq(self.rotary_dim, base):
+                    return core_inv_freq(self.rotary_dim, base=base)
                 exponent = indices / self.rotary_dim
                 base_tensor = jt.array([base], dtype="float32")
                 return jt.code(exponent.shape, jt.float32, [exponent, base_tensor],
@@ -216,23 +250,6 @@ def patch_activations(module):
     return changed
 
 
-_FLOAT_DTYPES = ("float32", "torch.float32", "float16", "torch.float16",
-                 "bfloat16", "torch.bfloat16")
-
-
-def _is_float_dtype(dtype):
-    return str(dtype) in _FLOAT_DTYPES
-
-
-def _out_dtype(dtype):
-    name = str(dtype)
-    if "bfloat16" in name:
-        return jt.bfloat16
-    if "float16" in name:
-        return jt.float16
-    return jt.float32
-
-
 _QK_ONE_SRC = """
 __global__ static void qk_one(@ARGS_DEF) {
     @PRECALC
@@ -291,7 +308,7 @@ def _qk_norm_rope(positions, query, key, q_weight, k_weight, cache,
     source = _QK_ONE_SRC.replace("__EPS__", repr(float(eps)))
     rotated = []
     for packed, weight in ((query, q_weight), (key, k_weight)):
-        rotated.append(jt.code(list(packed.shape), _out_dtype(query.dtype),
+        rotated.append(jt.code(list(packed.shape), jittor_float_dtype(query.dtype, jt),
                                [packed, weight, cache, positions],
                                cuda_src=source))
     return rotated[0], rotated[1]
@@ -489,31 +506,24 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     expected = (q_heads + 2 * kv_heads) * head_dim
     if int(qkv.shape[-1]) != expected:
         return None
+    if os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0":
+        core_fn = core_nn_op("qkv_split_qk_rms_norm_rotary", jt)
+        if core_op_accepts(core_fn, "round_before_weight"):
+            return core_fn(
+                qkv, q_weight, k_weight, positions, cache,
+                head_dim, q_heads, kv_heads, rotary_dim, is_neox, eps,
+                round_before_weight=False,
+            )
     if (is_neox and tokens > 0 and head_dim == 128 and rotary_dim == 128
             and str(qkv.dtype).endswith("bfloat16")
             and str(q_weight.dtype).endswith("bfloat16")
             and str(k_weight.dtype).endswith("bfloat16")
             and str(cache.dtype).endswith("bfloat16")
             and os.environ.get("JITTOR_VLLM_VEC_QKV", "1") != "0"):
-        def _align16(t):
-            contig_fn = getattr(t, "is_contiguous", None)
-            off_fn = getattr(t, "storage_offset", None)
-            if contig_fn is not None and off_fn is not None:
-                if not contig_fn() or (int(off_fn()) & 7) != 0:
-                    return t.clone()
-                return t
-            if isinstance(t, jt.Var):
-                torch_mod = sys.modules.get("torch")
-                tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
-                if isinstance(tensor_cls, type) and issubclass(tensor_cls, jt.Var):
-                    if not tensor_cls.is_contiguous(t) or (int(tensor_cls.storage_offset(t)) & 7) != 0:
-                        return t.clone()
-                    return t
-            return t.clone()
-        qkv = _align16(qkv)
-        q_weight = _align16(q_weight)
-        k_weight = _align16(k_weight)
-        cache = _align16(cache)
+        qkv = align16_bf16(qkv, jt)
+        q_weight = align16_bf16(q_weight, jt)
+        k_weight = align16_bf16(k_weight, jt)
+        cache = align16_bf16(cache, jt)
         source = (_QKV_BF16_VEC_SRC
                   .replace("__HQ__", str(q_heads))
                   .replace("__HK__", str(kv_heads))
@@ -521,7 +531,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
         return jt.code([(tokens, q_heads * head_dim),
                         (tokens, kv_heads * head_dim),
                         (tokens, kv_heads * head_dim)],
-                       [_out_dtype(qkv.dtype)] * 3,
+                       [jittor_float_dtype(qkv.dtype, jt)] * 3,
                        [qkv, q_weight, k_weight, positions, cache],
                        cuda_header=_QKV_BF16_VEC_HEADER, cuda_src=source)
     header = ""
@@ -540,7 +550,7 @@ def _qkv_norm_rope(qkv, q_weight, k_weight, positions, cache,
     return jt.code([(tokens, q_heads * head_dim),
                     (tokens, kv_heads * head_dim),
                     (tokens, kv_heads * head_dim)],
-                   [_out_dtype(qkv.dtype)] * 3,
+                   [jittor_float_dtype(qkv.dtype, jt)] * 3,
                    [qkv, q_weight, k_weight, positions, cache],
                    cuda_header=header, cuda_src=source)
 
@@ -607,9 +617,7 @@ def patch_qwen3_attention(module):
         q_weight, k_weight, acl_active, tp_size, grouped_available = state
 
         qkv, _ = self.qkv_proj(hidden_states)
-        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(qkv)
-        if rope_cache is None:
-            rope_cache = self.rotary_emb.cos_sin_cache
+        rope_cache = _resolve_cos_sin_cache(self, qkv, "rotary_emb")
         packed = _qkv_norm_rope(
             qkv, q_weight, k_weight, positions, rope_cache,
             self.head_dim, self.q_size // self.head_dim,
@@ -641,9 +649,7 @@ def patch_qwen3_attention(module):
             cache = (self.__dict__.get("_jittor_qk_rope_cache")
                      if static_cache_enabled else None)
             if cache is None:
-                cache = self.rotary_emb._match_cos_sin_cache_dtype(q)
-                if cache is None:
-                    cache = self.rotary_emb.cos_sin_cache
+                cache = _resolve_cos_sin_cache(self, q, "rotary_emb")
                 if static_cache_enabled:
                     self.__dict__["_jittor_qk_rope_cache"] = cache
             grouped = jt.nn.qk_rms_norm_rotary(
@@ -662,9 +668,7 @@ def patch_qwen3_attention(module):
             q, k = grouped
             output, _ = self.o_proj(self.attn(q, k, v))
             return output
-        rope_cache = self.rotary_emb._match_cos_sin_cache_dtype(q)
-        if rope_cache is None:
-            rope_cache = self.rotary_emb.cos_sin_cache
+        rope_cache = _resolve_cos_sin_cache(self, q, "rotary_emb")
         fused = _qk_norm_rope(
             positions, q, k, q_weight, k_weight, rope_cache,
             self.head_dim, self.rotary_emb.rotary_dim,
@@ -693,7 +697,6 @@ def patch_qwen3_attention(module):
     return True
 
 
-#: Module path -> the patch that runs once that module has defined its classes.
 def _sampling_is_plain_greedy(sampler, idx_mapping_np, return_logprobs):
     """Every active request is greedy with default parameters.
 

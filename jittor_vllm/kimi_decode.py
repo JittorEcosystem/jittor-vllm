@@ -3,9 +3,21 @@ from importlib import import_module
 import jittor as jt
 
 
+from ._guards import (
+    check_disjoint_outputs,
+    dtype_name,
+    native_cuda,
+    require_aligned_16_rows,
+    require_native_cuda_tensors,
+    require_nonoverlapping_3d_rows,
+    validate_kimi_cache_and_slots,
+    validate_kimi_rope_indices,
+    validate_kimi_rope_metadata,
+)
+
+
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
@@ -14,12 +26,10 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
     if (position_ids is None) != (cos_sin_cache is None):
         raise ValueError('position_ids and cos_sin_cache must be provided together')
     tensors = (ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache, slot_mapping)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('Kimi decode binding requires native CUDA tensors')
-    if any(t.device != ql_nope.device for t in tensors):
-        raise ValueError('Kimi decode tensors must share a CUDA device')
-    dtype = str(ql_nope.dtype).removeprefix('torch.')
-    if dtype not in ('float16', 'bfloat16') or any(str(t.dtype).removeprefix('torch.') != dtype for t in tensors[:6]):
+    require_native_cuda_tensors(tensors, 'Kimi decode binding requires native CUDA tensors',
+        'Kimi decode tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
+    dtype = dtype_name(ql_nope)
+    if dtype not in ('float16', 'bfloat16') or any(dtype_name(t) != dtype for t in tensors[:6]):
         raise NotImplementedError('Kimi decode requires matching FP16/BF16 tensors')
     if len(ql_nope.shape) != 3 or ql_nope.shape[2] != 512:
         raise ValueError('ql_nope must have [tokens,heads,512] shape')
@@ -31,49 +41,38 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
             or tuple(mqa_q.shape) != (tokens, heads, 576)
             or not mqa_q.is_contiguous()):
         raise ValueError('Kimi decode query/latent/output shapes or packing differ from Native ABI')
-    if (type(cache_block_size) is not int or cache_block_size <= 0
-            or len(k_cache.shape) != 3 or k_cache.shape[0] < 1
-            or tuple(k_cache.shape[1:]) != (cache_block_size, 576)):
-        raise ValueError('Kimi cache must have [blocks,block_size,576] shape')
-    if (tuple(slot_mapping.shape) != (tokens,)
-            or str(slot_mapping.dtype).removeprefix('torch.') != 'int64'
-            or not slot_mapping.is_contiguous()):
-        raise ValueError('Kimi slots must be one contiguous int64 value per token')
-    for t in (ql_nope, q_pe):
-        b,h,d = (int(n) for n in t.shape);s0,s1,s2 = (int(s) for s in t.stride())
-        if s2 != 1 or (b and h and not ((s1 >= d and s0 >= h*s1) or (s0 >= d and s1 >= b*s0))):
-            raise NotImplementedError('Kimi query inputs require non-overlapping unit-stride inner rows')
+    validate_kimi_cache_and_slots(
+        k_cache, slot_mapping, cache_block_size, tokens,
+        cache_message='Kimi cache must have [blocks,block_size,576] shape',
+        slots_message='Kimi slots must be one contiguous int64 value per token',
+    )
+    require_nonoverlapping_3d_rows(
+        (ql_nope, q_pe),
+        'Kimi query inputs require non-overlapping unit-stride inner rows',
+    )
     bs,ts,last = (int(s) for s in k_cache.stride())
     if (k_pe.stride(1) != 1 or k_pe.stride(0) < 64 or last != 1
             or ts < 576 or bs < cache_block_size*ts):
         raise NotImplementedError('Kimi cache/key positions require non-overlapping packed inner rows')
     # Native copies 8 half elements per uint4. Preserve that alignment scope.
-    for t in tensors[:6]:
-        if t.numel() and (t.data_ptr() % 16 or any(int(s) % 8 for s in t.stride()[:-1])):
-            raise NotImplementedError('Kimi decode requires Native 16-byte row alignment')
+    require_aligned_16_rows(tensors[:6], 'Kimi decode requires Native 16-byte row alignment')
     if position_ids is not None:
-        _rope_metadata(ql_nope, position_ids, cos_sin_cache, tokens)
-        tensors += (position_ids, cos_sin_cache)
-    regions = []
-    for t in tensors:
-        lo=t.data_ptr();span=0 if not t.numel() else 1+sum((int(n)-1)*int(s) for n,s in zip(t.shape,t.stride()))
-        regions.append((lo,lo+span*t.element_size()))
-    for i in (4,5):
-        lo,hi=regions[i]
-        for j,(a,b) in enumerate(regions):
-            if i!=j and lo<hi and a<b and lo<b and a<hi:
-                raise ValueError('Kimi decode outputs must not overlap inputs or each other')
+        validate_kimi_rope_metadata(
+            ql_nope, position_ids, cos_sin_cache, tokens, 'Kimi decode', jittor_module=jt)
+        inputs = (ql_nope, q_pe, kv_c_normed, k_pe, slot_mapping, position_ids, cos_sin_cache)
+    else:
+        inputs = (ql_nope, q_pe, kv_c_normed, k_pe, slot_mapping)
+    check_disjoint_outputs(
+        (mqa_q, k_cache), inputs,
+        'Kimi decode outputs must not overlap inputs or each other',
+        strided=True,
+    )
     if not tokens:
         return None
     if position_ids is not None:
         # Compact metadata only; reject unsafe offsets/races before any store.
-        positions = position_ids.detach().cpu().numpy().tolist()
-        active = [int(v) for v in slot_mapping.detach().cpu().numpy().tolist() if int(v)>=0]
-        if any(v<0 or v>=int(cos_sin_cache.shape[0]) for v in positions):
-            raise ValueError('Kimi decode positions must index cosine/sine rows')
-        if (any(v>=int(k_cache.shape[0])*cache_block_size for v in active)
-                or len(set(active))!=len(active)):
-            raise ValueError('Kimi decode active slots must be valid and distinct')
+        validate_kimi_rope_indices(
+            position_ids, slot_mapping, cos_sin_cache, k_cache, cache_block_size, 'Kimi decode')
         import_module('jittor_vllm.cuda_kimi_decode').launch_rope(
             ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping,
             cache_block_size,position_ids,cos_sin_cache)
@@ -83,19 +82,3 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
     import_module('jittor_vllm.cuda_kimi_decode').launch(
         ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping,cache_block_size)
     return None
-
-
-def _rope_metadata(query, positions, table, tokens):
-    if any(not isinstance(t,jt.Var) or not t.is_cuda for t in (positions,table)):
-        raise NotImplementedError('Kimi decode RoPE metadata requires native CUDA tensors')
-    if any(t.device!=query.device for t in (positions,table)):
-        raise ValueError('Kimi decode RoPE metadata must share the query device')
-    if (tuple(positions.shape)!=(tokens,)
-            or str(positions.dtype).removeprefix('torch.')!='int64'
-            or not positions.is_contiguous()):
-        raise ValueError('Kimi decode positions must be contiguous int64 [tokens]')
-    # Native addresses this as table + position*64, ignoring a padded row stride.
-    if (len(table.shape)!=2 or int(table.shape[1])!=64
-            or str(table.dtype).removeprefix('torch.')!='float32'
-            or not table.is_contiguous() or table.stride(0)!=64 or table.stride(1)!=1):
-        raise ValueError('Kimi decode cosine/sine table must be packed FP32 [positions,64]')

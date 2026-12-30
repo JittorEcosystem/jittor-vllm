@@ -1,10 +1,11 @@
 """Reject unsupported PDL only at the two pinned private LoRA launchers."""
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import native_cuda, source_sha256
 
 _SOURCES = {
     '_lora_expand_kernel': ('2a45f9cf878bb2de86bee8d34f2714a6bc3a86e2074b0182d464a4fae8f59e9d',
@@ -16,8 +17,7 @@ _MARKER = '_jittor_lora_pdl_refusal'
 
 
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def _patch(module, name):
@@ -30,8 +30,8 @@ def _patch(module, name):
     expected_module, expected_kernel = _SOURCES[name]
     if (not parameters or parameters[-1] != 'launch_pdl'
             or signature.parameters['launch_pdl'].default is not inspect.Parameter.empty
-            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest() != expected_module
-            or hashlib.sha256(inspect.getsource(fn).encode()).hexdigest() != expected_kernel):
+            or source_sha256(module) != expected_module
+            or source_sha256(fn) != expected_kernel):
         raise RuntimeError('vLLM LoRA PDL kernel source/signature changed')
     original = kernel.run
 

@@ -1,10 +1,11 @@
 """Complete old readers before the pinned INT8 KV cache's external writes."""
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import dtype_name, native_cuda, source_sha256
 
 _MODULE_SHA256 = '6cac51475b8c656992a21b2d150acd3a16a95a7ab7d49aab151a3ef13c24b80d'
 _FUNCTION_SHA256 = '4c2fb4efc739e0184d3f6f6c4dde34440d9317490fe402bc309035528a345842'
@@ -15,8 +16,7 @@ _TENSORS = ('key', 'value', 'key_cache', 'value_cache',
 
 
 def _native_cuda():
-    cap = jt.capability.accelerator('cuda')
-    return cap.enabled and cap.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 
@@ -33,11 +33,10 @@ def _valid_empty_batch(arguments):
             or cv[2:] != v[1:] or sk != ck[:3] or sv != cv[:3]
             or si != (0,)):
         return False
-    dtype = lambda t: str(t.dtype).removeprefix('torch.')
-    return (dtype(key) in ('float16', 'bfloat16', 'float32')
-            and dtype(value) == dtype(key)
-            and dtype(ks) == dtype(vs) == 'float32'
-            and dtype(slots) == 'int64'
+    return (dtype_name(key) in ('float16', 'bfloat16', 'float32')
+            and dtype_name(value) == dtype_name(key)
+            and dtype_name(ks) == dtype_name(vs) == 'float32'
+            and dtype_name(slots) == 'int64'
             and all(t.device == key.device for t in (value, kc, vc, ks, vs, slots)))
 
 
@@ -53,10 +52,8 @@ def patch_int8_kv_readers(module):
     ] + [inspect.Parameter('kv_quant_mode', inspect.Parameter.POSITIONAL_OR_KEYWORD,
                            annotation=module.KVQuantMode)])
     if (signature != expected
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _FUNCTION_SHA256
-            or hashlib.sha256(inspect.getsource(module).encode()).hexdigest()
-            != _MODULE_SHA256):
+            or source_sha256(original) != _FUNCTION_SHA256
+            or source_sha256(module) != _MODULE_SHA256):
         raise RuntimeError('vLLM per-token-head KV source/signature changed')
 
     @wraps(original)

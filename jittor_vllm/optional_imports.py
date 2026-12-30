@@ -38,10 +38,7 @@ import importlib.machinery
 import os
 import sys
 
-try:
-    from importlib import metadata
-except ImportError:  # Python 3.7 package import support; vLLM itself needs newer Python.
-    import importlib_metadata as metadata
+from importlib import metadata
 
 
 TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
@@ -64,12 +61,21 @@ class UnsupportedOptionalImport(ImportError):
     """The private source or version differs from the reviewed adaptation."""
 
 
-def _compile_source(source, filename, version):
+def _parse_verified_source(source, filename, version, expected_sha256,
+                           version_msg, sha_msg):
     if version != UPSTREAM_VERSION:
-        raise UnsupportedOptionalImport("FlashInfer lazy import requires vLLM 0.29.0")
-    if hashlib.sha256(source).hexdigest() != SOURCE_SHA256:
-        raise UnsupportedOptionalImport("FlashInfer cache helper source SHA256 changed")
-    tree = ast.parse(source, filename=filename)
+        raise UnsupportedOptionalImport(version_msg)
+    if hashlib.sha256(source).hexdigest() != expected_sha256:
+        raise UnsupportedOptionalImport(sha_msg)
+    return ast.parse(source, filename=filename)
+
+
+def _compile_source(source, filename, version):
+    tree = _parse_verified_source(
+        source, filename, version, SOURCE_SHA256,
+        "FlashInfer lazy import requires vLLM 0.29.0",
+        "FlashInfer cache helper source SHA256 changed",
+    )
     imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)
                and node.level == 0 and node.module == _IMPORT_MODULE]
     consumers = [node for node in tree.body if isinstance(node, ast.FunctionDef)
@@ -98,11 +104,11 @@ def _compile_source(source, filename, version):
 
 
 def _compile_logits_source(source, filename, version):
-    if version != UPSTREAM_VERSION:
-        raise UnsupportedOptionalImport("Logits libdevice import requires vLLM 0.29.0")
-    if hashlib.sha256(source).hexdigest() != LOGITS_SOURCE_SHA256:
-        raise UnsupportedOptionalImport("Logits helper source SHA256 changed")
-    tree = ast.parse(source, filename=filename)
+    tree = _parse_verified_source(
+        source, filename, version, LOGITS_SOURCE_SHA256,
+        "Logits libdevice import requires vLLM 0.29.0",
+        "Logits helper source SHA256 changed",
+    )
     imports = [node for node in tree.body if isinstance(node, ast.ImportFrom)
                and node.level == 0 and node.module == "torch._inductor.runtime.triton_helpers"]
     if (len(imports) != 1 or len(imports[0].names) != 1
@@ -123,11 +129,11 @@ def _compile_logits_source(source, filename, version):
 
 
 def _compile_cumem_source(source, filename, version):
-    if version != UPSTREAM_VERSION:
-        raise UnsupportedOptionalImport("CuMem annotation adaptation requires vLLM 0.29.0")
-    if hashlib.sha256(source).hexdigest() != CUMEM_SOURCE_SHA256:
-        raise UnsupportedOptionalImport("CuMem helper source SHA256 changed")
-    tree = ast.parse(source, filename=filename)
+    tree = _parse_verified_source(
+        source, filename, version, CUMEM_SOURCE_SHA256,
+        "CuMem annotation adaptation requires vLLM 0.29.0",
+        "CuMem helper source SHA256 changed",
+    )
     functions = [node for node in tree.body if isinstance(node, ast.FunctionDef)
                  and node.name == "use_memory_pool_with_allocator"]
     expected = ast.parse(
@@ -143,11 +149,11 @@ def _compile_cumem_source(source, filename, version):
 
 
 def _compile_gdn_source(source, filename, version):
-    if version != UPSTREAM_VERSION:
-        raise UnsupportedOptionalImport("Qwen GDN adaptation requires vLLM 0.29.0")
-    if hashlib.sha256(source).hexdigest() != GDN_SOURCE_SHA256:
-        raise UnsupportedOptionalImport("Qwen GDN source SHA256 changed")
-    tree = ast.parse(source, filename=filename)
+    tree = _parse_verified_source(
+        source, filename, version, GDN_SOURCE_SHA256,
+        "Qwen GDN adaptation requires vLLM 0.29.0",
+        "Qwen GDN source SHA256 changed",
+    )
     methods = [method for owner in tree.body if isinstance(owner, ast.ClassDef)
                and owner.name == "QwenGatedDeltaNetAttention"
                for method in owner.body if isinstance(method, ast.FunctionDef)

@@ -297,7 +297,7 @@ def kda_kernels(monkeypatch):
     monkeypatch.setattr(op.jt, 'sync_all', lambda: module._sync_calls.append('sync'), raising=False)
     monkeypatch.setattr(op, '_KERNELS', definitions)
     monkeypatch.setattr(op, '_MODULE_SHA256', hashlib.sha256(b'kda-module').hexdigest())
-    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: sources[obj] if callable(obj) else 'kda-module')
+    monkeypatch.setattr(inspect, 'getsource', lambda obj: sources[obj] if callable(obj) else 'kda-module')
     monkeypatch.setattr(op, '_native_cuda', lambda: True)
     return op, module, {n: getattr(module, n) for n in definitions}
 
@@ -408,7 +408,7 @@ def gather_kernel(monkeypatch):
                              current_platform=SimpleNamespace(is_arch_support_pdl=lambda: False))
     monkeypatch.setattr(op, '_GATHER_MODULE_SHA256', hashlib.sha256(b'gather-module').hexdigest())
     monkeypatch.setattr(op, '_GATHER_KERNEL_SHA256', hashlib.sha256(source.encode()).hexdigest())
-    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: source if callable(obj) else 'gather-module')
+    monkeypatch.setattr(inspect, 'getsource', lambda obj: source if callable(obj) else 'gather-module')
     monkeypatch.setattr(op, '_native_cuda', lambda: True)
     syncs = []
     monkeypatch.setattr(op.jt, 'sync_all', lambda: syncs.append(True), raising=False)
@@ -530,7 +530,7 @@ def recurrent_kernels(monkeypatch):
     monkeypatch.setattr(op, '_RECURRENT_KERNEL_SHA256', dense_hash)
     monkeypatch.setattr(op, '_PACKED_RECURRENT_KERNEL_SHA256', packed_hash)
     monkeypatch.setattr(op, '_RECURRENT_HEURISTIC_SHA256', {n:hashlib.sha256(sources[f].encode()).hexdigest() for n,f in values.items()})
-    monkeypatch.setattr(op.inspect, 'getsource', lambda obj: sources.get(obj, 'foreign') if callable(obj) else 'recurrent-module')
+    monkeypatch.setattr(inspect, 'getsource', lambda obj: sources.get(obj, 'foreign') if callable(obj) else 'recurrent-module')
     monkeypatch.setattr(op, '_native_cuda', lambda: True)
     syncs=[];monkeypatch.setattr(op.jt, 'sync_all', lambda: syncs.append('sync'), raising=False)
     return op,module,original,dense,packed,syncs

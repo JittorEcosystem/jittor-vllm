@@ -206,3 +206,24 @@ def test_rope_grid_int64_last_round_does_not_overflow(monkeypatch):
         rounds=(total-1-pid)//grid+1;last=pid+(rounds-1)*grid
         assert 0<=last<total and 0<rounds<maximum
         assert last+grid>=total # A direct task+=grid may overflow; round induction does not.
+
+
+def test_rope_index_read_and_table_stride_check_order(monkeypatch):
+    args=inputs();pos=Tensor((3,),3000000,'int64');pos.values=[-1,0,1]
+    table=Tensor((4,64),4000000,'float32')
+    def boom():raise RuntimeError('slot copy failed')
+    args[6].numpy=boom
+    monkeypatch.setattr(api,'_native_cuda',lambda:True)
+    with pytest.raises(RuntimeError,match='slot copy failed'):
+        api.decode_concat_cache(*args,8,pos,table)
+
+    args2=inputs();pos2=Tensor((3,),3000000,'int64');pos2.values=[0,1,2]
+    table2=Tensor((4,64),4000000,'float32',strides=(64,1))
+    seen=[]
+    def spy_stride(axis=None):
+        seen.append(axis)
+        return (64,1) if axis is None else (128 if axis==0 else 1)
+    table2.stride=spy_stride
+    with pytest.raises(ValueError,match='packed FP32'):
+        api.decode_concat_cache(*args2,8,pos2,table2)
+    assert seen==[0]

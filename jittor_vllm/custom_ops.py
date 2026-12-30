@@ -24,6 +24,8 @@ import math
 
 import jittor as jt
 
+from ._guards import core_nn_op, dtype_name, native_cuda
+
 from .hadacore import SCHEMA as _HADACORE_SCHEMA, transform as _hadacore_transform
 
 from .vocab_embedding import SCHEMA as _VOCAB_SCHEMA, embedding as _vocab_embedding
@@ -146,11 +148,9 @@ def _silu_and_mul(out, input):
 def _gelu_new(out, input):
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
     x = input
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
-            or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
+    if not native_cuda(jt) or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x)):
         raise NotImplementedError('vLLM gelu_new requires native CUDA tensors')
-    dtype = str(x.dtype).removeprefix('torch.')
+    dtype = dtype_name(x)
     if dtype not in ('float32', 'float16', 'bfloat16'):
         raise NotImplementedError('vLLM gelu_new supports FP32/FP16/BF16')
     if out.device != x.device or out.dtype != x.dtype or tuple(out.shape) != tuple(x.shape):
@@ -163,6 +163,7 @@ def _gelu_new(out, input):
         out.copy_(jt.nn.gelu(x, approximate='tanh'))
 
 
+    x = input
 def _legacy_gelu_bf16(x):
     # The legacy vLLM kernel stores each product and sum in the input
     # dtype. In particular, tanh may round to -1 before adding 1.
@@ -173,10 +174,8 @@ def _legacy_gelu_bf16(x):
     return (0.5 * x) * (1.0 + t)
 
 
-
 def _activation_float_input(out, x):
-    capability = jt.capability.accelerator('cuda')
-    if (not capability.enabled or capability.evidence.get('build_backend') != 'cuda'
+    if (not native_cuda(jt)
             or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x))):
         raise NotImplementedError('vLLM activation requires native CUDA tensors')
     if str(x.dtype).removeprefix('torch.') not in ('float32', 'float16', 'bfloat16'):
@@ -215,13 +214,23 @@ def _gelu_new_meta(out, input):
 
 
 def _gelu_and_mul(out, input):
-    d = int(input.shape[-1]) // 2
-    out.assign(jt.nn.gelu(input[..., :d]) * input[..., d:])
+    x = input
+    core_fn = core_nn_op("gelu_and_mul", jt)
+    if core_fn is not None:
+        out.assign(core_fn(x))
+        return
+    d = int(x.shape[-1]) // 2
+    out.assign(jt.nn.gelu(x[..., :d]) * x[..., d:])
 
 
 def _gelu_tanh_and_mul(out, input):
-    d = int(input.shape[-1]) // 2
-    out.assign(jt.nn.gelu(input[..., :d], approximate="tanh") * input[..., d:])
+    x = input
+    core_fn = core_nn_op("gelu_and_mul", jt)
+    if core_fn is not None:
+        out.assign(core_fn(x, approximate="tanh"))
+        return
+    d = int(x.shape[-1]) // 2
+    out.assign(jt.nn.gelu(x[..., :d], approximate="tanh") * x[..., d:])
 
 
 def _rms_norm_value(x, weight, epsilon):
@@ -245,12 +254,11 @@ def _rms_norm_cuda_supported(out, x, weight, epsilon):
             or not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
             or not math.isfinite(epsilon) or epsilon <= 0):
         return False
-    cap = jt.capability.accelerator("cuda")
-    if not cap.enabled or cap.evidence.get("build_backend") != "cuda":
+    if not native_cuda(jt):
         return False
     if not all(isinstance(t, jt.Var) and t.is_cuda for t in (out, x)):
         return False
-    dtype = str(x.dtype).removeprefix("torch.")
+    dtype = dtype_name(x)
     if (dtype not in ("float16", "bfloat16", "float32")
             or out.dtype != x.dtype or out.device != x.device
             or tuple(out.shape) != tuple(x.shape) or not 2 <= len(x.shape) <= 4
@@ -308,10 +316,9 @@ def _unweighted_fused_add_cuda_supported(x, residual, epsilon):
     if (not isinstance(epsilon, (int, float)) or isinstance(epsilon, bool)
             or not math.isfinite(epsilon) or epsilon <= 0):
         return False
-    capability = jt.capability.accelerator('cuda')
-    return (capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return (native_cuda(jt)
             and all(isinstance(t, jt.Var) and t.is_cuda for t in (x, residual))
-            and str(x.dtype).removeprefix('torch.') in ('float16', 'bfloat16', 'float32')
+            and dtype_name(x) in ('float16', 'bfloat16', 'float32')
             and residual.dtype == x.dtype and residual.device == x.device
             and len(x.shape) == 2 and int(x.shape[-1]) > 0 and x.numel() > 0
             and tuple(x.shape) == tuple(residual.shape)
@@ -363,6 +370,11 @@ def _apply_repetition_penalties_(logits, prompt_mask, output_mask,
     """Apply vLLM's per-request repetition factor once per seen token."""
     if int(logits.shape[0]) == 0:
         return
+    core_fn = core_nn_op("apply_repetition_penalty", jt)
+    if core_fn is not None:
+        seen = jt.logical_or(prompt_mask, output_mask)
+        logits.assign(core_fn(logits, seen, repetition_penalties))
+        return
     penalties = repetition_penalties.reshape((-1, 1))
     seen = jt.logical_or(prompt_mask, output_mask)
     # Match the compiled vLLM operator's division, not reciprocal-then-multiply.
@@ -411,7 +423,6 @@ _IMPLEMENTATIONS = {
     "fused_kimi_k3_mla_decode_q_concat_kv_cache_insert": _kimi_decode,
     "silu_and_mul": _silu_and_mul,
     "silu_and_mul_with_clamp": _packed_clamp,
-
     "swigluoai_and_mul": _swigluoai_and_mul,
     "gelu_new": _gelu_new,
     "gelu_fast": _gelu_fast,
@@ -485,8 +496,6 @@ def register(torch_module):
                         raise TransactionConflict("vLLM operator namespace changed externally")
                     del namespaces["_C"]
                 hook.record_undo(undo_namespace)
-            names = ([name for name, _ in operators]
-                 + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
             if any(name in owned_ops for name in names):
                 raise TransactionConflict("vLLM cannot replace an existing _C operator")
 

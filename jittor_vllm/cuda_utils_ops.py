@@ -2,7 +2,7 @@
 
 import ctypes
 
-from jittor.compat.transaction import TransactionConflict
+from ._guards import register_library_fragment
 
 
 _NAME = "get_max_shared_memory_per_block_device_attribute"
@@ -40,13 +40,10 @@ def _max_shared_memory_per_block(device):
 
 def register(torch_module):
     """Publish the vLLM-specific operator with the compatibility registry."""
-    namespaces = vars(torch_module.ops).get("_namespaces", {})
-    namespace = namespaces.get("_C_cuda_utils")
-    if namespace is not None and _NAME in vars(namespace).get("_ops", {}):
-        raise TransactionConflict("vLLM cannot replace an existing CUDA utility operator")
-    fragment = torch_module.library.Library("_C_cuda_utils", "FRAGMENT")
-    if not getattr(fragment, "_transactional_registry", False):
-        raise RuntimeError("vLLM CUDA utility registration requires an owned registry")
-    fragment.define(_NAME + "(int device) -> int")
-    fragment.impl(_NAME, _max_shared_memory_per_block)
-    return (_NAME,)
+    return register_library_fragment(
+        torch_module,
+        "_C_cuda_utils",
+        ((_NAME, _NAME + "(int device) -> int", _max_shared_memory_per_block),),
+        conflict_message="vLLM cannot replace an existing CUDA utility operator",
+        owner_message="vLLM CUDA utility registration requires an owned registry",
+    )

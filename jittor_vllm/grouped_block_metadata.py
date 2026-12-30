@@ -4,6 +4,8 @@ from functools import lru_cache
 import jittor as jt
 import torch
 
+from ._guards import dtype_name
+
 
 _HEADER = r"""
 #include "core/types.h"
@@ -93,7 +95,7 @@ def submit_grouped_metadata(table, indices, starts, positions, pad_id, reuse_row
     if not all(isinstance(value, jt.Var) and value.is_contiguous() and value.device == device
                for value in values):
         return False
-    types = tuple(str(value.dtype).removeprefix("torch.") for value in values)
+    types = tuple(dtype_name(value) for value in values)
     expected = ("int32", "int64", "int32") + ("int32",) * (2 * groups) + ("int64",)
     if types[0] not in ("int32", "int64") or types[1:] != expected:
         return False

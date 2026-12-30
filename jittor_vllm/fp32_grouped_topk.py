@@ -10,9 +10,11 @@ SCHEMA = ('grouped_topk(Tensor scores, int n_group, int topk_group, int topk, '
 _FLOAT_MAX = 3.4028234663852886e38
 
 
+from ._guards import dtype_name, native_cuda, require_native_cuda_tensors
+
+
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def grouped_topk(scores, n_group, topk_group, topk, renormalize,
@@ -36,15 +38,13 @@ def grouped_topk(scores, n_group, topk_group, topk, renormalize,
     if scoring_func not in (0, 1):
         raise ValueError('grouped_topk scoring_func must be 0 (probability) or 1 (sigmoid)')
     tensors = (scores, bias)
-    if not _native_cuda() or any(not isinstance(t, jt.Var) or not t.is_cuda for t in tensors):
-        raise NotImplementedError('grouped_topk requires native CUDA tensors')
-    if scores.device != bias.device:
-        raise ValueError('grouped_topk tensors must share a CUDA device')
+    require_native_cuda_tensors(tensors, 'grouped_topk requires native CUDA tensors',
+        'grouped_topk tensors must share a CUDA device', native_cuda_fn=_native_cuda, jittor_module=jt)
     if any(getattr(t, 'requires_grad', False) for t in tensors):
         raise NotImplementedError('grouped_topk is inference only')
     single = n_group == 1 and topk_group == 1
     allowed = ('float32', 'float16', 'bfloat16') if single else ('float32',)
-    if any(str(t.dtype).removeprefix('torch.') not in allowed for t in tensors):
+    if any(dtype_name(t) not in allowed for t in tensors):
         raise NotImplementedError(f'grouped_topk requires scores and bias in {allowed}')
     if any(not t.is_contiguous() for t in tensors):
         raise NotImplementedError('grouped_topk requires contiguous tensors')

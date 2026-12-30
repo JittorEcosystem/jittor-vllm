@@ -4,19 +4,19 @@ Keep the pinned model's persistent input storage. Do not add a Tensor API or
 change encoding/classification helpers outside this embedding decode boundary.
 """
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import native_cuda, source_sha256
 
 _UPSTREAM_DECODE_SHA256 = '15c6e3f28152f483a0c6395f82bf07177e109b9f2d52b11584ae14bb2747a27d'
 _MARKER = '_jittor_bert_token_type_decode'
 
 
 def _native_cuda():
-    capability = jt.capability.accelerator('cuda')
-    return capability.enabled and capability.evidence.get('build_backend') == 'cuda'
+    return native_cuda(jt)
 
 
 def patch_bert_token_decode(module):
@@ -28,8 +28,7 @@ def patch_bert_token_decode(module):
     original = module._decode_token_type_ids
     if (tuple(inspect.signature(original).parameters) != ('input_ids',)
             or module.TOKEN_TYPE_SHIFT != 30
-            or hashlib.sha256(inspect.getsource(original).encode()).hexdigest()
-            != _UPSTREAM_DECODE_SHA256):
+            or source_sha256(original) != _UPSTREAM_DECODE_SHA256):
         raise RuntimeError('vLLM Bert token-type decode source/signature changed')
 
     @wraps(original)

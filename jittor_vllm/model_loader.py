@@ -1,11 +1,12 @@
 """Model-loader boundaries unavailable in eager Jittor execution."""
 
 from functools import wraps
-import hashlib
 import inspect
 
 import jittor as jt
 from jittor.compat.transaction import set_attr
+
+from ._guards import source_sha256
 
 
 
@@ -43,8 +44,7 @@ def patch_stage_missing_layer(module):
     if (original.__module__ != module.__name__
             or tuple(inspect.signature(original.__init__).parameters)
             != ('self', 'stage_name', 'module')
-            or any(hashlib.sha256(inspect.getsource(getattr(original, name)).encode())
-                   .hexdigest() != digest
+            or any(source_sha256(getattr(original, name)) != digest
                    for name, digest in _STAGE_METHOD_SHA256.items())):
         raise RuntimeError('vLLM StageMissingLayer source/signature changed')
 
