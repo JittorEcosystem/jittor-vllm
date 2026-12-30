@@ -3570,6 +3570,27 @@ class _ReplayModel:
                     context.slot_mapping = original_slots
 
 
+def _prompt_layout(requests):
+    """Immutable CPU scheduler data only. Unknown or non-text inputs never match."""
+    rows = []
+    for req in requests:
+        tokens = getattr(req, "prompt_token_ids", None)
+        blocks = getattr(req, "block_ids", None)
+        if (tokens is None or not blocks or getattr(req, "mm_features", None)
+                or getattr(req, "prompt_embeds", None) is not None
+                or getattr(req, "lora_request", None) is not None
+                or getattr(req, "num_computed_tokens", None) != 0
+                or getattr(req, "prompt_is_token_ids", None) is not None):
+            return None
+        # V2 sends the full token history, even for a fresh text prompt.
+        # A resumed or modified history must never inherit the old capture.
+        prefill = getattr(req, "prefill_token_ids", None)
+        if prefill is not None and prefill != tokens:
+            return None
+        rows.append((tuple(tokens), tuple(tuple(group) for group in blocks)))
+    return tuple(rows)
+
+
 def _install_decode_replay():
     if os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") == "0":
         return False
@@ -3623,6 +3644,19 @@ def _install_decode_replay():
             pure_new = bool(new) and {request.req_id for request in new} == set(
                 scheduled.num_scheduled_tokens)
             object.__setattr__(wrapped, "_prefill_new_requests", pure_new)
+            # Opt-in mirror retention may reuse identical warm-ups, never
+            # an unrelated prompt with the same shape (issue #59).
+            cached = getattr(scheduled, "scheduled_cached_reqs", None)
+            resumed = getattr(cached, "resumed_req_ids", ())
+            if new or resumed:
+                if os.environ.get("JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH", "0") != "0":
+                    key = _prompt_layout(new) if pure_new and not resumed else None
+                    if key is None or key != wrapped.__dict__.get("_prompt_layout"):
+                        if wrapped._replays or wrapped._replay is not None:
+                            wrapped._drop()
+                    object.__setattr__(wrapped, "_prompt_layout", key)
+                else:
+                    object.__setattr__(wrapped, "_prompt_layout", None)
         flag_scope = getattr(jt, "flag_scope", None)
         if flag_scope is not None:
             with flag_scope(auto_graph_replay=0):

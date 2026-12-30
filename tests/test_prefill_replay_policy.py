@@ -157,3 +157,82 @@ def test_prefill_call_restores_state_if_mirror_flush_raises(setup_prefill):
             call(model)
     assert model._template is previous
     assert not ta._PURE_NEW_PREFILL_STEP
+
+
+@pytest.mark.parametrize("transition", ["new", "mixed", "resume", "continuation"])
+def test_keep_replay_does_not_transfer_context_between_requests(transition):
+    class Runner:
+        model = ta._ReplayModel(object())
+        def execute_model(self, scheduled):
+            return len(self.model._replays)
+
+    module = SimpleNamespace(GPUModelRunner=Runner)
+    runner = Runner()
+    old = SimpleNamespace(invalidate=lambda: invalidations.append(True))
+    invalidations = []
+    runner.model._replays[(1,)] = old
+    runner.model._captured_arities[id(old)] = 1
+    new = [SimpleNamespace(req_id='new')] if transition in ('new', 'mixed') else []
+    scheduled = SimpleNamespace(
+        scheduled_new_reqs=new,
+        scheduled_cached_reqs=SimpleNamespace(
+            resumed_req_ids={'prior'} if transition == 'resume' else set()),
+        num_scheduled_tokens={'new': 3, 'prior': 1} if transition == 'mixed'
+        else {'new': 3} if new else {'prior': 1})
+    with tx.runtime_hook('decode-switch-' + uuid.uuid4().hex) as hook:
+        with patch.dict(os.environ, {'JITTOR_VLLM_DECODE_REPLAY': '1',
+                                     'JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH': '1'}), \
+                patch('importlib.import_module', return_value=module):
+            assert ta._install_decode_replay()
+            size = runner.execute_model(scheduled)
+            keep = transition == 'continuation'
+            assert size == int(keep)
+            assert invalidations == ([] if keep else [True])
+            assert (id(old) in runner.model._captured_arities) == keep
+    hook.rollback()
+
+
+@pytest.mark.parametrize('change', ['identical', 'tokens', 'blocks', 'features'])
+@pytest.mark.parametrize('v2', [False, True])
+def test_keep_replay_reuses_only_proven_same_prompt_layout(change, v2):
+    class Runner:
+        model = ta._ReplayModel(object())
+        def execute_model(self, scheduled):
+            return len(self.model._replays)
+
+    module = SimpleNamespace(GPUModelRunner=Runner)
+    runner = Runner()
+    req = SimpleNamespace(req_id='a', prompt_token_ids=[11, 12], block_ids=([5],),
+                          mm_features=[], lora_request=None, num_computed_tokens=0)
+    def run():
+        if v2:
+            req.prefill_token_ids = req.prompt_token_ids.copy()
+        return runner.execute_model(SimpleNamespace(
+            scheduled_new_reqs=[req], num_scheduled_tokens={req.req_id: 2}))
+    with tx.runtime_hook('decode-prompt-' + uuid.uuid4().hex) as hook:
+        with patch.dict(os.environ, {'JITTOR_VLLM_DECODE_REPLAY': '1',
+                                     'JITTOR_VLLM_KEEP_REPLAY_ON_REFRESH': '1'}), \
+                patch('importlib.import_module', return_value=module):
+            assert ta._install_decode_replay()
+            assert run() == 0
+            runner.model._replays[(1,)] = SimpleNamespace(invalidate=lambda: None)
+            req.req_id = 'b'
+            if change == 'tokens': req.prompt_token_ids[1] = 13
+            if change == 'blocks': req.block_ids[0][0] = 8
+            if change == 'features': req.mm_features = [object()]
+            assert run() == int(change == 'identical')
+    hook.rollback()
+
+
+@pytest.mark.parametrize('prefill', [[11], [11, 13], [11, 12, 13]])
+def test_decode_replay_refuses_partial_changed_or_extended_v2_prefill(prefill):
+    req = SimpleNamespace(prompt_token_ids=[11, 12], block_ids=([5],),
+                          prefill_token_ids=prefill, num_computed_tokens=0)
+    assert ta._prompt_layout([req]) is None
+
+
+def test_decode_replay_refuses_mixed_token_mask_even_for_matching_v2_history():
+    req = SimpleNamespace(prompt_token_ids=[11, 12], block_ids=([5],),
+                          prefill_token_ids=[11, 12], num_computed_tokens=0,
+                          prompt_is_token_ids=[True, False])
+    assert ta._prompt_layout([req]) is None
