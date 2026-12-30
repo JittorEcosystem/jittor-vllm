@@ -10,7 +10,13 @@ SCHEMA = ('moe_lora_align_block_size(Tensor topk_ids, Tensor token_lora_mapping,
           'Tensor! adapter_enabled, Tensor! lora_ids, Tensor? maybe_expert_map) -> ()')
 
 
-from ._guards import check_disjoint_outputs, dtype_name, native_cuda, require_native_cuda_tensors
+from ._guards import (
+    check_disjoint_outputs,
+    core_nn_op,
+    dtype_name,
+    native_cuda,
+    require_native_cuda_tensors,
+)
 
 
 def _native_cuda():
@@ -59,6 +65,59 @@ def moe_lora_align_block_size(topk_ids, token_lora_mapping, num_experts, block_s
         raise ValueError('LoRA MoE alignment shapes/capacities differ from the pinned ABI')
     # Native restrict buffers: do not initialize over a route/map or another output.
     check_disjoint_outputs(outputs, inputs, 'LoRA MoE alignment outputs must not overlap inputs or each other')
+    core_fn = core_nn_op('moe_grouped_align_block_size', jt)
+    if (core_fn is not None
+            and dtype_name(topk_ids) == 'int32'
+            and not any(getattr(t, 'requires_grad', False) for t in tensors)
+            and all(callable(getattr(t, 'copy_', None)) for t in outputs)):
+        enabled_slice = adapter_enabled[:max_loras]
+        active_slice = lora_ids[:max_loras + 1]
+        s_ids, e_ids, totals = core_fn(
+            topk_ids,
+            token_lora_mapping,
+            num_experts,
+            block_size,
+            max_loras,
+            enabled_groups=enabled_slice,
+            active_groups=active_slice,
+            expert_map=maybe_expert_map,
+        )
+        torch = import_module('torch')
+        dev = topk_ids.device
+        slot_ids = torch.arange(max_loras, dtype=torch.int32, device=dev).reshape(max_loras, 1)
+        active_mask = (enabled_slice != 0) & (active_slice.reshape(1, -1) == slot_ids).any(dim=1)
+        if max_num_tokens_padded > 0:
+            s_len = int(s_ids.shape[1])
+            if s_len == 0:
+                s_padded = torch.full((max_loras, max_num_tokens_padded), n, dtype=torch.int32, device=dev)
+            elif s_len < max_num_tokens_padded:
+                s_pad = torch.full((max_loras, max_num_tokens_padded - s_len), n, dtype=torch.int32, device=dev)
+                s_padded = torch.cat([s_ids, s_pad], dim=1)
+            elif s_len > max_num_tokens_padded:
+                s_padded = s_ids[:, :max_num_tokens_padded]
+            else:
+                s_padded = s_ids
+            sorted_2d = sorted_token_ids.reshape(max_loras, max_num_tokens_padded)
+            sorted_token_ids.copy_(
+                torch.where(active_mask.reshape(max_loras, 1), s_padded, sorted_2d).reshape(-1)
+            )
+        if max_num_m_blocks > 0:
+            e_len = int(e_ids.shape[1])
+            if e_len == 0:
+                e_padded = torch.full((max_loras, max_num_m_blocks), -1, dtype=torch.int32, device=dev)
+            elif e_len < max_num_m_blocks:
+                e_pad = torch.full((max_loras, max_num_m_blocks - e_len), -1, dtype=torch.int32, device=dev)
+                e_padded = torch.cat([e_ids, e_pad], dim=1)
+            elif e_len > max_num_m_blocks:
+                e_padded = e_ids[:, :max_num_m_blocks]
+            else:
+                e_padded = e_ids
+            experts_2d = experts_ids.reshape(max_loras, max_num_m_blocks)
+            experts_ids.copy_(
+                torch.where(active_mask.reshape(max_loras, 1), e_padded, experts_2d).reshape(-1)
+            )
+        num_tokens_post_pad.copy_(torch.where(active_mask, totals, num_tokens_post_pad))
+        return None
     # External stores must follow pending lazy consumers of the caller's outputs.
     # Also orders repeated calls after routing/enable-state updates.
     jt.sync_all(True)
