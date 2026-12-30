@@ -5,7 +5,9 @@ import jittor as jt
 
 from ._guards import (
     check_disjoint_outputs,
+    core_nn_op,
     dtype_name,
+    is_root_contiguous_var,
     native_cuda,
     require_aligned_16_rows,
     require_native_cuda_tensors,
@@ -73,12 +75,41 @@ def decode_concat_cache(ql_nope, q_pe, kv_c_normed, k_pe, mqa_q, k_cache,
         # Compact metadata only; reject unsafe offsets/races before any store.
         validate_kimi_rope_indices(
             position_ids, slot_mapping, cos_sin_cache, k_cache, cache_block_size, 'Kimi decode')
+        concat_fn = core_nn_op('mla_concat', jt)
+        cache_fn = core_nn_op('mla_concat_and_cache', jt)
+        if (concat_fn is not None and cache_fn is not None
+                and is_root_contiguous_var(k_cache)
+                and not any(getattr(t, 'requires_grad', False)
+                            for t in (ql_nope, q_pe, kv_c_normed, k_pe, mqa_q,
+                                      k_cache, slot_mapping, position_ids,
+                                      cos_sin_cache))):
+            if heads:
+                mqa_q.copy_(concat_fn(
+                    ql_nope, q_pe, broadcast_pe=False,
+                    positions=position_ids, cos_sin_cache=cos_sin_cache,
+                    rotary_interleaved=True,
+                ))
+            cache_fn(
+                kv_c_normed, k_pe, k_cache, slot_mapping,
+                positions=position_ids, cos_sin_cache=cos_sin_cache,
+                rotary_interleaved=True, inplace=True,
+            )
+            return None
         import_module('jittor_vllm.cuda_kimi_decode').launch_rope(
             ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping,
             cache_block_size,position_ids,cos_sin_cache)
         return None
     # Negative slots skip cache writes; valid nonnegative slots must be distinct
     # and in range, as required by the Native caller contract.
+    concat_fn = core_nn_op('mla_concat', jt)
+    cache_fn = core_nn_op('mla_concat_and_cache', jt)
+    if (concat_fn is not None and cache_fn is not None
+            and is_root_contiguous_var(k_cache)
+            and not any(getattr(t, 'requires_grad', False) for t in tensors)):
+        if heads:
+            mqa_q.copy_(concat_fn(ql_nope, q_pe, broadcast_pe=False))
+        cache_fn(kv_c_normed, k_pe, k_cache, slot_mapping, inplace=True)
+        return None
     import_module('jittor_vllm.cuda_kimi_decode').launch(
         ql_nope,q_pe,kv_c_normed,k_pe,mqa_q,k_cache,slot_mapping,cache_block_size)
     return None
