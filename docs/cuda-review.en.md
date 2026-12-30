@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 31,552 unique unit nodes, including 19,005 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 31,855 unique unit nodes, including 19,308 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -155,6 +155,9 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - One development build covered the historical scripts for 31 of 36 groups. After reviewing execution modes and current entry points, 28 groups covered the original acceptance scope. Default paths remain open for #2 and #19, as does online image classification for #21. For #67 all ten original checks passed. A separate check for new cache loads reached 2/4 on each backend. RC1 acceptance is unchanged.
 - On a new development build, both #13 prefix caching examples produced matching Native and Jittor outputs and cached lengths for 11 requests. The scope was Qwen3-0.6B, FP32, one GPU, explicit Triton attention, synchronous scheduling and adjusted length and cache budgets. With compilation options omitted, both used O2, VLLM_COMPILE and FULL_AND_PIECEWISE with observed FULL replays and zero Jittor compute fallbacks. The first report expected nine requests for a two-request example. Archived outputs were rechecked against the two and nine requests in the respective examples.
 - On the same new build, #10 used Qwen3-VL-2B and selected image inputs. In FP16 eager mode, all 64, 127 and 147 generated tokens and text matched Native for single image, multi-image generation and multi-image chat respectively. Both BF16 eager online image requests completed, but sampling diverged at tokens 22 and 12. This does not certify the whole multimodal group.
+- The newer development package ran #34 with Qwen3-0.6B FP32. Native and Jittor each recorded 44 successful replays under VLLM_COMPILE and FULL_AND_PIECEWISE. All four completions from three requests matched in text and token IDs. Both engines exited cleanly.
+- On the same newer package, #17 covered four modes across two scripts using E5-small and Qwen3-0.6B in FP32 eager mode. Retrieval and answers matched for all six queries. The minimum cosine similarity exceeded 0.999999 across 242 vectors per backend.
+- On the same newer package, #33 used explicit eager as in the example. Qwen3-0.6B FP32 matched Native on text and token IDs for all three streaming requests. All 455,808 values sampled at first prefill matched exactly.
 
 ## Reviewed entries
 
