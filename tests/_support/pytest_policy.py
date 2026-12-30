@@ -137,6 +137,7 @@ RUNTIME_FILES = frozenset((
     'tests/test_bf16_graph_workloads.py',
     'tests/test_graph_generation.py',
     'tests/test_cpu_paged_attention.py',
+    'tests/test_cpu_decoder_ops.py',
     'tests/test_generation_integration.py',
     'tests/test_server_integration.py',
     'tests/test_flash_attn.py',
