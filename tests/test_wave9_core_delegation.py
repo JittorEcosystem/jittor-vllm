@@ -73,6 +73,10 @@ def test_register_library_fragment_delegates_to_core_register_fragment():
 
     # Verify full 14-operator MoE batch (including tuple return schema) delegates cleanly
     moe_calls = []
+    meta_calls = []
+
+    def record_meta(name, dispatch, fn):
+        meta_calls.append((name, dispatch, fn))
 
     def moe_register_fragment(ns, ops, *, allow_existing=False, conflict_message=None):
         moe_calls.append((ns, tuple((n, s) for n, s, _ in ops), allow_existing, conflict_message))
@@ -80,9 +84,12 @@ def test_register_library_fragment_delegates_to_core_register_fragment():
 
     moe_torch = SimpleNamespace(
         ops=SimpleNamespace(_namespaces={}),
-        library=SimpleNamespace(Library=OwnedLibrary, register_fragment=moe_register_fragment),
+        library=SimpleNamespace(
+            Library=OwnedLibrary, register_fragment=moe_register_fragment, impl=record_meta,
+        ),
     )
     registered_moe = moe_ops.register(moe_torch)
+    assert meta_calls == [("_moe_C::moe_sum", "Meta", moe_ops._moe_sum_meta)]
     assert len(registered_moe) == 14
     assert "grouped_topk" in registered_moe
     assert any(

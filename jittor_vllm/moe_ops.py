@@ -259,6 +259,15 @@ def moe_sum(input, output, topk_ids=None, expert_map=None):
     return None
 
 
+def _moe_sum_meta(input, output, topk_ids=None, expert_map=None):
+    """Describe the caller-output mutation without reading tensor values.
+
+    The reduction returns nothing and preserves every argument's shape,
+    strides, dtype, device, storage and alias relationships.
+    """
+    return None
+
+
 def topk_softmax(topk_weights, topk_indices, token_expert_indices,
                  gating_output, renormalize, bias, is_padding):
     """Default MoE softmax router; preserve pinned Native selection semantics."""
@@ -295,10 +304,12 @@ def register(torch_module):
                  ('topk_softmax', _TOPK_SOFTMAX_SCHEMA, topk_softmax),
                  ('topk_sigmoid', TOPK_SIGMOID_SCHEMA, topk_sigmoid),
                  ('grouped_topk', GROUPED_TOPK_SCHEMA, grouped_topk)) + _PERMUTE_OPERATORS
-    return register_library_fragment(
+    registered = register_library_fragment(
         torch_module,
         '_moe_C',
         operators,
         conflict_message='vLLM cannot replace an existing MoE operator',
         owner_message='vLLM MoE registration requires an owned registry',
     )
+    torch_module.library.impl("_moe_C::moe_sum", "Meta", _moe_sum_meta)
+    return registered

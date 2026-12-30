@@ -10,6 +10,11 @@ SCHEMA = ('swigluoai_and_mul(Tensor! out, Tensor input, '
           'float alpha=1.702, float limit=7.) -> ()')
 
 
+def swigluoai_and_mul_meta(out, input, alpha=1.702, limit=7.):
+    """The caller owns output storage; the ABI returns no new tensors."""
+    return None
+
+
 def swigluoai_and_mul(out, input, alpha=1.702, limit=7.):
     require_native_cuda_tensors(
         (out, input),
