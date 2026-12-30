@@ -192,6 +192,15 @@ def batched_moe_align_block_size(max_tokens_per_batch, block_size,
         (sorted_token_ids, experts_ids, num_tokens_post_pad), (expert_num_tokens,),
         'batched MoE alignment tensors must not overlap',
     )
+    core_fn = core_nn_op('moe_batched_align_block_size', jt)
+    if core_fn is not None:
+        s_ids, e_ids, n_pad = core_fn(
+            expert_num_tokens, max_tokens_per_batch, block_size
+        )
+        sorted_token_ids.copy_(s_ids)
+        experts_ids.copy_(e_ids)
+        num_tokens_post_pad.copy_(n_pad)
+        return None
     import_module('jittor_vllm.cuda_batched_moe_alignment').launch(
         max_tokens_per_batch, block_size, *tensors)
     return None

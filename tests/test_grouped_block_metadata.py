@@ -80,7 +80,8 @@ def test_grouped_block_metadata_matches_the_upstream_pair(monkeypatch, groups, i
         original_code = jt.code
 
         def record(*args, **kwargs):
-            if "prepare_block_metadata" in kwargs.get("cuda_src", ""):
+            src = kwargs.get("cuda_src", "")
+            if "prepare_block_metadata" in src or "paged_block_metadata_kernel" in src:
                 reuse_rows.append(kwargs["data"]["reuse_rows"])
             return original_code(*args, **kwargs)
 

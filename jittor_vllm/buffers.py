@@ -2,18 +2,140 @@
 
 from functools import wraps
 import inspect
+import math
 import os
 import sys
 from threading import local
 from weakref import WeakKeyDictionary
 
 from jittor.compat.transaction import set_attr
+from ._guards import (
+    byte_span,
+    core_kernel_op,
+    core_nn_op,
+    dtype_name,
+    is_root_contiguous_var,
+    spans_overlap,
+)
 
 
 _READONLY_SAMPLE_META = '_jittor_readonly_sample_meta'
 _SAMPLE_META_SNAPSHOT = '_jittor_sample_meta_snapshot'
 _H2D_SYNC_BATCH = local()
 _FUSED_BLOCK_METADATA_SCOPE = local()
+_INDEXED_WRITE_DTYPES = frozenset((
+    'bool', 'uint8', 'int8', 'int16', 'int32', 'int64',
+    'float16', 'bfloat16', 'float32', 'float64',
+))
+_CORE_FRESH_PRODUCERS = frozenset((
+    'array', 'empty', 'copy', 'contiguous', 'device_copy', 'concat',
+    'matmul', 'reduce', 'random', 'index', 'reindex', 'reindex_reduce', 'where',
+))
+
+
+def _single_cuda_placement(tensors):
+    dev_ids = set()
+    for t in tensors:
+        if getattr(t, 'is_cuda', True) is False:
+            return False
+        if getattr(t, 'placement_backend', -1) not in (-1, 1):
+            return False
+        dev = getattr(t, 'device', None)
+        if dev is not None:
+            dev_type = getattr(dev, 'type', None)
+            if dev_type is not None:
+                if dev_type != 'cuda':
+                    return False
+                dev_idx = getattr(dev, 'index', None)
+                if isinstance(dev_idx, int) and not isinstance(dev_idx, bool) and dev_idx >= 0:
+                    dev_ids.add(dev_idx)
+            elif isinstance(dev, str):
+                if dev != 'cuda' and not dev.startswith('cuda:'):
+                    return False
+                if dev.startswith('cuda:') and dev[5:].isdigit():
+                    dev_ids.add(int(dev[5:]))
+        did = getattr(t, 'device_id', -1)
+        if isinstance(did, int) and not isinstance(did, bool) and did >= 0:
+            dev_ids.add(did)
+    return len(dev_ids) <= 1
+
+
+def _is_core_root_output(tensor):
+    checked_contig = False
+    for name in ('_storage_is_contiguous', 'is_contiguous'):
+        fn = getattr(tensor, name, None)
+        if callable(fn):
+            checked_contig = True
+            if not fn():
+                return False
+    if not checked_contig:
+        return False
+    if getattr(tensor, '_base', None) is not None:
+        return False
+    is_view = getattr(tensor, '_is_view', None)
+    if callable(is_view) and is_view():
+        return False
+    prod_view = getattr(tensor, '_producer_is_view', None)
+    if not bool(getattr(tensor, 'is_finished', False)) and callable(prod_view) and prod_view():
+        return False
+    for name in ('_storage_offset', 'storage_offset'):
+        fn = getattr(tensor, name, None)
+        if callable(fn) and int(fn()) != 0:
+            return False
+    return True
+
+
+def _output_is_provably_fresh(tensor):
+    if bool(getattr(tensor, 'is_finished', False)):
+        return False
+    prod_fn = getattr(tensor, '_producer_name', None)
+    if not callable(prod_fn):
+        return False
+    try:
+        return prod_fn() in _CORE_FRESH_PRODUCERS
+    except Exception:
+        return False
+
+
+def _output_storage_token(tensor):
+    fn = getattr(tensor, '_saved_storage_version', None)
+    if callable(fn):
+        try:
+            info = fn()
+            if len(info) >= 2:
+                return int(info[1])
+        except Exception:
+            return None
+    return None
+
+
+def _outputs_disjoint(first, second):
+    if first is second:
+        return False
+    tok0 = _output_storage_token(first)
+    tok1 = _output_storage_token(second)
+    if tok0 is not None and tok1 is not None and tok0 == tok1:
+        return False
+    if not (hasattr(first, '_mem_ptr_now') and hasattr(second, '_mem_ptr_now')):
+        return False
+    p0 = int(getattr(first, '_mem_ptr_now', 0) or 0)
+    p1 = int(getattr(second, '_mem_ptr_now', 0) or 0)
+    if p0 > 0 and p1 > 0:
+        try:
+            n0 = int(first.nbytes)
+            n1 = int(second.nbytes)
+        except Exception:
+            return False
+        return not spans_overlap((p0, p0 + n0), (p1, p1 + n1))
+    if p0 == 0:
+        empty_done = bool(getattr(first, 'is_finished', False)) and int(getattr(first, 'nbytes', -1)) == 0
+        if not empty_done and not _output_is_provably_fresh(first):
+            return False
+    if p1 == 0:
+        empty_done = bool(getattr(second, 'is_finished', False)) and int(getattr(second, 'nbytes', -1)) == 0
+        if not empty_done and not _output_is_provably_fresh(second):
+            return False
+    return True
 
 
 class _PendingHostCopy:
@@ -34,6 +156,21 @@ class _PendingHostCopy:
         self._error = None
         self._label = label
         self._timeout = timeout
+        self._handle = None
+        core_fetch = core_kernel_op('fetch_async', jt)
+        var_cls = getattr(jt, 'Var', None)
+        positive_timeout = (
+            isinstance(timeout, (int, float))
+            and not isinstance(timeout, bool)
+            and math.isfinite(timeout)
+            and timeout > 0
+        )
+        if (core_fetch is not None and positive_timeout
+                and isinstance(var_cls, type) and isinstance(value, var_cls)):
+            self._handle = core_fetch(
+                value, timeout=timeout, sync=sync, label=label,
+            )
+            return
 
         def complete(array):
             try:
@@ -48,12 +185,17 @@ class _PendingHostCopy:
             jt.sync_all(False)
 
     def synchronize(self):
+        if self._handle is not None:
+            self._array = self._handle.arrays()[0]
+            return
         if not self._ready.wait(self._timeout):
             raise TimeoutError('%s did not finish' % self._label)
         if self._error is not None:
             raise RuntimeError('%s failed' % self._label) from self._error
 
     def query(self):
+        if self._handle is not None:
+            return self._handle.query()
         return self._ready.is_set()
 
     def wait(self, stream=None):
@@ -179,23 +321,37 @@ def _apply_indexed_staged_write(staged):
             and getattr(target, 'is_contiguous', lambda: False)()
             and getattr(target, 'storage_offset', lambda: -1)() == 0
             and os.environ.get('JITTOR_VLLM_NATIVE_STAGED_SCATTER', '1') != '0'):
-        cuda_src = r'''
-        __global__ static void staged_scatter_native(
-                const in0_type* __restrict__ idx,
-                const in1_type* __restrict__ val,
-                out0_type* __restrict__ dst,
-                int64_t n) {
-            int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
-            if (i < n) dst[idx[i]] = val[i];
-        }
-        int64_t n = in0->num;
-        if (n > 0) {
-            int blocks = (int)((n + 255) / 256);
-            staged_scatter_native<<<blocks, 256>>>(in0_p, in1_p, out0_p, n);
-            CHECK(0 == cudaGetLastError());
-        }
-        '''
-        jt.code(inputs=[indices, values], outputs=[target], cuda_src=cuda_src)
+        core_iw = core_kernel_op('indexed_write_', jt)
+        if (core_iw is not None
+                and dtype_name(target) in _INDEXED_WRITE_DTYPES
+                and dtype_name(values) == dtype_name(target)
+                and dtype_name(indices) in ('int32', 'int64')
+                and len(indices.shape) == 1
+                and len(values.shape) == 1
+                and int(values.shape[0]) == int(indices.shape[0])
+                and _single_cuda_placement((target, indices, values))
+                and _is_core_root_output(target)
+                and not any(getattr(t, 'requires_grad', False)
+                            for t in (target, indices, values))):
+            core_iw(target, indices, values, check_bounds=False)
+        else:
+            cuda_src = r'''
+            __global__ static void staged_scatter_native(
+                    const in0_type* __restrict__ idx,
+                    const in1_type* __restrict__ val,
+                    out0_type* __restrict__ dst,
+                    int64_t n) {
+                int64_t i = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+                if (i < n) dst[idx[i]] = val[i];
+            }
+            int64_t n = in0->num;
+            if (n > 0) {
+                int blocks = (int)((n + 255) / 256);
+                staged_scatter_native<<<blocks, 256>>>(in0_p, in1_p, out0_p, n);
+                CHECK(0 == cudaGetLastError());
+            }
+            '''
+            jt.code(inputs=[indices, values], outputs=[target], cuda_src=cuda_src)
     else:
         target.view(-1).index_copy_(0, indices, values)
     staged.clear_staged_writes()
@@ -720,6 +876,33 @@ def patch_decode_metadata(module):
                     and input_ids.ndim == 1
                     and next_prefill_tokens.ndim == 2
                     and all_token_ids.ndim == 2):
+                core_gather = core_nn_op('ragged_gather_rows', jt)
+                if core_gather is not None:
+                    num_states = int(all_token_ids.shape[0])
+                    if (all(dtype_name(v) in ('int32', 'int64') for v in tensors)
+                            and _single_cuda_placement(tensors)
+                            and len(idx_mapping.shape) == 1
+                            and len(query_start_loc.shape) == 1
+                            and int(query_start_loc.shape[0]) == num_reqs + 1
+                            and len(prefill_len.shape) == 1
+                            and int(prefill_len.shape[0]) == num_states
+                            and len(num_computed_tokens.shape) == 1
+                            and int(num_computed_tokens.shape[0]) == num_states
+                            and int(next_prefill_tokens.shape[1]) == num_states
+                            and _is_core_root_output(input_ids)
+                            and _is_core_root_output(next_prefill_tokens)
+                            and _outputs_disjoint(input_ids, next_prefill_tokens)
+                            and not any(getattr(v, 'requires_grad', False) for v in tensors)):
+                        core_gather(
+                            idx_mapping,
+                            query_start_loc,
+                            all_token_ids,
+                            prefill_len,
+                            num_computed_tokens,
+                            out_tokens=input_ids,
+                            out_lookahead=next_prefill_tokens,
+                        )
+                        return None
                 cuda_src = r'''
                 __global__ static void prepare_prefill_inputs_native(
                         const in0_type* __restrict__ idx_mapping,
@@ -816,6 +999,29 @@ def patch_decode_metadata(module):
                             num_computed_tokens, pos, seq_lens)
         num_reqs = int(idx_mapping.shape[0])
         max_num_reqs = int(seq_lens.shape[0])
+        core_pos = core_nn_op('ragged_positions', jt)
+        if (core_pos is not None
+                and all(dtype_name(v) in ('int32', 'int64') for v in tensors)
+                and _single_cuda_placement(tensors)
+                and len(idx_mapping.shape) == 1
+                and len(query_start_loc.shape) == 1
+                and int(query_start_loc.shape[0]) == num_reqs + 1
+                and len(num_computed_tokens.shape) == 1
+                and len(pos.shape) == 1
+                and len(seq_lens.shape) == 1
+                and max_num_reqs >= num_reqs
+                and _is_core_root_output(pos)
+                and _is_core_root_output(seq_lens)
+                and _outputs_disjoint(pos, seq_lens)
+                and not any(getattr(v, 'requires_grad', False) for v in tensors)):
+            core_pos(
+                idx_mapping,
+                query_start_loc,
+                num_computed_tokens,
+                out_positions=pos,
+                out_seq_lens=seq_lens,
+            )
+            return None
         cuda_src = r'''
         __global__ static void prepare_pos_seq_lens_native(
                 const in0_type* idx_mapping,
@@ -911,51 +1117,90 @@ def patch_decode_metadata(module):
         num_reqs = int(idx_mapping.shape[0])
         logits_indices = torch.empty(
             int(num_logits), dtype=torch.int64, device=input_ids.device)
-        draft_stride = int(draft_tokens.shape[1])
-        cuda_src = r'''
-        __global__ static void combine_tokens_native(
-                const in0_type* idx_mapping,
-                const in1_type* last_sampled_tokens,
-                const in2_type* query_start_loc,
-                const in3_type* seq_lens,
-                const in4_type* prefill_len,
-                const in5_type* draft_tokens,
-                const in6_type* cu_num_logits,
-                out0_type* input_ids,
-                out1_type* logits_indices) {
-            int req = blockIdx.x;
-            int state = int(idx_mapping[req]);
-            int logits_start_offset = int(cu_num_logits[req]);
-            int logits_end_offset = int(cu_num_logits[req + 1]);
-            int request_logits = logits_end_offset - logits_start_offset;
-            int query_end = int(query_start_loc[req + 1]);
-            int logits_start = query_end - request_logits;
-            for (int i = threadIdx.x; i < request_logits; i += blockDim.x)
-                logits_indices[logits_start_offset + i] =
-                    out1_type(logits_start + i);
+        core_suffix = core_nn_op('ragged_scatter_suffix', jt)
+        used_core_suffix = False
+        if core_suffix is not None and isinstance(logits_indices, jt.Var):
+            all_combine = tensors + (logits_indices,)
+            num_states = int(prefill_len.shape[0]) if len(prefill_len.shape) == 1 else -1
+            last_shape = tuple(int(s) for s in last_sampled_tokens.shape)
+            if (all(dtype_name(v) in ('int32', 'int64') for v in all_combine)
+                    and _single_cuda_placement(all_combine)
+                    and len(idx_mapping.shape) == 1
+                    and len(query_start_loc.shape) == 1
+                    and int(query_start_loc.shape[0]) == num_reqs + 1
+                    and len(cu_num_logits.shape) == 1
+                    and int(cu_num_logits.shape[0]) == num_reqs + 1
+                    and len(seq_lens.shape) == 1
+                    and int(seq_lens.shape[0]) >= num_reqs
+                    and num_states >= 0
+                    and (last_shape == (num_states,) or last_shape == (num_states, 1))
+                    and len(draft_tokens.shape) == 2
+                    and int(draft_tokens.shape[0]) == num_states
+                    and len(input_ids.shape) == 1
+                    and len(logits_indices.shape) == 1
+                    and _is_core_root_output(input_ids)
+                    and _is_core_root_output(logits_indices)
+                    and _outputs_disjoint(input_ids, logits_indices)
+                    and not any(getattr(v, 'requires_grad', False) for v in all_combine)):
+                core_suffix(
+                    idx_mapping,
+                    query_start_loc,
+                    cu_num_logits,
+                    seq_lens,
+                    prefill_len,
+                    last_sampled_tokens,
+                    draft_tokens,
+                    out_tokens=input_ids,
+                    out_suffix_indices=logits_indices,
+                    include_first=bool(num_new_sampled_tokens),
+                )
+                used_core_suffix = True
+        if not used_core_suffix:
+            draft_stride = int(draft_tokens.shape[1])
+            cuda_src = r'''
+            __global__ static void combine_tokens_native(
+                    const in0_type* idx_mapping,
+                    const in1_type* last_sampled_tokens,
+                    const in2_type* query_start_loc,
+                    const in3_type* seq_lens,
+                    const in4_type* prefill_len,
+                    const in5_type* draft_tokens,
+                    const in6_type* cu_num_logits,
+                    out0_type* input_ids,
+                    out1_type* logits_indices) {
+                int req = blockIdx.x;
+                int state = int(idx_mapping[req]);
+                int logits_start_offset = int(cu_num_logits[req]);
+                int logits_end_offset = int(cu_num_logits[req + 1]);
+                int request_logits = logits_end_offset - logits_start_offset;
+                int query_end = int(query_start_loc[req + 1]);
+                int logits_start = query_end - request_logits;
+                for (int i = threadIdx.x; i < request_logits; i += blockDim.x)
+                    logits_indices[logits_start_offset + i] =
+                        out1_type(logits_start + i);
 
-            if (int(seq_lens[req]) <= int(prefill_len[state])) return;
-            if (%(num_new)d && threadIdx.x == 0)
-                input_ids[query_end - request_logits] =
-                    out0_type(last_sampled_tokens[state]);
-            int num_draft = request_logits - %(num_new)d;
-            for (int i = threadIdx.x; i < num_draft; i += blockDim.x)
-                input_ids[query_end - num_draft + i] = out0_type(
-                    draft_tokens[(int64_t)state * %(draft_stride)d + i]);
-        }
-        combine_tokens_native<<<%(num_reqs)d, 256>>>(
-            in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
-            out0_p, out1_p);
-        CHECK(0 == cudaGetLastError());
-        ''' % {
-            'num_new': int(num_new_sampled_tokens),
-            'draft_stride': draft_stride,
-            'num_reqs': num_reqs,
-        }
-        jt.code(
-            inputs=[idx_mapping, last_sampled_tokens, query_start_loc,
-                    seq_lens, prefill_len, draft_tokens, cu_num_logits],
-            outputs=[input_ids, logits_indices], cuda_src=cuda_src)
+                if (int(seq_lens[req]) <= int(prefill_len[state])) return;
+                if (%(num_new)d && threadIdx.x == 0)
+                    input_ids[query_end - request_logits] =
+                        out0_type(last_sampled_tokens[state]);
+                int num_draft = request_logits - %(num_new)d;
+                for (int i = threadIdx.x; i < num_draft; i += blockDim.x)
+                    input_ids[query_end - num_draft + i] = out0_type(
+                        draft_tokens[(int64_t)state * %(draft_stride)d + i]);
+            }
+            combine_tokens_native<<<%(num_reqs)d, 256>>>(
+                in0_p, in1_p, in2_p, in3_p, in4_p, in5_p, in6_p,
+                out0_p, out1_p);
+            CHECK(0 == cudaGetLastError());
+            ''' % {
+                'num_new': int(num_new_sampled_tokens),
+                'draft_stride': draft_stride,
+                'num_reqs': num_reqs,
+            }
+            jt.code(
+                inputs=[idx_mapping, last_sampled_tokens, query_start_loc,
+                        seq_lens, prefill_len, draft_tokens, cu_num_logits],
+                outputs=[input_ids, logits_indices], cuda_src=cuda_src)
         stale = _pop_pending_combine(idx_mapping)
         if stale is not None:
             jt.sync([stale[1], stale[2]], False)
@@ -1445,6 +1690,55 @@ def patch_block_table_metadata(module):
             'block_size': block_size,
         }
         combine = _pop_pending_combine(idx_mapping)
+        nb = self.num_blocks.gpu
+        core_fn = core_nn_op('paged_block_metadata', jt) if combine is None else None
+        meta_tensors = (idx_mapping, query_start_loc, positions, src, nb, dst, slots)
+        cuda_dev_ids = {
+            int(did) for t in meta_tensors
+            for did in (getattr(t, 'device_id', -1),)
+            if isinstance(did, int) and did >= 0
+        }
+        if (core_fn is not None
+                and all(isinstance(t, jt.Var)
+                        and dtype_name(t) in ('int32', 'int64')
+                        and getattr(t, 'placement_backend', -1) in (-1, 1)
+                        for t in meta_tensors)
+                and len(cuda_dev_ids) <= 1
+                and len(idx_mapping.shape) == 1
+                and len(query_start_loc.shape) == 1
+                and int(query_start_loc.shape[0]) == int(idx_mapping.shape[0]) + 1
+                and len(positions.shape) == 1
+                and len(src.shape) == 2
+                and ((len(nb.shape) == 1 and int(nb.shape[0]) == int(src.shape[0]))
+                     or (len(nb.shape) == 2 and int(nb.shape[0]) == 1
+                         and int(nb.shape[1]) == int(src.shape[0])))
+                and len(dst.shape) == 2
+                and int(dst.shape[0]) >= int(idx_mapping.shape[0])
+                and len(slots.shape) == 2 and int(slots.shape[0]) == 1
+                and isinstance(block_size, int) and not isinstance(block_size, bool)
+                and 0 < block_size <= (1 << 53)
+                and isinstance(pad_id, int) and not isinstance(pad_id, bool)
+                and abs(pad_id) <= (1 << 53)
+                and dst is not slots
+                and all(callable(getattr(t, m, None))
+                        for t in (dst, slots)
+                        for m in ('is_contiguous', 'data_ptr', 'element_size', 'numel'))
+                and is_root_contiguous_var(dst)
+                and is_root_contiguous_var(slots)
+                and not spans_overlap(byte_span(dst), byte_span(slots))
+                and not any(getattr(t, 'requires_grad', False)
+                            for t in meta_tensors)):
+            core_fn(
+                idx_mapping, query_start_loc, positions,
+                [src], nb, [block_size],
+                dst_block_tables=[dst],
+                out_slot_mappings=slots,
+                slot_enabled=[True],
+                reuse_rows=bool(deferred[2]),
+                pad_value=pad_id,
+            )
+            jt.sync([dst, slots], False)
+            return slots[:, :num_tokens_padded]
         dependencies = [] if combine is None else [combine[2]]
         jt.code(
             inputs=[idx_mapping, query_start_loc, positions, src,
