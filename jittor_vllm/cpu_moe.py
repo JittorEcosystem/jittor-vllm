@@ -3,24 +3,24 @@
 from .cpu_attention import _cpu
 
 SCHEMAS = (
-    ("prepack_moe_weight", "prepack_moe_weight(Tensor weight, Tensor! output, str isa) -> ()"),
+    ("prepack_moe_weight", "prepack_moe_weight(Tensor weight, Tensor! packed_weight, str isa) -> ()"),
     (
         "cpu_fused_moe",
         "cpu_fused_moe(Tensor! output, Tensor input, Tensor w13, Tensor w2, "
-        "Tensor? w13_bias, Tensor? w2_bias, Tensor topk_weights, Tensor topk_ids, "
+        "Tensor? w13_bias, Tensor? w2_bias, Tensor topk_weights, Tensor topk_id, "
         "bool skip_weighted, str act, str isa) -> ()",
     ),
 )
 
 
-def _prepack_moe_weight(weight, output, isa):
-    _cpu(weight, output)
+def _prepack_moe_weight(weight, packed_weight, isa):
+    _cpu(weight, packed_weight)
     # The paired Jittor implementation consumes the original expert layout.
     # Keep a distinct output like the native ISA-specific packer.
-    if (len(weight.shape) != 3 or weight.shape != output.shape
-            or weight.dtype != output.dtype or not weight.is_floating_point()):
+    if (len(weight.shape) != 3 or weight.shape != packed_weight.shape
+            or weight.dtype != packed_weight.dtype or not weight.is_floating_point()):
         raise ValueError("Expected matching floating-point expert weights and output")
-    output.copy_(weight)
+    packed_weight.copy_(weight)
 
 
 def _apply_activation(projected, name):
@@ -51,14 +51,14 @@ def _cpu_fused_moe(
     w13_bias,
     w2_bias,
     topk_weights,
-    topk_ids,
+    topk_id,
     skip_weighted,
     act,
     isa,
 ):
     import torch
 
-    _cpu(output, input, w13, w2, w13_bias, w2_bias, topk_weights, topk_ids)
+    _cpu(output, input, w13, w2, w13_bias, w2_bias, topk_weights, topk_id)
     if (len(input.shape) != 2 or output.shape != input.shape or len(w13.shape) != 3
             or len(w2.shape) != 3 or not input.is_floating_point()
             or not input.dtype == output.dtype == w13.dtype == w2.dtype):
@@ -72,16 +72,18 @@ def _cpu_fused_moe(
         if bias is not None and (tuple(bias.shape) != tuple(weight.shape[:2])
                                  or not bias.is_floating_point()):
             raise ValueError("Incompatible CPU MoE expert bias")
-    if (len(topk_ids.shape) != 2 or topk_ids.shape[0] != num_tokens
-            or topk_weights.shape != topk_ids.shape or not topk_weights.is_floating_point()
-            or topk_ids.dtype not in (torch.int32, torch.int64) or not topk_ids.shape[1]):
+    if (len(topk_id.shape) != 2 or topk_id.shape[0] != num_tokens
+            or topk_weights.shape != topk_id.shape or not topk_weights.is_floating_point()
+            or topk_id.dtype not in (torch.int32, torch.int64) or not topk_id.shape[1]):
         raise ValueError("Incompatible CPU MoE routing tensors")
+    topk = topk_id.shape[1]
+    if skip_weighted and topk != 1:
+        raise ValueError("skip_weighted is only supported for topk=1 on CPU")
     if num_tokens == 0:
         return
 
-    topk = topk_ids.shape[1]
     by_expert = {}
-    for position, expert in enumerate(topk_ids.reshape(-1).tolist()):
+    for position, expert in enumerate(topk_id.reshape(-1).tolist()):
         if not 0 <= expert < num_experts:
             raise ValueError("Invalid CPU MoE expert index")
         by_expert.setdefault(expert, []).append(position)

@@ -133,6 +133,34 @@ def test_cpu_moe_routes_with_and_without_bias(frontend, act, skip_weighted):
     np.testing.assert_allclose(y.numpy(), expected, rtol=3e-5, atol=3e-6)
 
 
+@pytest.mark.parametrize("tokens", [1, 0])
+def test_cpu_moe_rejects_preweighted_multiple_routes_before_write(frontend, tokens):
+    torch, _ = frontend
+    output = torch.full((tokens, 4), -7., dtype=torch.float32)
+    with pytest.raises(ValueError, match="skip_weighted"):
+        torch.ops._C.cpu_fused_moe(
+            output, torch.ones((tokens, 4)), torch.ones((2, 6, 4)), torch.ones((2, 4, 3)),
+            None, None, torch.ones((tokens, 2)), torch.zeros((tokens, 2), dtype=torch.int32),
+            True, "silu", "vec",
+        )
+    np.testing.assert_array_equal(output.numpy(), np.full((tokens, 4), -7., dtype=np.float32))
+
+
+def test_cpu_moe_accepts_upstream_keyword_arguments(frontend):
+    torch, _ = frontend
+    weight = torch.ones((1, 2, 1))
+    packed = torch.zeros_like(weight)
+    torch.ops._C.prepack_moe_weight(weight=weight, packed_weight=packed, isa="vec")
+    np.testing.assert_array_equal(packed.numpy(), weight.numpy())
+    output = torch.full((1, 1), -7., dtype=torch.float32)
+    torch.ops._C.cpu_fused_moe(
+        output=output, input=torch.ones((1, 1)), w13=packed, w2=torch.ones((1, 1, 1)),
+        w13_bias=None, w2_bias=None, topk_weights=torch.ones((1, 1)),
+        topk_id=torch.zeros((1, 1), dtype=torch.int32), skip_weighted=True, act="silu", isa="vec",
+    )
+    np.testing.assert_allclose(output.numpy(), [[1. / (1. + math.exp(-1.))]], rtol=1e-6)
+
+
 def test_invalid_expert_leaves_output_intact(frontend):
     torch, _ = frontend
     output = torch.full((2, 4), -2., dtype=torch.float32)
