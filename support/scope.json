@@ -11,13 +11,13 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "35d33f75245c286d5e7ae35ce524fa8df1375f7f",
-      "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
+      "adapter_commit": "de8c37a72fc8688a396e2f5f8f734e883a3453e7",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
-        "python": "3.11.18",
+        "python": "3.11.17",
         "vllm": "0.29.0",
-        "GPU": "NVIDIA GeForce RTX4090",
-        "execution": "Independent Native/Jittor environments, same physical shared GPU, serial paired execution"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Fresh isolated Native/Jittor environments, same physical GPU, serial paired execution"
       },
       "models": [
         {
@@ -53,7 +53,7 @@
           "VLLM_USE_FLASHINFER_SAMPLER": "0",
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
         },
-        "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45"
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r252_native_official_generate_fp32_default_on_35d33f752"
+        "run_id": "r281_native_official_generate_fp32_default_on_0841bb44f"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -69,7 +69,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "5850b0557cc49e7a6b866b4ded93f814dcf2279f3b2eb43a21dbc5daaa734aad"
+        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
       },
       "performance": {},
       "evidence": [
@@ -86,17 +86,19 @@
         "r244_native_official_generate_fp32_public_855f",
         "r244_jittor_official_generate_fp32_public_855f",
         "r252_native_official_generate_fp32_default_on_35d33f752",
-        "r252_jittor_official_generate_fp32_default_on_35d33f752"
+        "r252_jittor_official_generate_fp32_default_on_35d33f752",
+        "r281_native_official_generate_fp32_default_on_0841bb44f",
+        "r281_jittor_official_generate_fp32_default_on_0841bb44f"
       ],
       "limitations": [
-        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
-        "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
-        "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim",
-        "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.",
+        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
+        "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
+        "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter de8c37a72 with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-12-19",
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2026-12-31",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -106,7 +108,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r252_jittor_official_generate_fp32_default_on_35d33f752",
+          "run_id": "r281_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -114,21 +116,21 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 35d33f752 (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter de8c37a72 (default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
           },
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
+            "scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
           },
           "previous_baseline": {
-            "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
-            "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
+            "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
+            "adapter_commit": "35d33f75245c286d5e7ae35ce524fa8df1375f7f",
             "claim": {
               "status": "supported",
-              "run_id": "r141_jittor_official_generate_fp32_public_2e46",
+              "run_id": "r252_jittor_official_generate_fp32_default_on_35d33f752",
               "hardware": [
                 "NVIDIA GeForce RTX 4090"
               ],
@@ -136,22 +138,14 @@
               "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
               "core_usable": true,
               "selection": {
-                "reason": "All required official sources and original workflow branches complete on public2e; declared checkpoint/FP32TP1eager scope and documented sampler config, independent Native pairing",
+                "reason": "Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 35d33f752 (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.",
                 "target_level": "L2",
-                "command": "python <private-controller> jittor generate float32",
-                "reference_command": "python <private-controller> native generate float32"
+                "command": "python -B <private-original-workflow-observer> jittor generate float32",
+                "reference_command": "python -B <private-original-workflow-observer> native generate float32"
               },
               "l2_audit": {
                 "status": "descriptive_complete",
-                "scope": "Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim"
-              },
-              "version_review": {
-                "current_adapter_commit": "4df81021bc73040be0a6d6811b245ef72671ace5",
-                "kind": "cuda-fp32",
-                "actual_original_run_unchanged": true,
-                "regression_run_ids": [
-                  "qwen_initial_head_b_20261201_jittor_float32"
-                ]
+                "scope": "Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
               }
             }
           }

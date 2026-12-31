@@ -2,7 +2,7 @@
 
 [中文](validation.md) · [English](validation.en.md)
 
-> 本页保留[已发布源码](../support/README.md)的历史结果。当前适配器及 CPU wheel 整合仍待独立验收。
+> 本页支持与验证记录对应当前固定依赖及本仓库源码（见[记录格式](../support/README.md)）；先前依赖基线的历史执行通过基线过渡记录追溯。
 
 按建议实施优先级排列，与支持表顺序一致。
 
@@ -214,7 +214,7 @@
 
 | 设备 | 选定范围 | 结果 | 证据 | 未覆盖范围 |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor：r252 jittor official generate fp32 default on 35d33f752](#execution-r252-jittor-official-generate-fp32-default-on-35d33f752) | 其他节点、模型及芯片 |
+| NVIDIA / CUDA | 3 个配置; NVIDIA GeForce RTX 4090 | 部分验证 | [Jittor：r142 jittor official basic fp32 public 2e46](#execution-r142-jittor-official-basic-fp32-public-2e46)<br>[Jittor：r142 jittor official chat fp32 public 2e46](#execution-r142-jittor-official-chat-fp32-public-2e46)<br>[Jittor：r281 jittor official generate fp32 default on 0841bb44f](#execution-r281-jittor-official-generate-fp32-default-on-0841bb44f) | 其他节点、模型及芯片 |
 | AMD / ROCm | 尚未登记配置 | 未验证 | — | 未验证 |
 | Ascend | 尚未登记配置 | 未验证 | — | 未验证 |
 
@@ -222,13 +222,13 @@
 
 | 配置 | 模型 / 输入 / 精度 | 对照 / 容差 | 源码基线 | 限制 |
 |---|---|---|---|---|
-| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45", "input": "four unchanged official prompts", "jittor_default_fast_paths": true, "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r252_native_official_generate_fp32_default_on_35d33f752"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 855ffe5 / 35d33f7 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
+| `offline-generation` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1", "input": "four unchanged official prompts", "jittor_default_fast_paths": true, "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r281_native_official_generate_fp32_default_on_0841bb44f"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 0841bb4 / de8c37a | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.", "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter de8c37a72 with zero source overlay.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
 | `offline-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Original CLI permits model override; default Llama not claimed", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "explicit_template_sha256": "a55ee1b1660128b7098723e0abcd92caa0788061051c62d51cbe87d9cf1974d8", "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2", "input": "original single,batch10,explicit-checkpoint-template batch10", "kv_cache_memory_bytes": 268435456, "max_model_len": 512, "max_num_batched_tokens": 512, "max_num_seqs": 4, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "ae70f93107220104d6fe5734a111dbbc817bced9589e2c816322620fc39b12ba", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0, "top_k": 20, "top_p": 0.95, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r142_native_official_chat_fp32_public_2e46"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 2e46cfc / b40ba99 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.", "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."] |
 | `example:examples/basic/offline_inference/basic.py` | {"models": [{"checkpoint": "facebook/opt-125m", "revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "tokenizer_identity_artifact": "/home/chk/jittor-lab/_state/support-offline-profiling-b-r47/OPT_MODEL_IDENTITY.json", "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}], "parameters": {"attention_backend": "TRITON_ATTN", "decode_replay": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2", "input": "four unchanged official prompts", "kv_cache_memory_bytes": 67108864, "max_model_len": 256, "max_num_batched_tokens": 256, "max_num_seqs": 4, "max_tokens": 16, "model": "facebook/opt-125m", "model_revision": "27dcfa74d334bc871f3234de431e71c6eeba5dd6", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prompt_token_ids_sha256": "3506be08eb6097ef7f27c6a282b80725562b66e2264dd1a705ea3760427daeef", "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "runner": "default V2", "seed": 7, "temperature": 0.8, "top_k": 0, "top_p": 0.95, "tp": 1, "weight_sha256": "2d74da6615135c58cf3cf9ad4cb11e7c613ff9e55fe658a47ab83b6c8d1174a9"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r142_native_official_basic_fp32_public_2e46"}; {"policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"} | 98dff2a / 2e46cfc / b40ba99 | ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."] |
 
 | 配置 / 设备 | 选择依据与命令 | 状态 / 限制 |
 |---|---|---|
-| `offline-generation` / cuda | reason: Official generate.py 4-prompt workflow verified on merged Jittor 855ffe5c3 + adapter 35d33f752 (default-enabled fast paths, zero JITTOR_VLLM_* perf env vars) against independent Native PyTorch on the same RTX 4090.; target_level: L2; command: python -B &lt;private-original-workflow-observer> jittor generate float32; reference_command: python -B &lt;private-original-workflow-observer> native generate float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
+| `offline-generation` / cuda | reason: Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter de8c37a72 (default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.; target_level: L2; command: python -B &lt;private-original-workflow-observer> jittor generate float32; reference_command: python -B &lt;private-original-workflow-observer> native generate float32 | 通过（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.", "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter de8c37a72 with zero source overlay.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."] |
 | `offline-chat` / cuda | — | 未验证（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.", "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.", "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 | `example:examples/basic/offline_inference/basic.py` / cuda | — | 未验证（旧基线：通过）; ["FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.", "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.", "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim", "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
 
@@ -1827,12 +1827,11 @@
 | CUDA 工具链 | 13.0.88 |
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
-- Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`0700cef`](https://github.com/JittorEcosystem/jittor-vllm/commit/0700cef950f02e3957f9b1ed28e25bc138fd454e)
+- Jittor 核心与兼容层: [`0841bb4`](https://github.com/Jittor/jittor/commit/0841bb44fa4858f9dbba182fdc9c2192d2c79ef1)
+- vLLM 集成: [`de8c37a`](https://github.com/JittorEcosystem/jittor-vllm/commit/de8c37a72fc8688a396e2f5f8f734e883a3453e7)
 上一个依赖版本的原始验收记录：
 
-- [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
-- [ngram (bfc5fd2)](https://github.com/JittorEcosystem/jittor-vllm/blob/bfc5fd20e09b91a78a999c30be6edd00fc6cf747/docs/validation.md)
+- [main (89c8de6)](https://github.com/JittorEcosystem/jittor-vllm/blob/89c8de6aa2c0fb10e2d04fafd9b382be8050b3c7/docs/validation.md)
 
 <a id="execution-jittor-host"></a>
 
@@ -21705,6 +21704,8 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -21718,9 +21719,11 @@ All original outputs, actualcurrentbatchToken/positions/hidden, same-run292param
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
-实测版本：vLLM 0.29.0, torch API None.
+实测版本：vLLM 0.29.0, torch API 未记录.
 
 描述性 L2 审计（未设数值 PASS 阈值）
 
@@ -21742,6 +21745,8 @@ Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 comput
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -21757,9 +21762,11 @@ Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native refe
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
-实测版本：vLLM 0.29.0, torch API None.
+实测版本：vLLM 0.29.0, torch API 未记录.
 
 Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 关闭 Qwen3.5 / Qwen3.5 off
 
@@ -21784,6 +21791,8 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -21797,9 +21806,11 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
-实测版本：vLLM 0.29.0, torch API None.
+实测版本：vLLM 0.29.0, torch API 未记录.
 
 描述性 L2 审计（未设数值 PASS 阈值）
 
@@ -21821,6 +21832,8 @@ Official generate.py 4-prompt first-step full-vocabulary (4, 151936) FP32 comput
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
@@ -21836,9 +21849,11 @@ Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · 独立对照 / native refe
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
-实测版本：vLLM 0.29.0, torch API None.
+实测版本：vLLM 0.29.0, torch API 未记录.
 
 Qwen3-0.6B · FP32 · TP1 · 4 × 16 token · CUDA · Ascend ACL 适配合入后 CUDA 回归 / post-ACL CUDA regression
 
@@ -21863,6 +21878,8 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 2.13.0+cu130.
@@ -21880,6 +21897,8 @@ Official merge controls, compared within each process. One CUDA batch with per-t
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -21899,6 +21918,8 @@ Official merge controls, compared within each process. One CUDA batch with per-t
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 2.0.2.
@@ -21916,6 +21937,8 @@ Subset of cascade_c35_merge_jittor on the same device. Counted in that batch onl
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -21935,6 +21958,8 @@ Subset of cascade_c35_merge_jittor on the same device. Counted in that batch onl
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 2.0.2.
@@ -21953,6 +21978,8 @@ Subset of cascade_c35_merge_jittor on the same device. Counted in that batch onl
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, PyTorch 2.13.0+cu130.
@@ -21967,6 +21994,8 @@ Adapter-local frozen paged checks in tests/test_flash_attn_paged_lse_cuda.py. On
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 6 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22003,6 +22032,8 @@ Six local FP16 and BF16 probes. Outputs were saved as FP32. The metrics compare 
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 2.0.2.
@@ -22018,6 +22049,8 @@ Subset of cascade_c35_paged_jittor on the same device. Counted in that batch onl
 |---|---|---|---|
 | 3 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 未记录, torch API 2.0.2.
@@ -22032,6 +22065,8 @@ Subset of cascade_c35_paged_jittor on the same device. Counted in that batch onl
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22057,6 +22092,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -22069,6 +22106,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22094,6 +22133,8 @@ New actual Native and Jittor at PR143+merged246 composition; no direct GPU row-i
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -22106,6 +22147,8 @@ New actual Native and Jittor at PR143+merged246 composition; no direct GPU row-i
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22131,6 +22174,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -22143,6 +22188,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22168,6 +22215,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
@@ -22180,6 +22229,8 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 | 通过 | 失败 | 跳过 | 退出码 |
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
+
+历史执行，仅适用于记录的版本。
 
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
@@ -22205,9 +22256,49 @@ Same physical GPU, original generate.py four unchanged prompts, FP32 TP1 eager T
 |---|---|---|---|
 | 1 | 0 | 0 | 0 |
 
+历史执行，仅适用于记录的版本。
+
 设备记录：NVIDIA GeForce RTX 4090; cuda.
 
 实测版本：vLLM 0.29.0, PyTorch 未记录.
+
+
+<a id="execution-r281-native-official-generate-fp32-default-on-0841bb44f"></a>
+
+### PyTorch：r281 native official generate fp32 default on 0841bb44f
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r281-jittor-official-generate-fp32-default-on-0841bb44f"></a>
+
+### Jittor：r281 jittor official generate fp32 default on 0841bb44f
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API 未记录.
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.02494525909423828 | 0.0022458646299641665 | 0.011281574964523297 | 0.003255055071939444 | 0.04305869127867655 |
+| all_steps (float32) | 0.02494525909423828 | 0.0019934038427716298 | 0.007369518280029297 | 0.0025923190478498474 | 0.04191354799315988 |
+
+离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"all_steps": {"jittor": 0, "native": 0}, "first_raw": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
