@@ -17,7 +17,7 @@ import re
 import shutil
 import struct
 import sys
-from urllib.parse import urlsplit
+from urllib.parse import unquote, urlsplit
 
 try:
     from importlib import metadata
@@ -108,21 +108,76 @@ def _is_valid_git_repo_url(url):
     if parsed.query or parsed.fragment:
         return False
     scheme = parsed.scheme.lower()
-    path_lower = parsed.path.lower()
-    if path_lower.endswith(_ARCHIVE_SUFFIXES):
+    raw_path_lower = parsed.path.lower()
+    decoded_path_lower = unquote(parsed.path).lower()
+    if raw_path_lower.endswith(_ARCHIVE_SUFFIXES) or decoded_path_lower.endswith(_ARCHIVE_SUFFIXES):
         return False
     host_lower = (parsed.hostname or "").lower()
-    if host_lower == "codeload.github.com":
+    if host_lower in ("codeload.github.com", "api.github.com"):
         return False
-    if host_lower == "github.com" and any(
-        seg in path_lower for seg in ("/archive/", "/tar.gz/", "/zip/", "/releases/download/")
-    ):
+    archive_segments = (
+        "/archive/", "/tar.gz/", "/zip/", "/tarball/", "/zipball/", "/releases/download/",
+    )
+    if any(seg in raw_path_lower or seg in decoded_path_lower for seg in archive_segments):
         return False
     if scheme == "file":
         return parsed.netloc in ("", "localhost") and parsed.path.startswith("/") and bool(parsed.path.rstrip("/"))
     if scheme in ("https", "http", "ssh", "git"):
         return bool(parsed.hostname) and bool(parsed.path.strip("/"))
-    return bool(_SCP_GIT_URL_RE.fullmatch(url)) and not url.lower().endswith(_ARCHIVE_SUFFIXES)
+    return (
+        bool(_SCP_GIT_URL_RE.fullmatch(url))
+        and not url.lower().endswith(_ARCHIVE_SUFFIXES)
+        and not unquote(url).lower().endswith(_ARCHIVE_SUFFIXES)
+    )
+
+
+def _package_shadow_issue(dist_name, mod_name, rel_init, search_path=None):
+    """Verify the module resolved on sys.path belongs to the verified distribution."""
+    dist_fn = getattr(metadata, "distribution", None)
+    if dist_fn is None:
+        return None
+    try:
+        dist = dist_fn(dist_name)
+    except metadata.PackageNotFoundError:
+        return None
+    locate = getattr(dist, "locate_file", None)
+    if locate is None:
+        return None
+    try:
+        installed = Path(locate(rel_init))
+    except (TypeError, ValueError, OSError):
+        return None
+    if not installed.is_file():
+        return None
+    installed_resolved = installed.resolve()
+    locations = sys.path if search_path is None else list(search_path)
+    spec = importlib.machinery.PathFinder.find_spec(mod_name, locations)
+    origin = getattr(spec, "origin", None)
+    if not origin:
+        return (
+            "Package %s (%s) cannot be located on sys.path; expected verified distribution at %s."
+            % (mod_name, dist_name, installed_resolved)
+        )
+    resolved = Path(origin).resolve()
+    if resolved != installed_resolved:
+        return (
+            "Package %s resolves to %s instead of verified %s distribution at %s; "
+            "remove shadowing PYTHONPATH or sys.path entries."
+            % (mod_name, resolved, dist_name, installed_resolved)
+        )
+    loaded = sys.modules.get(mod_name)
+    loaded_file = getattr(loaded, "__file__", None) if loaded is not None else None
+    if loaded_file:
+        try:
+            loaded_resolved = Path(loaded_file).resolve()
+        except OSError:
+            loaded_resolved = None
+        if loaded_resolved is not None and loaded_resolved != installed_resolved:
+            return (
+                "Loaded module %s comes from %s instead of verified %s distribution at %s."
+                % (mod_name, loaded_resolved, dist_name, installed_resolved)
+            )
+    return None
 
 
 def _framework_commit_issue(name, direct_url_state, expected_commit):
@@ -282,6 +337,7 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         )
     expected_fw_version = CPU_FRAMEWORK_VERSION if cpu_wheel_active else FRAMEWORK_VERSION
     expected_fw_commit = CPU_FRAMEWORK_COMMIT if cpu_wheel_active else FRAMEWORK_COMMIT
+    verified_fw = set()
     for name in ("jittor", "jittor-compat"):
         if versions[name] is not None and versions[name] != expected_fw_version:
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
@@ -290,6 +346,23 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
             commit_issue = _framework_commit_issue(name, _direct_url_info(name), expected_fw_commit)
             if commit_issue:
                 issues.append(commit_issue)
+            else:
+                verified_fw.add(name)
+    jittor_spec = importlib.machinery.PathFinder.find_spec("jittor", sys.path) if verified_fw else None
+    if "jittor" in verified_fw:
+        shadow_issue = _package_shadow_issue("jittor", "jittor", "jittor/__init__.py")
+        if shadow_issue:
+            issues.append(shadow_issue)
+    if "jittor-compat" in verified_fw:
+        compat_search = list(
+            getattr(jittor_spec, "submodule_search_locations", None) or ()
+        ) if jittor_spec is not None else []
+        shadow_issue = _package_shadow_issue(
+            "jittor-compat", "jittor.compat", "jittor/compat/__init__.py",
+            search_path=compat_search,
+        )
+        if shadow_issue:
+            issues.append(shadow_issue)
     if (versions["vllm"] is not None and versions["vllm"] != ENGINE_API_VERSION
             and not cpu_wheel_active):
         issues.append("Experimental engine CLI requires vllm==%s; found %s" %

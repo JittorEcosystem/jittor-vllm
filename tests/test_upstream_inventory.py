@@ -898,6 +898,11 @@ def test_qualified_signed_evidence_rejects_unreviewed_edits(inventory):
     'missing_native_official_example',
     'mismatched_run_adapter_code_commit',
     'missing_all_steps_output',
+    'missing_all_steps_and_nonfinite',
+    'contradictory_nonfinite_counts',
+    'native_probe_and_param_on_cpu',
+    'wrong_vllm_version_both_sides',
+    'missing_candidate_exit_code',
     'empty_relative_error',
     'negative_l2_rmse',
     'empty_l2_raw_sha256',
@@ -968,6 +973,19 @@ def test_device_claims_reject_historical_receipt_and_reference_spoofing(inventor
         run['adapter_code_commit'] = '0' * 40
     elif mutation == 'missing_all_steps_output':
         run['l2_audit']['outputs'].pop('all_steps', None)
+    elif mutation == 'missing_all_steps_and_nonfinite':
+        run['l2_audit']['outputs'].pop('all_steps', None)
+        run['l2_audit']['nonfinite'].pop('all_steps', None)
+    elif mutation == 'contradictory_nonfinite_counts':
+        run['l2_audit']['outputs']['all_steps']['nonfinite']['jittor'] = 1
+    elif mutation == 'native_probe_and_param_on_cpu':
+        ref['probe_device'] = 'cpu'
+        ref['evidence']['actual_parameter']['device'] = 'cpu'
+    elif mutation == 'wrong_vllm_version_both_sides':
+        run['vllm_version'] = '0.28.0'
+        ref['vllm_version'] = '0.28.0'
+    elif mutation == 'missing_candidate_exit_code':
+        run['exit_code'] = None
     elif mutation == 'empty_relative_error':
         next(iter(run['l2_audit']['outputs'].values()))['relative_error'] = {}
     elif mutation == 'negative_l2_rmse':

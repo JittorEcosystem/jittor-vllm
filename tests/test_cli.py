@@ -826,3 +826,56 @@ def test_official_sdk_chat_example_assembly_only(monkeypatch, capsys, stream):
     assert calls[1][1]["model"] == "tiny" and calls[1][1]["stream"] is stream
     assert calls[1][1]["messages"] == [{"role": "user", "content": "你好"}]
     assert calls[-1] == ("closed", None)
+
+
+@pytest.mark.parametrize("url", [
+    "file:///tmp/jittor-2.0.0-py3-none-any%2Ewhl",
+    "https://api.github.com/repos/Jittor/jittor/tarball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
+    "https://github.com/Jittor/jittor/zipball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
+])
+def test_vcs_info_rejects_percent_encoded_wheel_and_api_tarball_urls(url):
+    payload = {"url": url, "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}
+    assert runtime._framework_commit_issue("jittor", ("ok", payload), runtime.FRAMEWORK_COMMIT) is not None
+
+
+def test_doctor_rejects_shadowed_framework_packages_on_sys_path(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    overlay = tmp_path / "overlay"
+    for base in (site, overlay):
+        (base / "jittor" / "compat").mkdir(parents=True)
+        (base / "jittor" / "__init__.py").write_text("# pkg\n")
+        (base / "jittor" / "compat" / "__init__.py").write_text("# compat\n")
+    for dist_name, subdir in (("jittor", None), ("jittor-compat", "compat")):
+        di = site / f"{dist_name.replace('-', '_')}-2.0.0.dist-info"
+        di.mkdir()
+        (di / "METADATA").write_text(f"Name: {dist_name}\nVersion: 2.0.0\n")
+        origin = {
+            "url": f"https://codeload.github.com/Jittor/jittor/tar.gz/{runtime.FRAMEWORK_COMMIT}",
+            "archive_info": {},
+        }
+        if subdir:
+            origin["subdirectory"] = subdir
+        (di / "direct_url.json").write_text(json.dumps(origin))
+    for pkg, ver in (("vllm", "0.29.0"), ("transformers", "5.13.0"), ("jittor-vllm", "2.0.0.dev6")):
+        di = site / f"{pkg.replace('-', '_')}-{ver}.dist-info"
+        di.mkdir()
+        (di / "METADATA").write_text(f"Name: {pkg}\nVersion: {ver}\n")
+    (site / "jittor_vllm-2.0.0.dev6.dist-info" / "entry_points.txt").write_text(
+        "[jittor.module_patches]\njittor_vllm = jittor_vllm:register\n"
+    )
+    (site / "vllm").mkdir()
+    (site / "vllm" / "__init__.py").write_text("")
+    monkeypatch.delenv("JITTOR_VLLM_CPU_WHEEL", raising=False)
+    monkeypatch.setenv("CXX", sys.executable)
+    monkeypatch.setattr(sys, "path", [str(site)] + [p for p in sys.path if "jittor" not in p])
+    monkeypatch.delitem(sys.modules, "jittor", raising=False)
+    monkeypatch.delitem(sys.modules, "jittor.compat", raising=False)
+
+    ok_report = runtime.doctor(device="cpu")
+    assert ok_report["preflight_ok"], ok_report["issues"]
+
+    monkeypatch.setattr(sys, "path", [str(overlay), str(site)] + [p for p in sys.path if "jittor" not in p])
+    bad_report = runtime.doctor(device="cpu")
+    assert not bad_report["preflight_ok"]
+    assert any("jittor" in msg and "shadowing" in msg for msg in bad_report["issues"])
+    assert any("jittor.compat" in msg and "shadowing" in msg for msg in bad_report["issues"])
