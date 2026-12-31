@@ -47,6 +47,25 @@ def test_original_storage_is_explicit_output_after_read_barrier(monkeypatch):
     assert hadacore.SCHEMA == 'hadacore_transform(Tensor! x, bool inplace) -> Tensor'
 
 
+def test_view_storage_uses_token_launch_without_rebind(monkeypatch):
+    activate(monkeypatch)
+    x = Tensor()
+    x._base = object()
+    monkeypatch.setattr(jt, 'sync_all', lambda value: x.events.append(('readers', value)), raising=False)
+    token = SimpleNamespace(sync=lambda: x.events.append('token_publish'))
+    def code(shape, dtype, inputs, **kw):
+        assert shape == (1,) and dtype == 'int32' and inputs == [x]
+        assert 'outputs' not in kw
+        assert 'const_cast<in0_type*>(in0_p)' in kw['cuda_src']
+        assert 'ScalarType::BFloat16' in kw['cuda_src']
+        assert kw['cuda_header'] is hadacore.CUDA_HEADER
+        x.events.append('view_kernel')
+        return token
+    monkeypatch.setattr(jt, 'code', code, raising=False)
+    assert hadacore.transform(x, True) is x
+    assert x.events == [('readers', True), 'view_kernel', 'token_publish']
+
+
 @pytest.mark.parametrize('case', ['backend', 'cpu', 'false', 'truthy', 'dtype', 'scalar',
                                   'empty', 'width', 'width_max', 'stride', 'alignment', 'capacity', 'sm'])
 def test_invalid_metadata_does_not_schedule_or_write(monkeypatch, case):

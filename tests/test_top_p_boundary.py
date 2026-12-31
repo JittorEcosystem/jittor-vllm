@@ -61,6 +61,6 @@ def test_captured_nucleus_boundary(source, expected_sample):
     sampled = gumbel_sample(filtered, mapping, temperatures,
                            tensor([fixture['seed']], torch.int64),
                            tensor([fixture['position']], torch.int64),
-                           apply_temperature=False)
+                           apply_temperature=False, is_drafting=False)
     assert sampled.device.type == 'cuda'
     assert sampled.cpu().tolist() == [expected_sample]

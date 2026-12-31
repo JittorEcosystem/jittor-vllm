@@ -20,7 +20,11 @@ def patch_markov_head(module):
     if cls is None or getattr(cls, _MARKER, False):
         return False
     torch = module.torch
-    if hasattr(torch.Tensor, 'baddbmm_'):
+    var_type = getattr(jt, 'Var', None)
+    jittor_tensor = (isinstance(var_type, type)
+                     and isinstance(getattr(torch, 'Tensor', None), type)
+                     and issubclass(torch.Tensor, var_type))
+    if hasattr(torch.Tensor, 'baddbmm_') and not jittor_tensor:
         return False
     original = cls.apply_bias_gathered
     require_source_contract(

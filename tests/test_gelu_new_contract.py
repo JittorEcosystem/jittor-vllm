@@ -16,12 +16,19 @@ class Tensor(jt.Var):
 
 @pytest.mark.parametrize('dtype',['float32','float16','bfloat16'])
 def test_new_gelu_delegates_tanh_and_retains_output(monkeypatch,dtype):
-    x,out=Tensor(dtype),Tensor(dtype);calls=[];cast_calls=[];stored=object()
+    x,out=Tensor(dtype),Tensor(dtype);calls=[];code_calls=[];stored=object()
     def gelu(value,*,approximate):calls.append((value,approximate));return stored
+    def code(shape,dt,inputs,**kw):code_calls.append((shape,dt,inputs,kw));return stored
     monkeypatch.setattr(jt,'capability',SimpleNamespace(accelerator=lambda name:SimpleNamespace(enabled=True,evidence={'build_backend':'cuda'})))
     monkeypatch.setattr(jt,'nn',SimpleNamespace(gelu=gelu),raising=False)
+    monkeypatch.setattr(jt,'code',code,raising=False)
     assert ops._gelu_new(out,x)is None
-    assert calls==[(x,'tanh')]
+    if dtype=='float32':
+        assert calls==[(x,'tanh')] and code_calls==[]
+    else:
+        assert calls==[] and len(code_calls)==1
+        assert code_calls[0][:3]==((2,128),dtype,[x])
+        assert 'gelu_new_legacy_kernel' in code_calls[0][3]['cuda_src']
     assert x.float_calls==0
     assert out.copies==[stored] and x.copies==[]
     assert ('gelu_new','gelu_new(Tensor! out, Tensor input) -> ()')in ops._OPERATORS
@@ -34,6 +41,7 @@ def test_invalid_gelu_metadata_never_computes(monkeypatch,case,error):
     monkeypatch.setattr(jt,'capability',SimpleNamespace(accelerator=lambda name:SimpleNamespace(enabled=case!='backend',evidence={'build_backend':'cuda'})))
     def refuse(*args,**kwargs):raise AssertionError('invalid input computed')
     monkeypatch.setattr(jt,'nn',SimpleNamespace(gelu=refuse),raising=False)
+    monkeypatch.setattr(jt,'code',refuse,raising=False)
     if case=='cpu':x.is_cuda=False
     if case=='dtype':x.dtype='float64'
     if case=='out_dtype':out.dtype='float16'

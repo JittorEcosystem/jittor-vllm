@@ -96,6 +96,31 @@ def write_spans(mapping, tokens, pages, block):
     return spans
 
 
+def _live_pages(block_table, row, count, pages, block):
+    num = (count + block - 1) // block
+    if num > block_table.shape[1]:
+        raise ValueError("Insufficient block table columns")
+    ids = block_table[row, :num]
+    if any(n < 0 or n >= pages for n in ids.tolist()):
+        raise ValueError("Invalid cache page")
+    return ids.long()
+
+
+def mla_plan(sizes, block_table, requests, pages, block):
+    """Check all live pages before the caller publishes any decode output."""
+    _indices(sizes, 1)
+    _table(block_table, requests)
+    if len(sizes) != requests or block < 1:
+        raise ValueError("Incompatible MLA batch or block size")
+    plan = []
+    for i, count in enumerate(sizes.tolist()):
+        if count < 0:
+            raise ValueError("Invalid context length")
+        ids = _live_pages(block_table, i, count, pages, block) if count else None
+        plan.append((count, ids))
+    return plan
+
+
 def read_plan(starts, sizes, metadata, block_table, capacity, pages, block, causal, dynamic):
     import torch
 
@@ -115,11 +140,6 @@ def read_plan(starts, sizes, metadata, block_table, capacity, pages, block, caus
             continue
         if count == 0 or (modes[i] and hi - lo > count):
             raise ValueError("Inconsistent query and context lengths")
-        num = (count + block - 1) // block
-        if num > block_table.shape[1]:
-            raise ValueError("Insufficient block table columns")
-        ids = block_table[i, :num]
-        if any(n < 0 or n >= pages for n in ids.tolist()):
-            raise ValueError("Invalid cache page")
-        plan.append((lo, hi, count, modes[i], ids.long()))
+        ids = _live_pages(block_table, i, count, pages, block)
+        plan.append((lo, hi, count, modes[i], ids))
     return plan

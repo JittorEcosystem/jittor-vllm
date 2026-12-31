@@ -92,7 +92,8 @@ def test_changed_request_slots_keep_old_snapshots_and_readonly_consumers():
         state.apply_top_k_top_p(logits, mapping, host_mapping)
         positions = torch.tensor([turn, turn + 1], dtype=torch.int32, device='cuda')
         sampled = gumbel_sample(logits, mapping, state.temperature.gpu,
-                                state.seeds.gpu, positions, apply_temperature=False)
+                                state.seeds.gpu, positions,
+                                apply_temperature=False, is_drafting=False)
         assert sampled.device.type == 'cuda'
         torch.cuda.synchronize()
         for name in FIELDS:

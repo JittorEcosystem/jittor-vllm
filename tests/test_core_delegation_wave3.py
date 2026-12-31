@@ -300,6 +300,7 @@ def test_layers_qkv_delegation_honors_vec_qkv_override_and_preserves_qk_path(mon
 
 def test_activation_and_merge_strided_copy_and_overlap_guard(monkeypatch):
     calls = []
+    triton_calls = []
     fake = _fake_jt(
         silu_and_mul_with_clamp=lambda x, limit, alpha=1.0, beta=0.0: (
             calls.append(("clamp", limit, alpha, beta)) or _FakeTensor((2, 4), data=np.ones((2, 4)))
@@ -319,14 +320,27 @@ def test_activation_and_merge_strided_copy_and_overlap_guard(monkeypatch):
     )
     for mod in (packed_clamp, swiglu_oai, attention_merge):
         monkeypatch.setattr(mod, "jt", fake)
+    monkeypatch.setattr(
+        packed_clamp, "import_module",
+        lambda name: SimpleNamespace(launch=lambda *a: triton_calls.append((name, a[2:]))),
+    )
+    monkeypatch.setattr(
+        swiglu_oai, "import_module",
+        lambda name: SimpleNamespace(launch=lambda *a: triton_calls.append((name, a[2:]))),
+    )
 
     inp = _FakeTensor((2, 8), ptr=0x10000)
     out = _FakeTensor((2, 4), ptr=0x20000)
+    # packed_clamp and swiglu_oai keep their exact vLLM 0.29 fminf/fmaxf Triton
+    # kernels (NaN-clamping parity) even when Core ops exist.
     packed_clamp.silu_and_mul_with_clamp(out, inp, 7.0, alpha=1.5, beta=0.5)
-    assert np.all(out.numpy() == 1.0)
-
     swiglu_oai.swigluoai_and_mul(out, inp, alpha=1.702, limit=7.0)
-    assert np.all(out.numpy() == 2.0)
+    assert triton_calls == [
+        ("jittor_vllm.cuda_packed_clamp", (7.0, 1.5, 0.5)),
+        ("jittor_vllm.cuda_swiglu_oai", (1.702, 7.0)),
+    ]
+    assert fake._sync_calls == [True]
+    fake._sync_calls.clear()
 
     # Padded strided output (stride=(18, 6, 1) with 2 sentinel slots per head)
     # and transposed output_lse (stride=(1, 3) with offset=4 and sentinels)
@@ -362,8 +376,6 @@ def test_activation_and_merge_strided_copy_and_overlap_guard(monkeypatch):
     assert out_backing[3 + 4] == -999.0
     assert fake._sync_calls == []
     assert calls == [
-        ("clamp", 7.0, 1.5, 0.5),
-        ("oai", 1.702, 7.0),
         ("merge", True, 1),
         ("merge", False, None),
     ]

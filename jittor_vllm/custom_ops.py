@@ -136,6 +136,39 @@ def _silu_and_mul(out, x):
     out.assign(jt.nn.silu_and_mul(x))
 
 
+_GELU_NEW_CUDA_SRC = r"""
+__global__ static void gelu_new_legacy_kernel(
+        const in0_type* __restrict__ x,
+        out0_type* __restrict__ y,
+        int64_t total) {
+    int64_t idx = (int64_t)blockIdx.x * blockDim.x + threadIdx.x;
+    const int64_t stride = (int64_t)blockDim.x * gridDim.x;
+    for (; idx < total; idx += stride) {
+        const float xf = static_cast<float>(x[idx]);
+        const float x2 = static_cast<float>(in0_type(xf * xf));
+        const float x3 = static_cast<float>(in0_type(x2 * xf));
+        const float c = static_cast<float>(in0_type(0.044715f * x3));
+        const float s = static_cast<float>(in0_type(xf + c));
+        const float inner = static_cast<float>(in0_type(0.79788456f * s));
+        const float t = static_cast<float>(in0_type(tanhf(inner)));
+        const float half_x = static_cast<float>(in0_type(0.5f * xf));
+        const float one_plus_t = static_cast<float>(in0_type(1.0f + t));
+        y[idx] = out0_type(half_x * one_plus_t);
+    }
+}
+{
+    const int64_t total = out0->num;
+    if (total > 0) {
+        const int threads = 256;
+        const int64_t raw_blocks = (total + threads - 1) / threads;
+        const unsigned blocks = static_cast<unsigned>(raw_blocks < 4096LL ? raw_blocks : 4096LL);
+        gelu_new_legacy_kernel<<<blocks, threads>>>(in0_p, out0_p, total);
+        CHECK(0 == cudaGetLastError());
+    }
+}
+"""
+
+
 def _gelu_new(out, x):
     """vLLM legacy NewGELU: preserve dtype rounding and original output."""
     if not native_cuda(jt) or any(not isinstance(t, jt.Var) or not t.is_cuda for t in (out, x)):
@@ -147,10 +180,39 @@ def _gelu_new(out, x):
         raise ValueError('gelu_new output must match input device, dtype and shape')
     if not x.is_contiguous() or not out.is_contiguous():
         raise NotImplementedError('vLLM gelu_new requires contiguous input/output')
-    # Legacy gelu_new rounds its low-precision intermediates. Unlike the
-    # gated gelu_tanh kernel, it does not promote the whole formula to FP32.
-    # The public primitive retains this order; never rebind the output.
+    # Legacy gelu_new rounds every low-precision intermediate to the input dtype
+    # (matching vLLM activation_kernels.cu::gelu_new_kernel), whereas
+    # jt.nn.gelu(..., approximate='tanh') accumulates FP16/BF16 in FP32.
+    if dtype in ('float16', 'bfloat16'):
+        shape = tuple(int(d) for d in x.shape)
+        if not shape:
+            result = jt.code(
+                (1,),
+                dtype,
+                [x.reshape((1,))],
+                cuda_src=_GELU_NEW_CUDA_SRC,
+            ).reshape(())
+        else:
+            result = jt.code(
+                shape,
+                dtype,
+                [x],
+                cuda_src=_GELU_NEW_CUDA_SRC,
+            )
+        out.copy_(result)
+        return
     out.copy_(jt.nn.gelu(x, approximate='tanh'))
+
+
+def _cpu_gelu_quick(out, input):
+    x = input
+    if x.device.type != "cpu":
+        raise ValueError("gelu_quick requires CPU tensors")
+    if x.shape != out.shape or x.device != out.device or x.dtype != out.dtype:
+        raise ValueError("gelu_quick output must match input device, dtype and shape")
+    if not x.is_floating_point():
+        raise ValueError("gelu_quick requires floating-point input")
+    out.copy_(x * jt.sigmoid(1.702 * x))
 
 
 def _gelu_and_mul(out, x):
@@ -377,9 +439,13 @@ def register(torch_module):
     from .cpu_wheel import requested
     operators, implementations = _OPERATORS, _IMPLEMENTATIONS
     if requested():
-        from .cpu_attention import SCHEMAS, IMPLEMENTATIONS
-        operators = operators + SCHEMAS
-        implementations = {**implementations, **IMPLEMENTATIONS}
+        from . import cpu_attention, cpu_moe
+        operators += cpu_attention.SCHEMAS + cpu_moe.SCHEMAS
+        operators += (("gelu_quick", "gelu_quick(Tensor! out, Tensor input) -> ()"),)
+        implementations = {
+            **implementations, **cpu_attention.IMPLEMENTATIONS, **cpu_moe.IMPLEMENTATIONS,
+            "gelu_quick": _cpu_gelu_quick,
+        }
     names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:

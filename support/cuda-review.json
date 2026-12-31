@@ -1,5 +1,5 @@
 {
-  "as_of": "2026-12-30",
+  "as_of": "2027-01-01",
   "candidate": "RC1",
   "vllm": "0.29.0",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 20490,
-    "historical_all": 33037,
-    "sha256": "215c04caf6687c57158e626428604ce41bce43c80a12b666c25bbd778bb718ae"
+    "historical_cuda": 20651,
+    "historical_all": 33198,
+    "sha256": "bf20df577e86c4d425b151d6be9abef0fba7b476b8e3bc23170fb56497af6275"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1623,6 +1623,22 @@
       "development_sha256": "ef5cc7f44621ed605236a061ee89396fc78bdf92c647b874773603a443dd96cc",
       "zh": "Dev8 FP32 eager 复验 OTLP gRPC，10 个条件满足，3 路生成结果均一致。首轮 50,272 个分数最大绝对差 0.000845，供参考，未验收可视化界面。",
       "en": "Dev8 repeated the FP32 eager OTLP gRPC workflow. All ten conditions held and all three beam outputs matched. The first prefill had a maximum absolute difference of about 0.000845 over 50,272 logits. This is descriptive. No dashboard UI was tested."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed/openai_embedding_long_text"
+      ],
+      "development_sha256": "5fc2bc0f434178c6e91d09cd23c8e894ee7f05378ddc792248e1461ec21df5da",
+      "zh": "Dev8 以 E5-small-v2、FP32、V1 和显式 eager 复验长文本服务入口。原版和 Jittor 均正常退出。17 条向量的最大绝对差约 0.000092，最低余弦相似度超过 0.9999998。仅覆盖指定的服务别名。",
+      "en": "Dev8 checked the long-text service with E5-small-v2, FP32, V1 and explicit eager execution. Both runtimes exited normally. Across 17 embeddings the maximum absolute difference was about 0.000092 and the minimum cosine similarity exceeded 0.9999998. Only the selected serving alias was checked."
+    },
+    {
+      "tasks": [
+        "examples/features/reset_kv"
+      ],
+      "development_sha256": "9ba58a2b24ed2a65ff927aecc37b19b07d44985216ef83e62cc9a5b12e2fd4be",
+      "zh": "复核 Dev8 重置 KV 缓存入口的原始记录。已核实启动器额外启用的私有挂载隔离。4 次请求、5 条序列的 416 个词元一致，双方各有 268 次 FULL 图回放。数值审计保留 4 处排名变化。",
+      "en": "The archived Dev8 KV reset run was reviewed after checking the launcher’s additional private mount isolation. All 416 tokens matched across four requests and five sequences. Both runtimes recorded 268 FULL graph replays. The numerical audit retained four ranking differences."
     }
   ],
   "development_scripts": {

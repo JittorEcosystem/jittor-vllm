@@ -4,7 +4,7 @@ import math
 
 import jittor as jt
 
-from ._guards import check_disjoint_outputs, core_nn_op, dtype_name, require_native_cuda_tensors
+from ._guards import check_disjoint_outputs, dtype_name, require_native_cuda_tensors
 
 SCHEMA = ('swigluoai_and_mul(Tensor! out, Tensor input, '
           'float alpha=1.702, float limit=7.) -> ()')
@@ -34,12 +34,10 @@ def swigluoai_and_mul(out, input, alpha=1.702, limit=7.):
     if not out.numel():
         return None
     check_disjoint_outputs((out,), (input,), 'swigluoai_and_mul input/output must not overlap')
-    core_fn = core_nn_op('swiglu_oai', jt)
-    if core_fn is not None:
-        out.copy_(core_fn(input, alpha=alpha, limit=limit))
-        return None
     # External stores must not overtake pending readers of caller output.
-    # Complete them after validation; keep the original backing and arithmetic.
+    # Keep the Triton ABI kernel: Core jt.nn.swiglu_oai preserves NaNs
+    # explicitly, whereas vLLM 0.29's fminf/fmaxf ABI clamps NaNs directly into
+    # caller storage without a temporary buffer.
     jt.sync_all(True)
     import_module('jittor_vllm.cuda_swiglu_oai').launch(out, input, alpha, limit)
     return None

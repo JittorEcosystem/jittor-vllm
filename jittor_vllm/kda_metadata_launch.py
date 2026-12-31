@@ -116,7 +116,7 @@ _PACKED_RECURRENT_TENSORS = ('mixed_qkv', 'raw_g', 'raw_beta', 'A_log', 'dt_bias
 
 
 class _RecurrentLaunch:
-    """Rebind after original heuristics; preserve the two num_stages roles."""
+    """Rebind after original heuristics and pass declared params positionally."""
     def __init__(self, kernel, platform):
         self._kernel = kernel
         self._platform = platform
@@ -140,11 +140,10 @@ class _RecurrentLaunch:
                     if bound.arguments[name] is not None]
         if not all(isinstance(t, jt.Var) and t.is_cuda for t in tensors):
             return self._kernel.run(*args, grid=grid, warmup=warmup, **kwargs)
-        # The bridge extracts this keyword into compiler options before binding
-        # the positional constexpr. Preserve the original value in both places.
-        options['num_stages'] = kwargs['num_stages']
-        options['launch_pdl'] = kwargs['launch_pdl']
         # The original kernel updates caller-owned recurrent state and output.
+        # Pass bound kernel parameters positionally and forward only non-signature
+        # launch options (such as num_warps) by keyword so bridges that keep
+        # declared num_stages/launch_pdl parameters do not bind them twice.
         jt.sync_all()
         return self._kernel.run(*bound.args, **bound.kwargs,
                                 grid=grid, warmup=warmup, **options)

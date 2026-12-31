@@ -2,7 +2,7 @@
 
 [中文](cuda-review.md) · [English](cuda-review.en.md) · [Published baseline](support.en.md)
 
-As of 2026-12-30, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
+As of 2027-01-01, **17/69 groups** met the agreed scope, including 14 tested directly and 3 inherited after review. Another 16 have partial coverage.
 
 RC1 used separate framework, adapter and Core builds. This review does not qualify the main installation. History covers earlier passes. A dash means no qualifying pass in this snapshot, including pending, untested and failed cases.
 
@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 33,037 unique unit nodes, including 20,490 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 33,198 unique unit nodes, including 20,651 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -170,6 +170,8 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Dev8 repeated the single-device and four-device eager pause/resume checks. All 30 tokens matched on one device. The four-device check covered scheduling only. After resume returned, output resumed in about 0.009 s for Native and 4.378 s for Jittor. Both coordinators received SIGTERM. Individual worker exit codes were unavailable. No performance parity claim.
 - Dev8 repeated the FP32 eager cache subscriber workflow, including live events, replay, eviction and reset. All 12 conditions held. Event fields matched, as did text and token IDs across seven requests.
 - Dev8 repeated the FP32 eager OTLP gRPC workflow. All ten conditions held and all three beam outputs matched. The first prefill had a maximum absolute difference of about 0.000845 over 50,272 logits. This is descriptive. No dashboard UI was tested.
+- Dev8 checked the long-text service with E5-small-v2, FP32, V1 and explicit eager execution. Both runtimes exited normally. Across 17 embeddings the maximum absolute difference was about 0.000092 and the minimum cosine similarity exceeded 0.9999998. Only the selected serving alias was checked.
+- The archived Dev8 KV reset run was reviewed after checking the launcher’s additional private mount isolation. All 416 tokens matched across four requests and five sequences. Both runtimes recorded 268 FULL graph replays. The numerical audit retained four ranking differences.
 
 ## Reviewed entries
 

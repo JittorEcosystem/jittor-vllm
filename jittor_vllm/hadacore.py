@@ -44,13 +44,28 @@ def transform(x, inplace):
     jt.sync_all(True)
     if width != 1:
         scalar = 'Half' if dtype == 'float16' else 'BFloat16'
-        source = ('jittor_vllm_hadacore::run_fht<'
-                  'jittor_vllm_hadacore::ScalarType::' + scalar + '>'
-                  '(in0_p, out0_p, in0->num, ' + str(width) + ', cudaStreamPerThread);')
-        jt.code(inputs=[work], outputs=[work], cuda_header=CUDA_HEADER,
-                cuda_src=source)
-        # Publish the mutation before returning any previously created alias.
-        work.sync()
+        is_view = (getattr(work, '_base', None) is not None
+                   or (callable(getattr(work, 'storage_offset', None))
+                       and int(work.storage_offset()) != 0))
+        if is_view:
+            # Writing a view through jt.code(outputs=[work]) triggers
+            # write-through reallocation of the backing storage; invoke on the
+            # synchronized view pointer via a dummy token output instead.
+            source = ('jittor_vllm_hadacore::run_fht<'
+                      'jittor_vllm_hadacore::ScalarType::' + scalar + '>'
+                      '(in0_p, const_cast<in0_type*>(in0_p), in0->num, '
+                      + str(width) + ', cudaStreamPerThread);')
+            token = jt.code((1,), 'int32', [work], cuda_header=CUDA_HEADER,
+                            cuda_src=source)
+            token.sync()
+        else:
+            source = ('jittor_vllm_hadacore::run_fht<'
+                      'jittor_vllm_hadacore::ScalarType::' + scalar + '>'
+                      '(in0_p, out0_p, in0->num, ' + str(width) + ', cudaStreamPerThread);')
+            jt.code(inputs=[work], outputs=[work], cuda_header=CUDA_HEADER,
+                    cuda_src=source)
+            # Publish the mutation before returning any previously created alias.
+            work.sync()
     if padding:
         return work.reshape(-1)[:numel].reshape(shape)
     return x

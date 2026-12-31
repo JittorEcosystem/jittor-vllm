@@ -554,10 +554,11 @@ def test_kda_recurrent_launch_preserves_both_stage_roles_and_original_heuristics
         assert wrapped.values is original.values and wrapped.fn.fn is dense.fn
         assert wrapped.run(*args,**kw,grid=(2,),num_warps=1)=='original-result'
         positional,options=dense.calls[0]
-        assert options==dict(grid=(2,),warmup=False,num_warps=1,num_stages=stages,launch_pdl=False)
-        # Model the real bridge: options are removed before kernel binding.
+        assert options==dict(grid=(2,),warmup=False,num_warps=1)
+        # Bound kernel parameters (including declared num_stages/launch_pdl) are
+        # passed positionally so modern bridges never receive duplicate kwargs.
         bound=dense.signature.bind(*positional)
-        assert bound.arguments['num_stages']==options['num_stages']==stages
+        assert bound.arguments['num_stages']==stages
         assert bound.arguments['launch_pdl'] is False
         assert bound.arguments['IS_SPEC_DECODING'] is False
         assert bound.arguments['HAS_DT_BIAS'] is False
