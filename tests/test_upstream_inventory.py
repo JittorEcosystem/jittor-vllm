@@ -669,6 +669,7 @@ def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
                                    l2_audit={'status': 'descriptive_complete'})
     src_sha = hashlib.sha256((inventory.SNAPSHOT / source).read_bytes()).hexdigest()
     run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
+               probe_device='cuda:0', vllm_version='0.29.0',
                exit_code=0, passed=1, failed=0, skipped=0, fallback_count=0,
                device_execution_verified=True, official_examples=[source],
                raw_artifact='private-evidence:l2/jittor.json',
@@ -685,6 +686,7 @@ def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
                              fallback_count=0, exit_code=0))
     results['runs']['official'] = run
     results['runs']['native-run'] = dict(backend='torch', hardware_backend='cuda', hardware=['RTX 4090'],
+                                        probe_device='cuda:0', vllm_version='0.29.0',
                                         exit_code=0, passed=1, failed=0, skipped=0,
                                         device_execution_verified=True,
                                         raw_artifact='private-evidence:l2/native.json',
