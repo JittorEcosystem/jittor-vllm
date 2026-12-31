@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 22713,
-    "historical_all": 35260,
-    "sha256": "7bf1160a5b0ad26b9e86ef270ffef1d755461ad6f75baeb6353d93e8697c9485"
+    "historical_cuda": 23313,
+    "historical_all": 35860,
+    "sha256": "afbbd290f7e12e5166183302fd9861ed2b26e0d826ba7e596a1167d3d85ee940"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1720,6 +1720,17 @@
       "development_sha256": "8c948199830a9dafe884a247837f7c06d2f82b40117fa16530f713170c35ac03",
       "zh": "Dev8 已补测此前取证失败的在线向量接口、SDK 和序列化请求。Native 与 Jittor 均正常退出，未记录计算回退。在线接口与 SDK 输出最大绝对差分别为 0.00004788 和 0.00006080，45 组序列化对照的最大绝对差为 0.0078125。无请求 ID 的 bytes_only 按同步顺序配对，仅覆盖选定配置。离线可变维度向量功能通过，图回放仍缺失（Native 25 次，Jittor 0 次）。",
       "en": "Dev8 reran the online embedding, SDK and serialization requests after the earlier collection failures. Native and Jittor exited normally with no recorded compute fallback. Maximum absolute output differences were 0.00004788 for the online entry and 0.00006080 for the SDK. The maximum across 45 serialization comparisons was 0.0078125. For bytes_only without request IDs, pairs use synchronous order. Coverage is limited to the tested configurations. Offline Matryoshka passed functionally with a replay gap (25 Native replays and zero Jittor replays)."
+    },
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py",
+        "examples/features/structured_outputs",
+        "examples/pooling/embed",
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "development_sha256": "89af4bd3f585d00e2ce8b29dd962c6f02f5a5b295c85448eb729413fb460a49c",
+      "zh": "Dev8 的向量功能在选定配置下通过了 10 个历史入口。离线可变维度向量请求的两批输入分别为 25 和 26 个词元，均超过已录制图的上限 8。轨迹回放示例使用默认编译，双端各回放 14 次完整设备图。后续 Dev9 复验中，Jittor 的批量对话、离线可变维度向量与轨迹回放在录图时失败，结构化输出因子进程加载旧版适配器失败。上述开发结果均未计入 RC1。",
+      "en": "Dev8 passed the selected embedding functionality across ten historical entries. The two Jittor offline Matryoshka batches had 25 and 26 tokens, both above the recorded graph limit of eight. In the trace example, each runtime replayed a full device graph 14 times under default compilation. On Dev9, Jittor failed during graph capture for batch chat, offline Matryoshka and trace replay. Structured output failed when a child loaded an older adapter. These development results do not count toward RC1."
     }
   ],
   "development_scripts": {

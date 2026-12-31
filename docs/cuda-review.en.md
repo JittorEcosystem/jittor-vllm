@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 35,260 unique unit nodes, including 22,713 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 35,860 unique unit nodes, including 23,313 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -182,6 +182,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Dev8 online forced alignment used five seconds of silence and Hello world in FP32 eager mode. Maximum absolute error was 0.000277 over 365,000 scores. All 73 winning labels and the final timestamps agreed.
 - Dev8 normal execution and trace replay with Qwen3-0.6B BF16 under default compilation matched across 16 tokens. The public log-probability audit retained one candidate-set difference and six ranking changes.
 - Dev8 reran the online embedding, SDK and serialization requests after the earlier collection failures. Native and Jittor exited normally with no recorded compute fallback. Maximum absolute output differences were 0.00004788 for the online entry and 0.00006080 for the SDK. The maximum across 45 serialization comparisons was 0.0078125. For bytes_only without request IDs, pairs use synchronous order. Coverage is limited to the tested configurations. Offline Matryoshka passed functionally with a replay gap (25 Native replays and zero Jittor replays).
+- Dev8 passed the selected embedding functionality across ten historical entries. The two Jittor offline Matryoshka batches had 25 and 26 tokens, both above the recorded graph limit of eight. In the trace example, each runtime replayed a full device graph 14 times under default compilation. On Dev9, Jittor failed during graph capture for batch chat, offline Matryoshka and trace replay. Structured output failed when a child loaded an older adapter. These development results do not count toward RC1.
 
 ## Reviewed entries
 
