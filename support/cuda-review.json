@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 20747,
-    "historical_all": 33294,
-    "sha256": "28f125a03b14b480710a689b1e5bc931de150c4191c53d4fed82ed4d0e79f9ec"
+    "historical_cuda": 22071,
+    "historical_all": 34618,
+    "sha256": "60a453b53a40b81856cd92cf5707dca9e6e2a6931cf2f25b40e1e2028f3cd04d"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1672,6 +1672,46 @@
       "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
       "zh": "Dev8 复核 #56 的在线和离线实体识别，离线 518 个分数最大绝对差约 0.000026。两项共用的离线语音对齐脚本在 5 秒静音输入上得到一致的时间戳，73 个位置的最高分索引均一致。该输入不代表真实语音质量。",
       "en": "Dev8 checked offline and online entity recognition for #56. The 518 offline scores differed by at most 0.000026. The shared offline alignment script produced matching timestamps and identical argmax indices at 73 positions for five seconds of silence. This input does not establish accuracy on speech."
+    },
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "development_sha256": "ddd93c7c47514756152aaf2b631218ff39723ec38c8fc46ac81862abeef951bf",
+      "zh": "Dev8 双端默认编译复验了 Qwen3-0.6B FP32 的 5 次批量对话请求。9 条返回内容与用量一致，共生成 813 个词元。首步 1,367,424 个分数的最大绝对差为 0.018905。",
+      "en": "Dev8 tested five batched chat requests with Qwen3-0.6B in FP32 using default compilation. All nine returned choices and usage counts agreed across 813 generated tokens. Maximum absolute error over 1,367,424 first-step logits was 0.018905."
+    },
+    {
+      "tasks": [
+        "examples/reasoning"
+      ],
+      "development_sha256": "0b163e4c334144f04a832531589b99d30544ccbbcb5f6d3cc8f7506f847e45ca",
+      "zh": "Dev8 使用 Qwen3-8B FP16、V2 和 eager 跑完 4 个推理客户端的 9 个流程。6 个流程的词元序列完全一致，保留另外 3 个流程的差异。未验证默认编译。",
+      "en": "Dev8 exercised nine workflows in four reasoning clients with Qwen3-8B FP16, V2 and eager execution. Six token sequences matched exactly. Differences in the other three are retained. Default compilation remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "e9be975f6557ca20a372a5220fede693af9bfe74e173b10eeec3433def1cbd25",
+      "zh": "Dev8 在线及离线视觉向量入口采用 Qwen3-VL-2B-Instruct 转换为向量模型，BF16、V1、eager。文本、图像及图文各输出 2,048 维，双端最低余弦相似度为 0.99975379。未覆盖原默认权重。SDK、序列化和另一在线入口的取证失败仍保留。",
+      "en": "Dev8 exercised offline and online vision embeddings with Qwen3-VL-2B-Instruct converted for embedding, BF16, V1 and eager execution. Text, image and combined requests each returned 2,048 values. Minimum cross-runtime cosine similarity was 0.99975379. Original default weights remain unverified. Evidence collection failures for the SDK, serialization and another online entry are retained."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "b79fbf55a34af424d3f1cd42473a9b5852785af494ce2d29eccd77284e7dd450",
+      "zh": "Dev8 在线语音对齐使用 5 秒静音和 Hello world，FP32、eager。365,000 个分数的最大绝对差为 0.000277，73 个位置的最高分标签和最终时间戳均一致。",
+      "en": "Dev8 online forced alignment used five seconds of silence and Hello world in FP32 eager mode. Maximum absolute error was 0.000277 over 365,000 scores. All 73 winning labels and the final timestamps agreed."
+    },
+    {
+      "tasks": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "development_sha256": "98354a6e31ed086418a27fda0e32f706579d519ca40adc1cb00c053a1bcece3d",
+      "zh": "Dev8 默认编译下，Qwen3-0.6B BF16 的正常运行及轨迹回放共 16 个词元一致。公开概率审计仍记录 1 处候选集合变化、6 处排名变化。",
+      "en": "Dev8 normal execution and trace replay with Qwen3-0.6B BF16 under default compilation matched across 16 tokens. The public log-probability audit retained one candidate-set difference and six ranking changes."
     }
   ],
   "development_scripts": {

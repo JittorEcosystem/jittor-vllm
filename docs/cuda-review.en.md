@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 33,294 unique unit nodes, including 20,747 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 34,618 unique unit nodes, including 22,071 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -176,6 +176,11 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Dev8 checked sharded save and load with Qwen3-0.6B FP32 eager. All 339 logical states matched at each of eight checks. Shared storage for tied weights was verified.
 - Dev8 verified the local SageMaker entry point with Qwen3-0.6B FP32 eager. Both runtimes completed streaming and non-streaming completion and chat requests. No cloud deployment was tested.
 - Dev8 checked offline and online entity recognition for #56. The 518 offline scores differed by at most 0.000026. The shared offline alignment script produced matching timestamps and identical argmax indices at 73 positions for five seconds of silence. This input does not establish accuracy on speech.
+- Dev8 tested five batched chat requests with Qwen3-0.6B in FP32 using default compilation. All nine returned choices and usage counts agreed across 813 generated tokens. Maximum absolute error over 1,367,424 first-step logits was 0.018905.
+- Dev8 exercised nine workflows in four reasoning clients with Qwen3-8B FP16, V2 and eager execution. Six token sequences matched exactly. Differences in the other three are retained. Default compilation remains unverified.
+- Dev8 exercised offline and online vision embeddings with Qwen3-VL-2B-Instruct converted for embedding, BF16, V1 and eager execution. Text, image and combined requests each returned 2,048 values. Minimum cross-runtime cosine similarity was 0.99975379. Original default weights remain unverified. Evidence collection failures for the SDK, serialization and another online entry are retained.
+- Dev8 online forced alignment used five seconds of silence and Hello world in FP32 eager mode. Maximum absolute error was 0.000277 over 365,000 scores. All 73 winning labels and the final timestamps agreed.
+- Dev8 normal execution and trace replay with Qwen3-0.6B BF16 under default compilation matched across 16 tokens. The public log-probability audit retained one candidate-set difference and six ranking changes.
 
 ## Reviewed entries
 
