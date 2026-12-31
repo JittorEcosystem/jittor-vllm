@@ -111,7 +111,10 @@ _UNSUPPORTED_COMPUTE_OPS = (
     "dynamic_scaled_fp8_quant",
     "dynamic_per_token_scaled_fp8_quant",
     "per_token_group_fp8_quant",
+    # vLLM registers fake kernels for both overloads after a single
+    # hasattr check on the packet. Neither overload supports execution.
     "scaled_fp4_quant",
+    "scaled_fp4_quant.out",
     "rms_norm_static_fp8_quant",
     "rms_norm_dynamic_per_token_quant",
     "rms_norm_per_block_quant",

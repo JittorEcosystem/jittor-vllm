@@ -165,7 +165,7 @@
     "cuda_topk_softmax.py": "0607aa5c7df6da67eee8edbe94d23c57833af29783b067d4df6390c567e33a63",
     "cuda_utils_ops.py": "32e1c537b4ab0525cf5e638b607cb29adeb5eb45a9bc1744df85c89636281731",
     "cuda_vocab_embedding.py": "ed69fc061bcc218aaa5f6db5fa69f54c720e04c343387f186f60c74d50b2336e",
-    "custom_ops.py": "1afbd8c3e0bd70884bee371803b97bcb0514dc5623a07ae9facb970b00ae961e",
+    "custom_ops.py": "a8a9473b19a6049d56053d253d9c040a4c0477bd8a6abd61ec361e304663fe8c",
     "ds_mla_cache.py": "7a8457e5fc1896631268881f7a60a76a36725971494146561c2a6fe095643b8f",
     "dsa_decode_topk.py": "a24ce57e21311389f414ae6287f18aad476ac963deb55fe86554ad6e06293dc6",
     "dsa_prefill_topk.py": "3c08b110a5da49b21ea52248b52ced3ba554d7550902f0f56ee844f515625a94",

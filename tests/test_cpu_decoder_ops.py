@@ -39,6 +39,21 @@ def test_cpu_registration_keeps_existing_operators(frontend):
         assert getattr(torch.ops._C, name) is before[name]
 
 
+def test_fp4_overloads_are_import_only(frontend):
+    torch, _ = frontend
+    quant = torch.ops._C.scaled_fp4_quant
+    x = torch.ones((1, 16), dtype=torch.bfloat16)
+    scale = torch.ones(1)
+    out = torch.full((1, 8), 17, dtype=torch.uint8)
+    out_scale = torch.full((1, 1), 23, dtype=torch.uint8)
+    with pytest.raises(NotImplementedError, match="scaled_fp4_quant"):
+        quant(x, scale, False)
+    with pytest.raises(NotImplementedError, match=r"scaled_fp4_quant\.out"):
+        quant.out(x, scale, False, output=out, output_scale=out_scale)
+    np.testing.assert_array_equal(out.numpy(), np.full((1, 8), 17, dtype=np.uint8))
+    np.testing.assert_array_equal(out_scale.numpy(), np.array([[23]], dtype=np.uint8))
+
+
 def test_quick_gelu_writes_original_buffer(frontend):
     torch, _ = frontend
     values = np.array([[-4., -0.3, 0., 1., 3.]], np.float32)
