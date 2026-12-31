@@ -260,7 +260,8 @@ def _accelerator_enabled(jt, name):
     key = (id(capability), name)
     cached = _CAPABILITY_ANSWERS.get(key)
     if cached is None or cached[0] is not capability:
-        cached = (capability, bool(capability.accelerator(name).enabled))
+        raw = getattr(capability.accelerator(name), 'enabled', False)
+        cached = (capability, isinstance(raw, (bool, int)) and bool(raw))
         _CAPABILITY_ANSWERS[key] = cached
     return cached[1]
 
@@ -268,11 +269,16 @@ def _accelerator_enabled(jt, name):
 def _acl_active(jt):
     """The Torch CUDA facade also names ACL, but CUDA kernels cannot run there."""
     enabled = _accelerator_enabled(jt, 'acl')
+    if enabled is False:
+        return False
     if enabled is None:
         compiler = getattr(jt, 'compiler', None)
-        enabled = bool(compiler is not None and getattr(compiler, 'has_acl', 0))
+        has_acl = getattr(compiler, 'has_acl', 0) if compiler is not None else 0
+        if not (isinstance(has_acl, (bool, int)) and bool(has_acl)):
+            return False
     flags = getattr(jt, 'flags', None)
-    return bool(enabled and flags is not None and getattr(flags, 'use_acl', 0))
+    use_acl = getattr(flags, 'use_acl', 0) if flags is not None else 0
+    return isinstance(use_acl, (bool, int)) and bool(use_acl)
 
 
 def _apply_indexed_staged_write(staged):

@@ -6,6 +6,7 @@ import pytest
 import torch
 from vllm import _custom_ops as ops
 from vllm import ir
+import vllm.kernels  # noqa: F401 - register vllm_c IR implementations
 
 
 def array(t):return t.detach().float().cpu().numpy().copy()

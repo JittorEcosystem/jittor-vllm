@@ -5,7 +5,7 @@ import struct
 
 import jittor as jt
 
-from ._guards import check_disjoint_outputs, core_nn_op, dtype_name, require_native_cuda_tensors
+from ._guards import check_disjoint_outputs, dtype_name, require_native_cuda_tensors
 
 SCHEMA = ('silu_and_mul_with_clamp(Tensor! result, Tensor input, float limit, '
           'float alpha=1.0, float beta=0.0) -> ()')
@@ -54,9 +54,8 @@ def silu_and_mul_with_clamp(result, input, limit, alpha=1., beta=0.):
     if not result.numel():
         return None
     check_disjoint_outputs((result,), (input,), 'packed clamp input/result must not overlap')
-    core_fn = core_nn_op('silu_and_mul_with_clamp', jt)
-    if core_fn is not None:
-        result.copy_(core_fn(input, limit, alpha=alpha, beta=beta))
-        return None
+    # Keep the Triton ABI kernel: Core jt.nn.silu_and_mul_with_clamp preserves
+    # NaNs explicitly, whereas vLLM 0.29's fminf/fmaxf ABI clamps NaNs and
+    # writes directly into caller storage without a temporary buffer.
     import_module('jittor_vllm.cuda_packed_clamp').launch(result, input, limit, alpha, beta)
     return None

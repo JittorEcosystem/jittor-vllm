@@ -40,6 +40,11 @@ def _sample(*, apply_temperature, temperatures=None, mapping=None, positions=Non
     if positions is None:
         positions = np.full(count, 11, dtype=np.int64)
     logits = torch.tensor(values, dtype=torch.float32, device="cuda")
+    logits_cache = None
+    logits_cache_col = None
+    if processed is not None:
+        logits_cache = processed.unsqueeze(1)
+        logits_cache_col = torch.tensor(0, dtype=torch.int32, device="cuda")
     indices = gumbel_sample(
         logits,
         torch.tensor(mapping, dtype=torch.int32, device="cuda"),
@@ -47,7 +52,9 @@ def _sample(*, apply_temperature, temperatures=None, mapping=None, positions=Non
         torch.tensor(np.arange(count) + 123, dtype=torch.int64, device="cuda"),
         torch.tensor(positions, dtype=torch.int64, device="cuda"),
         apply_temperature,
-        output_processed_logits=processed,
+        False,
+        logits_cache=logits_cache,
+        logits_cache_col=logits_cache_col,
     )
     assert indices.device.type == "cuda"
     assert indices.dtype == torch.int64
