@@ -153,6 +153,17 @@ def _gelu_new(out, x):
     out.copy_(jt.nn.gelu(x, approximate='tanh'))
 
 
+def _cpu_gelu_quick(out, input):
+    x = input
+    if x.device.type != "cpu":
+        raise ValueError("gelu_quick requires CPU tensors")
+    if x.shape != out.shape or x.device != out.device or x.dtype != out.dtype:
+        raise ValueError("gelu_quick output must match input device, dtype and shape")
+    if not x.is_floating_point():
+        raise ValueError("gelu_quick requires floating-point input")
+    out.copy_(x * jt.sigmoid(1.702 * x))
+
+
 def _gelu_and_mul(out, x):
     core_fn = core_nn_op("gelu_and_mul", jt)
     if core_fn is not None:
@@ -377,9 +388,13 @@ def register(torch_module):
     from .cpu_wheel import requested
     operators, implementations = _OPERATORS, _IMPLEMENTATIONS
     if requested():
-        from .cpu_attention import SCHEMAS, IMPLEMENTATIONS
-        operators = operators + SCHEMAS
-        implementations = {**implementations, **IMPLEMENTATIONS}
+        from . import cpu_attention, cpu_moe
+        operators += cpu_attention.SCHEMAS + cpu_moe.SCHEMAS
+        operators += (("gelu_quick", "gelu_quick(Tensor! out, Tensor input) -> ()"),)
+        implementations = {
+            **implementations, **cpu_attention.IMPLEMENTATIONS, **cpu_moe.IMPLEMENTATIONS,
+            "gelu_quick": _cpu_gelu_quick,
+        }
     names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:

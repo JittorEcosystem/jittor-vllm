@@ -121,7 +121,40 @@ def _attend(query, key_cache, value_cache, output, query_start_loc, seq_lens, sc
     jt.sync([output], True, False)
 
 
+def _mla_decode_kvcache(out, query, kv_cache, scale, block_tables, seq_lens):
+    """Compute one compressed-cache attention query per sequence."""
+    import torch
+
+    _cpu(out, query, kv_cache, block_tables, seq_lens)
+    if (len(query.shape) != 3 or len(kv_cache.shape) != 3 or len(out.shape) != 3
+            or tuple(out.shape[:2]) != tuple(query.shape[:2])
+            or kv_cache.shape[-1] != query.shape[-1] or not 0 < out.shape[-1] <= query.shape[-1]
+            or not query.is_floating_point() or not out.dtype == query.dtype == kv_cache.dtype
+            or not math.isfinite(scale)):
+        raise ValueError("Incompatible CPU MLA inputs")
+    pages, block, width = kv_cache.shape
+    plan = cpu_pages.mla_plan(seq_lens, block_tables, len(query), pages, block)
+    if not plan:
+        return
+
+    results = []
+    for row, (count, ids) in enumerate(plan):
+        if not count:
+            results.append(torch.zeros_like(out[row]))
+            continue
+        # All heads share one latent KV vector per token. Only keys use
+        # the trailing rotary dimensions. Never score padded cache rows.
+        kv = kv_cache.index_select(0, ids).reshape(-1, width)[:count].float()
+        scores = torch.matmul(query[row].float(), kv.t()) * scale
+        weights = torch.softmax(scores, dim=-1)
+        results.append(torch.matmul(weights, kv[:, :out.shape[-1]]).to(out.dtype))
+    out.copy_(torch.stack(results))
+
+
 SCHEMAS = (
+    ("mla_decode_kvcache",
+     "mla_decode_kvcache(Tensor! out, Tensor query, Tensor kv_cache, float scale, "
+     "Tensor block_tables, Tensor seq_lens) -> ()"),
     ("init_cpu_memory_env", "init_cpu_memory_env(int[] nodes) -> ()"),
     ("compute_slot_mapping_kernel_impl",
      "compute_slot_mapping_kernel_impl(Tensor query_start_loc, Tensor positions, Tensor block_table, "
@@ -141,6 +174,7 @@ SCHEMAS = (
 )
 
 IMPLEMENTATIONS = {
+    "mla_decode_kvcache": _mla_decode_kvcache,
     "init_cpu_memory_env": _memory,
     "compute_slot_mapping_kernel_impl": _slots,
     "get_scheduler_metadata": _schedule,
