@@ -334,12 +334,17 @@ def patch_worker_kv_cache_alloc(module):
         plan, gdn_state = _acl_lookup_kv_cfg_gdn_plan(kv_cache_config)
         tensors = getattr(kv_cache_config, "kv_cache_tensors", None) or []
         if tensors:
-            from vllm.v1.kv_cache_interface import (
-                CircularBufferSpec,
-                FullAttentionSpec,
-                MLAAttentionSpec,
-                MambaSpec,
-                compute_layer_kv_cache_shape_bytes,
+            import vllm.v1.kv_cache_interface as _kv_iface
+            CircularBufferSpec = _kv_iface.CircularBufferSpec
+            FullAttentionSpec = _kv_iface.FullAttentionSpec
+            MLAAttentionSpec = _kv_iface.MLAAttentionSpec
+            SlidingWindowSpec = getattr(_kv_iface, "SlidingWindowSpec", None)
+            MambaSpec = _kv_iface.MambaSpec
+            compute_layer_kv_cache_shape_bytes = _kv_iface.compute_layer_kv_cache_shape_bytes
+            _5d_attn_specs = (
+                (FullAttentionSpec, SlidingWindowSpec)
+                if SlidingWindowSpec is not None
+                else (FullAttentionSpec,)
             )
             layer_to_group = {}
             for gid, grp in enumerate(kv_cache_config.kv_cache_groups):
@@ -361,7 +366,9 @@ def patch_worker_kv_cache_alloc(module):
                         break
                     gid, spec = layer_to_group[lname]
                     bsize = int(kernel_block_sizes[gid]) if (kernel_block_sizes and gid < len(kernel_block_sizes)) else int(spec.block_size)
-                    if isinstance(spec, FullAttentionSpec) and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec)):
+                    if (isinstance(spec, _5d_attn_specs)
+                            and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec))
+                            and not getattr(spec, "use_mla", False)):
                         ratio = max(1, int(spec.block_size) // bsize)
                         num_kernel_blocks = num_blocks * ratio
                         shape = (2, num_kernel_blocks, bsize, int(spec.num_kv_heads), int(spec.head_size))
@@ -663,7 +670,11 @@ def patch_gpu_model_runner_replay(module):
         if os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") == "1":
             model = getattr(self, "model", None)
             if model is not None and not isinstance(model, _ReplayModel):
-                object.__setattr__(self, "model", _ReplayModel(model))
+                stashed = getattr(self, "_jittor_acl_replay_model", None)
+                if stashed is not None and object.__getattribute__(stashed, "_model") is model:
+                    object.__setattr__(self, "model", stashed)
+                else:
+                    object.__setattr__(self, "model", _ReplayModel(model))
         with jt.flag_scope(auto_graph_replay=0):
             return orig(self, *args, **kwargs)
 
@@ -1019,6 +1030,44 @@ def patch_gpu_model_runner_replay(module):
         set_attr(async_out_cls, "_jittor_acl_async_d2h_patched", True)
 
     set_attr(cls, "_model_forward", acl_model_forward)
+    orig_cap = getattr(cls, "capture_model", None)
+    if orig_cap is not None:
+        def acl_capture_model(self, *args, **kwargs):
+            ret = orig_cap(self, *args, **kwargs)
+            if (os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") == "1"
+                    and os.environ.get("JITTOR_VLLM_ACL_WARMUP_DECODE", "1") != "0"
+                    and not getattr(getattr(self, "model_config", None), "enforce_eager", True)
+                    and hasattr(self, "_dummy_run")):
+                max_b = int(os.environ.get("JITTOR_VLLM_ACL_WARMUP_MAX_BATCH", "32") or 32)
+                max_reqs = min(max_b, int(getattr(self, "max_num_reqs", max_b) or max_b))
+                buckets = tuple(b for b in (1, 2, 4, 8, 12, 16, 24, 32) if b <= max_reqs)
+                raw_model = getattr(self, "model", None)
+                wrapped = (
+                    _ReplayModel(raw_model)
+                    if (raw_model is not None and not isinstance(raw_model, _ReplayModel))
+                    else raw_model
+                )
+                if wrapped is not None and buckets:
+                    skip = max(2, int(os.environ.get("JITTOR_VLLM_REPLAY_SKIP", "2") or 2))
+                    delay = max(0, int(os.environ.get("JITTOR_VLLM_ACL_RECORD_DELAY", "0") or 0))
+                    n_iters = 3 + delay
+                    object.__setattr__(self, "model", wrapped)
+                    object.__setattr__(wrapped, "_real", True)
+                    object.__setattr__(wrapped, "_calls", skip)
+                    try:
+                        with jt.flag_scope(auto_graph_replay=0):
+                            for _b in buckets:
+                                try:
+                                    for _ in range(n_iters):
+                                        self._dummy_run(_b, force_attention=True, uniform_decode=True)
+                                except Exception:
+                                    break
+                    finally:
+                        object.__setattr__(self, "_jittor_acl_replay_model", wrapped)
+                        if raw_model is not None and raw_model is not wrapped:
+                            object.__setattr__(self, "model", raw_model)
+            return ret
+        set_attr(cls, "capture_model", acl_capture_model)
     set_attr(cls, "_jittor_acl_prefill_noreplay_patched", True)
     return True
 
@@ -1387,8 +1436,6 @@ def patch_platform_block_size_acl(module):
     @classmethod
     def acl_update_block_size(klass, vllm_config):
         orig_func(klass, vllm_config)
-        if os.environ.get("JITTOR_VLLM_ACL_HYBRID_BS128", "1") == "0":
-            return
         cache_config = vllm_config.cache_config
         bs = getattr(cache_config, "block_size", None)
         if not bs or bs % 128 == 0:
@@ -1401,6 +1448,17 @@ def patch_platform_block_size_acl(module):
         except Exception:
             has_gdn = False
         if not has_gdn:
+            if (os.environ.get("JITTOR_VLLM_ACL_DEFAULT_BS128", "1") != "0"
+                    and not getattr(cache_config, "user_specified_block_size", False)
+                    and bs < 128):
+                mc = getattr(vllm_config, "model_config", None)
+                max_len = int(getattr(mc, "max_model_len", 0) or 0)
+                sw = getattr(mc, "sliding_window", None)
+                sw_ok = (sw is None) or (isinstance(sw, int) and sw > 0 and sw % 128 == 0)
+                if max_len >= 128 and sw_ok:
+                    cache_config.block_size = 128
+            return
+        if os.environ.get("JITTOR_VLLM_ACL_HYBRID_BS128", "1") == "0":
             return
         kbs = 128
         new_bs = ((bs + kbs - 1) // kbs) * kbs
@@ -1560,12 +1618,17 @@ def patch_kv_cache_utils_acl(module):
     def _estimate_standalone_kv_bytes(cfg, use_compact, mamba_slots):
         import math as _math
         import torch as _torch
-        from vllm.v1.kv_cache_interface import (
-            CircularBufferSpec,
-            FullAttentionSpec,
-            MLAAttentionSpec,
-            MambaSpec,
-            compute_layer_kv_cache_shape_bytes,
+        import vllm.v1.kv_cache_interface as _kv_iface
+        CircularBufferSpec = _kv_iface.CircularBufferSpec
+        FullAttentionSpec = _kv_iface.FullAttentionSpec
+        MLAAttentionSpec = _kv_iface.MLAAttentionSpec
+        SlidingWindowSpec = getattr(_kv_iface, "SlidingWindowSpec", None)
+        MambaSpec = _kv_iface.MambaSpec
+        compute_layer_kv_cache_shape_bytes = _kv_iface.compute_layer_kv_cache_shape_bytes
+        _5d_attn_specs = (
+            (FullAttentionSpec, SlidingWindowSpec)
+            if SlidingWindowSpec is not None
+            else (FullAttentionSpec,)
         )
         tensors = getattr(cfg, "kv_cache_tensors", None) or []
         if not tensors:
@@ -1584,7 +1647,9 @@ def patch_kv_cache_utils_acl(module):
                 spec = layer_to_spec.get(lname)
                 if spec is None:
                     continue
-                if isinstance(spec, FullAttentionSpec) and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec)):
+                if (isinstance(spec, _5d_attn_specs)
+                        and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec))
+                        and not getattr(spec, "use_mla", False)):
                     elem = int(_torch.empty((), dtype=spec.dtype).element_size())
                     total += 2 * num_blocks * int(spec.block_size) * int(spec.num_kv_heads) * int(spec.head_size) * elem
                 elif isinstance(spec, MambaSpec) or (hasattr(spec, "shapes") and hasattr(spec, "dtypes")):
@@ -2158,7 +2223,58 @@ def patch_mamba_utils_acl(module):
     return True
 
 
+def patch_cache_config_block_size_acl(module):
+    """Default KV cache block_size to 128 on Ascend ACL unless overridden."""
+    if getattr(module, "_jittor_acl_default_bs128_patched", False):
+        return False
+    if not _acl_active(jt) or os.environ.get("JITTOR_VLLM_ACL_DEFAULT_BS128", "1") == "0":
+        return False
+    cls = getattr(module, "CacheConfig", None)
+    if cls is None or not hasattr(cls, "DEFAULT_BLOCK_SIZE"):
+        return False
+    set_attr(cls, "DEFAULT_BLOCK_SIZE", 128)
+    set_attr(module, "_jittor_acl_default_bs128_patched", True)
+    return True
+
+
+def patch_cuda_platform_acl_compile(module):
+    """Disable vLLM TorchInductor/FX compile on ACL when torch.fx is absent, preserving ACLGraph replay."""
+    if getattr(module, "_jittor_acl_compile_cfg_patched", False):
+        return False
+    if not _acl_active(jt):
+        return False
+    cls = getattr(module, "CudaPlatformBase", None)
+    if cls is None:
+        return False
+    orig_check = getattr(cls, "check_and_update_config", None)
+    if orig_check is None:
+        return False
+    orig_func = orig_check.__func__ if hasattr(orig_check, "__func__") else orig_check
+
+    @classmethod
+    def acl_check_and_update_config(klass, vllm_config):
+        orig_func(klass, vllm_config)
+        mc = getattr(vllm_config, "model_config", None)
+        cc = getattr(vllm_config, "compilation_config", None)
+        if cc is None or (mc is not None and getattr(mc, "enforce_eager", False)):
+            return
+        import importlib.util as _ilu
+        if _ilu.find_spec("torch.fx._lazy_graph_module") is not None:
+            return
+        from vllm.config.compilation import CompilationMode, CUDAGraphMode
+        cc.mode = CompilationMode.NONE
+        cc.cudagraph_mode = CUDAGraphMode.NONE
+        cc.cudagraph_capture_sizes = []
+        cc.max_cudagraph_capture_size = 0
+
+    set_attr(cls, "check_and_update_config", acl_check_and_update_config)
+    set_attr(module, "_jittor_acl_compile_cfg_patched", True)
+    return True
+
+
 PATCHES = {
+    "vllm.platforms.cuda": patch_cuda_platform_acl_compile,
+    "vllm.config.cache": patch_cache_config_block_size_acl,
     "vllm.utils.torch_utils": patch_vllm_torch_utils_npu_dispatch,
     "vllm.v1.core.kv_cache_utils": patch_kv_cache_utils_acl,
     "vllm.model_executor.layers.mamba.abstract": patch_mamba_base_acl,

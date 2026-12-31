@@ -1,0 +1,508 @@
+"""Host contracts for Ascend ACL sliding-window attention, 5D KV allocation,
+block-table validation caching, unified paged TND FIA, default block_size=128,
+and startup ACLGraph decode warmup.
+"""
+import contextlib
+import importlib.util
+import os
+import sys
+import types
+from unittest.mock import patch
+
+import numpy as np
+import pytest
+
+from jittor_vllm import acl_platform, backend, triton_attn as ta
+
+
+class _FakeVar:
+    """Minimal array-backed stand-in for jittor.Var in host unit tests."""
+
+    def __init__(self, arr):
+        self._arr = np.asarray(arr)
+
+    @property
+    def shape(self):
+        return self._arr.shape
+
+    @property
+    def ndim(self):
+        return self._arr.ndim
+
+    @property
+    def dtype(self):
+        return str(self._arr.dtype)
+
+    def numel(self):
+        return int(self._arr.size)
+
+    def numpy(self):
+        return self._arr
+
+    def cast(self, dt):
+        return _FakeVar(self._arr.astype(dt))
+
+    def contiguous(self):
+        return self
+
+    def _storage_is_contiguous(self):
+        return True
+
+    def reshape(self, shape):
+        return _FakeVar(self._arr.reshape(shape))
+
+    def __getitem__(self, item):
+        return _FakeVar(self._arr[item])
+
+    def __ge__(self, other):
+        o = other._arr if isinstance(other, _FakeVar) else other
+        return _FakeVar(self._arr >= o)
+
+    def __lt__(self, other):
+        o = other._arr if isinstance(other, _FakeVar) else other
+        return _FakeVar(self._arr < o)
+
+    def __or__(self, other):
+        o = other._arr if isinstance(other, _FakeVar) else other
+        return _FakeVar(np.logical_or(self._arr, o))
+
+    def __sub__(self, other):
+        o = other._arr if isinstance(other, _FakeVar) else other
+        return _FakeVar(self._arr - o)
+
+
+def _fake_jt():
+    jt_mod = types.SimpleNamespace(
+        flags=types.SimpleNamespace(keep_graph=0, auto_graph_replay=0, use_acl=1),
+        where=lambda cond, a, b: _FakeVar(
+            np.where(cond._arr, a._arr, b._arr)
+        ),
+        zeros_like=lambda x: _FakeVar(np.zeros_like(x._arr)),
+        arange=lambda n, dtype="int32": _FakeVar(np.arange(n, dtype=dtype)),
+        array=lambda x, dtype=None: _FakeVar(
+            np.asarray(x, dtype=dtype) if dtype else np.asarray(x)
+        ),
+        sync=lambda xs: None,
+        gc=lambda: None,
+    )
+
+    @contextlib.contextmanager
+    def _flag_scope(**_kwargs):
+        yield
+
+    jt_mod.flag_scope = _flag_scope
+    return jt_mod
+
+
+def test_route_default_decoder_admits_sliding_window_only_on_acl():
+    module = types.ModuleType("vllm.platforms.cuda")
+    module.AttentionBackendEnum = types.SimpleNamespace(TRITON_ATTN="TRITON_ATTN")
+
+    class CudaPlatformBase:
+        @classmethod
+        def get_attn_backend_cls(cls, selected_backend, config, num_heads=None):
+            return selected_backend
+
+    module.CudaPlatformBase = CudaPlatformBase
+    assert backend.route_default_decoder_attention(module) is True
+
+    sw_cfg = types.SimpleNamespace(attn_type="decoder", has_sliding_window=True)
+    mla_sw_cfg = types.SimpleNamespace(
+        attn_type="decoder", has_sliding_window=True, use_mla=True
+    )
+
+    with patch("jittor_vllm.buffers._acl_active", return_value=False):
+        assert CudaPlatformBase.get_attn_backend_cls(None, sw_cfg) is None
+
+    with patch("jittor_vllm.buffers._acl_active", return_value=True):
+        assert CudaPlatformBase.get_attn_backend_cls(None, sw_cfg) == "TRITON_ATTN"
+        assert CudaPlatformBase.get_attn_backend_cls("FLASH_ATTN", sw_cfg) == "FLASH_ATTN"
+        assert CudaPlatformBase.get_attn_backend_cls(None, mla_sw_cfg) is None
+
+
+def test_sliding_window_left_and_eligibility():
+    assert ta._sliding_window_left(types.SimpleNamespace(sliding_window=None)) is None
+    assert ta._sliding_window_left(types.SimpleNamespace(sliding_window=(-1, -1))) is None
+    assert ta._sliding_window_left(types.SimpleNamespace(sliding_window=(4095, 0))) == 4095
+    assert ta._sliding_window_left(types.SimpleNamespace(sliding_window=4096)) == 4095
+    assert ta._sliding_window_left(types.SimpleNamespace(sliding_window=(4095, 1))) == -2
+
+    impl_sw = types.SimpleNamespace(sliding_window=(4095, 0), attn_type="decoder")
+    impl_bidir = types.SimpleNamespace(sliding_window=(4095, 1), attn_type="decoder")
+    with patch.object(ta, "_acl_active", return_value=False):
+        assert ta._plain_causal_decoder_eligible(impl_sw) is False
+        assert ta._plain_causal_decoder_eligible(impl_sw, allow_sliding_window=True) is True
+        assert ta._plain_causal_decoder_eligible(impl_bidir, allow_sliding_window=True) is False
+    with patch.object(ta, "_acl_active", return_value=True):
+        assert ta._plain_causal_decoder_eligible(impl_sw) is True
+        assert ta._plain_causal_decoder_eligible(impl_bidir) is False
+
+
+def test_decode_invariants_applies_sliding_window_drop_mask_on_acl():
+    fake_jt = _fake_jt()
+    seq_lens = _FakeVar(np.array([6, 10], dtype=np.int32))
+    bt = _FakeVar(np.array([[0, 1], [2, 3]], dtype=np.int32))
+    with patch.object(ta, "jt", fake_jt), patch.object(ta, "_acl_active", return_value=True):
+        _, _, drop_full = ta._decode_invariants(
+            seq_lens, bt, block_size=8, max_seq_len=10, sliding_window_left=None
+        )
+        _, _, drop_sw = ta._decode_invariants(
+            seq_lens, bt, block_size=8, max_seq_len=10, sliding_window_left=3
+        )
+        _, _, drop_within = ta._decode_invariants(
+            seq_lens, bt, block_size=8, max_seq_len=10, sliding_window_left=15
+        )
+    # Full causal: req 0 keeps [0..5], req 1 keeps [0..9]
+    np.testing.assert_array_equal(
+        np.where(~drop_full.numpy()[0, 0, 0])[0], np.arange(0, 6)
+    )
+    np.testing.assert_array_equal(
+        np.where(~drop_full.numpy()[1, 0, 0])[0], np.arange(0, 10)
+    )
+    # sw_left=3 (window=4): req 0 keeps [2..5], req 1 keeps [6..9]
+    np.testing.assert_array_equal(
+        np.where(~drop_sw.numpy()[0, 0, 0])[0], np.arange(2, 6)
+    )
+    np.testing.assert_array_equal(
+        np.where(~drop_sw.numpy()[1, 0, 0])[0], np.arange(6, 10)
+    )
+    # sw_left=15 >= max_seq_len=10: identical to full causal
+    np.testing.assert_array_equal(drop_within.numpy(), drop_full.numpy())
+
+
+def test_acl_block_bucket_collapses_bs128_short_contexts():
+    with patch.object(ta, "_acl_active", return_value=True):
+        assert ta._acl_block_bucket(512, 128, 16) == 16
+        assert ta._acl_block_bucket(2048, 128, 16) == 16
+        # Above 2048 tokens, bucket starts at 1024 tokens (8 blocks) instead of 128
+        assert ta._acl_block_bucket(200, 128, 64) == 8
+        assert ta._acl_block_bucket(1500, 128, 64) == 16
+
+
+def test_call_acl_paged_fia_guards_block_size_and_passes_sliding_window():
+    calls = []
+
+    def fake_fia(*args, **kwargs):
+        calls.append((args, kwargs))
+        return lambda q, kv, **kw: ("ok", kwargs, kw)
+
+    kv = _FakeVar(np.zeros((2, 8, 128, 4, 128), dtype=np.float16))
+    q = _FakeVar(np.zeros((4, 8, 128), dtype=np.float16))
+    bt = _FakeVar(np.zeros((2, 2), dtype=np.int32))
+    mask = _FakeVar(np.zeros((2048, 2048), dtype=bool))
+
+    # block_size > 512 (e.g. Qwen4 hybrid 640) must return None without calling CANN
+    assert ta._call_acl_paged_fia(
+        fake_fia, 8, 4, 0.1, [1, 4], [10, 3], 640, q, kv, mask, bt
+    ) is None
+    assert calls == []
+
+    # Causal (no window triggered) -> sparse_mode=3, no pre_tokens
+    res = ta._call_acl_paged_fia(
+        fake_fia, 8, 4, 0.1, [1, 4], [10, 3], 128, q, kv, mask, bt,
+        sliding_window_left=63,
+    )
+    assert res[0] == "ok"
+    assert calls[-1][1]["sparse_mode"] == 3
+    assert "pre_tokens" not in calls[-1][1]
+
+    # Sliding window active (max_sl=100 > sw_left+1=64) -> sparse_mode=4, pre_tokens=63
+    res_sw = ta._call_acl_paged_fia(
+        fake_fia, 8, 4, 0.1, [1, 4], [100, 3], 128, q, kv, mask, bt,
+        sliding_window_left=63,
+    )
+    assert res_sw[0] == "ok"
+    assert calls[-1][1]["sparse_mode"] == 4
+    assert calls[-1][1]["pre_tokens"] == 63
+    assert calls[-1][1]["next_tokens"] == 0
+
+
+def test_acl_prefill_caches_block_table_validation_and_hoists_safe_bt():
+    fake_jt = _fake_jt()
+    bt_numpy_calls = [0]
+
+    class _SpyTensor(_FakeVar):
+        def numpy(self):
+            bt_numpy_calls[0] += 1
+            return super().numpy()
+
+        def __getitem__(self, item):
+            return _SpyTensor(self._arr[item])
+
+    bt_raw = _SpyTensor(np.array([[1, 2], [3, 0]], dtype=np.int32))
+    bt_t = _FakeVar(np.array([[1, 2], [3, 0]], dtype=np.int32))
+    bt_t._acl_bt_obj = types.SimpleNamespace(block_table=types.SimpleNamespace(np=bt_raw))
+
+    meta = types.SimpleNamespace(
+        num_actual_tokens=4,
+        query_start_loc=_FakeVar(np.array([0, 1, 4], dtype=np.int32)),
+        seq_lens=_FakeVar(np.array([200, 3], dtype=np.int32)),
+        block_table=bt_t,
+        _jittor_acl_query_start_loc_cpu=[0, 1, 4],
+        _jittor_acl_seq_lens_exact=[200, 3],
+    )
+    q = _FakeVar(np.zeros((4, 8, 128), dtype=np.float16))
+    k = _FakeVar(np.zeros((4, 4, 128), dtype=np.float16))
+    v = _FakeVar(np.zeros((4, 4, 128), dtype=np.float16))
+    kv = _FakeVar(np.zeros((2, 8, 128, 4, 128), dtype=np.float16))
+
+    fia_calls = []
+
+    def fake_fia(*args, **kwargs):
+        fia_calls.append(kwargs)
+        return lambda q_c, kv_c, **kw: q_c
+
+    fake_kernels = types.ModuleType("jittor.kernels")
+    fake_kernels.acl_fused_infer_attention = fake_fia
+    cache = {}
+    where_calls = [0]
+    orig_where = fake_jt.where
+
+    def spy_where(cond, a, b):
+        where_calls[0] += 1
+        return orig_where(cond, a, b)
+
+    fake_jt.where = spy_where
+
+    with patch.object(ta, "jt", fake_jt), \
+         patch.object(ta, "_get_acl_causal_mask", return_value=_FakeVar(np.zeros((4, 4), dtype=bool))), \
+         patch.dict(sys.modules, {"jittor.kernels": fake_kernels}):
+        for _ in range(4):
+            out = ta._acl_prefill_attention(q, k, v, kv, meta, 0.1, cache, sliding_window_left=63)
+            assert out.shape == (4, 8, 128)
+
+    # Across 4 layers in the same step: validation D2H and safe_bt build happen ONCE!
+    assert bt_numpy_calls[0] == 1
+    assert where_calls[0] == 1
+    assert len(fia_calls) == 4
+    assert all(c["sparse_mode"] == 4 and c["pre_tokens"] == 63 for c in fia_calls)
+
+    # OOB active page must still raise ValueError
+    bt_bad = _FakeVar(np.array([[1, 99], [3, 0]], dtype=np.int32))
+    meta_bad = types.SimpleNamespace(
+        num_actual_tokens=4,
+        query_start_loc=_FakeVar(np.array([0, 1, 4], dtype=np.int32)),
+        seq_lens=_FakeVar(np.array([200, 3], dtype=np.int32)),
+        block_table=bt_bad,
+        _jittor_acl_query_start_loc_cpu=[0, 1, 4],
+        _jittor_acl_seq_lens_exact=[200, 3],
+    )
+    with patch.object(ta, "jt", fake_jt), \
+         patch.object(ta, "_get_acl_causal_mask", return_value=_FakeVar(np.zeros((4, 4), dtype=bool))), \
+         patch.dict(sys.modules, {"jittor.kernels": fake_kernels}):
+        with pytest.raises(ValueError, match="out of range"):
+            ta._acl_prefill_attention(q, k, v, kv, meta_bad, 0.1, {})
+
+
+def test_acl_5d_kv_cache_allocates_for_sliding_window_spec():
+    fake_jt = _fake_jt()
+
+    class FullAttentionSpec:
+        pass
+
+    class SlidingWindowSpec:
+        def __init__(self, block_size, num_kv_heads, head_size, dtype="bf16", use_mla=False):
+            self.block_size = block_size
+            self.num_kv_heads = num_kv_heads
+            self.head_size = head_size
+            self.dtype = dtype
+            self.use_mla = use_mla
+
+    class MLAAttentionSpec:
+        pass
+
+    class CircularBufferSpec:
+        pass
+
+    class MambaSpec:
+        pass
+
+    kv_iface = types.ModuleType("vllm.v1.kv_cache_interface")
+    kv_iface.FullAttentionSpec = FullAttentionSpec
+    kv_iface.SlidingWindowSpec = SlidingWindowSpec
+    kv_iface.MLAAttentionSpec = MLAAttentionSpec
+    kv_iface.CircularBufferSpec = CircularBufferSpec
+    kv_iface.MambaSpec = MambaSpec
+    kv_iface.compute_layer_kv_cache_shape_bytes = lambda spec, nb, bs: (nb, bs)
+
+    allocated_shapes = []
+    fake_torch = types.ModuleType("torch")
+    fake_torch.zeros = lambda shape, dtype=None, device=None: (
+        allocated_shapes.append(shape) or types.SimpleNamespace(shape=shape)
+    )
+    fake_torch.empty = lambda shape, dtype=None: types.SimpleNamespace(element_size=lambda: 2)
+
+    worker_utils = types.ModuleType("vllm.v1.worker.utils")
+    worker_utils.allocate_kv_cache = lambda *a, **kw: {"orig": True}
+
+    spec = SlidingWindowSpec(block_size=128, num_kv_heads=8, head_size=128)
+    kv_cfg = types.SimpleNamespace(
+        num_blocks=10,
+        kv_cache_tensors=[types.SimpleNamespace(layers=["layer.0"])],
+        kv_cache_groups=[types.SimpleNamespace(kv_cache_spec=spec, layer_names=["layer.0"])],
+    )
+
+    vllm_pkg = types.ModuleType("vllm")
+    vllm_v1_pkg = types.ModuleType("vllm.v1")
+    vllm_pkg.v1 = vllm_v1_pkg
+    vllm_v1_pkg.kv_cache_interface = kv_iface
+
+    with patch.object(acl_platform, "jt", fake_jt), \
+         patch.object(acl_platform, "_acl_active", return_value=True), \
+         patch.dict(sys.modules, {
+             "vllm": vllm_pkg,
+             "vllm.v1": vllm_v1_pkg,
+             "vllm.v1.kv_cache_interface": kv_iface,
+             "torch": fake_torch,
+         }):
+        assert acl_platform.patch_worker_kv_cache_alloc(worker_utils) is True
+        caches = worker_utils.allocate_kv_cache(kv_cfg, "cuda:0", "NHD")
+    assert allocated_shapes == [(2, 10, 128, 8, 128)]
+    assert caches["layer.0"].shape == (2, 10, 128, 8, 128)
+
+
+def test_acl_default_block_size_128_and_kernel_block_sizes():
+    # 1. CacheConfig.DEFAULT_BLOCK_SIZE -> 128
+    cache_mod = types.ModuleType("vllm.config.cache")
+
+    class CacheConfig:
+        DEFAULT_BLOCK_SIZE = 16
+
+    cache_mod.CacheConfig = CacheConfig
+    with patch.object(acl_platform, "_acl_active", return_value=True), \
+         patch.dict(os.environ, {"JITTOR_VLLM_ACL_DEFAULT_BS128": "1"}):
+        assert acl_platform.patch_cache_config_block_size_acl(cache_mod) is True
+        assert CacheConfig.DEFAULT_BLOCK_SIZE == 128
+
+    # 2. TritonAttentionBackend.get_supported_kernel_block_sizes -> [128, 256, 512] by default,
+    # falling back to [16..512] for explicit user --block-size 16 or sliding_window=64.
+    triton_mod = types.ModuleType("vllm.v1.attention.backends.triton_attn")
+
+    class TritonAttentionBackend:
+        @staticmethod
+        def get_supported_kernel_block_sizes():
+            return [16, 32]
+
+    triton_mod.TritonAttentionBackend = TritonAttentionBackend
+    triton_mod.TritonAttentionImpl = None
+    with patch.object(ta, "_acl_active", return_value=True):
+        ta.PATCHES["vllm.v1.attention.backends.triton_attn"](triton_mod)
+
+    vllm_cfg_mod = types.ModuleType("vllm.config.vllm")
+    state = {"cfg": types.SimpleNamespace(
+        cache_config=types.SimpleNamespace(block_size=128, user_specified_block_size=False),
+        model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+    )}
+    vllm_cfg_mod.get_current_vllm_config = lambda: state["cfg"]
+
+    with patch.dict(sys.modules, {"vllm.config.vllm": vllm_cfg_mod}):
+        assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [128, 256, 512]
+
+        state["cfg"] = types.SimpleNamespace(
+            cache_config=types.SimpleNamespace(block_size=16, user_specified_block_size=True),
+            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+        )
+        assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
+
+        state["cfg"] = types.SimpleNamespace(
+            cache_config=types.SimpleNamespace(block_size=64, user_specified_block_size=False),
+            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=64),
+        )
+        assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
+
+        state["cfg"] = types.SimpleNamespace(
+            cache_config=types.SimpleNamespace(block_size=128, user_specified_block_size=False),
+            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+        )
+        with patch.dict(os.environ, {"JITTOR_VLLM_ACL_DEFAULT_BS128": "0"}):
+            assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
+
+
+def test_acl_compile_fallback_and_startup_capture_restores_raw_model():
+    # 1. patch_cuda_platform_acl_compile disables inductor/cudagraph when torch.fx is absent
+    # while preserving enforce_eager=False.
+    comp_mod = types.ModuleType("vllm.config.compilation")
+    comp_mod.CompilationMode = types.SimpleNamespace(NONE="NONE", VLLM_COMPILE="VLLM_COMPILE")
+    comp_mod.CUDAGraphMode = types.SimpleNamespace(NONE="NONE", FULL_AND_PIECEWISE="FULL")
+
+    cuda_plat_mod = types.ModuleType("vllm.platforms.cuda")
+
+    class CudaPlatformBase:
+        @classmethod
+        def check_and_update_config(cls, vllm_config):
+            pass
+
+    cuda_plat_mod.CudaPlatformBase = CudaPlatformBase
+    vcfg = types.SimpleNamespace(
+        model_config=types.SimpleNamespace(enforce_eager=False),
+        compilation_config=types.SimpleNamespace(
+            mode="VLLM_COMPILE",
+            cudagraph_mode="FULL",
+            cudagraph_capture_sizes=[1, 2, 4],
+            max_cudagraph_capture_size=4,
+        ),
+    )
+
+    with patch.object(acl_platform, "_acl_active", return_value=True), \
+         patch.object(importlib.util, "find_spec", return_value=None), \
+         patch.dict(sys.modules, {"vllm.config.compilation": comp_mod}):
+        assert acl_platform.patch_cuda_platform_acl_compile(cuda_plat_mod) is True
+        CudaPlatformBase.check_and_update_config(vcfg)
+    assert vcfg.model_config.enforce_eager is False
+    assert vcfg.compilation_config.mode == "NONE"
+    assert vcfg.compilation_config.cudagraph_mode == "NONE"
+    assert vcfg.compilation_config.cudagraph_capture_sizes == []
+    assert vcfg.compilation_config.max_cudagraph_capture_size == 0
+
+    # 2. acl_capture_model warms canonical buckets with 3+delay calls, restores raw_model
+    # for get_supported_tasks(), and acl_model_forward re-attaches stashed _ReplayModel.
+    fake_jt = _fake_jt()
+    runner_mod = types.ModuleType("vllm.v1.worker.gpu_model_runner")
+
+    class RawModel:
+        pass
+
+    dummy_calls = []
+
+    class GPUModelRunner:
+        def __init__(self):
+            self.model = RawModel()
+            self.model_config = types.SimpleNamespace(enforce_eager=False)
+            self.max_num_reqs = 4
+
+        def _dummy_run(self, batch_size, force_attention=False, uniform_decode=False):
+            assert isinstance(self.model, ta._ReplayModel)
+            dummy_calls.append((batch_size, force_attention, uniform_decode))
+
+        def capture_model(self):
+            return "captured"
+
+        def _model_forward(self, *args, **kwargs):
+            return self.model
+
+    runner_mod.GPUModelRunner = GPUModelRunner
+    with patch.object(acl_platform, "jt", fake_jt), \
+         patch.object(acl_platform, "_acl_active", return_value=True):
+        assert acl_platform.patch_gpu_model_runner_replay(runner_mod) is True
+        runner = GPUModelRunner()
+        raw = runner.model
+        with patch.dict(os.environ, {
+            "JITTOR_VLLM_DECODE_REPLAY": "1",
+            "JITTOR_VLLM_ACL_WARMUP_DECODE": "1",
+            "JITTOR_VLLM_ACL_RECORD_DELAY": "0",
+        }):
+            assert runner.capture_model() == "captured"
+            # Buckets <= 4 are (1, 2, 4), each invoked 3 times (seen -> capture -> record)
+            assert dummy_calls == [
+                (1, True, True), (1, True, True), (1, True, True),
+                (2, True, True), (2, True, True), (2, True, True),
+                (4, True, True), (4, True, True), (4, True, True),
+            ]
+            # Raw model is restored so isinstance(runner.model, VllmModelForTextGeneration) works
+            assert runner.model is raw
+            stashed = runner._jittor_acl_replay_model
+            assert isinstance(stashed, ta._ReplayModel)
+            # First live _model_forward re-attaches the exact pre-warmed _ReplayModel
+            active = runner._model_forward()
+            assert active is stashed
+            assert runner.model is stashed
