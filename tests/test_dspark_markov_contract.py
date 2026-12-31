@@ -130,6 +130,16 @@ def test_available_native_inplace_method_is_not_replaced(monkeypatch):
     assert module.DSparkMarkovHead.apply_bias_gathered is original
 
 
+def test_jittor_var_subclass_with_baddbmm_still_uses_owned_patch(monkeypatch):
+    module,obj,args,calls=fixture(monkeypatch);original=module.DSparkMarkovHead.apply_bias_gathered
+    module.torch.Tensor=type('JittorTensor',(Tensor,),{'baddbmm_':object()})
+    with runtime_hook(('dspark-jittor-baddbmm',uuid4().hex))as owner:
+        assert patch.patch_markov_head(module)
+        assert module.DSparkMarkovHead.apply_bias_gathered is not original
+        owner.rollback()
+    assert module.DSparkMarkovHead.apply_bias_gathered is original
+
+
 @pytest.mark.parametrize('index',[-1,7,8,-(2**63),2**63-1])
 @pytest.mark.parametrize('scale',[0.0,1.0,-.75])
 def test_invalid_index_rejected_before_gather_or_any_write(monkeypatch,index,scale):

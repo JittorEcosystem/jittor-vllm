@@ -30,5 +30,5 @@ def test_gumbel_sample_smoke():
     temperature = torch.tensor(np.ones(1, dtype=np.float32))
     seed = torch.tensor(np.array([13], dtype=np.int64))
     pos = torch.tensor(np.array([0], dtype=np.int64))
-    sampled = gumbel_sample(logits, expanded, temperature, seed, pos, False)
+    sampled = gumbel_sample(logits, expanded, temperature, seed, pos, False, False)
     assert sampled.shape == (1,)

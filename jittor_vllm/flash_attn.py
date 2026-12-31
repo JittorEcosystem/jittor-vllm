@@ -298,7 +298,12 @@ def reshape_and_cache_kv_v1(key, value, kv_cache, slot_mapping, slots=None,
     attention reads the current key/value directly and this write is only for
     the *next* token -- there the caller's own end-of-layer sync is enough.
     """
-    jt.nn.reshape_and_cache(key, value, kv_cache, slot_mapping, slots=slots)
+    no_grad = getattr(jt, "no_grad", None)
+    if callable(no_grad):
+        with no_grad():
+            jt.nn.reshape_and_cache(key, value, kv_cache, slot_mapping, slots=slots)
+    else:
+        jt.nn.reshape_and_cache(key, value, kv_cache, slot_mapping, slots=slots)
     if no_sync:
         return
     jt.sync([kv_cache])

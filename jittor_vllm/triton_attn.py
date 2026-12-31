@@ -252,16 +252,25 @@ def _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
             key, value, slot_mapping, phys_cache, template,
             (("__S__", str(block_size)),),
         )
-    if (not is_view and jt.flags.keep_graph != 2
+    keep_graph = getattr(getattr(jt, "flags", None), "keep_graph", 0)
+    if (not is_view and keep_graph != 2
             and key.ndim == 3 and value.ndim == 3
             and _tensor_is_contiguous(phys_cache)):
         core_rc = core_nn_op("reshape_and_cache", jt)
         if (core_op_accepts(core_rc, "layout")
                 and dtype_name(key) == dtype_name(value) == dtype_name(phys_cache)):
-            core_rc(
-                key, value, phys_cache, slot_mapping,
-                layout="bshd" if is_bshd else "bhsd",
-            )
+            no_grad = getattr(jt, "no_grad", None)
+            if callable(no_grad):
+                with no_grad():
+                    core_rc(
+                        key, value, phys_cache, slot_mapping,
+                        layout="bshd" if is_bshd else "bhsd",
+                    )
+            else:
+                core_rc(
+                    key, value, phys_cache, slot_mapping,
+                    layout="bshd" if is_bshd else "bhsd",
+                )
             if _SYNC_KV and _CAPTURED_SIDE_EFFECTS is None:
                 jt.sync([phys_cache], False, False)
             return True
@@ -1854,7 +1863,8 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
     if (key_warps == 0
             and os.environ.get("JITTOR_VLLM_GQA_DECODE_VEC", "1") != "0"
             and os.environ.get("JITTOR_VLLM_ATTN_WARP_TAIL", "1") != "0"
-            and getattr(cache, "_base", None) is None and jt.flags.keep_graph != 2
+            and getattr(cache, "_base", None) is None
+            and getattr(getattr(jt, "flags", None), "keep_graph", 0) != 2
             and width == 2 * head_dim
             and isinstance(cache, jt.Var) and _tensor_is_contiguous(cache)
             and key.ndim == 3 and value.ndim == 3
@@ -1868,6 +1878,14 @@ def _attn_update_inplace(query, key, value, cache, block_table, seq_lens,
             segs = int(os.environ.get("JITTOR_VLLM_DECODE_SEGMENTS", "8"))
             if segs < 1 or segs > 16:
                 segs = 8
+            no_grad = getattr(jt, "no_grad", None)
+            if callable(no_grad):
+                with no_grad():
+                    return core_upd(
+                        query, key, value, cache, block_table, seq_lens, slot_mapping,
+                        scale=float(scale), layout="bshd" if is_bshd else "bhsd",
+                        num_segments=segs,
+                    )
             return core_upd(
                 query, key, value, cache, block_table, seq_lens, slot_mapping,
                 scale=float(scale), layout="bshd" if is_bshd else "bhsd",
@@ -2631,17 +2649,22 @@ def patch_triton_attention_impl(module):
         first needs negative slots dropped, the second a different dtype
         layout, and neither is on the decode path this module replaces.
         """
-        is_4d = (kv_cache.ndim == 4
-                 and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1]))
-        is_5d_acl = (_acl_active(jt) and kv_cache.ndim == 5
-                     and int(kv_cache.shape[0]) == 2
-                     and int(kv_cache.shape[-1]) == int(key.shape[-1]))
         plain = (
             _cuda_attn_runtime_active()
+            and kv_cache is not None
+            and key is not None
+            and value is not None
+            and slot_mapping is not None
             and getattr(self, "attn_type", None) is not None
             and _plain_causal_decoder_eligible(self)
             and int(key.shape[0]) == int(slot_mapping.numel())
-            and (is_4d or is_5d_acl)
+            and (
+                (kv_cache.ndim == 4
+                 and int(kv_cache.shape[-1]) == 2 * int(key.shape[-1]))
+                or (_acl_active(jt) and kv_cache.ndim == 5
+                    and int(kv_cache.shape[0]) == 2
+                    and int(kv_cache.shape[-1]) == int(key.shape[-1]))
+            )
             and not getattr(self, "_is_per_token_head_quant", False)
         )
         if plain:
@@ -2848,10 +2871,9 @@ def _patch_model_runner_kv_helpers(module):
 
 
 def _install_worker_kv_utils_patch():
-    import importlib
-    try:
-        utils_mod = importlib.import_module("vllm.v1.worker.utils")
-    except Exception:
+    import sys
+    utils_mod = sys.modules.get("vllm.v1.worker.utils")
+    if utils_mod is None:
         return False
     return patch_worker_kv_utils(utils_mod)
 
@@ -3272,7 +3294,11 @@ class _ReplayModel:
                         return object.__getattribute__(self, "_model")(
                             *args, **kwargs)
                     if _acl_on:
-                        _m0 = next(iter((metadata if isinstance(metadata, dict) else metadata[0]).values()))
+                        _first_group = metadata if isinstance(metadata, dict) else (
+                            metadata[0] if isinstance(metadata, (list, tuple)) and metadata else None
+                        )
+                        _m0 = (next(iter(_first_group.values()), None)
+                               if isinstance(_first_group, dict) else _first_group)
                         _msl = getattr(_m0, "max_seq_len", None)
                         _bt_w = int(values[1].shape[1]) if values[1].ndim >= 2 else 0
                         if _msl is not None and int(_msl) > 0 and _bt_w > 0:
