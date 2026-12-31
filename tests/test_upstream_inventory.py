@@ -908,6 +908,13 @@ def test_qualified_signed_evidence_rejects_unreviewed_edits(inventory):
     'empty_relative_error',
     'negative_l2_rmse',
     'empty_l2_raw_sha256',
+    'one_step_all_steps_shape',
+    'flat_nonfinite_hiding_nonzero',
+    'mismatched_native_param_dtype',
+    'contradictory_fallback_counters',
+    'bool_exit_code',
+    'string_device_verified',
+    'non_numeric_probe_device',
 ])
 def test_device_claims_reject_historical_receipt_and_reference_spoofing(inventory, mutation):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_bytes())
@@ -994,6 +1001,22 @@ def test_device_claims_reject_historical_receipt_and_reference_spoofing(inventor
         next(iter(run['l2_audit']['outputs'].values()))['rmse'] = -1.0
     elif mutation == 'empty_l2_raw_sha256':
         run['l2_audit']['raw_sha256'] = ''
+    elif mutation == 'one_step_all_steps_shape':
+        run['l2_audit']['outputs']['all_steps']['shape'] = [1, 4, 151936]
+        run['l2_audit']['outputs']['all_steps']['elements'] = 607744
+    elif mutation == 'flat_nonfinite_hiding_nonzero':
+        run['l2_audit']['nonfinite'] = {'native': 0, 'jittor': 0}
+        run['l2_audit']['outputs']['all_steps']['nonfinite']['jittor'] = 1
+    elif mutation == 'mismatched_native_param_dtype':
+        ref['evidence']['actual_parameter']['dtype'] = 'torch.float16'
+    elif mutation == 'contradictory_fallback_counters':
+        run['fallback_after'] = 1
+    elif mutation == 'bool_exit_code':
+        run['exit_code'] = False
+    elif mutation == 'string_device_verified':
+        run['device_execution_verified'] = 'false'
+    elif mutation == 'non_numeric_probe_device':
+        run['probe_device'] = 'cuda:unknown'
 
     with pytest.raises(ValueError):
         inventory.validate_device_claims(scope, results)

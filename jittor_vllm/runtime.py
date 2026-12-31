@@ -107,6 +107,12 @@ def _is_valid_git_repo_url(url):
         return False
     if parsed.query or parsed.fragment:
         return False
+    try:
+        port = parsed.port
+    except ValueError:
+        return False
+    if port is not None and not (1 <= port <= 65535):
+        return False
     scheme = parsed.scheme.lower()
     raw_path_lower = parsed.path.lower()
     decoded_path_lower = unquote(parsed.path).lower()
@@ -148,7 +154,10 @@ def _package_shadow_issue(dist_name, mod_name, rel_init, search_path=None):
     except (TypeError, ValueError, OSError):
         return None
     if not installed.is_file():
-        return None
+        return (
+            "Verified %s distribution metadata exists but expected package file %s is missing; "
+            "reinstall %s cleanly." % (dist_name, installed, dist_name)
+        )
     installed_resolved = installed.resolve()
     locations = sys.path if search_path is None else list(search_path)
     spec = importlib.machinery.PathFinder.find_spec(mod_name, locations)

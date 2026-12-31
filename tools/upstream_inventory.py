@@ -345,18 +345,31 @@ def _device_matches_backend(device, backend):
     if not isinstance(device, str) or not device:
         return False
     low = device.lower()
-    if backend == 'cuda':
-        return low == 'cuda' or low.startswith('cuda:')
-    if backend == 'ascend':
-        return low.startswith(('npu', 'acl', 'cuda'))
-    if backend == 'rocm':
-        return low.startswith(('rocm', 'cuda'))
     if backend == 'cpu':
         return low == 'cpu'
+    prefixes = {
+        'cuda': ('cuda',),
+        'ascend': ('npu', 'acl', 'cuda'),
+        'rocm': ('rocm', 'cuda'),
+    }.get(backend)
+    if not prefixes:
+        return False
+    if low in prefixes:
+        return True
+    if ':' in low:
+        head, idx = low.split(':', 1)
+        return head in prefixes and idx.isascii() and idx.isdigit()
     return False
 
 
-def _validate_run_device(rec, backend, *, required=False):
+def _norm_dtype(value):
+    if not isinstance(value, str) or not value.strip():
+        return None
+    low = value.strip().lower()
+    return low[6:] if low.startswith('torch.') else low
+
+
+def _validate_run_device(rec, backend, *, required=False, expected_dtype=None):
     probe = rec.get('probe_device')
     if (required or 'probe_device' in rec) and not _device_matches_backend(probe, backend):
         raise ValueError(f'execution probe_device {probe!r} does not match {backend}')
@@ -366,10 +379,23 @@ def _validate_run_device(rec, backend, *, required=False):
         dev = param.get('device') if isinstance(param, dict) else None
         if not _device_matches_backend(dev, backend):
             raise ValueError(f'execution parameter device {dev!r} does not match {backend}')
+        if expected_dtype is not None and isinstance(param, dict) and 'dtype' in param:
+            if _norm_dtype(param.get('dtype')) != _norm_dtype(expected_dtype):
+                raise ValueError(
+                    f'execution parameter dtype {param.get("dtype")!r} does not match {expected_dtype!r}'
+                )
 
 
 def _is_nonneg_int(value):
-    return isinstance(value, int) and not isinstance(value, bool) and value >= 0
+    return type(value) is int and value >= 0
+
+
+def _is_pos_int(value):
+    return type(value) is int and value > 0
+
+
+def _is_exact_zero(value):
+    return type(value) is int and value == 0
 
 
 def _validate_device_claims(scope, results, expected_certificate):
@@ -398,11 +424,15 @@ def _validate_device_claims(scope, results, expected_certificate):
             run = results['runs'].get(claim.get('run_id'))
             if not run or run.get('backend') != 'jittor' or run.get('hardware_backend') != backend:
                 raise ValueError('backend claim does not match execution evidence')
-            if run.get('exit_code') != 0 or not claim.get('hardware') or not set(claim['hardware']).issubset(run.get('hardware', [])):
+            if (not _is_exact_zero(run.get('exit_code'))
+                    or not claim.get('hardware')
+                    or not set(claim['hardware']).issubset(run.get('hardware', []))):
                 raise ValueError('hardware claim exceeds passing evidence')
             if 'vllm_version' in run and run.get('vllm_version') not in accepted_versions:
                 raise ValueError('candidate vllm_version is not an admitted upstream version')
-            _validate_run_device(run, backend, required=False)
+            params = case.get('parameters') or {}
+            expected_dtype = params.get('dtype') if isinstance(params, dict) else None
+            _validate_run_device(run, backend, required=False, expected_dtype=expected_dtype)
             nodes = set(case.get('test_nodes', []))
             examples = set(case.get('official_examples', []))
             if not (nodes or examples):
@@ -413,7 +443,6 @@ def _validate_device_claims(scope, results, expected_certificate):
                     or run.get('raw_sha256') in hist_hashes
                     or run.get('execution_run_id') in hist_exec_ids):
                 raise ValueError('current execution cannot reuse historical receipt or execution identity')
-            params = case.get('parameters') or {}
             if 'framework_pair_pin' in params and params['framework_pair_pin'] != case['framework_commit']:
                 raise ValueError('case framework_pair_pin differs from claimed framework commit')
             run_cfg = run.get('config_identity')
@@ -433,9 +462,17 @@ def _validate_device_claims(scope, results, expected_certificate):
                 hashes = run.get('official_source_sha256', {})
                 if any(hashes.get(source) != digest((SNAPSHOT / source).read_bytes()) for source in examples):
                     raise ValueError('official example source hash differs from original')
-                if (run.get('passed', 0) <= 0 or run.get('failed') != 0 or run.get('skipped') != 0
-                        or run.get('fallback_count') != 0 or not run.get('device_execution_verified')):
+                if (not _is_pos_int(run.get('passed'))
+                        or not _is_exact_zero(run.get('failed'))
+                        or not _is_exact_zero(run.get('skipped'))
+                        or not _is_exact_zero(run.get('fallback_count'))
+                        or run.get('device_execution_verified') is not True):
                     raise ValueError('official example lacks passing assertions, real device or zero fallback')
+                if 'fallback_before' in run or 'fallback_after' in run:
+                    fb_before, fb_after = run.get('fallback_before'), run.get('fallback_after')
+                    if (not _is_nonneg_int(fb_before) or not _is_nonneg_int(fb_after)
+                            or fb_after - fb_before != run.get('fallback_count')):
+                        raise ValueError('official example fallback_before/fallback_after contradict fallback_count')
                 if (not _is_nonempty_str(run.get('raw_artifact'))
                         or not _is_sha256(run.get('raw_sha256'))
                         or not _is_nonempty_str(run.get('execution_run_id'))):
@@ -458,11 +495,12 @@ def _validate_device_claims(scope, results, expected_certificate):
                     fields = {'reference_run_id', 'raw_artifact', 'raw_sha256', 'outputs', 'discrete', 'nonfinite', 'fallback_count', 'exit_code', 'config_identity', 'scope'}
                     if (not fields.issubset(measured)
                             or not isinstance(measured['outputs'], dict) or not measured['outputs']
-                            or measured['fallback_count'] != 0 or measured['exit_code'] != 0):
+                            or not _is_exact_zero(measured['fallback_count'])
+                            or not _is_exact_zero(measured['exit_code'])):
                         raise ValueError('descriptive L2 requires complete paired evidence')
                     if run.get('vllm_version') not in accepted_versions:
                         raise ValueError('descriptive L2 candidate vllm_version is not an admitted upstream version')
-                    _validate_run_device(run, backend, required=(backend != 'cpu'))
+                    _validate_run_device(run, backend, required=(backend != 'cpu'), expected_dtype=expected_dtype)
                     if not _is_nonempty_str(measured['raw_artifact']) or not _is_sha256(measured['raw_sha256']):
                         raise ValueError('descriptive L2 requires valid raw artifact and SHA-256 digest')
                     ref_id = measured['reference_run_id']
@@ -482,15 +520,17 @@ def _validate_device_claims(scope, results, expected_certificate):
                     if not isinstance(params, dict) or not params or l2_cfg != params:
                         raise ValueError('descriptive L2 config_identity must exactly match case parameters')
                     reference = results['runs'].get(ref_id)
-                    if (not reference or reference.get('backend') != 'torch' or reference.get('exit_code') != 0
+                    if (not reference or reference.get('backend') != 'torch'
+                            or not _is_exact_zero(reference.get('exit_code'))
                             or reference.get('hardware_backend') != backend or reference.get('config_identity') != l2_cfg
                             or run.get('config_identity') != l2_cfg):
                         raise ValueError('descriptive L2 reference identity does not match')
                     if (reference.get('device_execution_verified') is not True
-                            or reference.get('passed', 0) <= 0
-                            or reference.get('failed') != 0 or reference.get('skipped') != 0):
+                            or not _is_pos_int(reference.get('passed'))
+                            or not _is_exact_zero(reference.get('failed'))
+                            or not _is_exact_zero(reference.get('skipped'))):
                         raise ValueError('descriptive L2 reference lacks passing real-device execution')
-                    _validate_run_device(reference, backend, required=(backend != 'cpu'))
+                    _validate_run_device(reference, backend, required=(backend != 'cpu'), expected_dtype=expected_dtype)
                     if reference.get('vllm_version') != run.get('vllm_version'):
                         raise ValueError('descriptive L2 reference vllm_version differs from candidate')
                     if not reference.get('hardware') or not set(claim['hardware']).issubset(reference['hardware']):
@@ -520,27 +560,55 @@ def _validate_device_claims(scope, results, expected_certificate):
                             raise ValueError('descriptive L2 reference official source hash differs from original')
                     if not measured['discrete'] or not measured['nonfinite'] or not measured['scope']:
                         raise ValueError('descriptive L2 missing discrete, nonfinite or coverage evidence')
-                    if (isinstance(params.get('max_tokens'), int) and params['max_tokens'] > 1
-                            and not {'first_raw', 'all_steps'}.issubset(measured['outputs'])):
+                    multi_step = _is_pos_int(params.get('max_tokens')) and params['max_tokens'] > 1
+                    if multi_step and not {'first_raw', 'all_steps'}.issubset(measured['outputs']):
                         raise ValueError('multi-step descriptive L2 requires both first_raw and all_steps outputs')
-                    if (isinstance(measured['nonfinite'], dict)
-                            and all(isinstance(v, dict) for v in measured['nonfinite'].values())
-                            and set(measured['nonfinite']) != set(measured['outputs'])):
+                    nf_summary = measured['nonfinite']
+                    nested_nf = (
+                        isinstance(nf_summary, dict)
+                        and bool(nf_summary)
+                        and all(isinstance(v, dict) for v in nf_summary.values())
+                    )
+                    if nested_nf and set(nf_summary) != set(measured['outputs']):
                         raise ValueError('descriptive L2 outputs do not match nonfinite audit coverage')
                     for out_name, output in measured['outputs'].items():
                         if not {'dtype', 'max_abs', 'mean_abs', 'p99_abs', 'rmse', 'relative_error', 'nonfinite'}.issubset(output):
                             raise ValueError('descriptive L2 output metrics incomplete')
+                        if expected_dtype is not None and _norm_dtype(output.get('dtype')) != _norm_dtype(expected_dtype):
+                            raise ValueError('descriptive L2 output dtype differs from declared dtype')
                         if not all(_is_nonneg_finite(output[m]) for m in ('max_abs', 'mean_abs', 'p99_abs', 'rmse')):
                             raise ValueError('descriptive L2 output error metrics must be finite and non-negative')
+                        if 'shape' in output:
+                            shape = output['shape']
+                            if not isinstance(shape, list) or not shape or not all(_is_pos_int(d) for d in shape):
+                                raise ValueError('descriptive L2 output shape invalid')
+                            if 'elements' in output and (not _is_pos_int(output['elements']) or math.prod(shape) != output['elements']):
+                                raise ValueError('descriptive L2 output elements do not match shape')
                         out_nf = output['nonfinite']
                         if not isinstance(out_nf, dict) or not out_nf or not all(_is_nonneg_int(v) for v in out_nf.values()):
                             raise ValueError('descriptive L2 output nonfinite counts invalid')
-                        if isinstance(measured['nonfinite'], dict) and out_name in measured['nonfinite']:
-                            if out_nf != measured['nonfinite'][out_name]:
+                        if nested_nf:
+                            if out_nf != nf_summary[out_name]:
                                 raise ValueError('descriptive L2 nonfinite counts contradict output metrics')
+                        elif isinstance(nf_summary, dict):
+                            for k, v in out_nf.items():
+                                if k in nf_summary and (not _is_nonneg_int(nf_summary[k]) or nf_summary[k] < v):
+                                    raise ValueError('descriptive L2 nonfinite summary contradicts output metrics')
+                            if 'count' in nf_summary and (not _is_nonneg_int(nf_summary['count']) or nf_summary['count'] < sum(out_nf.values())):
+                                raise ValueError('descriptive L2 nonfinite count contradicts output metrics')
                         rel = output['relative_error']
                         if not isinstance(rel, dict) or not rel or not _is_nonneg_finite(rel.get('p99')):
                             raise ValueError('descriptive L2 relative_error metrics incomplete')
+                    if multi_step:
+                        all_shape = measured['outputs']['all_steps'].get('shape')
+                        first_shape = measured['outputs']['first_raw'].get('shape')
+                        if not isinstance(all_shape, list) or len(all_shape) < 2 or all_shape[0] != params['max_tokens']:
+                            raise ValueError('multi-step descriptive L2 all_steps shape does not cover max_tokens')
+                        if isinstance(first_shape, list) and list(first_shape) != list(all_shape[1:]):
+                            raise ValueError('multi-step descriptive L2 first_raw shape does not match all_steps slice')
+                        req_count = measured['discrete'].get('requests') if isinstance(measured['discrete'], dict) else None
+                        if _is_pos_int(req_count) and all_shape[1] != req_count:
+                            raise ValueError('multi-step descriptive L2 all_steps request count does not match discrete requests')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
                     or not _adapter_record_matches(case, backend, results, expected_certificate)):

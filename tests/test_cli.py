@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from types import ModuleType, SimpleNamespace
@@ -832,6 +833,8 @@ def test_official_sdk_chat_example_assembly_only(monkeypatch, capsys, stream):
     "file:///tmp/jittor-2.0.0-py3-none-any%2Ewhl",
     "https://api.github.com/repos/Jittor/jittor/tarball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
     "https://github.com/Jittor/jittor/zipball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
+    "https://github.com:abc/Jittor/jittor.git",
+    "https://github.com:99999/Jittor/jittor.git",
 ])
 def test_vcs_info_rejects_percent_encoded_wheel_and_api_tarball_urls(url):
     payload = {"url": url, "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}
@@ -879,3 +882,14 @@ def test_doctor_rejects_shadowed_framework_packages_on_sys_path(tmp_path, monkey
     assert not bad_report["preflight_ok"]
     assert any("jittor" in msg and "shadowing" in msg for msg in bad_report["issues"])
     assert any("jittor.compat" in msg and "shadowing" in msg for msg in bad_report["issues"])
+
+    # Stale dist-info only (no package files next to dist-info) while older source sits later on sys.path.
+    stale = tmp_path / "stale"
+    stale.mkdir()
+    for item in site.glob("jittor*-2.0.0.dist-info"):
+        shutil.copytree(item, stale / item.name)
+    monkeypatch.setattr(sys, "path", [str(stale), str(overlay), str(site)] + [p for p in sys.path if "jittor" not in p])
+    stale_report = runtime.doctor(device="cpu")
+    assert not stale_report["preflight_ok"]
+    assert any("expected package file" in msg and "jittor" in msg for msg in stale_report["issues"])
+    assert any("expected package file" in msg and "jittor-compat" in msg for msg in stale_report["issues"])
