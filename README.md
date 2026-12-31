@@ -4,6 +4,8 @@
 
 让固定版本的 **vLLM** 通过 **Jittor + jittor.compat** 运行。安装并启用 Jittor 前端后，继续使用官方 Python API、`vllm serve` 和客户端代码。
 
+[查看 CUDA 候选验收进度与历史记录](docs/cuda-review.md) · 单独列出实测、继承和部分通过的入口。
+
 ## 版本与状态
 
 | 组件 | 配套版本 |

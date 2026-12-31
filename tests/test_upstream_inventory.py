@@ -856,3 +856,75 @@ def test_published_results_reject_unreviewed_edits(inventory):
     path.write_bytes(path.read_bytes() + b' ')
     with pytest.raises(ValueError, match='published support input'):
         inventory.check()
+
+
+def test_cuda_review_is_separate_from_published_device_claims():
+    import cuda_review
+    module, report, scope, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    original = copy.deepcopy(tasks)
+    cuda_review.validate(data, tasks, catalog['upstream_commit'])
+    for english in (False, True):
+        page = cuda_review.render(data, tasks, english)
+        assert 'RC1' in page
+        assert all(t['title']['en' if english else 'zh'] in page for t in tasks)
+        assert 'cuda-review' in module.render(scope, catalog, english)
+    assert tasks == original
+    assert not any('cuda_review' in c['backends'] for c in scope['cases'])
+
+
+@pytest.mark.parametrize('fault', ['no_proof', 'unknown_task', 'history_only', 'bad_ref', 'wrong_commit', 'missing_gap'])
+def test_cuda_review_rejects_unsubstantiated_promotions(fault):
+    import cuda_review
+    _, _, _, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    row = next(r for r in data['tasks'].values() if r.get('accepted'))
+    if fault == 'no_proof':
+        data['entries'][row['entries'][0]]['review_sha256'] = ''
+    elif fault == 'unknown_task':
+        data['tasks']['unknown'] = row
+    elif fault == 'history_only':
+        row.pop('entries')
+    elif fault == 'bad_ref':
+        row['entries'].append('unknown')
+    elif fault == 'missing_gap':
+        next(v for v in data['tasks'].values() if 'outstanding' in v).pop('outstanding')
+    else:
+        data['upstream_commit'] = 'a' * 40
+    with pytest.raises(ValueError):
+        cuda_review.validate(data, tasks, catalog['upstream_commit'])
+
+
+def test_cuda_development_coverage_uses_verified_scripts_only():
+    import cuda_review
+    _, _, _, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    original = {k: v.get('accepted') for k, v in data['tasks'].items()}
+    groups = data['development_scripts']['groups']
+    assert len(groups) == 36 and sum(map(len, groups.values())) == 76
+    assert len({path for group in groups.values() for path in group}) == 71
+    for group in groups.values():
+        for name in group:
+            group[name] = None
+    cuda_review.validate(data, tasks, catalog['upstream_commit'])
+    for english in (True, False):
+        page = cuda_review.render(data, tasks, english)
+        assert '0/76' in page and '0/36' in page and '0/71' in page
+        assert original == {k: v.get('accepted') for k, v in data['tasks'].items()}
+
+
+@pytest.mark.parametrize('fault', ['missing_group', 'no_receipt', 'conflicting_source'])
+def test_cuda_development_coverage_requires_bound_sources(fault):
+    import cuda_review
+    _, _, _, catalog, _, tasks = validation_inputs()
+    data = json.loads((ROOT / 'support/cuda-review.json').read_text())
+    groups = data['development_scripts']['groups']
+    shared = 'examples/pooling/token_classify/forced_alignment_offline.py'
+    if fault == 'missing_group':
+        del groups[shared]
+    elif fault == 'no_receipt':
+        del groups[shared][shared]['review_sha256']
+    else:
+        groups[shared][shared]['source_sha256'] = '0' * 64
+    with pytest.raises(ValueError):
+        cuda_review.validate(data, tasks, catalog['upstream_commit'])

@@ -1,0 +1,2093 @@
+{
+  "as_of": "2027-01-01",
+  "candidate": "RC1",
+  "vllm": "0.29.0",
+  "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
+  "manifest_sha256": "adedd8a35b983701cf8f310d06026d5e04bfb99f156889bdaedf8234a4441ae2",
+  "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
+  "unit_snapshot": {
+    "inherited": 170,
+    "historical_cuda": 23313,
+    "historical_all": 35860,
+    "sha256": "afbbd290f7e12e5166183302fd9861ed2b26e0d826ba7e596a1167d3d85ee940"
+  },
+  "tasks": {
+    "examples/basic/offline_inference": {
+      "legacy_group": [
+        "591fe505af81ecbf7e6ba797d9710edfff1ee91376e48cc5612dcddc1995f45d",
+        "6136f1509769b7e7b7ff8dffb069221cdcf0398960ba820504eea863a0fd2ba1",
+        "afb9875d3e7cc01c4b7d20ab5a6b03d953a64454ffb10273527026c20973bfbd",
+        "b1df5380332366ff837a7e32c47a24bb95984c19b3e1623a93ae4a86374181f3",
+        "fdc2bf15ddcc54eea6f9468a0f915ac90d421da0dc836b906968e7cb58fc0fd1"
+      ],
+      "entries": [
+        "1d898afcc95b0d91e1a4e98f6345429669270fc50a3fe126dd8427c3435ddcd8",
+        "d20174ff4e9dd76e706c37a7e18786c6efb1b15d63d35c573af5dafdaae16b50",
+        "9749541f7ff1926640bf03ad7d4b9ea35fde76d67120215215cf63eb704c9655",
+        "f66ed5d10cad3be4173b0b08ee007d337f5e2f1c903a35c0fac4b282d0295dc1",
+        "27f923dc919774419cb98c7e882b13420d94cd795f06450cbc0825a2813d7d5c",
+        "87134d94b78e24afc470bd77d0c76f986377cfe8c5a5ad8731fcae164871d1c8"
+      ],
+      "outstanding": {
+        "zh": "RC1 通过 6 个 eager 配置。向量入口仍依赖开发版修复。开发版保留旧回放开关时，生成、对话和 OPT 共 29 个请求的 464 个 token 一致。同一套新开发包分别通过 E5-small-v2 的 V1、V2 eager 对照。两组使用相同的 4 条输入，各输出 384 维向量，最大绝对误差分别为 0.000087 和 0.000090（四舍五入）。",
+        "en": "RC1 passed six eager configurations. Embedding still needs a development fix. With the historical replay flags, the development build matched 464 tokens across 29 generation, chat and OPT requests. One new set of development packages passed both V1 and V2 eager checks for E5-small-v2. For the same four inputs, the 384-dimensional embeddings had maximum absolute differences of 0.000087 and 0.000090 respectively (rounded)."
+      },
+      "development_sha256": "6629aef835ac4663f0d4070c75eab23d86f8e2d5d5273b0b77cbf8dbaa6086b1",
+      "additional_review_sha256": "2d98e2a7c62bc62dc75f26ebfee3d7cf08b64c2b9804d7d3aa13c77be5f23faa"
+    },
+    "examples/basic/online_serving": {
+      "legacy_group": [
+        "fd6e6a929dca78a78ed0b9940b68dd720c26a603168dbeec2622e3e18d4a8450"
+      ],
+      "entries": [
+        "4cdeba2ecd2b7d493db07387645b4751e5f3c69068e816c1e9ad30bad99b461a",
+        "9848b508cb2529c08473491ff0180726c9d872084261eaf0f45e225e003b40d2"
+      ],
+      "accepted": "direct"
+    },
+    "examples/generate/batched_chat_completions_online.py": {
+      "legacy_group": [
+        "3380d2cfad75089818236358f8710cb639d9a42ee6021c0a350542bf1f5f2fca"
+      ],
+      "additional_review_sha256": "75cd6c17bd955f1fc3f7ee857c2a89820c235589318baebc49fa88c401c7111d",
+      "failed_scope": true,
+      "entries": [
+        "5d345b6e3710fdc3b4148ecb4bddaf8c752f960336c526cc26b0324e54eb90f5"
+      ],
+      "development_sha256": "74a5b3d5bbb0b4505d9b3ee9db41eba6d4d648d8c1dfff18d2444f4e7831f10a",
+      "outstanding": {
+        "zh": "开发版批量对话 9/9 输出一致，两端各回放 525 次。",
+        "en": "The development build matched 9/9 choices with 525 replays per backend."
+      }
+    },
+    "examples/features/openai_batch": {
+      "legacy_group": [
+        "ca9fcd2927e89f86ebaba229d13ee3df5c89100d333d770fea3af60907a3dd45"
+      ],
+      "entries": [
+        "d3eb13cf1c04e4a871d3de36f3535dc169ca9a95f3ef91cf681b3723a8f742ed"
+      ],
+      "accepted": "direct"
+    },
+    "examples/features/structured_outputs": {
+      "legacy_group": [
+        "abd5cae62466f8613fa13db6c56d1e7b066bfd2adecd370928560f0578985e3b",
+        "dc69c7a69b8e5d7a04052e3275de766dcbc18630dc3511512d7eb2063d418eb2"
+      ],
+      "entries": [
+        "7e4d27b53d0cc6abae625edf78d29c5b2d115cdcbe1c118eb968ed1e29ec81d8"
+      ],
+      "development_sha256": "da6333768a7ff233a1963f5a6d2d57a8363f9c25e5614d38c9236ff6b0843c52",
+      "outstanding": {
+        "zh": "开发版 Qwen3-0.6B 的 4 种约束均通过，两端各回放 180 次。未覆盖原例 3B 权重。",
+        "en": "The development build passed all four constraints on Qwen3-0.6B with 180 replays per backend. The original 3B weights remain unverified."
+      }
+    },
+    "examples/tool_calling": {
+      "legacy_entry": [
+        "081ae9b892a789e5df29d90577af916f96945ba2cc8486830a5e5a91144ac719"
+      ],
+      "entries": [
+        "b3e66c73bdfc6849ebb6a4f2f0154ee260553c4079beec0d060b6aa77a905c77",
+        "61d436190b9aedbb5f42fabce9cc6d925fc7f7a45b3144a8375f2e2fae6ae7cb",
+        "d43f058778d03544ebc5bd0247f36878c0d31f13deeb285b9c20fffbe3daa445"
+      ],
+      "additional_review_sha256": "1603ade050f80ee7c95df44a412be5b802c10e8ae9d167c9cc089838163b6194",
+      "failed_scope": true
+    },
+    "examples/reasoning": {
+      "legacy_group": [
+        "0d034154f7273c95091c3e737530ce35867b03eb5f44762d32e603a4bf3bd6bc",
+        "5195833d22b053b79e5613d05c64b65d78f50343bb7d3462b5e9fe35798928db"
+      ],
+      "entries": [
+        "b457a128748b48445737f78a5704320e6a3c3a91e8712904678f14a52d9966b6",
+        "2e9cee72d1336abd5748d8b3dbc04ab8e91d05e91854c5f113c3a02a4eae9239",
+        "a314977ae4c320274ad18c9fc8dad86eff276bb0d7a232a1ddf5ac378e3fa4fc",
+        "ccd34c54e644b9dc120f3e787e3ddeb8d7c6817c165dba3758b5f620909cd252"
+      ],
+      "accepted": "direct"
+    },
+    "examples/pooling/embed": {
+      "legacy_group": [
+        "09a13011da1a1f93c32e613ab433b067e697f62c71e8f96e21772bd2ae6f60e9",
+        "5060e76c28f24bd51961dc17183c779e15b13fe26e7ef7ed011004138da88055",
+        "652628b853dca72a2db080b954ededd10211c18c13be879f7ef17a1dbe8143c5",
+        "870605aca070002e8c6504dfd4e046115793ae1540d759eba45431f01106969e",
+        "8c4703c5ff3793ba97fad8c5214640dd8f05810735af29a8dcd5fff6233cf389",
+        "986f9d019fc5df217fbfdb59ebc7c99d6d6b8310db14ff3d6fc679e1e4a3ecbf",
+        "b1df5380332366ff837a7e32c47a24bb95984c19b3e1623a93ae4a86374181f3",
+        "b7c4999187c83a20ff5b8eb140ab7e47b44173b86785ee8f05281b4797cb01ee",
+        "b9b2e2a31b375035ef23e676876f0b745dd787f5252171a4cf01fb37b3706884",
+        "ff6bb6788a1ff2317981765fef3fde0cb0da78a72d95fce4ec96adf475a86cc0"
+      ],
+      "entries": [
+        "d93a038f8b297a7bc5fe4f25ac5fecd049b9e9336a1068120f61240241457df3",
+        "2daacccc4700a0b81d7827f6d59d79221152755f9dd6787a3c708238c11be90d",
+        "656b9e690123ff3bbb579065212bca3dde0ad78aaa34b5778280e754d66bbb0b",
+        "55a15c12329ed82367f844708112b32f862d9e7537fd76733836ed9dea64a4b2",
+        "817d74b1d6b1b8bee519c60f12aad050f511098ee7ddffc2ac9c1eff351cc57d",
+        "7ed0d476775664c910d0718c5ddd00bdef806426066f760a3d0e2704bf4fafc6",
+        "2c240e40d76062398cee3226444d0713d156158d9390a9ea4e1a062bdb035db8",
+        "ea6f718632b37320b137ca5b57d053a456facfad5c13d7dd20d314c31bffd3e6",
+        "7f2ae7d37f312612785425fc4bd40dd4b7abbaab44030922a7106150b6b07c7f",
+        "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927"
+      ],
+      "outstanding": {
+        "zh": "开发包在 eager 下通过 Jina 普通向量、压缩向量和在线接口的双端对照。原包默认编译在读取张量尺寸时失败。加上编译和嵌入层修复后，普通向量已验证图回放，压缩向量的图回放仍待验证。视觉入口与 #19 共用。",
+        "en": "A development build passed paired Jina eager checks for regular embeddings, reduced embeddings and the online API. Default compilation failed on tensor size access in the original package. With compiler and embedding changes, regular embeddings replayed graphs. Reduced embeddings still need replay evidence. The visual entry is shared with #19."
+      },
+      "development_sha256": "1c998b6343f8b4582e14618e37f43d0d98ae522e948b0e3bd8bc3015b1aa2ca9",
+      "additional_review_sha256": "4652b455f94e4f4af3eb918ed1cce0d07f5e7d91eac5d7f297b6eb1a64bb664b"
+    },
+    "examples/pooling/score": {
+      "entries": [
+        "489a1cbaf4ef1a2cab3e152ffc4daecec524dd3893657737d1911653c8aa8773",
+        "5166984a44b6c644f396969a796fe5282846933e0bdfa08796b02d32ae3fc18d",
+        "7436d69970870f554ef085a4d07dce613620ac88423eaabf2d1b16e3660fa775",
+        "1f169af0ca43dc762139e44c7fc472d6f2574cb02a5261a6b6c6dda63be2b8c6"
+      ]
+    },
+    "examples/features/automatic_prefix_caching": {
+      "legacy_group": [
+        "439dfb11ab3e1bf115435b44e43e39ae5d75f7d6ba484a0823bcb41fa41ce43f",
+        "e0d1202ff88552bbbacd517c7ff30cc6143608bb5ad76c740c8bdc4808455245"
+      ],
+      "outstanding": {
+        "zh": "RC1 两个示例都在编译时丢失张量共享存储关系。还需验证缓存命中与输出。另一个开发版用 Qwen3-0.6B FP32 验证了缓存命中，双端 11 个请求的 344 个 token 一致，各回放完整图 243 次、分段图 29 次，未记录回退。原示例权重仍待验证。",
+        "en": "Both RC1 examples failed a shared-storage check during compilation. Cache hits and outputs remain to be checked. A separate Qwen3-0.6B FP32 development run verified cache hits and matched all 344 tokens across 11 requests. Each side replayed 243 full and 29 piecewise graphs with no recorded fallback. The original example weights remain unverified."
+      },
+      "failed_scope": true,
+      "additional_review_sha256": "47b2bae582e53a79898f862ddb555b4d2954c0393f6f59cb06ad543f3674d918",
+      "development_sha256": "739c7f375e8e643b7456a49802ee3dd46c5fdc9d277712aab4ef3e135e45fd64"
+    },
+    "examples/features/speculative_decoding": {
+      "legacy_entry": [
+        "bcd772127d905f7858b80c728c614119fc6e8d03e352882b0709acf199367caa"
+      ],
+      "entries": [
+        "6ebd31c1718b4f7acea3f839e0fa00f21bed86eb5c1085637c5eba33fd5eec71"
+      ]
+    },
+    "examples/applications/chatbot": {
+      "legacy_group": [
+        "017b7a3029c4f3ef93ec49441dce64f4a8bcfcf38526067df27274baaf0dbb11",
+        "1459833c01d9c4c3328329803415515ee1c149a3de32e798e17b1ed46678f616",
+        "c0f1542820a7224c15b90006010905dbaf6b38d0d696d21e2d9feb09ee398bc2"
+      ],
+      "entries": [
+        "2b6b30b3d6d4778608245c0375ddfe34532757bb8555e3c7f5e7c01849549dc0",
+        "477ba291ca3cd34e0af6ed414ec51657b8ff1f74b5474c1410627e0f1b74f103",
+        "856d8a36a037c1475ccb2f857ab4a47bf33687375a550209a2cea139c390eb8a"
+      ],
+      "accepted": "direct"
+    },
+    "examples/applications/rag": {
+      "legacy_group": [
+        "b9d7177d22115d17d96b0d51276d2399b42b3399a29259f332460b1493963fd7",
+        "da061823df5644309de04d0ba998c1dc44a6682d37bb0e44032519e733edd70b"
+      ],
+      "entries": [
+        "21519024147006abb74b5b96d84ae8741195ef0807182358bad4220028c76d3e",
+        "1db8a9bc8fda4f7bfc74ec1bc3584b8580e2b291283d5194e7d0017f72a31671"
+      ],
+      "accepted": "direct"
+    },
+    "examples/pooling/embed/vision_embedding_offline.py": {
+      "legacy_group": [
+        "84b8427604e9fb515958546c980b6ca5ade0ccd01a33ab2ef3f5cd2f85b3e7a4",
+        "b7c4999187c83a20ff5b8eb140ab7e47b44173b86785ee8f05281b4797cb01ee"
+      ],
+      "entries": [
+        "2c240e40d76062398cee3226444d0713d156158d9390a9ea4e1a062bdb035db8"
+      ],
+      "outstanding": {
+        "zh": "开发版和原版均完成 3 个视觉模型请求，各注册 58 个图。请求长度超过默认上限，两端都没有实际回放。",
+        "en": "Both the development build and Native completed three requests and registered 58 graphs each. All requests exceeded the default capture limit, so neither side replayed a graph."
+      },
+      "development_sha256": "d2ff00aba4fbe511f8546876871b1bc37d4f8ea065a564f153ae978d4544b64a"
+    },
+    "examples/pooling/embed/openai_embedding_long_text": {
+      "legacy_group": [
+        "09a13011da1a1f93c32e613ab433b067e697f62c71e8f96e21772bd2ae6f60e9",
+        "8c4703c5ff3793ba97fad8c5214640dd8f05810735af29a8dcd5fff6233cf389"
+      ],
+      "entries": [
+        "7f2ae7d37f312612785425fc4bd40dd4b7abbaab44030922a7106150b6b07c7f",
+        "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927"
+      ],
+      "accepted": "inherited"
+    },
+    "examples/pooling/classify": {
+      "legacy_group": [
+        "7c9f094c4c4f5fe5f9c2c5061c9d70c538ce0a23d99fd8b272c1424c608fb0d1"
+      ],
+      "entries": [
+        "ebdcb4800e62b64614514fde3274252ad8cb04beaeea1296e3a9671dd152a225"
+      ],
+      "outstanding": {
+        "zh": "普通分类已过，视频分类缺模型与输入的配套验证。",
+        "en": "Text classification passed. Video classification needs a verified model and input pair."
+      }
+    },
+    "examples/pooling/reward": {
+      "legacy_group": [
+        "6ba6f885499082c4b701df603223d68e87bfbb6e939790c2287ddfb61ad93d72",
+        "b5715fb58f1ac8c8c93714e9caaae0cef0e8c0bc3db3a21347d1f7958a10b18a",
+        "d9f8bc6c3d333c452044cadcf826442bf907b5183f35691b5518246b42223a54",
+        "ee51dfe2179180c576e776eb4aa90c5cb62528a10a5271a6cecd63e6b91bf96b"
+      ],
+      "entries": [
+        "776b6ba9560a9aa682eda3b2f426c67d126ab336e698422f9fbe55eec576e9ec",
+        "7a663646fe8d1b756318b625228d3feabae77ef792fa0f05fdbc2b1e633ac653"
+      ],
+      "additional_review_sha256": "32ca588c03e1dd185cf242c620a885c40d2670d39f759c9a4bd906f82cc4b781",
+      "failed_scope": true,
+      "development_sha256": "bb14380f6d47ab9871d78ec04dc6c32fcd1dadc00250aa8acc72cc0590228f6b",
+      "outstanding": {
+        "zh": "开发版逐 token 的离线和在线结果已匹配，仍需统一版本验证。",
+        "en": "Token scores matched offline and online on the development build only."
+      }
+    },
+    "examples/pooling/reward/token_reward_offline.py": {
+      "legacy_group": [
+        "ee51dfe2179180c576e776eb4aa90c5cb62528a10a5271a6cecd63e6b91bf96b"
+      ],
+      "additional_review_sha256": "32ca588c03e1dd185cf242c620a885c40d2670d39f759c9a4bd906f82cc4b781",
+      "failed_scope": true,
+      "development_sha256": "bb14380f6d47ab9871d78ec04dc6c32fcd1dadc00250aa8acc72cc0590228f6b",
+      "outstanding": {
+        "zh": "与 #23 共用逐 token 离线入口，复用该次验证。",
+        "en": "Shares the offline token score run with #23."
+      }
+    },
+    "examples/speech_to_text/openai": {
+      "legacy_group": [
+        "70ed0ff3613694f81f7887088204615371bc035c650824b4af732570a46f9517",
+        "c3189eabe2d0fd5d935b0b733d446e8dc08338c1833f4256783e7becbf54c87e"
+      ],
+      "entries": [
+        "953598178a1c40ccb2a73c3b7d65eed20366e14cdcf69404f250c8fc70c2017a",
+        "ac6a827d51cbccbadc8ccb0b6171ded3930e3c00d3e78bca2f2573e7905a0742"
+      ],
+      "accepted": "direct"
+    },
+    "examples/speech_to_text/realtime": {
+      "legacy_group": [
+        "73cc28c969862f9ee247a92a9103995e0fc217f3e56422bbe5aaacd78036be7f"
+      ],
+      "outstanding": {
+        "zh": "两条实时语音入口涉及张量布局变化，保留原生对照。",
+        "en": "Both real-time speech clients depend on changed tensor layout handling. The Native baseline is retained."
+      },
+      "development_sha256": "6fbcdd1e057cc39ce3dc01049e9721872c360972d5c6b54271208ff35692205f"
+    },
+    "examples/features/prompt_embed": {
+      "legacy_group": [
+        "375f4fe86cf222cb9f6fc5fa811f3c65a9bd6e7122ca981ecd4319ad2a22b5ca",
+        "fc13ce4a8d36a77a48083ffc2ff84329fa6e9b8d9fd9d0005599934cb6a4a0e3"
+      ],
+      "entries": [
+        "7722ea903eb6de3dc6da8ad5125c0954c7faff57336a9f67a5d2ba7b6c0bc836",
+        "04e0ad01e21ffc56474333a0743dc39607c6233f31f1f25bb39ba2425a8d20d5"
+      ],
+      "outstanding": {
+        "zh": "开发版按默认编译配置完成离线和在线验证，输出一致，两端分别回放 30 次和 10 次。RC1 尚未通过相同配置。",
+        "en": "The development build matched Native outputs under default compilation. Each backend replayed 30 times offline and 10 times online. These configurations remain open on RC1."
+      },
+      "development_sha256": "a795d9d33efa3b4f5c50022318eee7aa65be24f069b0ba80e412d11f8bcd0887"
+    },
+    "examples/features/logits_processor": {
+      "legacy_group": [
+        "45d05edfb3bacd005d8e1b0f19ee22477c305cbf9bc3c4ae4a709c6ad6eb6a30",
+        "a02d2dcc46c306c6f71c119fe2f841a9bbfa2bc634dd2e0a73705b6d3313275b",
+        "df0f138baef86feb4cc043e1af7eca3ee4513561b2a470e96af4cf90be3fe7d7"
+      ],
+      "outstanding": {
+        "zh": "RC1 三个示例都在编译时失败。修复版与原版 12 条输出一致，三个脚本均有实际回放。",
+        "en": "Compilation failed for all three examples on RC1. The development build matched 12 Native outputs and replayed graphs in all three scripts."
+      },
+      "development_sha256": "56ffb44aebfde3128d27f8614c781cc37f96aa8622ca76b42ba96fae983fecdc",
+      "failed_scope": true,
+      "additional_review_sha256": "4006b7387d2663c013c760195a629058baaf90459cfa03c9dda919d344146a2d"
+    },
+    "examples/features/pause_resume": {
+      "legacy_group": [
+        "7fcd0e7d4a5f7c96d3980ec126e1a07ff4ad0f65c4035ad5ee3ce63ba6957ded",
+        "aee66cdc4920ea402904d213980bc3dd2b776d4c7a6010235d64bf71f4598c01"
+      ],
+      "outstanding": {
+        "zh": "离线与四路并行分别验证。旧并行测试依赖额外分布式补丁，RC1 曾触发显存保护。",
+        "en": "Offline and four-way parallel runs are separate. The latter required distributed patches and previously hit the RC1 memory guard."
+      }
+    },
+    "examples/features/reset_kv": {
+      "legacy_group": [
+        "8b932bc127bc0ebdbad17a68b6b629100f1bc23b58b34627014ddd3d9fd0f0a1"
+      ],
+      "entries": [
+        "3f00b7d3feab1852034432325af7cd2c53e3271b22ed7b4530fd371f28572ca2"
+      ],
+      "development_sha256": "c56deb204577bfafbbf38fd085aac00fe6bff5bac57fbae5bb007d9f92813bd4",
+      "outstanding": {
+        "zh": "开发版两端各回放 268 次。5 条序列有 4 条一致，另 1 条随机采样有差异。",
+        "en": "The development build replayed 268 times per backend. Four of five sequences matched and one sampled sequence differed."
+      }
+    },
+    "examples/deployment/async_llm_streaming.py": {
+      "legacy_group": [
+        "9ebe6e325080ef2de5251e8e0bd5a926d0b5023c5fd95276f8911bb5013f1cd3",
+        "e23eb52544a99f0d5cab0607bb1cfb7fbcb43e7e8e50e4f43507000be0f0fadf"
+      ],
+      "entries": [
+        "415d0644da90d76f4bd71ca56ba38ef7131b61713c509c39808abc046eae53f0"
+      ],
+      "accepted": "direct"
+    },
+    "examples/deployment/llm_engine_example.py": {
+      "legacy_group": [
+        "4df861c6bc0d2b5483da479569c8df062c7ea4209bfd7e624e69dffa2568eb93"
+      ],
+      "entries": [
+        "4102d6993e75f32fb78ecb668fe96eeab67d9a89907408d1881ff808ca013f65"
+      ],
+      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939",
+      "development_sha256": "2b66f65972211cf46d4962df0ea4c2b9d9db21dd3d95f9d11bf8d833cff3b8c9",
+      "outstanding": {
+        "zh": "开发版引擎接口 4/4 输出一致，两端各回放 44 次。",
+        "en": "Engine API on the development build matched 4/4 outputs with 44 replays per backend."
+      }
+    },
+    "examples/observability/metrics": {
+      "legacy_group": [
+        "6b1c408588c8fe3836fbaa784cd41f9f135f6b1cc5a7c813fd7375c9128c974c"
+      ],
+      "entries": [
+        "c409f92b3e6f38db0dc2d5bddd1e36641a1cdabe7058220dabcf83c42d61b741"
+      ],
+      "additional_review_sha256": "33be89993ee4c4879b07e1a69ae2cea29e38d2938e4e863ee035af720d637939",
+      "development_sha256": "dffdfade2a94b0d1e3db9da44ee57a22d10f3fe92f94699942e799b9a69b8ae5",
+      "outstanding": {
+        "zh": "开发版指标示例 4/4 输出一致，两端各回放 44 次。",
+        "en": "The development metrics example matched 4/4 outputs with 44 replays per backend."
+      }
+    },
+    "examples/features/logging_configuration.md": {
+      "legacy_group": [
+        "4ea0d2b9837a35348b62e1b53fceb064a86a727889c1956a2f62fd776d9ffc3c",
+        "4f6d24bda310b915d5230b265a9885ad9d16d464535377f77ddee6afe15992b7",
+        "8c33eca5cf0f50ef8ea01bc8dce890d56927cda2a33e45d8e78c08b67084ad98",
+        "c2517254f355c6c6cf8d7d056e8f09f08e65ea47fae8384520e2f4dff164e19f"
+      ],
+      "entries": [
+        "e6c27cdc97759a36f9e3fe3653a0e18b1062ba33d764e5dde6a63b798a865ae2",
+        "ac6aa26800ec1c3c8173a3c6a2c2769b781c2d8d4c263e4a0ece6785e8dccf37"
+      ],
+      "accepted": "inherited"
+    },
+    "examples/observability/prometheus_grafana": {
+      "legacy_group": [
+        "1ed655f9af16becffa1526ba99e3e5145959c54541f8c08e8cbf1b5018e14a79",
+        "3de84c1680f6e1949b672a2e1bc0374a3da263a6c5f54fe6a87270bbeeb63105",
+        "41a77893a875fc1e65e37e7f3c460ce0e9bba98e04c3d5b429b932faba4a8dd2",
+        "443dca2f7ef7d3047dcd7a5ff114f149a273124292c0b5f66c8e8583dc42a4f8",
+        "460a794cba97a9194a98f0df18da5be9ffea074bf0cb65449b12bd7d04fb45de",
+        "466cbf8c4a0cb094ccd6decfef531b321d8634b2ebc2b07d1d9d7cbe3c8926cb",
+        "4eb08d4ea8ca272a4ab10f3395bb3dcdd49ad27fe774a7979f2cb9296e23dcbb",
+        "651f1cf353024072197214df101a6f641839099736939b22b2f46b11c9faf527",
+        "8817b1de7577c3893f8cbe1422837001c9b612ed262dbc5a07fcfa2a54764c63",
+        "8ad1b64ae7db2552fdfd2ce9fbb33fdba633c2441299f7b547f787a1c3681419",
+        "97e607c2b2bb24ee3e9dc83cd88cf5197e362a0d6b5e8a35e5d4272a34daa616",
+        "9d13ceb8d95a7516f2c64aa4c6cd3682c178e49c369652c6249e99f657dd2045",
+        "b79f08eabe1c65c75388efbb055a2c1581467dda0448c54140f43ec31f8eb8bf",
+        "c422dfdf422f4a6dea7248f3c1f1e094acaffbf1ab82d6fe4b6e8bd340f2f174",
+        "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6",
+        "d6a5289d7fa20cfb9930fd454f6052248e9ea9d05f7414f265b243c629253692"
+      ],
+      "entries": [
+        "f73d6a050765e6547c104e6b8512eb34ef3f2403fbb4d2923780df06ba1ea857",
+        "65d4175caf71aaa8ee72745586228b9afde984334759e89f84d6682c192d812d"
+      ],
+      "accepted": "direct"
+    },
+    "examples/observability/dashboards": {
+      "legacy_group": [
+        "56dd198044acb8aac283ca975b930e0904991c5fb152c73e8c11584ca6414c93",
+        "6a4334964354b2ea35e6bf9975b29c2617db4f3e42cdf420524da95cea9c8121",
+        "929a391306238f0ad179303f7fafe2f6d6a111319bfcd8563ca469ae14fd7fa0",
+        "9592c330e7ff74329258133551fcc9e2ac4c1b0cb94e67e045bc2123a2a47854",
+        "c2517254f355c6c6cf8d7d056e8f09f08e65ea47fae8384520e2f4dff164e19f"
+      ],
+      "entries": [
+        "06c179a6476098f7c27dfd306ecec755ff80c214f3ea45de5f7e4c3f5b6275f4",
+        "8c8d9f5a4e9aab5c1a35a040258b2aa13e63a8894fb5f348720d41777c3eb9fe",
+        "14a3edc136a3abd96f26eb2a44e1b3a80c457601fa268b0a74fa9feff1f76df5",
+        "48bba2a50cc38aa8c16dc4c777d8a25374f45e4aab571fced31cda865c91f594"
+      ],
+      "accepted": "direct"
+    },
+    "examples/scale_out": {
+      "legacy_group": [
+        "20ce2c30e5bade67a849cbc617df644836b2016e196437fdb84629041c41fdc8",
+        "3bffa2bd3ead79879a46a2368e5e8382d9013a7f37c3a21088c47d308d84aec5",
+        "4f7af9519ca9042d22c869c8806f2c1e82a64e8cfe6afadaecfb8080c27c904b"
+      ],
+      "entries": [
+        "5fd5b8a1b1778fdfdfabdbfca356bbcb461f0f372985fdaa08111191371809ff",
+        "8c7117833c3d842acf68513f3ebe7612bb44d2ae2f4a1845524a1b1017a8fe37"
+      ],
+      "accepted": "direct",
+      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5",
+      "additional_review_sha256": "7ebbe2738f2f7bf65bbcb36811babeb9b79e302c6a8a93db7e15ffe4d6ca2ac4"
+    },
+    "examples/deployment/sagemaker-entrypoint.sh": {
+      "legacy_group": [
+        "356f73b2678fc7ffc27b6f1188ca1442935d4d9f170d40cf20c6b850dc01d793"
+      ],
+      "entries": [
+        "75e0b632fcb15b407d02cc442e56d813c7df55125ba4405fae6524e554b50982"
+      ],
+      "accepted": "direct"
+    },
+    "examples/pooling/token_classify": {
+      "legacy_group": [
+        "06da3be6b470e8fd0d38776bd7c1a0dc0db84fabe61ed8e83da48764e989f7c0",
+        "589f6e53cf1d5d3cc24efea8919281bee6f33a071daf1f73bea3bea45f40f81a",
+        "6badb5313bf7210ffcad9a71a283f16e12538e90ad1fb4ff2326fb4207a513df",
+        "6c1d8d892be1e883bf0006acd4ae41c4243ac8c6a55ab29fd68902fa298cb66f",
+        "711694022e7d9c26da56021a836c8cad7362d140d28876017339f166f881ede5",
+        "768b73b91ac3b4b2b8e0ea9db9dd320c9f0723b018417ebde008a14acaff57d4",
+        "83c78f164b55b6b1753fb80bddb7b8d2df244b09724ec94826de0fc5480b22e9",
+        "8d742255a81aa4046b16562eea66519f82914ddc40ae552728a99968e49cbed5",
+        "b4fff52463c34ee6f98bdf9100c786928c12561d8f8504e17cbec4e7529a2ef5",
+        "d3497c4b3078dc692b99b73d4beb82ee8c464380e51a634aafcae84bc408d519",
+        "e42cd06eb93453373093f32108bfc3d246380255f1d1d8cd85ed74f47796fe93",
+        "e6663751825f9d5a4c4b6be1044322d0c46d2346403f9f534a33042e86336280"
+      ],
+      "entries": [
+        "0202424141b3ad9d02ef771d5f096260dd08e1c04bb0958d68470f9db42175e5",
+        "b7b44d79a6fb62b91cd8fa7ed3c0611437dfa34dc2c9a5a6675d572126206754",
+        "d9a7bb2ad05369e00f78c00dafdd43db756bdff8b858e22738ee16a5fe9ad6d3",
+        "fb9859ed87a4f2e029de25cd2470a9a162fd5bc00bf022a419d42ac6658834a2"
+      ],
+      "accepted": "inherited"
+    },
+    "examples/pooling/token_classify/forced_alignment_offline.py": {
+      "legacy_group": [
+        "2e1eb9f84cc7e97509a40596a1cf76d4cbc99607f9ca07ecab80eea8078073f3",
+        "e42cd06eb93453373093f32108bfc3d246380255f1d1d8cd85ed74f47796fe93"
+      ],
+      "entries": [
+        "0202424141b3ad9d02ef771d5f096260dd08e1c04bb0958d68470f9db42175e5"
+      ],
+      "accepted": "direct"
+    },
+    "examples/generate/trace_replay_offline.py": {
+      "legacy_group": [
+        "fa8fbd4a305cea9ba30406355001c6c312e23ff13654043e46f274a759cd14b2"
+      ],
+      "entries": [
+        "441731268d91a64da3856224d4eec7352f75490669036eb5c25af9100dc36127"
+      ],
+      "outstanding": {
+        "zh": "RC1 默认捕获失败。修复版两种请求的 token 一致，双方各回放 14 次，概率和排序仍有差异。",
+        "en": "Default capture failed on RC1. The development build matched token IDs for both requests with 14 replays per backend. Log probabilities and ranks differed."
+      },
+      "development_sha256": "2830d2888823449bcd2869a4b5408c9e91ed5a995f5e649a5b2513c3de42d2e9",
+      "failed_scope": true,
+      "additional_review_sha256": "1be55f7a1f5450929c1bf0af802fee0f89466a99568d7c12c90bcc811fd3a4c2"
+    },
+    "examples/features/batch_invariance": {
+      "entries": [
+        "7d7d161e4d5451f1004e2570d5e2e4b4aad078fb41c871cad97191f295f90c70"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
+    },
+    "examples/features/kv_events": {
+      "legacy_group": [
+        "0a3182589cb9079fbe2de2cb821a035d0928cee9b97cd59962143daf1383a786",
+        "2902a66692c0fab1bfe8363e1bc7f6dee33344728e3ad99751a6d4e629508b27",
+        "39ca21fdf0b6a97669d5cc56cfd7ef2d5883c2b69b1315bfa27f3678b0a36cdd",
+        "4ad67008453c4d0be473ab3100a665c7c45c09487d703235b01a165b1d65e6e7",
+        "63af371ab3c7a012f247ca9d73418daa489b9864ca17eeb893ddc41de34a4346",
+        "707d9b417c75e93e7019829e16e32479c4a1c0f736ff63b603a4969c04111a9b",
+        "96ada915ebcb6439ac91e11382965c27428198e3571b3a2fd2f1affbbd58763b",
+        "c2aa703b5230c7273a27e7f873c00a3965a742c370866964a507675777f8f09e",
+        "dc0d0b449ecc79d93c59a529853314d9f5d5b0c6ee9e0d57992692c1c40896c2"
+      ],
+      "entries": [
+        "d739c45dc132b52ecac960f3c04285b189f2a49f22cbf8ad83585ed76a5fe1ad"
+      ],
+      "accepted": "direct"
+    },
+    "examples/observability/opentelemetry": {
+      "legacy_group": [
+        "1edd5248fc4a8da81a51eae7dbf06baa60b89fef50d82e774509f1cdf0d212d6",
+        "3d05aa806a2733e634e129c13c447989a19a249b44af09b2b4a7dd483344f369",
+        "4477f5579f68cd03c8497eba15c54a225177898a62e7bcdece4a2e274a1f9076",
+        "530fa91e92e734259d5916b22eefdabe0bd5d414c2023c479d3ab3ad67ddd185",
+        "93dc73909aa577dad1b43d05bb591992a37a33388c2cf9e129ac760a538f6deb",
+        "9b71d536175992679a0d144a431d3c6aa77f36e5b5ed43de9d0277a5c9b4a828",
+        "a98c80b35de484cad1219aaeec7fd6d8f2119f95c63ae40cb8a85169dc31fb3f",
+        "bd14d2094b1a9cf6440dddefcb848842efb62fce8b0fa9e721a9c37d9d84c9c6",
+        "c2af2fa34088c72689eb50c53e610dd6dca130f28e4c43994d24f82b7fbbbb91"
+      ],
+      "entries": [
+        "fe1ee2023fdbad0fe8d94d2aefc3c57db1348d493ef05dfecc0642e896bcf0f3"
+      ],
+      "accepted": "direct"
+    },
+    "examples/disaggregated/ec_both_encoder": {
+      "legacy_group": [
+        "8713260e96b48459f7bc5e246220d5634169df85b9a136be17e2970f7194412d"
+      ],
+      "outstanding": {
+        "zh": "编码缓存已采集误差，依赖单独的旋转编码和计算补丁。",
+        "en": "Encoder-cache measurements required separate rotary and kernel patches."
+      }
+    },
+    "examples/disaggregated/example_connector": {
+      "legacy_group": [
+        "181609900f42d01b14ab6b0ca74ca47b870c8630b1c0f8a8de010dab8b983001",
+        "1f7123a5579f199cd1972c93af8d2444ee1b861dee7ecbe9589566b8ba06403a",
+        "39404a7fb3bee322ab1e2afe4238c009726fa52595e7bc47e026279fc95bd260",
+        "663f3a5275f8f2879566184f97c2c1144968056f17579fd5fe995b408fa22c3f",
+        "78cc3f5643b2f67a187d74880c2a0f1c484ecf7d5cb39520cf943ca7d719b93c",
+        "9b0e908f790a0ed207b4e9bbd7f90084717a124a5fc5523f252976e19e876411",
+        "b8c4aef14fa1b48a2bee60aa50ef42815998c30833a43a970b8d0ebc76556f9c",
+        "bc0d576b495a93f982883817a373f432ca7f9c9af3dc524e6f710f1609f1c50f"
+      ],
+      "outstanding": {
+        "zh": "RC1 已记录缓存命中和加载，但四条请求的首个生成 token 均与原版不同。独立开发版的 8 条输出文本和 token 一致，两端各记录 4 次外部缓存命中。扣除共享前缀后各仅 2 次新增命中，跨端缓存文件字节仍有差异。",
+        "en": "RC1 recorded cache hits and loads. The first generated token differed from Native for all four requests. A separate development build matched text and tokens for eight outputs. Each side logged four external cache hits, of which only two added tokens after accounting for shared prefixes. Cache file bytes still differed between backends."
+      },
+      "development_sha256": "c80e295039a2dc10c01fcb0214af67cb70bc020c1eefdea90724f5c0848dacdc"
+    },
+    "examples/features/data_parallel": {
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
+    },
+    "examples/features/context_extension": {
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
+    },
+    "examples/features/sharded_state": {
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22"
+    },
+    "examples/pooling/token_embed": {
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e"
+    },
+    "examples/generate/multimodal": {
+      "development_sha256": "b06bb022549ef6fe118946622236fa56d9aae4db8d0e71ab1116112b6e280c95"
+    }
+  },
+  "entries": {
+    "4cdeba2ecd2b7d493db07387645b4751e5f3c69068e816c1e9ad30bad99b461a": {
+      "kind": "direct",
+      "entry": "examples/basic/online_serving/openai_chat_completion_client.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "af381a1f6b2189cbebb46b815a7e4905087ee0cb6b29658ca321894886426cb0"
+    },
+    "9848b508cb2529c08473491ff0180726c9d872084261eaf0f45e225e003b40d2": {
+      "kind": "direct",
+      "entry": "examples/basic/online_serving/openai_completion_client.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "af381a1f6b2189cbebb46b815a7e4905087ee0cb6b29658ca321894886426cb0"
+    },
+    "2b6b30b3d6d4778608245c0375ddfe34532757bb8555e3c7f5e7c01849549dc0": {
+      "kind": "direct",
+      "entry": "examples/applications/chatbot/gradio_openai_chatbot_webserver.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "e4d9775c3f61619c64a2e4443d5d220ed8292a74ed1e5c75efa132826b76042a"
+    },
+    "477ba291ca3cd34e0af6ed414ec51657b8ff1f74b5474c1410627e0f1b74f103": {
+      "kind": "direct",
+      "entry": "examples/applications/chatbot/gradio_webserver.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "e4d9775c3f61619c64a2e4443d5d220ed8292a74ed1e5c75efa132826b76042a"
+    },
+    "21519024147006abb74b5b96d84ae8741195ef0807182358bad4220028c76d3e": {
+      "kind": "direct",
+      "entry": "examples/applications/rag/retrieval_augmented_generation_with_langchain.py",
+      "model": "UNKNOWN",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4f66ad798478bdb3488bc4869f6020c9655dde14f07c184a9dad798f55024f40"
+    },
+    "1db8a9bc8fda4f7bfc74ec1bc3584b8580e2b291283d5194e7d0017f72a31671": {
+      "kind": "direct",
+      "entry": "examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py",
+      "model": "UNKNOWN",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4f66ad798478bdb3488bc4869f6020c9655dde14f07c184a9dad798f55024f40"
+    },
+    "415d0644da90d76f4bd71ca56ba38ef7131b61713c509c39808abc046eae53f0": {
+      "kind": "direct",
+      "entry": "examples/deployment/async_llm_streaming.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "b2fbe9bb98b1585d8232cb9c4f825c8c2de80f9bf281f3b9e474472e20b04627"
+    },
+    "4102d6993e75f32fb78ecb668fe96eeab67d9a89907408d1881ff808ca013f65": {
+      "kind": "inherited",
+      "entry": "examples/deployment/llm_engine_example.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "b9cd6f944c06e5489e770a2822719ccf5d9d78925c487a988e65b9a0903b41f6"
+    },
+    "d739c45dc132b52ecac960f3c04285b189f2a49f22cbf8ad83585ed76a5fe1ad": {
+      "kind": "direct",
+      "entry": "examples/features/kv_events/kv_events_subscriber.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "fe84e145b85f2062e9bd2f0db7c5ee64ef3569e070484b0b31a2e93e95140437"
+    },
+    "7722ea903eb6de3dc6da8ad5125c0954c7faff57336a9f67a5d2ba7b6c0bc836": {
+      "kind": "direct",
+      "entry": "examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "f94625257146137e548819b243469ec84d964dc046426625aa277e15a11cefb2"
+    },
+    "04e0ad01e21ffc56474333a0743dc39607c6233f31f1f25bb39ba2425a8d20d5": {
+      "kind": "direct",
+      "entry": "examples/features/prompt_embed/prompt_embed_offline.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "f94625257146137e548819b243469ec84d964dc046426625aa277e15a11cefb2"
+    },
+    "3f00b7d3feab1852034432325af7cd2c53e3271b22ed7b4530fd371f28572ca2": {
+      "kind": "direct",
+      "entry": "examples/features/reset_kv/reset_kv_offline.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "9c90efad35f9486c77beebbdd263a319200a45952abed1d0b3e710297d3de1cd"
+    },
+    "7e4d27b53d0cc6abae625edf78d29c5b2d115cdcbe1c118eb968ed1e29ec81d8": {
+      "kind": "direct",
+      "entry": "examples/features/structured_outputs/structured_outputs_client.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "addd809402cac28980ce0b7770b1d2ee7ff624f1b40471fb2d5ce9e2869c792f"
+    },
+    "441731268d91a64da3856224d4eec7352f75490669036eb5c25af9100dc36127": {
+      "kind": "direct",
+      "entry": "examples/generate/trace_replay_offline.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "bfloat16",
+      "eager": true,
+      "review_sha256": "bf237ece310661072def2359603af0c2de2eb5abc9d278f01377d3f38dcee87c"
+    },
+    "c409f92b3e6f38db0dc2d5bddd1e36641a1cdabe7058220dabcf83c42d61b741": {
+      "kind": "inherited",
+      "entry": "examples/observability/metrics/offline.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "8f2932ceda16c3d0e5dd68d099bee0b276328af369db57745826329c4d76af9d"
+    },
+    "ebdcb4800e62b64614514fde3274252ad8cb04beaeea1296e3a9671dd152a225": {
+      "kind": "direct",
+      "entry": "examples/pooling/classify/classification_online.py",
+      "model": "philschmid/tiny-bert-sst2-distilled",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "de477cd0bcf921cdc54799b2235fd0ce3c3ee8caa8ce92dddbd799ddfe5b6366"
+    },
+    "d93a038f8b297a7bc5fe4f25ac5fecd049b9e9336a1068120f61240241457df3": {
+      "kind": "direct",
+      "entry": "examples/pooling/embed/embed_jina_embeddings_v3_offline.py",
+      "model": "jinaai/jina-embeddings-v3",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "229b84c69c826fbada2d33e24e57126e3427e14990d17903913119a6c1fee1f6"
+    },
+    "2daacccc4700a0b81d7827f6d59d79221152755f9dd6787a3c708238c11be90d": {
+      "kind": "direct",
+      "entry": "examples/pooling/embed/embed_matryoshka_fy_offline.py",
+      "model": "jinaai/jina-embeddings-v3",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "6f5f503cb280249bc31bfb9ba87bf755237530a90a4ddb560044b4060215b830"
+    },
+    "656b9e690123ff3bbb579065212bca3dde0ad78aaa34b5778280e754d66bbb0b": {
+      "kind": "inherited",
+      "entry": "examples/pooling/embed/embedding_requests_base64_online.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4caaa2a2071fc78530a767c55da713b723d2695c8bceec1cc2a0d06619eebe7a"
+    },
+    "55a15c12329ed82367f844708112b32f862d9e7537fd76733836ed9dea64a4b2": {
+      "kind": "inherited",
+      "entry": "examples/pooling/embed/embedding_requests_bytes_online.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4caaa2a2071fc78530a767c55da713b723d2695c8bceec1cc2a0d06619eebe7a"
+    },
+    "817d74b1d6b1b8bee519c60f12aad050f511098ee7ddffc2ac9c1eff351cc57d": {
+      "kind": "inherited",
+      "entry": "examples/pooling/embed/openai_embedding_client.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4caaa2a2071fc78530a767c55da713b723d2695c8bceec1cc2a0d06619eebe7a"
+    },
+    "7ed0d476775664c910d0718c5ddd00bdef806426066f760a3d0e2704bf4fafc6": {
+      "kind": "direct",
+      "entry": "examples/pooling/embed/openai_embedding_matryoshka_fy_client.py",
+      "model": "jinaai/jina-embeddings-v3",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "d82dbbdfae59c9e4698ea4092f5ebf6bf2c2eff3e21564e73581407afa46cb5a"
+    },
+    "2c240e40d76062398cee3226444d0713d156158d9390a9ea4e1a062bdb035db8": {
+      "kind": "direct",
+      "entry": "examples/pooling/embed/vision_embedding_offline.py",
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "dtype": "bfloat16",
+      "eager": true,
+      "review_sha256": "fe46207a25ccac75c5551067ffb1c9a34a0d1ddcff34cc6a326173dac940c98d"
+    },
+    "ea6f718632b37320b137ca5b57d053a456facfad5c13d7dd20d314c31bffd3e6": {
+      "kind": "direct",
+      "entry": "examples/pooling/embed/vision_embedding_online.py",
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "dtype": "bfloat16",
+      "eager": true,
+      "review_sha256": "c663f683cc07088a64c8ec9bed1bd92f68a607c8588904421da92f5437754ea9"
+    },
+    "776b6ba9560a9aa682eda3b2f426c67d126ab336e698422f9fbe55eec576e9ec": {
+      "kind": "direct",
+      "entry": "examples/pooling/reward/sequence_reward_offline.py",
+      "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "2815989cc58007c47fa3a036785564a2c833226c53af5b541976906ce8a0669c"
+    },
+    "7a663646fe8d1b756318b625228d3feabae77ef792fa0f05fdbc2b1e633ac653": {
+      "kind": "direct",
+      "entry": "examples/pooling/reward/sequence_reward_online.py",
+      "model": "Skywork/Skywork-Reward-V2-Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "2815989cc58007c47fa3a036785564a2c833226c53af5b541976906ce8a0669c"
+    },
+    "0202424141b3ad9d02ef771d5f096260dd08e1c04bb0958d68470f9db42175e5": {
+      "kind": "direct",
+      "entry": "examples/pooling/token_classify/forced_alignment_offline.py",
+      "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "24d4e66e7a621340aad8927912646e88a54f40f0c23760de41f8990d4dec27e2"
+    },
+    "b7b44d79a6fb62b91cd8fa7ed3c0611437dfa34dc2c9a5a6675d572126206754": {
+      "kind": "direct",
+      "entry": "examples/pooling/token_classify/forced_alignment_online.py",
+      "model": "Qwen/Qwen3-ForcedAligner-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "24d4e66e7a621340aad8927912646e88a54f40f0c23760de41f8990d4dec27e2"
+    },
+    "d9a7bb2ad05369e00f78c00dafdd43db756bdff8b858e22738ee16a5fe9ad6d3": {
+      "kind": "inherited",
+      "entry": "examples/pooling/token_classify/ner_offline.py",
+      "model": "boltuix/NeuroBERT-NER",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "49af46ae7b0ad496eff09128c126145973b8ed2f48804877f48b9294acf96ea2"
+    },
+    "fb9859ed87a4f2e029de25cd2470a9a162fd5bc00bf022a419d42ac6658834a2": {
+      "kind": "inherited",
+      "entry": "examples/pooling/token_classify/ner_online.py",
+      "model": "boltuix/NeuroBERT-NER",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "49af46ae7b0ad496eff09128c126145973b8ed2f48804877f48b9294acf96ea2"
+    },
+    "b457a128748b48445737f78a5704320e6a3c3a91e8712904678f14a52d9966b6": {
+      "kind": "direct",
+      "entry": "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+      "model": "Qwen/Qwen3-8B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "327612da0865623a40c57dee4685d63ac218e2c9fb692de6316460657798d925"
+    },
+    "2e9cee72d1336abd5748d8b3dbc04ab8e91d05e91854c5f113c3a02a4eae9239": {
+      "kind": "direct",
+      "entry": "examples/reasoning/openai_chat_completion_with_reasoning.py",
+      "model": "Qwen/Qwen3-8B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "327612da0865623a40c57dee4685d63ac218e2c9fb692de6316460657798d925"
+    },
+    "a314977ae4c320274ad18c9fc8dad86eff276bb0d7a232a1ddf5ac378e3fa4fc": {
+      "kind": "direct",
+      "entry": "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+      "model": "Qwen/Qwen3-8B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "327612da0865623a40c57dee4685d63ac218e2c9fb692de6316460657798d925"
+    },
+    "ccd34c54e644b9dc120f3e787e3ddeb8d7c6817c165dba3758b5f620909cd252": {
+      "kind": "direct",
+      "entry": "examples/reasoning/openai_responses_client.py",
+      "model": "Qwen/Qwen3-8B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "327612da0865623a40c57dee4685d63ac218e2c9fb692de6316460657798d925"
+    },
+    "5fd5b8a1b1778fdfdfabdbfca356bbcb461f0f372985fdaa08111191371809ff": {
+      "kind": "direct",
+      "entry": "examples/scale_out/example_mm_serve.py",
+      "model": "Qwen/Qwen3-VL-2B-Instruct",
+      "dtype": "bfloat16",
+      "eager": true,
+      "review_sha256": "f8b841dfbabe21e23a7b452c07cfb302de3dc064959dd083733e940c9ef4cb33"
+    },
+    "8c7117833c3d842acf68513f3ebe7612bb44d2ae2f4a1845524a1b1017a8fe37": {
+      "kind": "direct",
+      "entry": "examples/scale_out/token_generation_client.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "f8b841dfbabe21e23a7b452c07cfb302de3dc064959dd083733e940c9ef4cb33"
+    },
+    "953598178a1c40ccb2a73c3b7d65eed20366e14cdcf69404f250c8fc70c2017a": {
+      "kind": "direct",
+      "entry": "examples/speech_to_text/openai/openai_transcription_client.py",
+      "model": "openai/whisper-tiny",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "ea9fb0709676e99ba5fffe5c31b32fb8aba2cdd132f991b594fc3b08af276eea"
+    },
+    "ac6a827d51cbccbadc8ccb0b6171ded3930e3c00d3e78bca2f2573e7905a0742": {
+      "kind": "direct",
+      "entry": "examples/speech_to_text/openai/openai_translation_client.py",
+      "model": "openai/whisper-tiny",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "ea9fb0709676e99ba5fffe5c31b32fb8aba2cdd132f991b594fc3b08af276eea"
+    },
+    "75e0b632fcb15b407d02cc442e56d813c7df55125ba4405fae6524e554b50982": {
+      "kind": "direct",
+      "entry": "examples/deployment/sagemaker-entrypoint.sh",
+      "model": "Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "1d08319a18a4478d0eaa03920c70e0b603988e51543504b697a2b03cb63f6d0d"
+    },
+    "fe1ee2023fdbad0fe8d94d2aefc3c57db1348d493ef05dfecc0642e896bcf0f3": {
+      "kind": "direct",
+      "entry": "examples/observability/opentelemetry/dummy_client.py",
+      "model": "facebook/opt-125m",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "0ddf1290c610713fc84b266bc73012eb92efd8e6baba8f7c26f63421108a2a46"
+    },
+    "856d8a36a037c1475ccb2f857ab4a47bf33687375a550209a2cea139c390eb8a": {
+      "kind": "direct",
+      "entry": "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "e4d9775c3f61619c64a2e4443d5d220ed8292a74ed1e5c75efa132826b76042a"
+    },
+    "d3eb13cf1c04e4a871d3de36f3535dc169ca9a95f3ef91cf681b3723a8f742ed": {
+      "kind": "direct",
+      "entry": "examples/features/openai_batch/README.md",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "79e3d437b22a7616d781f1cbf7b9207e54a3f68daa19cec3d908e4c1864db4b9"
+    },
+    "06c179a6476098f7c27dfd306ecec755ff80c214f3ea45de5f7e4c3f5b6275f4": {
+      "kind": "direct",
+      "entry": "examples/observability/dashboards/README.md",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "9d3f69806d42ad982d4f4b3d2cd316446f3439d34d28dfd8321e42a90065f59b"
+    },
+    "8c8d9f5a4e9aab5c1a35a040258b2aa13e63a8894fb5f348720d41777c3eb9fe": {
+      "kind": "direct",
+      "entry": "examples/observability/dashboards/grafana/README.md",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "9d3f69806d42ad982d4f4b3d2cd316446f3439d34d28dfd8321e42a90065f59b"
+    },
+    "14a3edc136a3abd96f26eb2a44e1b3a80c457601fa268b0a74fa9feff1f76df5": {
+      "kind": "direct",
+      "entry": "examples/observability/dashboards/perses/README.md",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "9d3f69806d42ad982d4f4b3d2cd316446f3439d34d28dfd8321e42a90065f59b"
+    },
+    "f73d6a050765e6547c104e6b8512eb34ef3f2403fbb4d2923780df06ba1ea857": {
+      "kind": "direct",
+      "entry": "examples/observability/prometheus_grafana/README.md",
+      "model": "Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "bc9fdf9fe503796a53d4c3a5bff0b42d31e0035b0c0132da1e106102948293dc"
+    },
+    "7d7d161e4d5451f1004e2570d5e2e4b4aad078fb41c871cad97191f295f90c70": {
+      "kind": "direct",
+      "entry": "examples/features/batch_invariance/reproducibility_offline.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "486256eacfe520d20564db410e1581c4ab1be239094cbf344e71a7d798d58e92"
+    },
+    "489a1cbaf4ef1a2cab3e152ffc4daecec524dd3893657737d1911653c8aa8773": {
+      "kind": "direct",
+      "entry": "examples/pooling/score/cohere_rerank_client.py",
+      "model": "BAAI/bge-reranker-base",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "94fa854ed86f668136e2e542429635137aea877606a39a086635190564e69c8e"
+    },
+    "5166984a44b6c644f396969a796fe5282846933e0bdfa08796b02d32ae3fc18d": {
+      "kind": "direct",
+      "entry": "examples/pooling/score/qwen3_reranker_online.py",
+      "model": "Qwen/Qwen3-Reranker-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "c663f683cc07088a64c8ec9bed1bd92f68a607c8588904421da92f5437754ea9"
+    },
+    "7436d69970870f554ef085a4d07dce613620ac88423eaabf2d1b16e3660fa775": {
+      "kind": "direct",
+      "entry": "examples/pooling/score/rerank_api_online.py",
+      "model": "BAAI/bge-reranker-base",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "94fa854ed86f668136e2e542429635137aea877606a39a086635190564e69c8e"
+    },
+    "1f169af0ca43dc762139e44c7fc472d6f2574cb02a5261a6b6c6dda63be2b8c6": {
+      "kind": "direct",
+      "entry": "examples/pooling/score/score_api_online.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "c663f683cc07088a64c8ec9bed1bd92f68a607c8588904421da92f5437754ea9"
+    },
+    "b3e66c73bdfc6849ebb6a4f2f0154ee260553c4079beec0d060b6aa77a905c77": {
+      "kind": "direct",
+      "entry": "examples/tool_calling/openai_chat_completion_client_with_tools.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "a6ee40229e6747d0ec0dc94eeb0cd00c1aae66499a8618f338b81deeeb820f08"
+    },
+    "61d436190b9aedbb5f42fabce9cc6d925fc7f7a45b3144a8375f2e2fae6ae7cb": {
+      "kind": "direct",
+      "entry": "examples/tool_calling/openai_chat_completion_client_with_tools_required.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "a6ee40229e6747d0ec0dc94eeb0cd00c1aae66499a8618f338b81deeeb820f08"
+    },
+    "d43f058778d03544ebc5bd0247f36878c0d31f13deeb285b9c20fffbe3daa445": {
+      "kind": "direct",
+      "entry": "examples/tool_calling/openai_responses_client_with_tools.py",
+      "model": "Qwen3-0.6B",
+      "dtype": "float16",
+      "eager": true,
+      "review_sha256": "a6ee40229e6747d0ec0dc94eeb0cd00c1aae66499a8618f338b81deeeb820f08"
+    },
+    "6ebd31c1718b4f7acea3f839e0fa00f21bed86eb5c1085637c5eba33fd5eec71": {
+      "kind": "direct",
+      "entry": "ngram (selected scope)",
+      "model": "UNKNOWN",
+      "dtype": "UNKNOWN",
+      "eager": false,
+      "review_sha256": "17152a04fe97f384302d650800adbc1f8c4206a3bef7368c0ad1c64d244d9ccf"
+    },
+    "1d898afcc95b0d91e1a4e98f6345429669270fc50a3fe126dd8427c3435ddcd8": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/classify.py",
+      "model": "local checkpoint",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "de477cd0bcf921cdc54799b2235fd0ce3c3ee8caa8ce92dddbd799ddfe5b6366"
+    },
+    "48bba2a50cc38aa8c16dc4c777d8a25374f45e4aab571fced31cda865c91f594": {
+      "kind": "inherited",
+      "entry": "examples/observability/dashboards/perses/README.md",
+      "model": "UNKNOWN",
+      "dtype": "UNKNOWN",
+      "eager": false,
+      "review_sha256": "cdf66d7838eca012d33cbac8e2f6487cab40d8b57077a3ed007ddbaadd3c806a"
+    },
+    "e6c27cdc97759a36f9e3fe3653a0e18b1062ba33d764e5dde6a63b798a865ae2": {
+      "kind": "inherited",
+      "entry": "examples/features/logging_configuration.md",
+      "model": "UNKNOWN",
+      "dtype": "UNKNOWN",
+      "eager": false,
+      "review_sha256": "f871be6e42e90aeb955ef0aa097b94b5af819d4bb3cb80a0f435d39f0d8e4f1a"
+    },
+    "65d4175caf71aaa8ee72745586228b9afde984334759e89f84d6682c192d812d": {
+      "kind": "inherited",
+      "entry": "examples/observability/prometheus_grafana/README.md",
+      "model": "UNKNOWN",
+      "dtype": "UNKNOWN",
+      "eager": false,
+      "review_sha256": "ebe89c332ebf2a5317f421f69b5c06e4b3989a82b70a5e6accea4e0ee8ecb5e6"
+    },
+    "7f2ae7d37f312612785425fc4bd40dd4b7abbaab44030922a7106150b6b07c7f": {
+      "kind": "inherited",
+      "entry": "examples/pooling/embed/openai_embedding_long_text/client.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "09a13011da1a1f93c32e613ab433b067e697f62c71e8f96e21772bd2ae6f60e9"
+    },
+    "12378d413fbfb3ccf55d4cb9ba83693c75ecf8311b5886135ea6a225b6e74927": {
+      "kind": "inherited",
+      "entry": "examples/pooling/embed/openai_embedding_long_text/service.sh",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "09a13011da1a1f93c32e613ab433b067e697f62c71e8f96e21772bd2ae6f60e9"
+    },
+    "ac6aa26800ec1c3c8173a3c6a2c2769b781c2d8d4c263e4a0ece6785e8dccf37": {
+      "kind": "inherited",
+      "entry": "examples/features/logging_configuration.md",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "4ea0d2b9837a35348b62e1b53fceb064a86a727889c1956a2f62fd776d9ffc3c"
+    },
+    "5d345b6e3710fdc3b4148ecb4bddaf8c752f960336c526cc26b0324e54eb90f5": {
+      "kind": "direct",
+      "entry": "examples/generate/batched_chat_completions_online.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "00bec024495d37763d0423819f82601af04847e1f3598a470d07255dc0699153"
+    },
+    "d20174ff4e9dd76e706c37a7e18786c6efb1b15d63d35c573af5dafdaae16b50": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/generate.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "dd172677c6254a538b3c8b2094663f23de99a7a38f59c0d7963824fe06554804"
+    },
+    "9749541f7ff1926640bf03ad7d4b9ea35fde76d67120215215cf63eb704c9655": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/chat.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "3140b83e802bacd9e5738a6da707218bd0c735a84926271935c263744ae833ff"
+    },
+    "f66ed5d10cad3be4173b0b08ee007d337f5e2f1c903a35c0fac4b282d0295dc1": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/basic.py",
+      "model": "facebook/opt-125m",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "912f67738183c5de66b78658a4485d5d4351881183d57b8890eb35430ca23d1a"
+    },
+    "27f923dc919774419cb98c7e882b13420d94cd795f06450cbc0825a2813d7d5c": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/generate.py",
+      "model": "Qwen/Qwen3-0.6B",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "e8f71056a1ad08ada58ed3b547aa2d813deede4867fc15af6b304ca2cef937c8"
+    },
+    "87134d94b78e24afc470bd77d0c76f986377cfe8c5a5ad8731fcae164871d1c8": {
+      "kind": "direct",
+      "entry": "examples/basic/offline_inference/score.py",
+      "model": "intfloat/e5-small-v2",
+      "dtype": "float32",
+      "eager": true,
+      "review_sha256": "49a67219f913445cd48e8718289c75d2d87c37a2389dc1d1f3becaf39a30720f"
+    }
+  },
+  "notes": [
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py",
+        "examples/tool_calling"
+      ],
+      "zh": "#4 的 eager 配置通过 5 次 HTTP 请求、9 条输出和 4 个整数字段的对照。RC1 默认完整图捕获失败。#7 部分客户端已过，另一次工具调用测试超出显存限制，Jittor 引擎退出异常。",
+      "en": "#4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed",
+        "examples/features/reset_kv",
+        "examples/features/batch_invariance"
+      ],
+      "zh": "#11 的 Jina v3 在线请求输出 32 维向量。#30 重置缓存后，贪心生成的两条序列一致，随机采样的三条有差异。#60 的 Qwen3 测试 12 组文本和 token 一致。以上只覆盖指定的 eager 配置。",
+      "en": "#11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward",
+        "examples/pooling/reward/token_reward_offline.py"
+      ],
+      "zh": "#23 的序列评分结果不涵盖逐 token 评分。#23/#24 涉及的逐 token 路径未满足原精确比较要求，离线、在线最大绝对误差分别约为 0.000060 和 0.000131。 单独的开发版修复在离线 26 行和在线 20 行均与 Native 完全一致，尚未纳入 RC1。",
+      "en": "#23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.",
+      "development_sha256": "1baf690407cd7cefb04328d31172862724724ec689da06826e377b3ad5aacca6"
+    },
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py",
+        "examples/features/structured_outputs",
+        "examples/pooling/reward",
+        "examples/pooling/reward/token_reward_offline.py",
+        "examples/features/reset_kv",
+        "examples/deployment/llm_engine_example.py",
+        "examples/observability/metrics"
+      ],
+      "zh": "下列开发版结果来自同一份注意力代码，使用独立构建的 Core。#4、#6、#30、#34、#35 使用指定模型和资源参数，保留默认编译。#23/#24 另验 eager。各项只覆盖注明的入口，未计入 RC1，也未宣称性能或数值完全等价。",
+      "en": "The development runs below share the same attention implementation with separately built Core binaries. #4, #6, #30, #34 and #35 retained default compilation under selected model and resource settings. #23/#24 exercised eager mode. Entry results exclude performance, numerical equivalence and RC1 qualification."
+    },
+    {
+      "tasks": [],
+      "development_sha256": "7e49d869842586bc0141bef5418a38d80e2301f75762f29a4b9b32dae954c632",
+      "zh": "其他候选的整模记录中，E5、Jina 和 BGE 默认采用分段图，Qwen3 采用混合图。显式 eager 关闭编译和设备图。尚无足够整模证据确认 STOCK_TORCH_COMPILE、DYNAMO_TRACE_ONCE、纯 FULL 或 FULL_DECODE_ONLY。",
+      "en": "Full-model runs on other candidates used PIECEWISE by default for E5, Jina and BGE, and FULL_AND_PIECEWISE for Qwen3. Explicit eager disabled compilation and graphs. Full-model coverage is unconfirmed for STOCK_TORCH_COMPILE, DYNAMO_TRACE_ONCE, standalone FULL and FULL_DECODE_ONLY."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference",
+        "examples/pooling/embed"
+      ],
+      "zh": "与 #2 向量复验相同的开发包还通过了 #11 的长文本服务和客户端对照。E5-small-v2 在 V1 eager 下完成 9 次请求，分成 94 块，最长输入 14,002 个 token。17 条向量的最大绝对误差约为 0.000090，未记录回退。该范围不含示例默认的大模型或默认编译。",
+      "en": "The same development packages as the #2 embedding rerun also passed the #11 long-text server and client comparison. E5-small-v2 ran nine requests in V1 eager mode with 94 chunks and up to 14,002 input tokens. The 17 vectors had a maximum absolute difference of about 0.000090 with no recorded fallback. This scope excludes the larger default checkpoint and default compilation.",
+      "development_sha256": "f1ec3aabbcf8e9ce5b5ca3199f34181ea1935a738ebb8ea5da014a25de66383e"
+    },
+    {
+      "tasks": [
+        "examples/features/data_parallel"
+      ],
+      "development_sha256": "6b7fa0f04eefaa5f561c3b5537e1bf0dd95b027d45acdcd215cebacb498f9661",
+      "zh": "#39 的离线数据并行脚本在独立开发版上用 Granite 3.1 1B-A400M、FP16、两卡、eager 和专家并行完成 400 条请求。两端输入一致，随机采样时 372 条输出文本及 token 完全相同，另 28 条均达到设定长度。未记录回退。未验证默认模型、多实例脚本或整体质量等价。",
+      "en": "For #39, a separate development build completed 400 requests in the offline data-parallel script with Granite 3.1 1B-A400M, FP16, two GPUs, eager execution and expert parallelism. Inputs matched. With stochastic sampling, 372 text and token outputs matched exactly. The other 28 reached the requested length on both sides. No fallback was recorded. This does not verify the default model, the multi-instance script or overall quality equivalence."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "221b81ab172c81ab4a82efd844ff8e5990cb8533561e287ce2eddcc47676561d",
+      "zh": "#11 在独立开发环境用 Jina v3 的 6 个原始输入运行默认编译。普通向量输出为 6×1024，最大绝对误差约 0.000027。Native 和 Jittor 均执行 VLLM_COMPILE 和 PIECEWISE，各注册 4 档、回放 25 次，未记录计算回退。结果限于带修复的环境。",
+      "en": "For #11, a development environment with compiler and embedding fixes ran the six original Jina v3 inputs under default compilation. Regular outputs were 6×1024 with a maximum absolute difference of about 0.000027. Native and Jittor each used VLLM_COMPILE and PIECEWISE with four registered sizes and 25 replays. No compute fallback was recorded."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "8253fedaf12feb4fae02b32655d02c8c86467085fb3631ba5e1d5c37cbad5ed2",
+      "zh": "#11 的 Jina v3 压缩向量输出为 6×32，最大绝对误差约 0.000072。两端均注册 4 档分段图，Native 回放 25 次，Jittor 本次回放 0 次。数值对照通过，Jittor 图回放待验证。以上两项均未计入 RC1。",
+      "en": "For #11, reduced Jina v3 outputs were 6×32 with a maximum absolute difference of about 0.000072. Both sides registered four PIECEWISE sizes. Native recorded 25 replays and Jittor recorded zero in this run. The numerical comparison passed. Jittor replay remains unverified. Both development results remain outside RC1."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference",
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "31693af61a1e1b3063fb531066ab5d53aa8dac62a23ed34ea4c6d10a98bba3b0",
+      "zh": "12 月 30 日的同一开发包完成了 #2 的 6 个 eager 入口（含分类）对照。E5 离线请求返回 4 个 384 维向量，最大绝对误差约 0.00009。#11 的 E5 在线客户端及两种传输入口也通过对照，后两项共 45 次请求。按实际安装包复核了旧脚本报错的版本标识。以上均为 FP32 eager 范围，不覆盖默认编译或图像输入。",
+      "en": "On December 30 one development build completed paired checks for six #2 eager entries including classification. The four 384-dimensional E5 embeddings had a maximum absolute difference of about 0.00009. The #11 E5 online client and two transport entries also passed, with 45 requests across the latter two. Stale version checks were reconciled against the installed build. This covers FP32 eager only and leaves default compilation and image inputs open."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/example_connector"
+      ],
+      "development_sha256": "31693af61a1e1b3063fb531066ab5d53aa8dac62a23ed34ea4c6d10a98bba3b0",
+      "zh": "#67 在同一开发包上通过 Qwen3-0.6B 的原始 10 项检查。两端各有 4 次外部缓存命中，均实际加载了 56 个缓存文件。若另要求每条请求都新增加载，只有 2/4 满足。该范围使用 FP32 eager 和 Triton Attention。",
+      "en": "On the same build #67 met the original ten checks for Qwen3-0.6B with FP32 eager and Triton Attention. Both backends reported four external cache hits and loaded all 56 cache files. Only two of four requests on each side required new loads under a separate stricter check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed",
+        "examples/pooling/embed/vision_embedding_offline.py"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包的 #11 已核对 9/10 个历史入口。与 #19 共用的离线图像脚本用 Qwen3-VL-2B-Instruct 转为向量模式，BF16 eager，两端各得到 3 个 2048 维有限向量。在线图像入口另加修复才通过，未计入这 9 项。未验证原生向量模型的默认路径。",
+      "en": "The development build covers 9/10 historical #11 entries. The offline image script shared with #19 used Qwen3-VL-2B-Instruct converted to embeddings in BF16 eager. Both sides returned three finite 2048-dimensional vectors. The online image entry passed only with a separate fix and is excluded. The default path for the dedicated embedding model remains open."
+    },
+    {
+      "tasks": [
+        "examples/applications/chatbot"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #16 的三个聊天脚本通过本机界面回调和真实服务检查，使用 Qwen3-0.6B FP32 eager。七次请求的首步分数有六次完全一致，旧版 Gradio 第二轮最大绝对差约 0.00536。未检查浏览器渲染或公网分享。",
+      "en": "Three #16 chatbot scripts passed local UI callbacks against live services on the development build with Qwen3-0.6B in FP32 eager. Six of seven first-step score rows matched exactly. The second legacy Gradio turn had a maximum absolute difference of about 0.00536. Browser rendering and public sharing were outside the check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward",
+        "examples/features/logging_configuration.md"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "同一开发包通过 #23 的四个 FP32 eager 奖励评分脚本，逐词及整句评分的离线和在线结果与原版一致。#36 的四种日志配置均通过原始条件及服务可用性检查。",
+      "en": "On this development build all four FP32 eager reward scripts for #23 matched Native token and sequence scores offline and online. All four #36 logging configurations met their original conditions and service liveness checks."
+    },
+    {
+      "tasks": [
+        "examples/features/kv_events",
+        "examples/observability/opentelemetry"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #61 的缓存事件字段及 7 次生成请求的文本和词元均一致。#62 通过全部 10 项追踪协议检查。两项使用 FP32 eager，不计作默认编译或性能验收。",
+      "en": "On the development build #61 matched cache event fields and the text and token IDs for all seven requests. #62 met all ten tracing protocol checks. Both used FP32 eager. Default compilation and performance remain outside these checks."
+    },
+    {
+      "tasks": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "development_sha256": "6d4f02a868fd49e23898e3d4d05ef9936597244640d779013b50fbfeaf5a56a8",
+      "zh": "开发包 #54 以 Qwen3-0.6B FP32 eager 运行官方本地 SageMaker 入口，文本补全及对话各测流式与非流式。两端 52 个词元和文本一致，返回的概率分数有差异。所有进程正常退出。未在云上部署。",
+      "en": "The development build ran the official local SageMaker entrypoint for #54 with Qwen3-0.6B in FP32 eager. Streaming and non-streaming completions and chat matched Native across 52 token IDs and all returned text. Log probabilities differed. All processes exited cleanly. Cloud deployment was outside the test."
+    },
+    {
+      "tasks": [
+        "examples/basic/online_serving"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #3 在 eager 模式下运行补全、聊天的流式与非流式客户端，双端 6 条结果的文本和词元均相同。原版服务和子进程正常退出，额外的空卡检查因其他进程在场失败。仅记录原客户端功能，不含默认编译或性能。",
+      "en": "For #3 the development build ran streaming and non-streaming completion and chat clients in eager mode. All six texts and token sequences matched. The Native service and workers exited cleanly. A separate idle-device check failed due to another process. This covers the original client functionality only."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #56 已测离线和在线实体识别。两端 14 个标签一致，518 个分数的最大绝对差约为 0.000026。这两项均使用 FP32 eager，不含语音对齐。",
+      "en": "For #56 the development build ran offline and online named entity recognition in FP32 eager mode. All 14 labels matched. The maximum absolute difference across 518 scores was about 0.000026. Audio alignment is separate."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "开发包 #29 的 OPT-125M 单卡 FP16 eager 暂停和恢复功能通过，两端各生成 30 个词元。输出序列不同，跨暂停的词元间隔为原版 3.041 秒、Jittor 26.306 秒。未验证性能对等或多卡路径。",
+      "en": "For #29 single-GPU OPT-125M in FP16 eager mode paused and resumed on both sides, producing 30 tokens each. Token sequences differed. The inter-token gap spanning the pause was 3.041 s on Native and 26.306 s on Jittor. No performance parity or multi-GPU claim."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "d93e5f015eed323fc41538f11fbcd20d4fb3c4a4a23c878da5f35d9ff228cb73",
+      "zh": "另一个隔离候选在 #66 以 FP16 eager 完成 8 个图像请求，重启服务后各自从磁盘读回两次缓存。两端 8 条原始文本均有差异，重启后 2 条中 1 条词元序列相同。仅验证选定请求的缓存流程，未签收模型质量或完整功能。",
+      "en": "A separate candidate completed eight FP16 eager image requests for #66. Both servers reloaded their own disk caches twice after restart. All eight original texts differed across backends. One of two token sequences matched after restart. This verifies the selected cache workflow only. Model quality and full coverage remain open."
+    },
+    {
+      "tasks": [
+        "examples/reasoning"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #8 完成 4 个推理脚本，9 次请求中 6 次的输出词元完全一致。另一次 128 词元对照中，对数概率最大绝对差为 0.01203。保留不同输出，未据此认定全面数值一致。",
+      "en": "Development #8 completed four reasoning scripts. Output IDs matched on six of nine requests. A separate 128-token comparison measured a maximum absolute log-probability difference of 0.01203. Output differences remain open."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #12 的 Qwen3 离线重排在 CUDA FP32 eager 下完成两条评分，最大绝对差小于 0.000002。分类模型转换另做 CPU 对照，不能代替 GPU 评分或其他入口。",
+      "en": "For #12 the development build ran Qwen3 offline reranking on CUDA with FP32 eager. The maximum absolute difference across two scores was below 0.000002. The separate CPU conversion check does not establish GPU scoring or coverage of other entries."
+    },
+    {
+      "tasks": [
+        "examples/features/context_extension",
+        "examples/features/sharded_state"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发版 #15 配置了 131072 的上下文上限，实际输入 37 个词元，两端输出的 12 个词元一致。未测满长度。#31 分片保存和加载的 16 个分片内容对照通过，16 个输出词元一致。两项均仅记录功能范围。",
+      "en": "Development #15 configured a 131072-token limit and used 37 input tokens. Both runs returned the same 12 output IDs. Full-length input remains untested. For #31 the 16 saved shards matched in payload checks and reloading produced 16 identical output IDs. Both results cover functional checks only."
+    },
+    {
+      "tasks": [
+        "examples/applications/rag"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "#17 使用含额外矩阵乘法修复的独立版本。LangChain 文本模式和 LlamaIndex 的 6 次问答中，检索结果和回答词元一致。此结果不计入未加修复的开发包。",
+      "en": "#17 used a separate build with an additional matrix multiplication fix. Retrieval results and answer IDs matched across six requests in LangChain text mode and LlamaIndex. This result is tracked separately from the unmodified development package."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "86ffae6b8f49deb54f86fd0468a5b793492f3135ab46db0a1cae834d74c9ec22",
+      "zh": "开发包 #56 已完成实体识别及语音对齐的在线和离线脚本。对齐样例用 5 秒静音和两个单词，两端时间戳及 73 个最大分值位置一致。每个入口比较 365000 个分数，最大绝对差低于 0.000277。未测试真实语音准确率。",
+      "en": "Development #56 covered the online and offline scripts for named entities and forced alignment. For five seconds of silence and two words, both backends agreed on timestamps and all 73 argmax positions. The maximum absolute difference across 365000 scores per entry was below 0.000277. Real speech accuracy remains untested."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "cf817849ff9785d97ff6e8620006694e4069190da92f7ff66a6bcd2bba23d20c",
+      "zh": "#66 在另一个整合安装包上再次完成 8 张图片请求及两次磁盘缓存读取。首次服务的 8 条文本均有差异，重启后两条中仅一条词元相同。仅确认缓存流程，不主张输出质量一致。",
+      "en": "A separate integrated wheel set repeated #66 with eight image requests and two disk cache reloads. All eight initial texts differed and one of two token sequences matched after restart. This verifies the cache workflow only. Output quality remains open."
+    },
+    {
+      "tasks": [
+        "examples/observability/prometheus_grafana"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #37 在独立部署的 Prometheus 和 Grafana 上满足原 11 项条件，27 个面板查询都有数据。4 条请求的文字和词元相同，首步 151936 个分数相同。未覆盖 Docker 部署。",
+      "en": "Development #37 met the 11 original conditions in standalone Prometheus and Grafana. All 27 panel queries returned data. Text and token IDs matched for four requests, as did 151936 scores at the first step. Docker deployment remains untested."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #29 的四卡暂停和恢复也已完成，43 个流式事件的文本一致。恢复接口返回后，原版约 0.009 秒再次输出，Jittor 约 22.535 秒。程序没有记录词元编号。此结果只确认调度功能。",
+      "en": "Development #29 also completed the four-GPU pause and resume check. Text matched across 43 stream events. The next text arrived about 0.009 s after the resume response on Native and 22.535 s on Jittor. The client did not record token IDs. Only scheduling was verified."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify",
+        "examples/pooling/token_classify/forced_alignment_offline.py"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "#56 与 #57 共用离线语音对齐脚本，复用同一份实测记录。在各自后端内，在线和离线的 365000 个分数全部一致。",
+      "en": "#56 and #57 share the same offline alignment script and execution record. On each backend, the 365000 scores matched between the online and offline paths."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "e1562d1cd6553172de5812ebaaa32956973a3a8802c79a5e8ccd1b695d95b43f",
+      "zh": "开发包 #12 另测了 BGE 的两个在线重排客户端。三个请求的排序一致，9 个分数最大绝对差小于 0.000001，原始模型输出最大绝对差约 0.0010934。",
+      "en": "Development #12 added two BGE reranking clients. Rankings matched on three requests. Maximum absolute differences were below 0.000001 across nine scores and about 0.0010934 on raw model output."
+    },
+    {
+      "tasks": [
+        "examples/features/openai_batch"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #5 的四种批处理方式均通过 FP32 eager 验证。复用同卡原版对照，8 条输出文本和 32 个生成词元一致。所选词元和前两名的对数概率最大绝对差分别约为 0.005468 和 0.016814。",
+      "en": "Development #5 passed four batch workflows in FP32 eager mode. Compared with the retained Native run on the same GPU, all eight texts and 32 generated tokens matched. Maximum absolute log probability differences were about 0.005468 for selected tokens and 0.016814 for the top two."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #43 已核对单卡文本 HTTP 客户端。FP32 eager 下，16 个生成词元和首步 151936 个分数完全一致。此记录不包括多模态服务或多机测试。",
+      "en": "Development #43 verified the single-GPU text HTTP client in FP32 eager mode. The 16 generated tokens and 151936 first-step scores matched exactly. This result excludes multimodal serving and multi-node tests."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "f0b05be22842fc42a58fac12866634e54d1e156b2ec3aab43fa7fff56b5d73c8",
+      "zh": "开发包 #12 的 E5 在线评分使用 FP32 eager。三个请求共五个分数，最大绝对差小于 0.000014。九条 384 维向量的最大绝对差小于 0.000089。",
+      "en": "Development #12 tested online E5 scoring in FP32 eager mode. The maximum absolute difference was below 0.000014 across five scores from three requests and below 0.000089 across nine 384-dimensional embeddings."
+    },
+    {
+      "tasks": [
+        "examples/observability/dashboards"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #38 以 FP32 eager 执行，4 条输出的文字和词元均一致。Grafana 的 70 条查询和 Perses 的 86 条查询均通过。Perses 直接提交原文件返回 HTTP 400，按约定的 API 格式封装后导入成功。修正 Grafana 插件目录后复用了本次采集的数据。",
+      "en": "Development #38 used FP32 eager. Text and token IDs matched for all four responses. All 70 Grafana and 86 Perses queries passed. Perses rejected direct file submission with HTTP 400 and accepted the required API envelopes. The Grafana check reused the captured data after correcting the plugin path."
+    },
+    {
+      "tasks": [
+        "examples/pooling/score"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #12 新增 ColBERT 在线重排与评分。FP32 eager 下六个分数的最大绝对差小于 0.000064，排序一致。该组已覆盖 15 个入口中的 7 个，包含一个单独核验的 CPU 模型转换入口。",
+      "en": "Development #12 added online ColBERT reranking and scoring. In FP32 eager mode, six scores matched in rank with maximum absolute difference below 0.000064. Coverage reached seven of 15 entries, including a separate CPU model conversion check."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_embed"
+      ],
+      "development_sha256": "b9ed8cb7ad200e7caa0b8c558cf19a6ced83cf9c7d92f85c2d487a72f06e78b3",
+      "zh": "开发包 #55 覆盖六个入口中的 E5 离线和在线检索。FP32 eager 下，两端 30 × 384 的向量矩阵最大绝对差小于 0.000142。两种入口的 MaxSim 排序均一致，分数最大绝对差小于 0.000208。此记录不含 Jina。",
+      "en": "Development #55 verified the offline and online E5 retrieval scripts, two of six entries. With FP32 eager, the maximum absolute difference between the 30 × 384 embedding matrices was below 0.000142. MaxSim ranks matched for both entry points, with maximum absolute score difference below 0.000208. Jina is outside this result."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "#10 的两个 Whisper-tiny 离线入口使用带零丢弃率修复的独立候选，FP16 eager，缓存 256 MiB。三个音频结果中两个文本和词元完全相同，另一个从第 31 个词元开始不同。首步 51,865 个分数的最大绝对差为 0.0078125。两端正常退出，Jittor 无回退。仅记录该修复候选的功能。",
+      "en": "Two offline Whisper-tiny entry points for #10 ran with a separate zero-dropout fix in FP16 eager with a 256 MiB cache. Two of three transcripts matched exactly in text and token IDs. The third diverged at token 31. Maximum absolute difference over 51,865 first-step scores was 0.0078125. Both sides exited cleanly with no Jittor fallback. Evidence covers only this patched configuration."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_embed"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "开发包 #55 新增 Jina v3 离线和在线入口，连同 E5 已覆盖六个入口中的四个。FP32 eager 下显式指定 512 MiB 缓存，离线 12 个分数与在线 4 个分数的排序均一致，最大绝对差分别小于 6×10⁻⁸ 和 1.5×10⁻⁸。默认配置仍待验证。",
+      "en": "Development #55 added both Jina v3 entry points, reaching four of six with E5. With FP32 eager and an explicit 512 MiB cache, all 12 offline and four online scores preserved rank. Maximum absolute differences were below 6e-8 and 1.5e-8 respectively. Defaults remain unverified."
+    },
+    {
+      "tasks": [
+        "examples/features/batch_invariance"
+      ],
+      "development_sha256": "476cc884b37675e40e8476c6478e52591e0b0981d792e9afb2cb6e4e1e3b1f5e",
+      "zh": "开发包 #60 复验 Qwen3-0.6B 的 FP16 eager 路径。两端各 12 个请求，输出词元、文本和结束原因一致。四条固定种子的输入按批和单独执行均一致。首步 151,936 个分数的最大绝对差为 0.017822265625。短时构建复查未采到显存峰值，两端模型运行均有独立显存记录。此处未测默认 OPT。",
+      "en": "Development #60 reran Qwen3-0.6B in FP16 eager. All 12 requests matched across engines in token IDs, text and stop reason. Four fixed-seed inputs matched in batches and individually. The maximum absolute difference over 151,936 first-step scores was 0.017822265625. The short build recheck had no peak-memory sample. Both inference runs recorded GPU memory separately. This run excluded default OPT."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "development_sha256": "fe8959bdd1979979fd4f92d90165e7f7bbd4583fb5b8a4bcd1ead9396aa6efa5",
+      "zh": "#43 的多模态 HTTP 示例在另一套整合包上用 Qwen3-VL-2B、BF16 eager 通过。两端返回相同的两个词元，首步 151,936 个分数最大绝对差 0.486328125。请求的键排列有差异，解码后的输入张量和元数据一致。文本入口使用了不同版本，整组仍待核定。",
+      "en": "The multimodal HTTP example for #43 passed on a separate integrated build with Qwen3-VL-2B in BF16 eager. Both output tokens matched. Maximum absolute difference across 151,936 first-step scores was 0.486328125. Map key order differed, while the decoded input tensors and metadata matched. The text client used another version, leaving the group open."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "b06bb022549ef6fe118946622236fa56d9aae4db8d0e71ab1116112b6e280c95",
+      "zh": "另一套整合包在 #10 用 Qwen3-VL-2B 执行了单图离线示例，FP16 eager。复用同卡 Native 对照，两端均生成 64 个词元，第 34 个开始不同。首步 151,936 个分数最大绝对差 1.0625。仅确认该配置能完成请求，未确认模型质量等价。",
+      "en": "Another integrated build ran the single-image offline example for #10 with Qwen3-VL-2B in FP16 eager. The Native reference from the same GPU was reused. Each engine generated 64 tokens, diverging at token 34. The maximum absolute difference across 151,936 first-step scores was 1.0625. This establishes completion for that configuration only. Quality equivalence remains open."
+    },
+    {
+      "tasks": [
+        "examples/speech_to_text/realtime"
+      ],
+      "development_sha256": "6fbcdd1e057cc39ce3dc01049e9721872c360972d5c6b54271208ff35692205f",
+      "zh": "#26 的独立修复候选仍未通过实时界面检查。文件和麦克风输入的最终传输文本与 Native 相同，但用户停止录音后 Jittor 仍有 27 条结果晚到，最后一条晚约 3.48 秒。Native 没有晚到结果。",
+      "en": "An isolated fix for #26 still failed the live interface check. Final text delivered over the protocol matched Native for file and microphone input. After the stop acknowledgement Jittor emitted 27 late results, the last about 3.48 seconds later. Native emitted no late results."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "zh": "同一开发包已补齐 #43 的多模态 HTTP 客户端。Qwen3-VL-2B 在 BF16 eager 下，两端返回的两个词元一致，首步分数最大绝对差为 0.40625。此结果仅覆盖单卡本地客户端，未验证多机部署。",
+      "en": "The same development build now covers the multimodal HTTP client for #43. Both output tokens matched for Qwen3-VL-2B in BF16 eager mode. The maximum absolute first-step score difference was 0.40625. This covers local clients on one GPU. Multi-node deployment remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/basic/offline_inference"
+      ],
+      "zh": "同一开发包跑齐了 36 项历史功能中 31 项的旧脚本。核对执行模式和现有入口后，28 项覆盖原验收范围。#2、#19 缺默认路径，#21 缺在线图像分类。#67 通过原有 10 项检查，另列的新增缓存加载检查两端均为 2/4。RC1 正式签收数不变。",
+      "en": "One development build covered the historical scripts for 31 of 36 groups. After reviewing execution modes and current entry points, 28 groups covered the original acceptance scope. Default paths remain open for #2 and #19, as does online image classification for #21. For #67 all ten original checks passed. A separate check for new cache loads reached 2/4 on each backend. RC1 acceptance is unchanged."
+    },
+    {
+      "tasks": [
+        "examples/features/automatic_prefix_caching"
+      ],
+      "development_sha256": "05786be9ce2cf24cfaaec31c27ebb199a5b793abb2c89d10e50ae84e3634e26c",
+      "zh": "新开发包在 #13 两个前缀缓存示例上完成 11 个请求。Native 和 Jittor 的输出和缓存命中长度均一致。使用 Qwen3-0.6B、FP32、单卡、指定 Triton 注意力及同步调度，调整了长度和缓存预算。省略编译参数，两端均为 O2、VLLM_COMPILE 和 FULL_AND_PIECEWISE，记录到 FULL 回放，Jittor 计算回退为零。首次汇总把 2 个请求误按 9 个检查，保存的原始输出已按各示例的 2 和 9 个请求重新核对。仅覆盖该配置。",
+      "en": "On a new development build, both #13 prefix caching examples produced matching Native and Jittor outputs and cached lengths for 11 requests. The scope was Qwen3-0.6B, FP32, one GPU, explicit Triton attention, synchronous scheduling and adjusted length and cache budgets. With compilation options omitted, both used O2, VLLM_COMPILE and FULL_AND_PIECEWISE with observed FULL replays and zero Jittor compute fallbacks. The first report expected nine requests for a two-request example. Archived outputs were rechecked against the two and nine requests in the respective examples."
+    },
+    {
+      "tasks": [
+        "examples/generate/multimodal"
+      ],
+      "development_sha256": "05786be9ce2cf24cfaaec31c27ebb199a5b793abb2c89d10e50ae84e3634e26c",
+      "zh": "同一新开发包在 #10 使用 Qwen3-VL-2B 和限定图片输入。FP16 eager 离线单图、双图生成和双图对话的 64、127、147 个输出词元及文本分别与 Native 一致。BF16 eager 在线两种图片输入均能返回，但随机采样在第 22 和第 12 个词元出现差异。未签收整个多模态功能组。",
+      "en": "On the same new build, #10 used Qwen3-VL-2B and selected image inputs. In FP16 eager mode, all 64, 127 and 147 generated tokens and text matched Native for single image, multi-image generation and multi-image chat respectively. Both BF16 eager online image requests completed, but sampling diverged at tokens 22 and 12. This does not certify the whole multimodal group."
+    },
+    {
+      "tasks": [
+        "examples/deployment/llm_engine_example.py"
+      ],
+      "development_sha256": "91773e2818b39f9c2c41aad1ff92fdec393babc053b0aef663e44d88eaecd095",
+      "zh": "新开发包在 #34 引擎示例用 Qwen3-0.6B FP32 运行。Native 与 Jittor 均使用 VLLM_COMPILE 和 FULL_AND_PIECEWISE，各成功回放 44 次。3 个请求产生的 4 份文本及词元全部一致，双方正常退出。",
+      "en": "The newer development package ran #34 with Qwen3-0.6B FP32. Native and Jittor each recorded 44 successful replays under VLLM_COMPILE and FULL_AND_PIECEWISE. All four completions from three requests matched in text and token IDs. Both engines exited cleanly."
+    },
+    {
+      "tasks": [
+        "examples/applications/rag"
+      ],
+      "development_sha256": "c6902b270fbab8388e6114af54fce2d7aebd037bd6ffab55749701966a969bbd",
+      "zh": "同一新开发包在 #17 用 E5-small 和 Qwen3-0.6B 验证两个脚本的 4 种用法。FP32 eager 下，6 组检索与问答结果均一致。每端检查 242 个向量，最小余弦相似度超过 0.999999。",
+      "en": "On the same newer package, #17 covered four modes across two scripts using E5-small and Qwen3-0.6B in FP32 eager mode. Retrieval and answers matched for all six queries. The minimum cosine similarity exceeded 0.999999 across 242 vectors per backend."
+    },
+    {
+      "tasks": [
+        "examples/deployment/async_llm_streaming.py"
+      ],
+      "development_sha256": "a311f359f1e38c40609f07c5e85f241902df52add9688d2c0b2041c7d80e3ecb",
+      "zh": "同一新开发包在 #33 按示例显式使用 eager。Qwen3-0.6B FP32 的 3 个流式请求输出词元和文本一致，首轮预填充抽取的 455808 个数值全部一致。",
+      "en": "On the same newer package, #33 used explicit eager as in the example. Qwen3-0.6B FP32 matched Native on text and token IDs for all three streaming requests. All 455,808 values sampled at first prefill matched exactly."
+    },
+    {
+      "tasks": [
+        "examples/observability/metrics"
+      ],
+      "development_sha256": "95a1cb0a3d862678091db8c40f762ffe92387bc1a1dfefd424196ba844648994",
+      "zh": "同一新开发包验证了 #35 指标示例。Qwen3-0.6B FP32 使用默认 VLLM_COMPILE 和 FULL_AND_PIECEWISE，双方各回放 44 次，4 份输出的文本与词元均一致。",
+      "en": "The newer package ran the #35 metrics example on Qwen3-0.6B FP32 with default VLLM_COMPILE and FULL_AND_PIECEWISE. Both backends recorded 44 replays each. All four completions matched in text and token IDs."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward/token_reward_offline.py"
+      ],
+      "development_sha256": "3bcfea91bac4d3e9d1019371814ac358d76ad1e0d1b2d20e606a9c0809d526c7",
+      "zh": "新开发包在 #24 离线示例使用 InternLM2-1.8B FP32 eager，26 个公开分数与对应原始分数均与 Native 一致。",
+      "en": "On the newer package, #24 ran the offline example with InternLM2-1.8B FP32 eager. All 26 public and corresponding raw scores matched Native."
+    },
+    {
+      "tasks": [
+        "examples/features/logits_processor"
+      ],
+      "development_sha256": "e90711dba9a758222b27403f89ed98e0105d9c7f36eb24c4ade8106cb386d8c7",
+      "zh": "新开发包在 #28 用 OPT-125M FP32 跑完 3 个示例，沿用 vLLM 默认编译和设备图配置，12 个请求输出一致。只使用 vLLM 图管理，未启用额外的自动图回放和独立解码回放。",
+      "en": "The newer package ran all three #28 examples on OPT-125M FP32 with default vLLM compilation and graph settings. All 12 requests matched. Only vLLM managed graphs. Additional automatic replay and standalone decode replay were disabled."
+    },
+    {
+      "tasks": [
+        "examples/speech_to_text/openai"
+      ],
+      "development_sha256": "4e17f8d2b87f2a701c5a32973652392c0e51ef414d8495334e132a4102a80050",
+      "zh": "新开发包在 #25 使用 Whisper tiny FP32 eager。转写和翻译的同步与流式调用都完成。4 组中 3 组词元完全一致，同步翻译长度分别为 95 和 92。",
+      "en": "With Whisper tiny FP32 eager, #25 completed both synchronous and streaming transcription and translation on the newer package. Three of four token sequences matched. Synchronous translation lengths were 95 and 92."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/ec_both_encoder"
+      ],
+      "development_sha256": "fb3d4cf62aca3ff8da85a826425826f5a78cab7c72fe8c9c859e5c4d6ef146d0",
+      "zh": "新开发包在 #66 首次冷启动超时。预热编译后，磁盘缓存写入与读取功能跑通，重新加载后 2 条输出一致，暖运行的 8 条文本均有差异。完整质量尚未通过。",
+      "en": "The first cold start timed out on the newer package in #66. After compilation warmup, disk cache writes and loads worked. Both reloaded outputs matched, but all eight warm texts differed. Full quality remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/disaggregated/example_connector"
+      ],
+      "development_sha256": "b7e070f1d146ea60c60191ca0696e7aa0da736ff3b7be0f7dc078e8232b05c1e",
+      "zh": "新开发包复验 #67 的 3 个原始入口，原范围 10 项条件满足，8 条输出一致。按新增加载统计，两端均为 2/4，缓存文件字节有差异。此补充检查仍为部分完成。",
+      "en": "The newer package met all ten original conditions across three #67 entry points, with eight matching outputs. Each side recorded two net-new loads out of four and cache files differed in bytes. The supplementary check remains partial."
+    },
+    {
+      "tasks": [
+        "examples/pooling/reward"
+      ],
+      "development_sha256": "d41b2a9960ccbfa9b99c70f1b4a9be236e48deccfa26a8a214b2c1b8d5d6165c",
+      "zh": "Dev8 显式 eager 跑通四个奖励评分入口，覆盖在线和离线。离线序列评分在两端分批一致时匹配，改变分批方式后原版评分也有变化。未验证跨批次稳定性。",
+      "en": "Dev8 ran all four reward scoring examples in explicit eager mode. Offline sequence scores matched with the same batching on both sides. Native scores varied with batching, so cross-batch stability remains open."
+    },
+    {
+      "tasks": [
+        "examples/basic/online_serving"
+      ],
+      "development_sha256": "3d5be6b23459523dc1cc89867f410e4366b49f3bf187497b6f8ee8f0e50de3be",
+      "zh": "Dev8 同卡复验补全和对话客户端，包括流式与非流式。六条结果的文本与生成编号均一致，两端引擎正常退出并释放设备。",
+      "en": "Dev8 reran completion and chat clients on the same device with and without streaming. All six outputs matched in text and token IDs. Both engines exited normally and released the device."
+    },
+    {
+      "tasks": [
+        "examples/scale_out"
+      ],
+      "development_sha256": "1dfcfce81e6d70588cfb5ba880d39136c78e2c4d94622c770a667769929607cf",
+      "zh": "Dev8 同一套安装包完成文本和多模态两个本地客户端的双端验证。范围限本地请求，集群部署和多副本性能尚未验证。",
+      "en": "Dev8 verified both local text and multimodal clients against Native using one package set. Cluster deployment and multi-replica performance remain unverified."
+    },
+    {
+      "tasks": [
+        "examples/features/pause_resume"
+      ],
+      "development_sha256": "21a9d4e50e3d2bf759ae62ffaddbdce6b85bbb4f065abac1251d929adec90042",
+      "zh": "Dev8 显式 eager 复验单卡和四卡的暂停恢复调度。单卡两端输出的 30 个词元一致。四卡只核对调度协议，恢复接口返回至再次输出约为原版 0.009 秒、Jittor 4.378 秒。两端协调进程均收到 SIGTERM，未采集每个子进程的退出码。不声明性能对等。",
+      "en": "Dev8 repeated the single-device and four-device eager pause/resume checks. All 30 tokens matched on one device. The four-device check covered scheduling only. After resume returned, output resumed in about 0.009 s for Native and 4.378 s for Jittor. Both coordinators received SIGTERM. Individual worker exit codes were unavailable. No performance parity claim."
+    },
+    {
+      "tasks": [
+        "examples/features/kv_events"
+      ],
+      "development_sha256": "31f7e3fe6871580994d5ae8876152636928504057fa5bc5456c389d54c95651e",
+      "zh": "Dev8 FP32 eager 复验缓存事件订阅，覆盖实时事件、回放、逐出和重置。12 个条件满足，7 条请求的文本和词元及事件字段一致。",
+      "en": "Dev8 repeated the FP32 eager cache subscriber workflow, including live events, replay, eviction and reset. All 12 conditions held. Event fields matched, as did text and token IDs across seven requests."
+    },
+    {
+      "tasks": [
+        "examples/observability/opentelemetry"
+      ],
+      "development_sha256": "ef5cc7f44621ed605236a061ee89396fc78bdf92c647b874773603a443dd96cc",
+      "zh": "Dev8 FP32 eager 复验 OTLP gRPC，10 个条件满足，3 路生成结果均一致。首轮 50,272 个分数最大绝对差 0.000845，供参考，未验收可视化界面。",
+      "en": "Dev8 repeated the FP32 eager OTLP gRPC workflow. All ten conditions held and all three beam outputs matched. The first prefill had a maximum absolute difference of about 0.000845 over 50,272 logits. This is descriptive. No dashboard UI was tested."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed/openai_embedding_long_text"
+      ],
+      "development_sha256": "5fc2bc0f434178c6e91d09cd23c8e894ee7f05378ddc792248e1461ec21df5da",
+      "zh": "Dev8 以 E5-small-v2、FP32、V1 和显式 eager 复验长文本服务入口。原版和 Jittor 均正常退出。17 条向量的最大绝对差约 0.000092，最低余弦相似度超过 0.9999998。仅覆盖指定的服务别名。",
+      "en": "Dev8 checked the long-text service with E5-small-v2, FP32, V1 and explicit eager execution. Both runtimes exited normally. Across 17 embeddings the maximum absolute difference was about 0.000092 and the minimum cosine similarity exceeded 0.9999998. Only the selected serving alias was checked."
+    },
+    {
+      "tasks": [
+        "examples/features/reset_kv"
+      ],
+      "development_sha256": "9ba58a2b24ed2a65ff927aecc37b19b07d44985216ef83e62cc9a5b12e2fd4be",
+      "zh": "复核 Dev8 重置 KV 缓存入口的原始记录。已核实启动器额外启用的私有挂载隔离。4 次请求、5 条序列的 416 个词元一致，双方各有 268 次 FULL 图回放。数值审计保留 4 处排名变化。",
+      "en": "The archived Dev8 KV reset run was reviewed after checking the launcher’s additional private mount isolation. All 416 tokens matched across four requests and five sequences. Both runtimes recorded 268 FULL graph replays. The numerical audit retained four ranking differences."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 的 Jina v3 离线默认编译复核覆盖两种输出。普通向量 6×1024，两端各回放分段图 25 次。压缩向量 6×32 的最大绝对差约 0.000096，该次原版回放 25 次，Jittor 未观察到回放，保留缺口。",
+      "en": "Dev8 Jina v3 offline checks used default compilation. Both runtimes replayed PIECEWISE 25 times for the 6×1024 output. For the 6×32 output, the maximum absolute difference was about 0.000096. Native replayed 25 times and no Jittor replay was observed in that run. Replay remains open."
+    },
+    {
+      "tasks": [
+        "examples/features/sharded_state"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 在 Qwen3-0.6B FP32 eager 下复核分片保存和加载。8 次检查中，每次 339 项逻辑状态均一致，并检查了共享权重。",
+      "en": "Dev8 checked sharded save and load with Qwen3-0.6B FP32 eager. All 339 logical states matched at each of eight checks. Shared storage for tied weights was verified."
+    },
+    {
+      "tasks": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 在本地验证 SageMaker 入口。原版和 Jittor 都完成补全和对话的流式与非流式请求。覆盖 Qwen3-0.6B FP32 eager，未在云端部署。",
+      "en": "Dev8 verified the local SageMaker entry point with Qwen3-0.6B FP32 eager. Both runtimes completed streaming and non-streaming completion and chat requests. No cloud deployment was tested."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify",
+        "examples/pooling/token_classify/forced_alignment_offline.py"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 复核 #56 的在线和离线实体识别，离线 518 个分数最大绝对差约 0.000026。两项共用的离线语音对齐脚本在 5 秒静音输入上得到一致的时间戳，73 个位置的最高分索引均一致。该输入不代表真实语音质量。",
+      "en": "Dev8 checked offline and online entity recognition for #56. The 518 offline scores differed by at most 0.000026. The shared offline alignment script produced matching timestamps and identical argmax indices at 73 positions for five seconds of silence. This input does not establish accuracy on speech."
+    },
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py"
+      ],
+      "development_sha256": "ddd93c7c47514756152aaf2b631218ff39723ec38c8fc46ac81862abeef951bf",
+      "zh": "Dev8 双端默认编译复验了 Qwen3-0.6B FP32 的 5 次批量对话请求。9 条返回内容与用量一致，共生成 813 个词元。首步 1,367,424 个分数的最大绝对差为 0.018905。",
+      "en": "Dev8 tested five batched chat requests with Qwen3-0.6B in FP32 using default compilation. All nine returned choices and usage counts agreed across 813 generated tokens. Maximum absolute error over 1,367,424 first-step logits was 0.018905."
+    },
+    {
+      "tasks": [
+        "examples/reasoning"
+      ],
+      "development_sha256": "0b163e4c334144f04a832531589b99d30544ccbbcb5f6d3cc8f7506f847e45ca",
+      "zh": "Dev8 使用 Qwen3-8B FP16、V2 和 eager 跑完 4 个推理客户端的 9 个流程。6 个流程的词元序列完全一致，保留另外 3 个流程的差异。未验证默认编译。",
+      "en": "Dev8 exercised nine workflows in four reasoning clients with Qwen3-8B FP16, V2 and eager execution. Six token sequences matched exactly. Differences in the other three are retained. Default compilation remains unverified."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "e9be975f6557ca20a372a5220fede693af9bfe74e173b10eeec3433def1cbd25",
+      "zh": "Dev8 在线及离线视觉向量入口采用 Qwen3-VL-2B-Instruct 转换为向量模型，BF16、V1、eager。文本、图像及图文各输出 2,048 维，双端最低余弦相似度为 0.99975379。未覆盖原默认权重。SDK、序列化和另一在线入口的取证失败仍保留。",
+      "en": "Dev8 exercised offline and online vision embeddings with Qwen3-VL-2B-Instruct converted for embedding, BF16, V1 and eager execution. Text, image and combined requests each returned 2,048 values. Minimum cross-runtime cosine similarity was 0.99975379. Original default weights remain unverified. Evidence collection failures for the SDK, serialization and another online entry are retained."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify"
+      ],
+      "development_sha256": "b79fbf55a34af424d3f1cd42473a9b5852785af494ce2d29eccd77284e7dd450",
+      "zh": "Dev8 在线语音对齐使用 5 秒静音和 Hello world，FP32、eager。365,000 个分数的最大绝对差为 0.000277，73 个位置的最高分标签和最终时间戳均一致。",
+      "en": "Dev8 online forced alignment used five seconds of silence and Hello world in FP32 eager mode. Maximum absolute error was 0.000277 over 365,000 scores. All 73 winning labels and the final timestamps agreed."
+    },
+    {
+      "tasks": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "development_sha256": "98354a6e31ed086418a27fda0e32f706579d519ca40adc1cb00c053a1bcece3d",
+      "zh": "Dev8 默认编译下，Qwen3-0.6B BF16 的正常运行及轨迹回放共 16 个词元一致。公开概率审计仍记录 1 处候选集合变化、6 处排名变化。",
+      "en": "Dev8 normal execution and trace replay with Qwen3-0.6B BF16 under default compilation matched across 16 tokens. The public log-probability audit retained one candidate-set difference and six ranking changes."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "8c948199830a9dafe884a247837f7c06d2f82b40117fa16530f713170c35ac03",
+      "zh": "Dev8 已补测此前取证失败的在线向量接口、SDK 和序列化请求。Native 与 Jittor 均正常退出，未记录计算回退。在线接口与 SDK 输出最大绝对差分别为 0.00004788 和 0.00006080，45 组序列化对照的最大绝对差为 0.0078125。无请求 ID 的 bytes_only 按同步顺序配对，仅覆盖选定配置。离线可变维度向量功能通过，图回放仍缺失（Native 25 次，Jittor 0 次）。",
+      "en": "Dev8 reran the online embedding, SDK and serialization requests after the earlier collection failures. Native and Jittor exited normally with no recorded compute fallback. Maximum absolute output differences were 0.00004788 for the online entry and 0.00006080 for the SDK. The maximum across 45 serialization comparisons was 0.0078125. For bytes_only without request IDs, pairs use synchronous order. Coverage is limited to the tested configurations. Offline Matryoshka passed functionally with a replay gap (25 Native replays and zero Jittor replays)."
+    },
+    {
+      "tasks": [
+        "examples/generate/batched_chat_completions_online.py",
+        "examples/features/structured_outputs",
+        "examples/pooling/embed",
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "development_sha256": "89af4bd3f585d00e2ce8b29dd962c6f02f5a5b295c85448eb729413fb460a49c",
+      "zh": "Dev8 的向量功能在选定配置下通过了 10 个历史入口。离线可变维度向量请求的两批输入分别为 25 和 26 个词元，均超过已录制图的上限 8。轨迹回放示例使用默认编译，双端各回放 14 次完整设备图。后续 Dev9 复验中，Jittor 的批量对话、离线可变维度向量与轨迹回放在录图时失败，结构化输出因子进程加载旧版适配器失败。上述开发结果均未计入 RC1。",
+      "en": "Dev8 passed the selected embedding functionality across ten historical entries. The two Jittor offline Matryoshka batches had 25 and 26 tokens, both above the recorded graph limit of eight. In the trace example, each runtime replayed a full device graph 14 times under default compilation. On Dev9, Jittor failed during graph capture for batch chat, offline Matryoshka and trace replay. Structured output failed when a child loaded an older adapter. These development results do not count toward RC1."
+    }
+  ],
+  "development_scripts": {
+    "snapshot_sha256": "23fd2d64f0ed0f44c8462d80e4de9f94608cd71f83bde00d5a22899b3a376525",
+    "groups": {
+      "examples/basic/offline_inference": {
+        "examples/basic/offline_inference/generate.py": {
+          "source_sha256": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be",
+          "review_sha256": "a54ff2316ef354b73df293dfc1e52877fcb9c0987b01262e6e7240878ac4e97b"
+        },
+        "examples/basic/offline_inference/chat.py": {
+          "source_sha256": "9e04a0422cbb847f146a92e669c438c75318bb09f7448569feb3ceefcef884c1",
+          "review_sha256": "1b47ee4653d2695edeee2d126002e4ed604882b792ce58922e845729942476b1"
+        },
+        "examples/basic/offline_inference/basic.py": {
+          "source_sha256": "f042365b8a62d94803d6113e8334543fdec97d75a285795282425244981d6291",
+          "review_sha256": "0d79cc0e16c540f716951ff7bd644f2447a2d7a1a5b2d51fef227c95d4a5c105"
+        },
+        "examples/basic/offline_inference/classify.py": {
+          "source_sha256": "15021e8519c997b2b5745e3b717ebc1a52936888d2a4796dfcb1c05f55225003",
+          "review_sha256": "1b93d0e4b939ce45e9e7972445f4358c57bd434f25c0be1343b368d80674fcf5"
+        },
+        "examples/basic/offline_inference/embed.py": {
+          "source_sha256": "01b0ce28280a6c222b145b018479e65fd3133b4ae73a1a8777f7b0e88ff1f243",
+          "review_sha256": "f5fa4a157efa94e704d1b132ef2e4c33f091c391f0d71071298874d28e27fcf8"
+        }
+      },
+      "examples/basic/online_serving": {
+        "examples/basic/online_serving/openai_chat_completion_client.py": {
+          "source_sha256": "e9824b47d2d71d22d3aa95d786c9d98b55ab2856ad5cad083a6aed4754a6a048",
+          "review_sha256": "5993451e6aeb37eaa22baf67fd6a2742fc4c36975c0ca0f60fc25d38c2cc27fc"
+        },
+        "examples/basic/online_serving/openai_completion_client.py": {
+          "source_sha256": "c6a0b835c8a7744ae9d4ea1cea5b7a4c407d1518445abcde72aa29cb61cf7a35",
+          "review_sha256": "5993451e6aeb37eaa22baf67fd6a2742fc4c36975c0ca0f60fc25d38c2cc27fc"
+        }
+      },
+      "examples/generate/batched_chat_completions_online.py": {
+        "examples/generate/batched_chat_completions_online.py": {
+          "source_sha256": "1219c74e09d539344d8ac9bb7c2c833d1ed7015ddce6fcacd0ca08d5a5f3f2f6",
+          "review_sha256": "28e8d4616c04ae5e16741f25fb478205aa7021e7d286b60d465932b246f8549c"
+        }
+      },
+      "examples/features/openai_batch": {
+        "examples/features/openai_batch/README.md": {
+          "source_sha256": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147",
+          "review_sha256": "2d9c164d8a4b889d76e99830fa1077c7598548aafd07eb86a59d61a0d4b2d65b"
+        }
+      },
+      "examples/features/structured_outputs": {
+        "examples/features/structured_outputs/structured_outputs_client.py": {
+          "source_sha256": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5",
+          "review_sha256": "79417a8f10ca900013df7070f23c3a7db31073854a5b4654e2f047c6a1272390"
+        },
+        "examples/features/structured_outputs/structured_outputs_offline.py": {
+          "source_sha256": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28",
+          "review_sha256": "31cb528cdcc8c32dcfcc32a5ed2df346216c70091754cbbcba320a98de5e00cf"
+        }
+      },
+      "examples/reasoning": {
+        "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
+          "source_sha256": "9b9d3234ac6f42da954478c5974dba2f0c613fd7d91e5ba868ef818f11ab604c",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_chat_completion_with_reasoning.py": {
+          "source_sha256": "21b45dc56a6b87c1a9c27f4ce1dcf1487da16b038f06d170213a791b933a0b85",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
+          "source_sha256": "534bbf8b938340de2d2462a63700198c0e5436717138ceb146990f3a111cbde2",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        },
+        "examples/reasoning/openai_responses_client.py": {
+          "source_sha256": "81d87d0d65266aeabbc12de72a167d34d41fdc53f6ca9d5b8c00ba6bfdf898f6",
+          "review_sha256": "7e15ed65c507da35c6f1e8b40ff2e502f2b7b086901b54e809dd0a918bf4bba3"
+        }
+      },
+      "examples/pooling/embed": {
+        "examples/pooling/embed/embed_jina_embeddings_v3_offline.py": {
+          "source_sha256": "f05c5a46965dad30d73558e19f539434e20588087673f3e6eb7801383e7e0f6b",
+          "review_sha256": "e51273e8318598419986cc56b33b55db66131aeac4d05a9cc183005196818e81"
+        },
+        "examples/pooling/embed/embed_matryoshka_fy_offline.py": {
+          "source_sha256": "a29be46a53c6a3999b75bb930b53bc277c1b25740e587201b2bf176a1de841a9",
+          "review_sha256": "102867c4784a579b65d862fbe5cf2877fbcf486d4db8492907471f59d5173cdb"
+        },
+        "examples/pooling/embed/embedding_requests_base64_online.py": {
+          "source_sha256": "a6a05fdd1bda2f08783b2746b15f9c5091c82ff91d16cb38f640198824c2a9d0",
+          "review_sha256": "0ff8989c78ec474b1271b980322de8222c985765df5342c83f694a9a6ca5dc0c"
+        },
+        "examples/pooling/embed/embedding_requests_bytes_online.py": {
+          "source_sha256": "6c654745a9e43f8c0614a9484097beeddae32d31c389c22ef1283eeb2b41c6c5",
+          "review_sha256": "0ff8989c78ec474b1271b980322de8222c985765df5342c83f694a9a6ca5dc0c"
+        },
+        "examples/pooling/embed/openai_embedding_client.py": {
+          "source_sha256": "0d2acc38dc4ef9dbfd20d971e915f7be0a473b78b6d93f3e35a69ac76a2f2f45",
+          "review_sha256": "208abff51b5f49ba9597c22282bdc7f5e2f0582a539dd06fb220536edb850c5b"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/client.py": {
+          "source_sha256": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": {
+          "source_sha256": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_matryoshka_fy_client.py": {
+          "source_sha256": "19e0217cb7dad4a3eae8c76f9b172ed81ea61be0ec420859732034df80dee1b8",
+          "review_sha256": "265a2b2d08ff8c6d33db5ac5e43ee73abd9657ccbb49edc62fd4f71e5893c943"
+        },
+        "examples/pooling/embed/vision_embedding_offline.py": {
+          "source_sha256": "08ac687e13d6a6f41df3b1a049c9204488bb1c9e9552d7f7d43fa9e136eddccd",
+          "review_sha256": "3dc77a5b3a72cbad55fa7de77503654867e2cd414bc92a599caad6341bdece34"
+        },
+        "examples/pooling/embed/vision_embedding_online.py": null
+      },
+      "examples/features/automatic_prefix_caching": {
+        "examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
+          "source_sha256": "29bf5318154e8b862ea7b79a7db7c88a29f0c8432ea53c70abed65e7d2ef8304",
+          "review_sha256": "10eac7c1dfe119c93d73efb454c1a900374983cd231158856532fe7e6bbb156e"
+        },
+        "examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
+          "source_sha256": "f3ff549a1ff2eff5fc34558ef4c97866380147f352eb7c45a358153846f70dba",
+          "review_sha256": "1263d5f49ba4561cd678ab24f2061299cd704062c97f619f493661b57538c3c6"
+        }
+      },
+      "examples/applications/chatbot": {
+        "examples/applications/chatbot/gradio_openai_chatbot_webserver.py": {
+          "source_sha256": "52e7cd6ba8c66e146eb1515d9c262a107ea1a7df8e7ed753e8463282655f852d",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        },
+        "examples/applications/chatbot/gradio_webserver.py": {
+          "source_sha256": "60bc74c90baa576deb6379aaff32d85ca59193380e361e93ccbb821daa56a690",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        },
+        "examples/applications/chatbot/streamlit_openai_chatbot_webserver.py": {
+          "source_sha256": "e6f6ba0f9c1da34a05fb343d3f5075d1c89b3821dd1eff9f31bd6e3b9939ab07",
+          "review_sha256": "4089a47dcf9305b7e4749c08a726eed10c5e0ee3b6a641f842aead4e9c028772"
+        }
+      },
+      "examples/applications/rag": {
+        "examples/applications/rag/retrieval_augmented_generation_with_langchain.py": null,
+        "examples/applications/rag/retrieval_augmented_generation_with_llamaindex.py": null
+      },
+      "examples/pooling/embed/vision_embedding_offline.py": {
+        "examples/pooling/embed/vision_embedding_offline.py": {
+          "source_sha256": "08ac687e13d6a6f41df3b1a049c9204488bb1c9e9552d7f7d43fa9e136eddccd",
+          "review_sha256": "3dc77a5b3a72cbad55fa7de77503654867e2cd414bc92a599caad6341bdece34"
+        }
+      },
+      "examples/pooling/embed/openai_embedding_long_text": {
+        "examples/pooling/embed/openai_embedding_long_text/client.py": {
+          "source_sha256": "e227e4de127cf4c40af401fb74059a3dc8b8b972d5fb185da50111e59f0840ed",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        },
+        "examples/pooling/embed/openai_embedding_long_text/service.sh": {
+          "source_sha256": "7a7590dcfa994d430e5e802a7a49631c349c2026028204ec61ea66fe7b79c722",
+          "review_sha256": "e4cb5e7eb77a161a08cf70e6126f713c44e511afe3293295fc5da26439ebabdd"
+        }
+      },
+      "examples/pooling/classify": {
+        "examples/pooling/classify/classification_online.py": {
+          "source_sha256": "f6c5f05ce327b16fa51273d2ff8421e119cb66aac4a0a382d5eb3e1978bb61ed",
+          "review_sha256": "b3c4dbe97b7264d255d1013685b48b35ce53d56faf76fcca7ce253882e645e05"
+        }
+      },
+      "examples/pooling/reward": {
+        "examples/pooling/reward/sequence_reward_offline.py": {
+          "source_sha256": "02786ef5a978c906b8dfece6812ed303e0695832320cce068be43b08737ab77d",
+          "review_sha256": "c9951bc8b656b41f3f3ee871cc481c877fe2bba9c0b741d0b89a12130b034b9e"
+        },
+        "examples/pooling/reward/sequence_reward_online.py": {
+          "source_sha256": "40dc5e1c7d31952b531b6639972660b717bea2920afd1c306b7f50cc8457f816",
+          "review_sha256": "c9951bc8b656b41f3f3ee871cc481c877fe2bba9c0b741d0b89a12130b034b9e"
+        },
+        "examples/pooling/reward/token_reward_offline.py": {
+          "source_sha256": "511d7c79aab97fe6efbb4a6dc783ac604c97bb744f85f068e0e0f2675d2e98d3",
+          "review_sha256": "b5639a3c1ddbde6f9ba8ad9c5bf86bdb4d847f087e71412b84369aa5df6a2779"
+        },
+        "examples/pooling/reward/token_reward_online.py": {
+          "source_sha256": "90c3282ee5babb268e6eb6714d2fc82d0da0ab46a458998d895ccbd6399c7be2",
+          "review_sha256": "bd258018306219e1b0ee23de5b9f575d754765310884e5812168745ca5b56ad9"
+        }
+      },
+      "examples/pooling/reward/token_reward_offline.py": {
+        "examples/pooling/reward/token_reward_offline.py": {
+          "source_sha256": "511d7c79aab97fe6efbb4a6dc783ac604c97bb744f85f068e0e0f2675d2e98d3",
+          "review_sha256": "b5639a3c1ddbde6f9ba8ad9c5bf86bdb4d847f087e71412b84369aa5df6a2779"
+        }
+      },
+      "examples/speech_to_text/openai": {
+        "examples/speech_to_text/openai/openai_transcription_client.py": null,
+        "examples/speech_to_text/openai/openai_translation_client.py": null
+      },
+      "examples/speech_to_text/realtime": {
+        "examples/speech_to_text/realtime/openai_realtime_client.py": null,
+        "examples/speech_to_text/realtime/openai_realtime_microphone_client.py": null
+      },
+      "examples/features/prompt_embed": {
+        "examples/features/prompt_embed/prompt_embed_inference_with_openai_client.py": {
+          "source_sha256": "8d13fbdfaf9fd03d94e4c3063e99cfc2a77dd49c6fcd1f782cd55ebb8f98348a",
+          "review_sha256": "3a1a94e9c8045086226ec579ecab83fd19d3d771dde1421888b7ad5e965a11cd"
+        },
+        "examples/features/prompt_embed/prompt_embed_offline.py": {
+          "source_sha256": "2c4550aad7218dd317b3c2ecca97a7261c646f6a3bf244f871bfd5f4af72e57b",
+          "review_sha256": "3a1a94e9c8045086226ec579ecab83fd19d3d771dde1421888b7ad5e965a11cd"
+        }
+      },
+      "examples/features/logits_processor": {
+        "examples/features/logits_processor/custom.py": {
+          "source_sha256": "122d92c14cfdc17063950e378a3f839039bab4e01aa84b746f0ccd4f41f81732",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        },
+        "examples/features/logits_processor/custom_req.py": {
+          "source_sha256": "6548fab2dbeed529a092461820254ed0a8bae03e379458593210d888b1acec48",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        },
+        "examples/features/logits_processor/custom_req_init.py": {
+          "source_sha256": "b5ffd9ba9090c99558275702ad21a8249f256adb9dc8913fe8d1873793b5b017",
+          "review_sha256": "38d969d328acad5829aa9c30a51e0ad6bcfc1d19a705e610f48212a79f5f6df0"
+        }
+      },
+      "examples/features/pause_resume": {
+        "examples/features/pause_resume/data_parallel_pause_resume.py": {
+          "source_sha256": "c8fc0f86187f1978a577a35fcdb3973f8bbeff4d15ced18c7a9b044c8a468454",
+          "review_sha256": "258cbb71774d681d8503714eda487ed01b04921cffd7a9c01a76202826f73fd4"
+        },
+        "examples/features/pause_resume/pause_resume_offline.py": {
+          "source_sha256": "ffd9ecd21fb84cd9bbf57ad81948b32961d8c2bc420a30fc9f634e3b55ebfd83",
+          "review_sha256": "80d9a36ac4b4b02cffe06c353ead16e9fe45871dce72fd3d71b0ed402e3db562"
+        }
+      },
+      "examples/features/reset_kv": {
+        "examples/features/reset_kv/reset_kv_offline.py": {
+          "source_sha256": "5300c767f8f712b7dfe55204a0f2fc8281a7a8503a57aef19a282bf575423400",
+          "review_sha256": "0a216174a8bf496e3593572580571876f1981c78152162ff3e10998e48f82634"
+        }
+      },
+      "examples/deployment/async_llm_streaming.py": {
+        "examples/deployment/async_llm_streaming.py": {
+          "source_sha256": "7d1a2b6aca3de0fd457c54d46de4aa1b079647a801de4dbe40d0400146b40e2a",
+          "review_sha256": "97a2d986bc8e2ef3429922fc7504e0051589f9f9332fc979f0936092a578200c"
+        }
+      },
+      "examples/deployment/llm_engine_example.py": {
+        "examples/deployment/llm_engine_example.py": {
+          "source_sha256": "822b53ecbd3cb1b1f19564ef37ec10c57d915b7c0a70bb1da78432f597d4a720",
+          "review_sha256": "0e63f7ed88b7074ef16cd6aeafde59a435468949e994cac03b9773291982f132"
+        }
+      },
+      "examples/observability/metrics": {
+        "examples/observability/metrics/offline.py": {
+          "source_sha256": "7bb671424ff9f2393db370e1547e13d762a73173c6153c877ef3311ea6895ae8",
+          "review_sha256": "888214bef2c0b366df693f1ac143c278702ac31808054fb6fc991af23dc72f5e"
+        }
+      },
+      "examples/features/logging_configuration.md": {
+        "examples/features/logging_configuration.md": {
+          "source_sha256": "52176c4330cdc7c3f73c1da96714dec3d18b4ec35ea380e466a218ad4c23c29f",
+          "review_sha256": "618b873e47f42136aebc81cbdbdb2d750ba3ff5fe3450435b7c3ead9e8b9ae24"
+        }
+      },
+      "examples/observability/prometheus_grafana": {
+        "examples/observability/prometheus_grafana/README.md": {
+          "source_sha256": "d1c790a4770c1638c398455f3c53e7be23c388219e998d8ecbe43236576a05f6",
+          "review_sha256": "2f0c7f5d1c3a0ee6d5ba918f460a068a1d2220c4b77fee2cbb5612c4174a13af"
+        }
+      },
+      "examples/observability/dashboards": {
+        "examples/observability/dashboards/README.md": {
+          "source_sha256": "30aa418fb587af757ecefa368a7f470a1f54686bc0408b60ada3aa18274f87bb",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        },
+        "examples/observability/dashboards/grafana/README.md": {
+          "source_sha256": "ad7e466fcb9212db2b07ea532c447944d37ee2107be9bd7e1d6d9a546798911b",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        },
+        "examples/observability/dashboards/perses/README.md": {
+          "source_sha256": "280a59cef6a0a05212b0dc16acea2e6fa1d35298ff7b5a3323fc735b7482611f",
+          "review_sha256": "66ab9fa25ee212c89dc891e0b3f76c9c08a4853f2eeb5e51f3d656ffeb06a176"
+        }
+      },
+      "examples/scale_out": {
+        "examples/scale_out/example_mm_serve.py": {
+          "source_sha256": "b9c9b9eebb74f193c5aee8dd33b019e0594d3527c47552093f467036f20ffdf7",
+          "review_sha256": "7ebbe2738f2f7bf65bbcb36811babeb9b79e302c6a8a93db7e15ffe4d6ca2ac4"
+        },
+        "examples/scale_out/token_generation_client.py": {
+          "source_sha256": "cdf8e5eed4c2f71ea0e354c0fbbf4fbafe6d5d8ebfeef528d0d2ec95f7bad0f8",
+          "review_sha256": "8f46805ad9bd8709fe0cef2f41d4aed108b6074b359a8eb1eca39c1f0f53a8db"
+        }
+      },
+      "examples/deployment/sagemaker-entrypoint.sh": {
+        "examples/deployment/sagemaker-entrypoint.sh": {
+          "source_sha256": "7f57f57a836ef14fc110f9e4d4c241b824b18ecd16d066743a6386895b4611aa",
+          "review_sha256": "5678c3418b1bc0c23c40f861101f333a3df5f7a444628dbc504368cff075627b"
+        }
+      },
+      "examples/pooling/token_classify": {
+        "examples/pooling/token_classify/forced_alignment_offline.py": {
+          "source_sha256": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6",
+          "review_sha256": "a6286b29e628a0dbd4cb1d93ce548be3144068930a4e0894d366145a18d0f80e"
+        },
+        "examples/pooling/token_classify/forced_alignment_online.py": {
+          "source_sha256": "6235c0113d5f85826ca5e564cf08b66ceac7ace706fe9c276b057419b35bd07d",
+          "review_sha256": "8ac97faf3c55ddc0df5685b3b77f10340b57af9f48743c427e8a4bef0aad4177"
+        },
+        "examples/pooling/token_classify/ner_offline.py": {
+          "source_sha256": "a255c6a7ccb6353cf551e7048e0727c449d33bb7831656651d8089fb426ee313",
+          "review_sha256": "1f59246af6ad4b1af41ec3a01e0ccf9953e798c3e290338c778ceccba0a95570"
+        },
+        "examples/pooling/token_classify/ner_online.py": {
+          "source_sha256": "17dae4ac742fd713223f191402df1e9c8d07a9d3f8cd8cc8b72e96d0718bbf2a",
+          "review_sha256": "1f59246af6ad4b1af41ec3a01e0ccf9953e798c3e290338c778ceccba0a95570"
+        }
+      },
+      "examples/pooling/token_classify/forced_alignment_offline.py": {
+        "examples/pooling/token_classify/forced_alignment_offline.py": {
+          "source_sha256": "c181d30a37b3491373f5b4bdcba3bb202e3241bc6e5023dad68ebdfe088adff6",
+          "review_sha256": "a6286b29e628a0dbd4cb1d93ce548be3144068930a4e0894d366145a18d0f80e"
+        }
+      },
+      "examples/generate/trace_replay_offline.py": {
+        "examples/generate/trace_replay_offline.py": {
+          "source_sha256": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca",
+          "review_sha256": "8b5651aad796a40f14bf63ee298b0dbf6ba3d7d06d608c00579bf2555fbf4f05"
+        }
+      },
+      "examples/features/kv_events": {
+        "examples/features/kv_events/kv_events_subscriber.py": {
+          "source_sha256": "b66f9476e4220dc8acfa014e748a9e3be24cca9ac81548f393214d53051355da",
+          "review_sha256": "976284e7c6975a413e7c0af3389716ff1f84c2408561ff69046af7457b3cc9f1"
+        }
+      },
+      "examples/observability/opentelemetry": {
+        "examples/observability/opentelemetry/dummy_client.py": {
+          "source_sha256": "4a3a68b469a6cea19b541d89718bb4446dd1de65cc22a2ff80eb8101134a755c",
+          "review_sha256": "561a80299521b58407ecf1bd5269306db93dbb6b2f32f52e228f3a08dd18f154"
+        }
+      },
+      "examples/disaggregated/ec_both_encoder": {
+        "examples/disaggregated/ec_both_encoder/ec_both_encoder.sh": null
+      },
+      "examples/disaggregated/example_connector": {
+        "examples/disaggregated/example_connector/decode_example.py": {
+          "source_sha256": "7bcfc424b16b097facd07ae04f97bfa9a25ed443a2afea34a7e61e64275f26dc",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        },
+        "examples/disaggregated/example_connector/prefill_example.py": {
+          "source_sha256": "0b113df960f4f89c289688fe67ab410d9419e4770b7752312f0fbb96ea3df970",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        },
+        "examples/disaggregated/example_connector/run.sh": {
+          "source_sha256": "c8eca5c75f2b02078da999b786710b3bfcb826ac703bdbbfeb93751b9572aba6",
+          "review_sha256": "a4c615e0a1a34cb3ab7be439fe90bc500f36f34dbc5e1f440b2ca4c017d007ec"
+        }
+      }
+    }
+  }
+}

@@ -4,6 +4,8 @@
 
 Run a pinned **vLLM** release through **Jittor + jittor.compat**. After installing and activating the Jittor frontend, continue using official Python APIs, `vllm serve` and client code.
 
+[CUDA candidate review and historical coverage](docs/cuda-review.en.md) lists direct, inherited and partial results separately.
+
 ## Versions and status
 
 | Component | Compatible version |
