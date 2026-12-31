@@ -108,7 +108,7 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 
 ## Scope and limitations
 
-- Historical runs across builds and backends passed at least 33,198 unique unit nodes, including 20,651 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
+- Historical runs across builds and backends passed at least 33,294 unique unit nodes, including 20,747 with CUDA evidence. RC1 inherited 170 reviewed nodes only.
 - #4 matched five HTTP requests, nine outputs and four integer fields in eager mode. RC1 failed during default full-graph capture. #7 passed selected clients. Another tool-call run exceeded the memory limit and the Jittor engine failed to exit cleanly.
 - #11 returned a 32-dimensional Jina v3 vector online. #30 matched two greedy sequences and differed on three sampled sequences. #60 matched text and tokens in 12 Qwen3 comparisons. These results cover selected eager runs only.
 - #23 sequence scores do not cover token scores. The token paths associated with #23/#24 failed exact comparison. Maximum absolute differences were approximately 0.000060 offline and 0.000131 online. A separate development fix matched Native on all 26 offline and 20 online rows. It is outside RC1.
@@ -172,6 +172,10 @@ The historical 36 groups use their original scope. The review covers 55 direct a
 - Dev8 repeated the FP32 eager OTLP gRPC workflow. All ten conditions held and all three beam outputs matched. The first prefill had a maximum absolute difference of about 0.000845 over 50,272 logits. This is descriptive. No dashboard UI was tested.
 - Dev8 checked the long-text service with E5-small-v2, FP32, V1 and explicit eager execution. Both runtimes exited normally. Across 17 embeddings the maximum absolute difference was about 0.000092 and the minimum cosine similarity exceeded 0.9999998. Only the selected serving alias was checked.
 - The archived Dev8 KV reset run was reviewed after checking the launcher’s additional private mount isolation. All 416 tokens matched across four requests and five sequences. Both runtimes recorded 268 FULL graph replays. The numerical audit retained four ranking differences.
+- Dev8 Jina v3 offline checks used default compilation. Both runtimes replayed PIECEWISE 25 times for the 6×1024 output. For the 6×32 output, the maximum absolute difference was about 0.000096. Native replayed 25 times and no Jittor replay was observed in that run. Replay remains open.
+- Dev8 checked sharded save and load with Qwen3-0.6B FP32 eager. All 339 logical states matched at each of eight checks. Shared storage for tied weights was verified.
+- Dev8 verified the local SageMaker entry point with Qwen3-0.6B FP32 eager. Both runtimes completed streaming and non-streaming completion and chat requests. No cloud deployment was tested.
+- Dev8 checked offline and online entity recognition for #56. The 518 offline scores differed by at most 0.000026. The shared offline alignment script produced matching timestamps and identical argmax indices at 73 positions for five seconds of silence. This input does not establish accuracy on speech.
 
 ## Reviewed entries
 

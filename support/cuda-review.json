@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 20651,
-    "historical_all": 33198,
-    "sha256": "bf20df577e86c4d425b151d6be9abef0fba7b476b8e3bc23170fb56497af6275"
+    "historical_cuda": 20747,
+    "historical_all": 33294,
+    "sha256": "28f125a03b14b480710a689b1e5bc931de150c4191c53d4fed82ed4d0e79f9ec"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1639,6 +1639,39 @@
       "development_sha256": "9ba58a2b24ed2a65ff927aecc37b19b07d44985216ef83e62cc9a5b12e2fd4be",
       "zh": "复核 Dev8 重置 KV 缓存入口的原始记录。已核实启动器额外启用的私有挂载隔离。4 次请求、5 条序列的 416 个词元一致，双方各有 268 次 FULL 图回放。数值审计保留 4 处排名变化。",
       "en": "The archived Dev8 KV reset run was reviewed after checking the launcher’s additional private mount isolation. All 416 tokens matched across four requests and five sequences. Both runtimes recorded 268 FULL graph replays. The numerical audit retained four ranking differences."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 的 Jina v3 离线默认编译复核覆盖两种输出。普通向量 6×1024，两端各回放分段图 25 次。压缩向量 6×32 的最大绝对差约 0.000096，该次原版回放 25 次，Jittor 未观察到回放，保留缺口。",
+      "en": "Dev8 Jina v3 offline checks used default compilation. Both runtimes replayed PIECEWISE 25 times for the 6×1024 output. For the 6×32 output, the maximum absolute difference was about 0.000096. Native replayed 25 times and no Jittor replay was observed in that run. Replay remains open."
+    },
+    {
+      "tasks": [
+        "examples/features/sharded_state"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 在 Qwen3-0.6B FP32 eager 下复核分片保存和加载。8 次检查中，每次 339 项逻辑状态均一致，并检查了共享权重。",
+      "en": "Dev8 checked sharded save and load with Qwen3-0.6B FP32 eager. All 339 logical states matched at each of eight checks. Shared storage for tied weights was verified."
+    },
+    {
+      "tasks": [
+        "examples/deployment/sagemaker-entrypoint.sh"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 在本地验证 SageMaker 入口。原版和 Jittor 都完成补全和对话的流式与非流式请求。覆盖 Qwen3-0.6B FP32 eager，未在云端部署。",
+      "en": "Dev8 verified the local SageMaker entry point with Qwen3-0.6B FP32 eager. Both runtimes completed streaming and non-streaming completion and chat requests. No cloud deployment was tested."
+    },
+    {
+      "tasks": [
+        "examples/pooling/token_classify",
+        "examples/pooling/token_classify/forced_alignment_offline.py"
+      ],
+      "development_sha256": "a2ec33d55fc89a76b2d5f6d6b6bbde9542d1ba0aefa3ff11ec077ef02a1d5267",
+      "zh": "Dev8 复核 #56 的在线和离线实体识别，离线 518 个分数最大绝对差约 0.000026。两项共用的离线语音对齐脚本在 5 秒静音输入上得到一致的时间戳，73 个位置的最高分索引均一致。该输入不代表真实语音质量。",
+      "en": "Dev8 checked offline and online entity recognition for #56. The 518 offline scores differed by at most 0.000026. The shared offline alignment script produced matching timestamps and identical argmax indices at 73 positions for five seconds of silence. This input does not establish accuracy on speech."
     }
   ],
   "development_scripts": {
