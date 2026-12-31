@@ -7,9 +7,9 @@
   "ledger_sha256": "3ce37a3f641d82ff26e1e6657b1baf64160d84c849baaca675fd027ef2527865",
   "unit_snapshot": {
     "inherited": 170,
-    "historical_cuda": 22071,
-    "historical_all": 34618,
-    "sha256": "60a453b53a40b81856cd92cf5707dca9e6e2a6931cf2f25b40e1e2028f3cd04d"
+    "historical_cuda": 22713,
+    "historical_all": 35260,
+    "sha256": "7bf1160a5b0ad26b9e86ef270ffef1d755461ad6f75baeb6353d93e8697c9485"
   },
   "tasks": {
     "examples/basic/offline_inference": {
@@ -1712,6 +1712,14 @@
       "development_sha256": "98354a6e31ed086418a27fda0e32f706579d519ca40adc1cb00c053a1bcece3d",
       "zh": "Dev8 默认编译下，Qwen3-0.6B BF16 的正常运行及轨迹回放共 16 个词元一致。公开概率审计仍记录 1 处候选集合变化、6 处排名变化。",
       "en": "Dev8 normal execution and trace replay with Qwen3-0.6B BF16 under default compilation matched across 16 tokens. The public log-probability audit retained one candidate-set difference and six ranking changes."
+    },
+    {
+      "tasks": [
+        "examples/pooling/embed"
+      ],
+      "development_sha256": "8c948199830a9dafe884a247837f7c06d2f82b40117fa16530f713170c35ac03",
+      "zh": "Dev8 已补测此前取证失败的在线向量接口、SDK 和序列化请求。Native 与 Jittor 均正常退出，未记录计算回退。在线接口与 SDK 输出最大绝对差分别为 0.00004788 和 0.00006080，45 组序列化对照的最大绝对差为 0.0078125。无请求 ID 的 bytes_only 按同步顺序配对，仅覆盖选定配置。离线可变维度向量功能通过，图回放仍缺失（Native 25 次，Jittor 0 次）。",
+      "en": "Dev8 reran the online embedding, SDK and serialization requests after the earlier collection failures. Native and Jittor exited normally with no recorded compute fallback. Maximum absolute output differences were 0.00004788 for the online entry and 0.00006080 for the SDK. The maximum across 45 serialization comparisons was 0.0078125. For bytes_only without request IDs, pairs use synchronous order. Coverage is limited to the tested configurations. Offline Matryoshka passed functionally with a replay gap (25 Native replays and zero Jittor replays)."
     }
   ],
   "development_scripts": {
