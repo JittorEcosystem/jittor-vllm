@@ -9,7 +9,7 @@
 | 组件 | 配套版本 |
 |---|---|
 | vLLM | 0.29.0 |
-| Jittor / jittor-compat | 2.0.2 |
+| Jittor / jittor-compat | 2.0.0（固定 `master` 提交 `0841bb44f`） |
 | 本 adapter | 2.0.0.dev6（开发版） |
 
 历史基线的验证覆盖 **85 项官方测试**，涵盖 host 参数与数据结构契约、部分 CUDA 运算。实测平台为 Linux x86_64 与 NVIDIA RTX 4090；其他芯片、完整模型推理及生产性能需分别验收。详见[功能与芯片支持](docs/support.md)。

@@ -1,6 +1,7 @@
 """Fixed-format validation ledger; all statuses come from existing evidence."""
-import json
 from collections import Counter
+import json
+from pathlib import Path
 import re
 
 DEVICES = ('cpu', 'cuda', 'rocm', 'ascend')
@@ -170,7 +171,7 @@ def execution_sections(results, english):
         hardware = ', '.join(run.get('hardware', [])) or missing
         backend = run.get('hardware_backend', missing)
         lines += [('Device record: ' if english else '设备记录：')+hardware+'; '+backend+'.', '',
-                  ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version',missing))+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version',missing))+'.', '']
+                  ('Recorded versions: vLLM ' if english else '实测版本：vLLM ')+str(run.get('vllm_version') or missing)+', '+('torch API ' if run.get('backend')=='jittor' else 'PyTorch ')+str(run.get('torch_version') or missing)+'.', '']
         if run.get('placement_scope') and run['placement_scope'] != 'Probe and parent-process fallback counters only; inspect each test and workers separately.':
             lines += [inline(run['placement_scope'], missing), '']
         audit = run.get('l2_audit')
@@ -200,6 +201,16 @@ def execution_sections(results, english):
 
 def publication_note(english):
     link = '../support/README.en.md' if english else '../support/README.md'
+    qual_path = Path(__file__).resolve().parents[1] / 'support/source-qualification.json'
+    status = 'pending'
+    if qual_path.is_file():
+        status = json.loads(qual_path.read_bytes()).get('status', 'pending')
+    if status == 'qualified':
+        if english:
+            return ('> Current support and validation records track the pinned dependencies and repository sources '
+                    '([record format](' + link + ')); earlier dependency baselines remain traceable through baseline transition records.')
+        return ('> 本页支持与验证记录对应当前固定依赖及本仓库源码（见[记录格式](' + link + ')）；'
+                '先前依赖基线的历史执行通过基线过渡记录追溯。')
     if english:
         return ('> Historical results for the [published sources](' + link + '). '
                 'The current adapter and CPU wheel integration await independent qualification.')

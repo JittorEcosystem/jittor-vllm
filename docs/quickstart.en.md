@@ -54,7 +54,7 @@ export PATH="$VENV_DIR/bin:$CUDA_HOME/bin:$PATH"
 python -m pip check
 ```
 
-Installation resolves the pinned Jittor and jittor-compat 2.0.2 source archives and vLLM 0.29.0. No manual core patch is required. The constraints apply to this Linux/Python 3.11 recipe.
+Installation resolves the pinned Jittor and jittor-compat 2.0.0 source archives (`master` commit `0841bb44f`) and vLLM 0.29.0. No manual core patch is required. The constraints apply to this Linux/Python 3.11 recipe.
 
 ## 3. Enable the Jittor frontend
 

@@ -52,6 +52,18 @@ def _project(matrix, core, wheel):
     version = matrix["package"]["version"]
     if project["version"] != version:
         raise ValueError("Adapter version drift")
+    expected_deps = [name + req for name, req in matrix["package"]["requires"].items()]
+    actual_deps = project.get("dependencies", [])
+    if len(actual_deps) != len(expected_deps) or set(actual_deps) != set(expected_deps):
+        raise ValueError("Unexpected dependency list in pyproject.toml")
+    expected_entries = {
+        "jittor.module_patches": {adapter["entry_point"]: f"{adapter['entry_point']}:register"},
+        "vllm.general_plugins": {"jittor_vllm_runtime_guard": "jittor_vllm.worker:bootstrap"},
+    }
+    if project.get("entry-points") != expected_entries:
+        raise ValueError("Unexpected entry points in pyproject.toml")
+    if project.get("scripts") != {"jittor-vllm": "jittor_vllm.cli:main"}:
+        raise ValueError("Unexpected console scripts in pyproject.toml")
     project["version"] = version + "+cpu"
     source = source.replace(f'version = "{version}"', f'version = "{version}+cpu"')
     for name, url in spec.items():

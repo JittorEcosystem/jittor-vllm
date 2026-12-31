@@ -54,7 +54,7 @@ export PATH="$VENV_DIR/bin:$CUDA_HOME/bin:$PATH"
 python -m pip check
 ```
 
-安装会自动取得固定提交的 Jittor、jittor-compat 2.0.2 和 vLLM 0.29.0，无需手动给核心打补丁。constraints 文件用于这里的 Linux/Python 3.11 配方。
+安装会自动取得固定 `master` 提交（`0841bb44f`）的 Jittor、jittor-compat 2.0.0 和 vLLM 0.29.0，无需手动给核心打补丁。constraints 文件用于这里的 Linux/Python 3.11 配方。
 
 ## 3. 启用 Jittor 前端
 

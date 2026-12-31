@@ -13,19 +13,46 @@ import json
 import math
 import os
 from pathlib import Path
+import re
 import shutil
 import struct
 import sys
+from urllib.parse import urlsplit
 
 try:
     from importlib import metadata
 except ImportError:  # Python 3.7 uses the frontend's backport dependency.
     import importlib_metadata as metadata
 
+from .cpu_wheel import (
+    CPU_FRAMEWORK_COMMIT,
+    CPU_FRAMEWORK_VERSION,
+    requested as cpu_wheel_requested,
+    verified_cpu_wheel,
+)
+
 ENGINE_API_VERSION = "0.29.0"
-FRAMEWORK_VERSION = "2.0.2"
+FRAMEWORK_VERSION = "2.0.0"
+FRAMEWORK_COMMIT = "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
 ENTRY_POINT = "jittor_vllm:register"
 DISTRIBUTIONS = ("jittor", "jittor-compat", "jittor-vllm", "vllm", "transformers")
+_CODELOAD_ARCHIVE_RE = re.compile(
+    r"^https://codeload\.github\.com/jittor/jittor/(?:tar\.gz|zip)/([0-9a-f]{40})$",
+    re.IGNORECASE,
+)
+_GITHUB_ARCHIVE_RE = re.compile(
+    r"^https://github\.com/jittor/jittor/archive/([0-9a-f]{40})\.(?:tar\.gz|zip)$",
+    re.IGNORECASE,
+)
+_SCP_GIT_URL_RE = re.compile(r"^[A-Za-z0-9._-]+@[A-Za-z0-9.-]+:[A-Za-z0-9._/-]+$")
+_ARCHIVE_SUFFIXES = (".whl", ".tar.gz", ".tgz", ".zip", ".tar", ".tar.bz2", ".tar.xz")
+_COMMIT_SHA_RE = re.compile(r"^[0-9a-f]{40}$")
+_REQUIRED_CORE_APIS = (
+    ("nn", "paged_attention"),
+    ("nn", "gated_rms_norm"),
+    ("kernels", "fetch_async"),
+    ("kernels", "indexed_write_"),
+)
 
 
 class PrerequisiteError(RuntimeError):
@@ -38,6 +65,157 @@ def _entry_points():
         return list(found.select(group="jittor.module_patches", name="jittor_vllm"))
     return [item for item in found.get("jittor.module_patches", ())
             if item.name == "jittor_vllm"]
+
+
+def _direct_url_info(name):
+    """Read PEP 610 direct_url.json without importing the distribution.
+
+    Returns ``(status, payload)`` where status is ``'ok'``, ``'missing'``, or ``'corrupt'``.
+    """
+    dist_fn = getattr(metadata, "distribution", None)
+    if dist_fn is None:
+        return ("missing", None)
+    try:
+        dist = dist_fn(name)
+    except metadata.PackageNotFoundError:
+        return ("missing", None)
+    try:
+        raw = dist.read_text("direct_url.json")
+    except FileNotFoundError:
+        return ("missing", None)
+    except (OSError, UnicodeError):
+        return ("corrupt", None)
+    if raw is None:
+        return ("missing", None)
+    if not isinstance(raw, str) or not raw.strip():
+        return ("corrupt", None)
+    try:
+        parsed = json.loads(raw)
+    except ValueError:
+        return ("corrupt", None)
+    if not isinstance(parsed, dict):
+        return ("corrupt", None)
+    return ("ok", parsed)
+
+
+def _is_valid_git_repo_url(url):
+    if not isinstance(url, str) or not url or url != url.strip() or any(ch.isspace() for ch in url):
+        return False
+    try:
+        parsed = urlsplit(url)
+    except ValueError:
+        return False
+    if parsed.query or parsed.fragment:
+        return False
+    scheme = parsed.scheme.lower()
+    path_lower = parsed.path.lower()
+    if path_lower.endswith(_ARCHIVE_SUFFIXES):
+        return False
+    host_lower = (parsed.hostname or "").lower()
+    if host_lower == "codeload.github.com":
+        return False
+    if host_lower == "github.com" and any(
+        seg in path_lower for seg in ("/archive/", "/tar.gz/", "/zip/", "/releases/download/")
+    ):
+        return False
+    if scheme == "file":
+        return parsed.netloc in ("", "localhost") and parsed.path.startswith("/") and bool(parsed.path.rstrip("/"))
+    if scheme in ("https", "http", "ssh", "git"):
+        return bool(parsed.hostname) and bool(parsed.path.strip("/"))
+    return bool(_SCP_GIT_URL_RE.fullmatch(url)) and not url.lower().endswith(_ARCHIVE_SUFFIXES)
+
+
+def _framework_commit_issue(name, direct_url_state, expected_commit):
+    status, direct_url = direct_url_state
+    if status == "missing":
+        return (
+            "Adapter requires %s commit %s; direct_url.json provenance metadata is missing. "
+            "Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit)
+        )
+    if status != "ok" or not isinstance(direct_url, dict):
+        return (
+            "Adapter requires %s commit %s; direct_url.json provenance metadata is unreadable or invalid. "
+            "Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit)
+        )
+    expected_subdir = "compat" if name == "jittor-compat" else None
+    actual_subdir = direct_url.get("subdirectory")
+    if actual_subdir != expected_subdir:
+        return (
+            "Adapter requires %s commit %s with subdirectory=%r; found subdirectory=%r in direct_url.json. "
+            "Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit, expected_subdir, actual_subdir)
+        )
+    origin_keys = [key for key in ("vcs_info", "archive_info", "dir_info") if key in direct_url]
+    if len(origin_keys) != 1:
+        return (
+            "Adapter requires %s commit %s; direct_url.json must specify exactly one PEP 610 origin "
+            "(vcs_info or archive_info). Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit)
+        )
+    origin_kind = origin_keys[0]
+    url = direct_url.get("url")
+    if origin_kind == "dir_info":
+        return (
+            "Adapter requires %s commit %s; unverified local/editable checkout (%s) is not accepted. "
+            "Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit, url or "dir_info")
+        )
+    if origin_kind == "vcs_info":
+        vcs = direct_url["vcs_info"]
+        if not isinstance(vcs, dict) or vcs.get("vcs") != "git" or not _is_valid_git_repo_url(url):
+            return (
+                "Adapter requires %s commit %s; direct_url.json vcs_info or repository URL is invalid. "
+                "Install the adapter with its pinned framework dependencies."
+                % (name, expected_commit)
+            )
+        commit_id = vcs.get("commit_id")
+        if not isinstance(commit_id, str) or not _COMMIT_SHA_RE.fullmatch(commit_id):
+            return (
+                "Adapter requires %s commit %s; direct_url.json vcs_info lacks a full commit_id. "
+                "Install the adapter with its pinned framework dependencies."
+                % (name, expected_commit)
+            )
+        if commit_id != expected_commit:
+            return (
+                "Adapter requires %s commit %s; found %s in direct_url.json. "
+                "Install the adapter with its pinned framework dependencies."
+                % (name, expected_commit, commit_id)
+            )
+        return None
+    archive_info = direct_url["archive_info"]
+    if not isinstance(archive_info, dict):
+        return (
+            "Adapter requires %s commit %s; direct_url.json archive_info must be a JSON object. "
+            "Install the adapter with its pinned framework dependencies."
+            % (name, expected_commit)
+        )
+    if "hashes" in archive_info:
+        hashes = archive_info["hashes"]
+        if (not isinstance(hashes, dict)
+                or not all(isinstance(k, str) and k and isinstance(v, str) and v for k, v in hashes.items())):
+            return (
+                "Adapter requires %s commit %s; direct_url.json archive_info.hashes is invalid. "
+                "Install the adapter with its pinned framework dependencies."
+                % (name, expected_commit)
+            )
+    if isinstance(url, str) and url == url.strip():
+        match = _CODELOAD_ARCHIVE_RE.match(url) or _GITHUB_ARCHIVE_RE.match(url)
+        if match:
+            ref = match.group(1)
+            if ref != expected_commit:
+                return (
+                    "Adapter requires %s commit %s; found %s in direct_url.json. "
+                    "Install the adapter with its pinned framework dependencies."
+                    % (name, expected_commit, ref)
+                )
+            return None
+    return (
+        "Adapter requires %s commit %s; unverified provenance URL (%r) in direct_url.json. "
+        "Install the adapter with its pinned framework dependencies."
+        % (name, expected_commit, url)
+    )
 
 
 def _compiler(names, defaults):
@@ -91,13 +269,29 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         except metadata.PackageNotFoundError:
             versions[name] = None
             issues.append("Missing distribution: %s" % name)
+    cpu_wheel_opt_in = cpu_wheel_requested()
+    cpu_wheel_active = (
+        device == "cpu"
+        and versions["vllm"] is not None
+        and verified_cpu_wheel(versions["vllm"])
+    )
+    if cpu_wheel_opt_in and not cpu_wheel_active:
+        issues.append(
+            "JITTOR_VLLM_CPU_WHEEL=1 with JT_BACKEND=cpu requires the verified private vLLM CPU wheel "
+            "with device='cpu'; found device=%r, vllm=%r" % (device, versions["vllm"])
+        )
+    expected_fw_version = CPU_FRAMEWORK_VERSION if cpu_wheel_active else FRAMEWORK_VERSION
+    expected_fw_commit = CPU_FRAMEWORK_COMMIT if cpu_wheel_active else FRAMEWORK_COMMIT
     for name in ("jittor", "jittor-compat"):
-        if versions[name] is not None and versions[name] != FRAMEWORK_VERSION:
+        if versions[name] is not None and versions[name] != expected_fw_version:
             issues.append("Adapter requires %s==%s; found %s. Install the adapter with its pinned framework dependencies." %
-                          (name, FRAMEWORK_VERSION, versions[name]))
-    from .cpu_wheel import verified_cpu_wheel
+                          (name, expected_fw_version, versions[name]))
+        elif versions[name] is not None:
+            commit_issue = _framework_commit_issue(name, _direct_url_info(name), expected_fw_commit)
+            if commit_issue:
+                issues.append(commit_issue)
     if (versions["vllm"] is not None and versions["vllm"] != ENGINE_API_VERSION
-            and not (device == "cpu" and verified_cpu_wheel(versions["vllm"]))):
+            and not cpu_wheel_active):
         issues.append("Experimental engine CLI requires vllm==%s; found %s" %
                       (ENGINE_API_VERSION, versions["vllm"]))
     entries = _entry_points()
@@ -122,6 +316,9 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
             issues.append(str(error))
     report = {
         "command": "doctor", "experimental_engine_api": ENGINE_API_VERSION,
+        "expected_framework_version": expected_fw_version,
+        "expected_framework_commit": expected_fw_commit,
+        "cpu_wheel_active": cpu_wheel_active,
         "preflight_ok": not issues, "runtime_requested": runtime, "runtime_executed": False,
         "engine_validated": False,
         "engine_support": "experimental; metadata checks do not establish engine support",
@@ -313,7 +510,31 @@ def _failed_check(name, error):
     return {"name": name, "status": "failed", "error_type": type(error).__name__, "error": str(error)}
 
 
-def _runtime_contracts(jt, torch, device, device_index):
+def _core_api_contract(jt, cpu_wheel_active=False):
+    if cpu_wheel_active:
+        return {
+            "status": "not_applicable",
+            "reason": "private CPU wheel uses its dedicated pinned framework commit",
+            "expected_commit": CPU_FRAMEWORK_COMMIT,
+        }
+    missing = []
+    for attr_group, attr_name in _REQUIRED_CORE_APIS:
+        owner = getattr(jt, attr_group, None)
+        if owner is None or not callable(getattr(owner, attr_name, None)):
+            missing.append("jittor.%s.%s" % (attr_group, attr_name))
+    if missing:
+        raise PrerequisiteError(
+            "Installed jittor==%s lacks pinned core APIs (%s); install pinned commit %s"
+            % (FRAMEWORK_VERSION, ", ".join(missing), FRAMEWORK_COMMIT)
+        )
+    return {
+        "status": "passed",
+        "expected_commit": FRAMEWORK_COMMIT,
+        "checked_apis": ["jittor.%s.%s" % pair for pair in _REQUIRED_CORE_APIS],
+    }
+
+
+def _runtime_contracts(jt, torch, device, device_index, cpu_wheel_active=False):
     """One shared set of small preconditions, not a model or engine test."""
     target = "cuda:%d" % device_index if device == "cuda" else "cpu"
     before = int(jt.core.backend_fallback_count())
@@ -323,10 +544,11 @@ def _runtime_contracts(jt, torch, device, device_index):
         checks.append({"name": "device_execution", "status": "passed", "device": observed})
     except _CONTRACT_ERRORS as error:
         checks.append(_failed_check("device_execution", error))
-        for name in ("accelerator_memory_info", "int32_cumsum", "noncontiguous_dtype_view"):
+        for name in ("core_api_surface", "accelerator_memory_info", "int32_cumsum", "noncontiguous_dtype_view"):
             checks.append({"name": name, "status": "blocked", "reason": "device_execution failed"})
         return {"ok": False, "device": target, "checks": checks}
     for name, check in (
+            ("core_api_surface", lambda: _core_api_contract(jt, cpu_wheel_active=cpu_wheel_active)),
             ("accelerator_memory_info", lambda: _memory_contract(torch, device, device_index)),
             ("int32_cumsum", lambda: _cumsum_contract(torch, target)),
             ("noncontiguous_dtype_view", lambda: _dtype_view_contract(torch, target))):
@@ -353,7 +575,10 @@ def _run_runtime_doctor(report, device, device_index):
             stage = "runtime_contract_execution"
             with jt.runtime.scope(use_cuda=int(device == "cuda"), device_id=device_index,
                                   backend_fallback="error"):
-                outcome = _runtime_contracts(jt, torch, device, device_index)
+                if report.get("cpu_wheel_active"):
+                    outcome = _runtime_contracts(jt, torch, device, device_index, cpu_wheel_active=True)
+                else:
+                    outcome = _runtime_contracts(jt, torch, device, device_index)
             report["runtime_checks"] = [
                 {"name": "frontend_identity_and_adapter", "status": "passed", "frontend": "jittor"},
             ] + outcome["checks"]
@@ -492,7 +717,10 @@ def generate(model, prompt=None, prompt_token_ids=None, device="cuda", device_in
         with jt.runtime.scope(use_cuda=int(device == "cuda"), device_id=device_index,
                               backend_fallback="error"):
             baseline = int(jt.core.backend_fallback_count())
-            contracts = _runtime_contracts(jt, torch, device, device_index)
+            if checks.get("cpu_wheel_active"):
+                contracts = _runtime_contracts(jt, torch, device, device_index, cpu_wheel_active=True)
+            else:
+                contracts = _runtime_contracts(jt, torch, device, device_index)
             if not contracts["ok"]:
                 failures = ["%s: %s" % (check["name"], check.get("error", check["status"]))
                             for check in contracts["checks"] if check["status"] not in ("passed", "not_applicable")]

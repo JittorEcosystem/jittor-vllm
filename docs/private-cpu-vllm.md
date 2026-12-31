@@ -14,9 +14,9 @@ CPU 路径按组处理查询头，使用已有前缀和 Jittor 前端更新分�
 
 ## 在独立环境中安装
 
-默认依赖指向公开的 Core 归档，该版本缺少 CPU 包选择内核时用到的两个 ISA 查询。
-在 Python 3.11 的新环境中，设置 `CORE_REPO` 为包含
-`compatibility.json` 中 `private_cpu_wheel.framework_commit` 的受控 Git 仓库，
+私有 CPU wheel 配方仍固定到 `compatibility.json` 中登记的
+`private_cpu_wheel.framework_commit`，不复用默认公开 Core 归档。
+在 Python 3.11 的新环境中，设置 `CORE_REPO` 为包含该提交的受控 Git 仓库，
 `CPU_WHEEL` 指向原始 wheel，`PROFILE` 指向仓库外尚未创建的目录。
 
 ```bash

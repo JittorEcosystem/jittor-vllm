@@ -7,6 +7,7 @@ import argparse
 import ast
 import hashlib
 import json
+import math
 import re
 from pathlib import Path, PurePosixPath
 import tarfile
@@ -215,8 +216,7 @@ def _adapter_record_matches(case, backend, results, expected_certificate):
 _HISTORY = 'e725f9d80599b1938a0621cf6bd35a30e8a2caad9c23c5906eb4ddcdd93c2851'
 
 
-def _published_certificate(payloads):
-    info = json.loads((ROOT / 'support/source-qualification.json').read_bytes())
+def _published_certificate(info, payloads):
     original = info['published_source_sha256']
     history = [info['base_commit'], info['base_runtime_sha256'], original]
     if (type(info.get('schema_version')) is not int or info['schema_version'] != 1
@@ -243,13 +243,108 @@ def _published_certificate(payloads):
     return manifest_certificate(dict(runtime_files=files, pins=pins))
 
 
+_QUALIFIED_SOURCES = (
+    'support/scope.json',
+    'support/results.json',
+    'support/tasks.json',
+    'upstream/catalog.json',
+)
+
+
+def _active_certificate(payloads, compatibility, results):
+    info = json.loads((ROOT / 'support/source-qualification.json').read_bytes())
+    status = info.get('status')
+    if status == 'pending':
+        return _published_certificate(info, payloads)
+    if (type(info.get('schema_version')) is not int or info['schema_version'] != 1
+            or status != 'qualified'):
+        raise ValueError('published adapter identity or qualification status changed')
+    expected_framework = compatibility.get('framework_source', {}).get('commit')
+    if (info.get('qualified_framework_commit') != expected_framework
+            or info.get('qualified_framework_commit') != results.get('framework_source_commit')):
+        raise ValueError('qualified framework commit differs from compatibility pin')
+    adapter_commit = info.get('qualified_adapter_commit')
+    if (not isinstance(adapter_commit, str) or not re.fullmatch(r'[0-9a-f]{40}', adapter_commit)
+            or adapter_commit != results.get('adapter_code_commit')):
+        raise ValueError('qualified adapter commit differs from results baseline')
+    signed = info.get('qualified_source_sha256')
+    if not isinstance(signed, dict) or set(signed) != set(_QUALIFIED_SOURCES):
+        raise ValueError('qualified evidence digest manifest is incomplete')
+    for name in _QUALIFIED_SOURCES:
+        path = ROOT / name
+        data = payloads[name] if name in payloads else path.read_bytes()
+        if path.is_symlink() or digest(data) != signed[name]:
+            raise ValueError('qualified support input changed: ' + name)
+    actual = adapter_content_manifest()
+    recorded = {'jittor_vllm/' + p: sha for p, sha in info.get('current_runtime_sha256', {}).items()}
+    if (actual['runtime_files'] != recorded
+            or actual['pins']['compatibility.json'] != info.get('current_compatibility_sha256')):
+        raise ValueError('unreviewed change to the qualified adapter or compatibility contract')
+    return manifest_certificate(actual)
+
+
 def validate_device_claims(scope, results):
     """Require new evidence to match the working adapter and all of its pins."""
     _validate_device_claims(scope, results, adapter_content_certificate())
 
 
+def _is_sha256(value):
+    return isinstance(value, str) and bool(re.fullmatch(r'[0-9a-f]{64}', value))
+
+
+def _is_nonempty_str(value):
+    return isinstance(value, str) and bool(value.strip())
+
+
+def _is_nonneg_finite(value):
+    return isinstance(value, (int, float)) and not isinstance(value, bool) and math.isfinite(value) and value >= 0
+
+
+def _historical_run_ids(scope, results):
+    historical = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
+    current_fw = results.get('framework_source_commit')
+    for case in scope.get('cases', ()):
+        for claim in case.get('backends', {}).values():
+            previous = claim.get('previous_baseline')
+            if isinstance(previous, dict):
+                prev_id = previous.get('claim', {}).get('run_id')
+                if _is_nonempty_str(prev_id):
+                    historical.add(prev_id)
+    for run_id, run in results.get('runs', {}).items():
+        if not isinstance(run, dict):
+            continue
+        run_fw = (run.get('source_framework_commit')
+                  or run.get('comparison_dependency_framework')
+                  or (run.get('config_identity') or {}).get('framework_pair_pin'))
+        if run_fw and current_fw and run_fw != current_fw:
+            historical.add(run_id)
+    return historical
+
+
+def _historical_receipt_index(results, historical_runs):
+    artifacts, hashes, exec_ids = set(), set(), set()
+    for run_id in historical_runs:
+        run = results.get('runs', {}).get(run_id)
+        if not isinstance(run, dict):
+            continue
+        for key, bucket in (('raw_artifact', artifacts), ('raw_sha256', hashes),
+                            ('execution_run_id', exec_ids)):
+            val = run.get(key)
+            if _is_nonempty_str(val):
+                bucket.add(val)
+        l2 = run.get('l2_audit')
+        if isinstance(l2, dict):
+            for key, bucket in (('raw_artifact', artifacts), ('raw_sha256', hashes)):
+                val = l2.get(key)
+                if _is_nonempty_str(val):
+                    bucket.add(val)
+    return artifacts, hashes, exec_ids
+
+
 def _validate_device_claims(scope, results, expected_certificate):
-    historical_runs = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
+    declared_historical = set(results.get('baseline_transition', {}).get('historical_run_ids', ()))
+    historical_runs = declared_historical | _historical_run_ids(scope, results)
+    hist_artifacts, hist_hashes, hist_exec_ids = _historical_receipt_index(results, historical_runs)
     for case in scope['cases']:
         devices = case.get('backends', {})
         if set(devices) != set(BACKENDS):
@@ -260,7 +355,7 @@ def _validate_device_claims(scope, results, expected_certificate):
             previous = claim.get('previous_baseline')
             if previous:
                 original = previous['claim'].get('run_id')
-                if original not in historical_runs or original not in results['runs']:
+                if original not in declared_historical or original not in results['runs']:
                     raise ValueError('historical baseline lacks its recorded execution')
             if claim['status'] in ('supported', 'partial') and claim.get('run_id') in historical_runs:
                 raise ValueError('historical execution cannot establish current-pin acceptance')
@@ -277,17 +372,37 @@ def _validate_device_claims(scope, results, expected_certificate):
                 raise ValueError('support claim has no official test or example')
             if nodes and not nodes.issubset(run.get('collected', [])):
                 raise ValueError('test nodes exceed recorded execution')
+            if (run.get('raw_artifact') in hist_artifacts
+                    or run.get('raw_sha256') in hist_hashes
+                    or run.get('execution_run_id') in hist_exec_ids):
+                raise ValueError('current execution cannot reuse historical receipt or execution identity')
+            params = case.get('parameters') or {}
+            if 'framework_pair_pin' in params and params['framework_pair_pin'] != case['framework_commit']:
+                raise ValueError('case framework_pair_pin differs from claimed framework commit')
+            run_cfg = run.get('config_identity')
+            if isinstance(run_cfg, dict):
+                if 'framework_pair_pin' in run_cfg and run_cfg['framework_pair_pin'] != case['framework_commit']:
+                    raise ValueError('run config framework_pair_pin differs from claimed framework commit')
+                for shared_key in set(params) & set(run_cfg):
+                    if run_cfg[shared_key] != params[shared_key]:
+                        raise ValueError('run config_identity differs from case parameters: ' + shared_key)
             if examples:
                 if (run.get('source_adapter_commit') != case['adapter_commit']
-                        or run.get('source_framework_commit') != case['framework_commit']):
+                        or run.get('source_framework_commit') != case['framework_commit']
+                        or (run.get('adapter_code_commit') and run['adapter_code_commit'] != case['adapter_commit'])):
                     raise ValueError('official example run source differs from claimed source')
                 if not examples.issubset(run.get('official_examples', [])):
                     raise ValueError('official examples exceed recorded execution')
                 hashes = run.get('official_source_sha256', {})
                 if any(hashes.get(source) != digest((SNAPSHOT / source).read_bytes()) for source in examples):
                     raise ValueError('official example source hash differs from original')
-                if run.get('failed') != 0 or run.get('skipped') != 0 or run.get('fallback_count') != 0 or not run.get('device_execution_verified'):
+                if (run.get('passed', 0) <= 0 or run.get('failed') != 0 or run.get('skipped') != 0
+                        or run.get('fallback_count') != 0 or not run.get('device_execution_verified')):
                     raise ValueError('official example lacks passing assertions, real device or zero fallback')
+                if (not _is_nonempty_str(run.get('raw_artifact'))
+                        or not _is_sha256(run.get('raw_sha256'))
+                        or not _is_nonempty_str(run.get('execution_run_id'))):
+                    raise ValueError('official example execution lacks complete receipt identity')
             if claim.get('coverage_complete'):
                 plan = claim.get('selection') or {}
                 if plan.get('target_level') in {'L2', 'L3', 'L4'} and claim.get('l2_audit', {}).get('status') != 'descriptive_complete':
@@ -306,16 +421,74 @@ def _validate_device_claims(scope, results, expected_certificate):
                     fields = {'reference_run_id', 'raw_artifact', 'raw_sha256', 'outputs', 'discrete', 'nonfinite', 'fallback_count', 'exit_code', 'config_identity', 'scope'}
                     if not fields.issubset(measured) or not measured['outputs'] or measured['fallback_count'] or measured['exit_code']:
                         raise ValueError('descriptive L2 requires complete paired evidence')
-                    reference = results['runs'].get(measured['reference_run_id'])
+                    if not _is_nonempty_str(measured['raw_artifact']) or not _is_sha256(measured['raw_sha256']):
+                        raise ValueError('descriptive L2 requires valid raw artifact and SHA-256 digest')
+                    ref_id = measured['reference_run_id']
+                    if ref_id in historical_runs:
+                        raise ValueError('descriptive L2 reference cannot be a historical execution')
+                    oracle_run_id = (case.get('oracle') or {}).get('run_id')
+                    if not oracle_run_id or ref_id != oracle_run_id:
+                        raise ValueError('descriptive L2 reference must match case oracle run_id')
+                    if (measured['raw_artifact'] in hist_artifacts
+                            or measured['raw_sha256'] in hist_hashes):
+                        raise ValueError('descriptive L2 cannot reuse historical audit artifact')
+                    l2_cfg = measured['config_identity']
+                    if not isinstance(l2_cfg, dict) or not l2_cfg:
+                        raise ValueError('descriptive L2 requires non-empty config_identity')
+                    if l2_cfg.get('framework_pair_pin') != case['framework_commit']:
+                        raise ValueError('descriptive L2 config framework_pair_pin differs from claimed framework commit')
+                    if not isinstance(params, dict) or not params or l2_cfg != params:
+                        raise ValueError('descriptive L2 config_identity must exactly match case parameters')
+                    reference = results['runs'].get(ref_id)
                     if (not reference or reference.get('backend') != 'torch' or reference.get('exit_code') != 0
-                            or reference.get('hardware_backend') != backend or reference.get('config_identity') != measured['config_identity']
-                            or run.get('config_identity') != measured['config_identity']):
+                            or reference.get('hardware_backend') != backend or reference.get('config_identity') != l2_cfg
+                            or run.get('config_identity') != l2_cfg):
                         raise ValueError('descriptive L2 reference identity does not match')
+                    if (reference.get('device_execution_verified') is not True
+                            or reference.get('passed', 0) <= 0
+                            or reference.get('failed') != 0 or reference.get('skipped') != 0):
+                        raise ValueError('descriptive L2 reference lacks passing real-device execution')
+                    if reference.get('vllm_version') != run.get('vllm_version'):
+                        raise ValueError('descriptive L2 reference vllm_version differs from candidate')
+                    if not reference.get('hardware') or not set(claim['hardware']).issubset(reference['hardware']):
+                        raise ValueError('descriptive L2 reference hardware differs from claimed hardware')
+                    if (not _is_nonempty_str(reference.get('raw_artifact'))
+                            or not _is_sha256(reference.get('raw_sha256'))
+                            or not _is_nonempty_str(reference.get('execution_run_id'))):
+                        raise ValueError('descriptive L2 reference lacks complete receipt identity')
+                    if (reference.get('raw_artifact') in hist_artifacts
+                            or reference.get('raw_sha256') in hist_hashes
+                            or reference.get('execution_run_id') in hist_exec_ids):
+                        raise ValueError('descriptive L2 reference cannot reuse historical receipt')
+                    if (reference['raw_artifact'] == run.get('raw_artifact')
+                            or reference['raw_sha256'] == run.get('raw_sha256')
+                            or reference['execution_run_id'] == run.get('execution_run_id')
+                            or measured['raw_artifact'] in (run.get('raw_artifact'), reference['raw_artifact'])
+                            or measured['raw_sha256'] in (run.get('raw_sha256'), reference['raw_sha256'])):
+                        raise ValueError('descriptive L2 candidate, reference and audit receipts must be independent')
+                    if examples:
+                        if (reference.get('source_adapter_commit') != case['adapter_commit']
+                                or reference.get('comparison_dependency_framework') != case['framework_commit']):
+                            raise ValueError('descriptive L2 reference source commits differ from claimed baseline')
+                        if not examples.issubset(reference.get('official_examples', [])):
+                            raise ValueError('descriptive L2 reference official examples differ from claimed examples')
+                        ref_hashes = reference.get('official_source_sha256', {})
+                        if any(ref_hashes.get(source) != digest((SNAPSHOT / source).read_bytes()) for source in examples):
+                            raise ValueError('descriptive L2 reference official source hash differs from original')
                     if not measured['discrete'] or not measured['nonfinite'] or not measured['scope']:
                         raise ValueError('descriptive L2 missing discrete, nonfinite or coverage evidence')
+                    if (isinstance(measured['nonfinite'], dict)
+                            and all(isinstance(v, dict) for v in measured['nonfinite'].values())
+                            and set(measured['nonfinite']) != set(measured['outputs'])):
+                        raise ValueError('descriptive L2 outputs do not match nonfinite audit coverage')
                     for output in measured['outputs'].values():
                         if not {'dtype', 'max_abs', 'mean_abs', 'p99_abs', 'rmse', 'relative_error', 'nonfinite'}.issubset(output):
                             raise ValueError('descriptive L2 output metrics incomplete')
+                        if not all(_is_nonneg_finite(output[m]) for m in ('max_abs', 'mean_abs', 'p99_abs', 'rmse')):
+                            raise ValueError('descriptive L2 output error metrics must be finite and non-negative')
+                        rel = output['relative_error']
+                        if not isinstance(rel, dict) or not rel or not _is_nonneg_finite(rel.get('p99')):
+                            raise ValueError('descriptive L2 relative_error metrics incomplete')
             if (case['framework_commit'] != results['framework_source_commit']
                     or case['upstream_commit'] != results['upstream_commit']
                     or not _adapter_record_matches(case, backend, results, expected_certificate)):
@@ -368,7 +541,7 @@ def check():
                 raise ValueError('stale support claim after upstream upgrade')
         if case['status'] == 'not_applicable' and not case['limitations']:
             raise ValueError('not-applicable requires explanation')
-    _validate_device_claims(scope, results, _published_certificate(payloads))
+    _validate_device_claims(scope, results, _active_certificate(payloads, compatibility, results))
     counts = {}
     for entry in expected['entries']:
         counts[entry['kind']] = counts.get(entry['kind'], 0) + 1

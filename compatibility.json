@@ -1,13 +1,13 @@
 {
   "schema_version": 1,
-  "recorded_date": "2026-12-17",
+  "recorded_date": "2026-12-31",
   "package": {
     "name": "jittor-vllm",
     "version": "2.0.0.dev6",
     "release_status": "development",
     "requires": {
-      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45",
-      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45#subdirectory=compat",
+      "jittor": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "jittor-compat": " @ https://codeload.github.com/Jittor/jittor/tar.gz/0841bb44fa4858f9dbba182fdc9c2192d2c79ef1#subdirectory=compat",
       "vllm": "==0.29.0"
     },
     "upstream_library_installation": "required exact dependency: vllm==0.29.0"
@@ -40,6 +40,7 @@
           "opt_in": "JITTOR_VLLM_CPU_WHEEL=1",
           "backend": "cpu",
           "source_contract": "jittor_vllm/cpu_wheel.py",
+          "framework_version": "2.0.2",
           "framework_commit": "a7d525c77e8f0d3b89ffca8cef20142647792ada",
           "recipe": "tools/materialize_cpu_recipe.py"
         }
@@ -69,7 +70,8 @@
       "module": "jittor_vllm/runtime.py",
       "constants": {
         "ENGINE_API_VERSION": "0.29.0",
-        "FRAMEWORK_VERSION": "2.0.2"
+        "FRAMEWORK_VERSION": "2.0.0",
+        "FRAMEWORK_COMMIT": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       }
     },
     {
@@ -77,20 +79,22 @@
       "constants": {
         "CPU_VERSION": "0.29.0+cpu",
         "CPU_WHEEL_SHA256": "4d22dac8259e7e24dbc615531c73cbd1a6d4b4214a3329ccddb7854f26c9dac8",
-        "CPU_PYTHON_SHA256": "87d9495a1ba892060f5ef9335cac8af3491e70a1e46d1bd69e0b9c7849be8b96"
+        "CPU_PYTHON_SHA256": "87d9495a1ba892060f5ef9335cac8af3491e70a1e46d1bd69e0b9c7849be8b96",
+        "CPU_FRAMEWORK_VERSION": "2.0.2",
+        "CPU_FRAMEWORK_COMMIT": "a7d525c77e8f0d3b89ffca8cef20142647792ada"
       }
     }
   ],
   "framework_prerequisites": {
-    "source_commit": "855ffe5c36df7d6063613deb0787871221728b45",
-    "core_version": "2.0.2",
-    "frontend_version": "2.0.2",
+    "source_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+    "core_version": "2.0.0",
+    "frontend_version": "2.0.0",
     "upstream_merged": true
   },
   "framework_source": {
     "repository": "https://github.com/Jittor/jittor",
-    "commit": "855ffe5c36df7d6063613deb0787871221728b45",
-    "version": "2.0.2",
-    "integration_branch": "2.0-refactor"
+    "commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+    "version": "2.0.0",
+    "integration_branch": "master"
   }
 }
