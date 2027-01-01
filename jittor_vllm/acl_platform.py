@@ -308,6 +308,54 @@ def patch_fused_qk_norm_rope(module):
 
 
 
+def _is_acl_5d_kv_spec(spec, _kv_iface):
+    """Return True only for symmetric 2-tensor (K, V) specs eligible for 5D ACL KV cache."""
+    FullAttentionSpec = _kv_iface.FullAttentionSpec
+    SlidingWindowSpec = getattr(_kv_iface, "SlidingWindowSpec", None)
+    MLAAttentionSpec = _kv_iface.MLAAttentionSpec
+    SlidingWindowMLASpec = getattr(_kv_iface, "SlidingWindowMLASpec", None)
+    CircularBufferSpec = _kv_iface.CircularBufferSpec
+    allowed = (
+        (FullAttentionSpec, SlidingWindowSpec)
+        if SlidingWindowSpec is not None
+        else (FullAttentionSpec,)
+    )
+    excluded = tuple(
+        c for c in (MLAAttentionSpec, SlidingWindowMLASpec, CircularBufferSpec)
+        if c is not None
+    )
+    if not isinstance(spec, allowed) or isinstance(spec, excluded) or getattr(spec, "use_mla", False):
+        return False
+    head_size = int(getattr(spec, "head_size", 0) or 0)
+    head_size_v = getattr(spec, "head_size_v", head_size)
+    if head_size <= 0 or (head_size_v is not None and int(head_size_v) != head_size):
+        return False
+    return True
+
+
+def _acl_model_sliding_window(mc):
+    """Resolve sliding_window from ModelConfig across bound/unbound getter and hf_text_config."""
+    if mc is None:
+        return None
+    sw = None
+    get_sw = getattr(mc, "get_sliding_window", None)
+    if callable(get_sw):
+        try:
+            sw = get_sw()
+        except TypeError:
+            try:
+                sw = get_sw(mc)
+            except Exception:
+                sw = None
+        except Exception:
+            sw = None
+    if sw is None:
+        sw = getattr(mc, "sliding_window", None)
+    if sw is None:
+        sw = getattr(getattr(mc, "hf_text_config", None), "sliding_window", None)
+    return sw
+
+
 def patch_worker_kv_cache_alloc(module):
     """Allocate standalone per-layer contiguous KV cache tensors on ACL.
 
@@ -335,17 +383,8 @@ def patch_worker_kv_cache_alloc(module):
         tensors = getattr(kv_cache_config, "kv_cache_tensors", None) or []
         if tensors:
             import vllm.v1.kv_cache_interface as _kv_iface
-            CircularBufferSpec = _kv_iface.CircularBufferSpec
-            FullAttentionSpec = _kv_iface.FullAttentionSpec
-            MLAAttentionSpec = _kv_iface.MLAAttentionSpec
-            SlidingWindowSpec = getattr(_kv_iface, "SlidingWindowSpec", None)
             MambaSpec = _kv_iface.MambaSpec
             compute_layer_kv_cache_shape_bytes = _kv_iface.compute_layer_kv_cache_shape_bytes
-            _5d_attn_specs = (
-                (FullAttentionSpec, SlidingWindowSpec)
-                if SlidingWindowSpec is not None
-                else (FullAttentionSpec,)
-            )
             layer_to_group = {}
             for gid, grp in enumerate(kv_cache_config.kv_cache_groups):
                 gspec = grp.kv_cache_spec
@@ -366,9 +405,7 @@ def patch_worker_kv_cache_alloc(module):
                         break
                     gid, spec = layer_to_group[lname]
                     bsize = int(kernel_block_sizes[gid]) if (kernel_block_sizes and gid < len(kernel_block_sizes)) else int(spec.block_size)
-                    if (isinstance(spec, _5d_attn_specs)
-                            and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec))
-                            and not getattr(spec, "use_mla", False)):
+                    if _is_acl_5d_kv_spec(spec, _kv_iface):
                         ratio = max(1, int(spec.block_size) // bsize)
                         num_kernel_blocks = num_blocks * ratio
                         shape = (2, num_kernel_blocks, bsize, int(spec.num_kv_heads), int(spec.head_size))
@@ -1435,9 +1472,25 @@ def patch_platform_block_size_acl(module):
 
     @classmethod
     def acl_update_block_size(klass, vllm_config):
-        orig_func(klass, vllm_config)
         cache_config = vllm_config.cache_config
+        mc = getattr(vllm_config, "model_config", None)
+        max_len = int(getattr(mc, "max_model_len", 0) or 0)
+        sw = _acl_model_sliding_window(mc)
+        sw_ok = (sw is None) or (isinstance(sw, int) and sw > 0 and sw % 128 == 0)
+        user_bs = bool(getattr(cache_config, "user_specified_block_size", False))
+        allow_bs128 = (
+            os.environ.get("JITTOR_VLLM_ACL_DEFAULT_BS128", "1") != "0"
+            and not user_bs
+            and (max_len == 0 or max_len >= 128)
+            and sw_ok
+        )
+        if not user_bs and not allow_bs128 and getattr(cache_config, "block_size", None) == 128:
+            cache_config.block_size = 16
+        orig_func(klass, vllm_config)
         bs = getattr(cache_config, "block_size", None)
+        if not user_bs and not allow_bs128 and bs == 128:
+            cache_config.block_size = 16
+            return
         if not bs or bs % 128 == 0:
             return
         try:
@@ -1448,15 +1501,8 @@ def patch_platform_block_size_acl(module):
         except Exception:
             has_gdn = False
         if not has_gdn:
-            if (os.environ.get("JITTOR_VLLM_ACL_DEFAULT_BS128", "1") != "0"
-                    and not getattr(cache_config, "user_specified_block_size", False)
-                    and bs < 128):
-                mc = getattr(vllm_config, "model_config", None)
-                max_len = int(getattr(mc, "max_model_len", 0) or 0)
-                sw = getattr(mc, "sliding_window", None)
-                sw_ok = (sw is None) or (isinstance(sw, int) and sw > 0 and sw % 128 == 0)
-                if max_len >= 128 and sw_ok:
-                    cache_config.block_size = 128
+            if allow_bs128 and bs < 128:
+                cache_config.block_size = 128
             return
         if os.environ.get("JITTOR_VLLM_ACL_HYBRID_BS128", "1") == "0":
             return
@@ -1619,17 +1665,8 @@ def patch_kv_cache_utils_acl(module):
         import math as _math
         import torch as _torch
         import vllm.v1.kv_cache_interface as _kv_iface
-        CircularBufferSpec = _kv_iface.CircularBufferSpec
-        FullAttentionSpec = _kv_iface.FullAttentionSpec
-        MLAAttentionSpec = _kv_iface.MLAAttentionSpec
-        SlidingWindowSpec = getattr(_kv_iface, "SlidingWindowSpec", None)
         MambaSpec = _kv_iface.MambaSpec
         compute_layer_kv_cache_shape_bytes = _kv_iface.compute_layer_kv_cache_shape_bytes
-        _5d_attn_specs = (
-            (FullAttentionSpec, SlidingWindowSpec)
-            if SlidingWindowSpec is not None
-            else (FullAttentionSpec,)
-        )
         tensors = getattr(cfg, "kv_cache_tensors", None) or []
         if not tensors:
             return 0
@@ -1647,9 +1684,7 @@ def patch_kv_cache_utils_acl(module):
                 spec = layer_to_spec.get(lname)
                 if spec is None:
                     continue
-                if (isinstance(spec, _5d_attn_specs)
-                        and not isinstance(spec, (MLAAttentionSpec, CircularBufferSpec))
-                        and not getattr(spec, "use_mla", False)):
+                if _is_acl_5d_kv_spec(spec, _kv_iface):
                     elem = int(_torch.empty((), dtype=spec.dtype).element_size())
                     total += 2 * num_blocks * int(spec.block_size) * int(spec.num_kv_heads) * int(spec.head_size) * elem
                 elif isinstance(spec, MambaSpec) or (hasattr(spec, "shapes") and hasattr(spec, "dtypes")):
@@ -2223,20 +2258,6 @@ def patch_mamba_utils_acl(module):
     return True
 
 
-def patch_cache_config_block_size_acl(module):
-    """Default KV cache block_size to 128 on Ascend ACL unless overridden."""
-    if getattr(module, "_jittor_acl_default_bs128_patched", False):
-        return False
-    if not _acl_active(jt) or os.environ.get("JITTOR_VLLM_ACL_DEFAULT_BS128", "1") == "0":
-        return False
-    cls = getattr(module, "CacheConfig", None)
-    if cls is None or not hasattr(cls, "DEFAULT_BLOCK_SIZE"):
-        return False
-    set_attr(cls, "DEFAULT_BLOCK_SIZE", 128)
-    set_attr(module, "_jittor_acl_default_bs128_patched", True)
-    return True
-
-
 def patch_cuda_platform_acl_compile(module):
     """Disable vLLM TorchInductor/FX compile on ACL when torch.fx is absent, preserving ACLGraph replay."""
     if getattr(module, "_jittor_acl_compile_cfg_patched", False):
@@ -2274,7 +2295,6 @@ def patch_cuda_platform_acl_compile(module):
 
 PATCHES = {
     "vllm.platforms.cuda": patch_cuda_platform_acl_compile,
-    "vllm.config.cache": patch_cache_config_block_size_acl,
     "vllm.utils.torch_utils": patch_vllm_torch_utils_npu_dispatch,
     "vllm.v1.core.kv_cache_utils": patch_kv_cache_utils_acl,
     "vllm.model_executor.layers.mamba.abstract": patch_mamba_base_acl,

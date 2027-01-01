@@ -229,8 +229,8 @@ def test_acl_prefill_caches_block_table_validation_and_hoists_safe_bt():
         def __getitem__(self, item):
             return _SpyTensor(self._arr[item])
 
-    bt_raw = _SpyTensor(np.array([[1, 2], [3, 0]], dtype=np.int32))
-    bt_t = _FakeVar(np.array([[1, 2], [3, 0]], dtype=np.int32))
+    bt_raw = np.array([[1, 2], [3, 0]], dtype=np.int32)
+    bt_t = _SpyTensor(bt_raw.copy())
     bt_t._acl_bt_obj = types.SimpleNamespace(block_table=types.SimpleNamespace(np=bt_raw))
 
     meta = types.SimpleNamespace(
@@ -271,8 +271,8 @@ def test_acl_prefill_caches_block_table_validation_and_hoists_safe_bt():
             out = ta._acl_prefill_attention(q, k, v, kv, meta, 0.1, cache, sliding_window_left=63)
             assert out.shape == (4, 8, 128)
 
-    # Across 4 layers in the same step: validation D2H and safe_bt build happen ONCE!
-    assert bt_numpy_calls[0] == 1
+    # Across 4 layers in the same step: zero device D2H syncs (uses CPU shadow) and safe_bt build happens ONCE!
+    assert bt_numpy_calls[0] == 0
     assert where_calls[0] == 1
     assert len(fia_calls) == 4
     assert all(c["sparse_mode"] == 4 and c["pre_tokens"] == 63 for c in fia_calls)
@@ -362,20 +362,46 @@ def test_acl_5d_kv_cache_allocates_for_sliding_window_spec():
 
 
 def test_acl_default_block_size_128_and_kernel_block_sizes():
-    # 1. CacheConfig.DEFAULT_BLOCK_SIZE -> 128
-    cache_mod = types.ModuleType("vllm.config.cache")
+    # 1. Platform.update_block_size_for_backend promotes default 16 -> 128 when
+    # max_model_len >= 128 and sliding_window is None or divisible by 128, and keeps 16
+    # for max_model_len < 128, non-128 sliding_window, explicit --block-size, or env opt-out.
+    plat_mod = types.ModuleType("vllm.platforms.interface")
 
-    class CacheConfig:
-        DEFAULT_BLOCK_SIZE = 16
+    class Platform:
+        @classmethod
+        def update_block_size_for_backend(cls, vllm_config):
+            if not vllm_config.cache_config.user_specified_block_size:
+                vllm_config.cache_config.block_size = 16
 
-    cache_mod.CacheConfig = CacheConfig
-    with patch.object(acl_platform, "_acl_active", return_value=True), \
-         patch.dict(os.environ, {"JITTOR_VLLM_ACL_DEFAULT_BS128": "1"}):
-        assert acl_platform.patch_cache_config_block_size_acl(cache_mod) is True
-        assert CacheConfig.DEFAULT_BLOCK_SIZE == 128
+    plat_mod.Platform = Platform
+    with patch.object(acl_platform, "_acl_active", return_value=True):
+        assert acl_platform.patch_platform_block_size_acl(plat_mod) is True
+
+        for limit, win, explicit, env_bs128, expected in (
+            (2048, 4096, None, "1", 128),
+            (64, None, None, "1", 16),
+            (2048, 64, None, "1", 16),
+            (2048, 4096, 16, "1", 16),
+            (2048, None, 640, "1", 640),
+            (2048, 4096, None, "0", 16),
+        ):
+            cc = types.SimpleNamespace(
+                block_size=(16 if explicit is None else explicit),
+                user_specified_block_size=(explicit is not None),
+            )
+            mc = types.SimpleNamespace(
+                max_model_len=limit,
+                hf_text_config=types.SimpleNamespace(sliding_window=win),
+                get_sliding_window=lambda w=win: w,
+            )
+            with patch.dict(os.environ, {"JITTOR_VLLM_ACL_DEFAULT_BS128": env_bs128}):
+                Platform.update_block_size_for_backend(
+                    types.SimpleNamespace(cache_config=cc, model_config=mc)
+                )
+            assert cc.block_size == expected, (limit, win, explicit, env_bs128, cc.block_size)
 
     # 2. TritonAttentionBackend.get_supported_kernel_block_sizes -> [128, 256, 512] by default,
-    # falling back to [16..512] for explicit user --block-size 16 or sliding_window=64.
+    # falling back to [16..512] for explicit user --block-size 16, max_model_len < 128, or sliding_window=64.
     triton_mod = types.ModuleType("vllm.v1.attention.backends.triton_attn")
 
     class TritonAttentionBackend:
@@ -391,7 +417,7 @@ def test_acl_default_block_size_128_and_kernel_block_sizes():
     vllm_cfg_mod = types.ModuleType("vllm.config.vllm")
     state = {"cfg": types.SimpleNamespace(
         cache_config=types.SimpleNamespace(block_size=128, user_specified_block_size=False),
-        model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+        model_config=types.SimpleNamespace(max_model_len=2048, get_sliding_window=lambda: 4096),
     )}
     vllm_cfg_mod.get_current_vllm_config = lambda: state["cfg"]
 
@@ -400,19 +426,25 @@ def test_acl_default_block_size_128_and_kernel_block_sizes():
 
         state["cfg"] = types.SimpleNamespace(
             cache_config=types.SimpleNamespace(block_size=16, user_specified_block_size=True),
-            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+            model_config=types.SimpleNamespace(max_model_len=2048, get_sliding_window=lambda: 4096),
         )
         assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
 
         state["cfg"] = types.SimpleNamespace(
-            cache_config=types.SimpleNamespace(block_size=64, user_specified_block_size=False),
-            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=64),
+            cache_config=types.SimpleNamespace(block_size=16, user_specified_block_size=False),
+            model_config=types.SimpleNamespace(max_model_len=2048, get_sliding_window=lambda: 64),
+        )
+        assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
+
+        state["cfg"] = types.SimpleNamespace(
+            cache_config=types.SimpleNamespace(block_size=16, user_specified_block_size=False),
+            model_config=types.SimpleNamespace(max_model_len=64, get_sliding_window=lambda: None),
         )
         assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
 
         state["cfg"] = types.SimpleNamespace(
             cache_config=types.SimpleNamespace(block_size=128, user_specified_block_size=False),
-            model_config=types.SimpleNamespace(max_model_len=2048, sliding_window=4096),
+            model_config=types.SimpleNamespace(max_model_len=2048, get_sliding_window=lambda: 4096),
         )
         with patch.dict(os.environ, {"JITTOR_VLLM_ACL_DEFAULT_BS128": "0"}):
             assert TritonAttentionBackend.get_supported_kernel_block_sizes() == [16, 32, 64, 128, 256, 512]
@@ -506,3 +538,141 @@ def test_acl_compile_fallback_and_startup_capture_restores_raw_model():
             active = runner._model_forward()
             assert active is stashed
             assert runner.model is stashed
+
+
+def test_acl_decode_invariants_sliding_window_exact_across_bucket_boundary():
+    """Captured decode mask at seq_len <= window stays exact when replayed past window."""
+    fake_jt = _fake_jt()
+    bt = _FakeVar(np.arange(1, 65, dtype=np.int32).reshape(1, 64))
+    with patch.object(ta, "jt", fake_jt), patch.object(ta, "_acl_active", return_value=True):
+        # Capture max_seq_len=4093 (inside window=4096), then evaluate live seq_lens up to 4098.
+        for n in (4093, 4094, 4095, 4096, 4097, 4098):
+            sl = _FakeVar(np.array([n], dtype=np.int32))
+            _, _, replayed = ta._decode_invariants(sl, bt, 128, max_seq_len=4093, sliding_window_left=4095)
+            _, _, eager = ta._decode_invariants(sl, bt, 128, max_seq_len=n, sliding_window_left=4095)
+            kept_replay = np.flatnonzero(~replayed.numpy().ravel())
+            kept_eager = np.flatnonzero(~eager.numpy().ravel())
+            assert np.array_equal(kept_replay, kept_eager)
+            assert len(kept_replay) == min(4096, n)
+            if n > 4096:
+                assert kept_replay[0] == n - 4096
+
+
+def test_acl_prefill_reused_metadata_tracks_inplace_block_table_mutations():
+    """Reusing attn_metadata after in-place block_table mutations never serves stale safe_bt or skips OOB check."""
+    fake_jt = _fake_jt()
+    q = _FakeVar(np.zeros((4, 1, 64), dtype=np.float16))
+    kv = _FakeVar(np.zeros((2, 8, 128, 1, 64), dtype=np.float16))
+    bt = _FakeVar(np.array([[1, 2], [3, 0]], dtype=np.int32))
+    bt._acl_bt_obj = types.SimpleNamespace(block_table=types.SimpleNamespace(np=bt.numpy()))
+    meta = types.SimpleNamespace(
+        num_actual_tokens=4,
+        block_table=bt,
+        query_start_loc=_FakeVar(np.array([0, 2, 4], dtype=np.int32)),
+        seq_lens=_FakeVar(np.array([200, 5], dtype=np.int32)),
+        _jittor_acl_seq_lens_exact=(200, 5),
+    )
+
+    def _fia(*args, **kw):
+        return lambda *a, block_table, **k: (list(kw["actual_seq_lengths_kv"]), block_table.numpy().tolist())
+
+    cache = {}
+    with patch.object(ta, "jt", fake_jt), \
+         patch.object(ta, "_get_acl_causal_mask", return_value=None), \
+         patch.dict(sys.modules, {"jittor.kernels": types.SimpleNamespace(acl_fused_infer_attention=_fia)}):
+        assert ta._acl_prefill_attention(q, q, q, kv, meta, 0.1, cache) == ([200, 5], [[1, 2], [3, 0]])
+        bt.numpy()[0, 1] = 6
+        assert ta._acl_prefill_attention(q, q, q, kv, meta, 0.1, cache) == ([200, 5], [[1, 6], [3, 0]])
+        bt.numpy()[0, 1] = 99
+        with pytest.raises(ValueError, match="out of range"):
+            ta._acl_prefill_attention(q, q, q, kv, meta, 0.1, cache)
+        bt._arr = np.array([[1, 5], [3, 0]], dtype=np.int32)
+        bt._acl_bt_obj.block_table.np = bt.numpy()
+        meta.seq_lens = _FakeVar(np.array([201, 5], dtype=np.int32))
+        meta._jittor_acl_seq_lens_exact = (201, 5)
+        assert ta._acl_prefill_attention(q, q, q, kv, meta, 0.1, cache) == ([201, 5], [[1, 5], [3, 0]])
+
+
+def test_acl_5d_kv_cache_excludes_sliding_window_mla_spec():
+    """SlidingWindowMLASpec subclasses SlidingWindowSpec with head_size_v=0 and must NOT allocate 5D 2x KV."""
+    fake_jt = _fake_jt()
+    kv_iface = types.ModuleType("vllm.v1.kv_cache_interface")
+
+    class FullAttentionSpec:
+        pass
+
+    class MLAAttentionSpec:
+        pass
+
+    class CircularBufferSpec:
+        pass
+
+    class MambaSpec:
+        pass
+
+    class SlidingWindowSpec:
+        def __init__(self, block_size=64, num_kv_heads=1, head_size=512, dtype="bf16", head_size_v=512):
+            self.block_size = block_size
+            self.num_kv_heads = num_kv_heads
+            self.head_size = head_size
+            self.head_size_v = head_size_v
+            self.dtype = dtype
+
+    class SlidingWindowMLASpec(SlidingWindowSpec):
+        def __init__(self, **kw):
+            super().__init__(head_size_v=0, **kw)
+
+    kv_iface.FullAttentionSpec = FullAttentionSpec
+    kv_iface.MLAAttentionSpec = MLAAttentionSpec
+    kv_iface.CircularBufferSpec = CircularBufferSpec
+    kv_iface.MambaSpec = MambaSpec
+    kv_iface.SlidingWindowSpec = SlidingWindowSpec
+    kv_iface.SlidingWindowMLASpec = SlidingWindowMLASpec
+    kv_iface.compute_layer_kv_cache_shape_bytes = (
+        lambda spec, nb, bs=None: (nb, spec.num_kv_heads, bs or spec.block_size, spec.head_size * 2)
+    )
+
+    vllm_v1_pkg = types.ModuleType("vllm.v1")
+    vllm_v1_pkg.kv_cache_interface = kv_iface
+    vllm_pkg = types.ModuleType("vllm")
+    vllm_pkg.v1 = vllm_v1_pkg
+
+    fake_torch = types.ModuleType("torch")
+    fake_torch.zeros = lambda shape, **kw: types.SimpleNamespace(shape=tuple(shape))
+    fake_torch.empty = lambda *a, **kw: types.SimpleNamespace(element_size=lambda: 2)
+
+    worker_utils = types.ModuleType("vllm.v1.worker.utils")
+    worker_utils.allocate_kv_cache = lambda *a, **kw: {}
+    kv_utils = types.ModuleType("vllm.v1.core.kv_cache_utils")
+    kv_utils.get_kv_cache_configs = lambda *a, **kw: []
+
+    with patch.object(acl_platform, "jt", fake_jt), \
+         patch.object(acl_platform, "_acl_active", return_value=True), \
+         patch.dict(sys.modules, {
+             "vllm": vllm_pkg,
+             "vllm.v1": vllm_v1_pkg,
+             "vllm.v1.kv_cache_interface": kv_iface,
+             "torch": fake_torch,
+         }):
+        assert acl_platform.patch_worker_kv_cache_alloc(worker_utils) is True
+        assert acl_platform.patch_kv_cache_utils_acl(kv_utils) is True
+        import inspect
+        estimate = inspect.getclosurevars(kv_utils.get_kv_cache_configs).nonlocals["_estimate_standalone_kv_bytes"]
+
+        sw_spec = SlidingWindowSpec()
+        sw_cfg = types.SimpleNamespace(
+            num_blocks=8,
+            kv_cache_tensors=[types.SimpleNamespace(layers=["layer.sw"])],
+            kv_cache_groups=[types.SimpleNamespace(layer_names=["layer.sw"], kv_cache_spec=sw_spec)],
+        )
+        assert worker_utils.allocate_kv_cache(sw_cfg, "cuda:0", "NHD")["layer.sw"].shape == (2, 8, 64, 1, 512)
+        assert estimate(sw_cfg, False, 0) == 2 * 8 * 64 * 1 * 512 * 2
+
+        mla_spec = SlidingWindowMLASpec()
+        mla_cfg = types.SimpleNamespace(
+            num_blocks=8,
+            kv_cache_tensors=[types.SimpleNamespace(layers=["layer.mla"])],
+            kv_cache_groups=[types.SimpleNamespace(layer_names=["layer.mla"], kv_cache_spec=mla_spec)],
+        )
+        assert worker_utils.allocate_kv_cache(mla_cfg, "cuda:0", "NHD")["layer.mla"].shape == (8, 1, 64, 512)
+        assert estimate(mla_cfg, False, 0) == 8 * 1 * 64 * 512 * 2

@@ -1140,14 +1140,15 @@ def _decode_invariants(seq_lens, block_table, block_size, max_seq_len=None, slid
     # place and let the position mask discard those positions.
     safe_table = jt.where(block_table >= 0, block_table,
                           jt.zeros_like(block_table))
-    positions = jt.arange(max_blocks * block_size).reshape((1, 1, 1, -1))
+    positions = jt.arange(max_blocks * block_size, dtype="int32").reshape((1, 1, 1, -1))
     if _acl_active(jt):
         if str(safe_table.dtype) != "int32":
             safe_table = safe_table.cast("int32")
-        sl_b = seq_lens.reshape((requests, 1, 1, 1))
-        if (sliding_window_left is not None and int(sliding_window_left) >= 0
-                and (max_seq_len is None or int(max_seq_len) <= 0
-                     or int(max_seq_len) > int(sliding_window_left) + 1)):
+        sl_i32 = seq_lens if str(seq_lens.dtype) == "int32" else seq_lens.cast("int32")
+        sl_b = sl_i32.reshape((requests, 1, 1, 1))
+        # Always include the sliding-window lower bound in ACL decode drop_mask so a
+        # captured ACLGraph bucket reused across the window boundary stays exact.
+        if sliding_window_left is not None and int(sliding_window_left) >= 0:
             drop_mask = (positions >= sl_b) | (positions < (sl_b - (int(sliding_window_left) + 1)))
         else:
             drop_mask = positions >= sl_b
@@ -1466,15 +1467,24 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
     if uniform_hint is not None:
         qs_list, sl_list, uniform, plan = None, None, uniform_hint, None
     else:
-        cache_key = (id(attn_metadata), tokens, heads, kv_heads, head_dim, tuple(int(d) for d in kv_cache.shape))
+        qs_cpu_hint = getattr(attn_metadata, "_jittor_acl_query_start_loc_cpu", None)
+        sl_exact_hint = getattr(attn_metadata, "_jittor_acl_seq_lens_exact", None)
+        cache_key = (
+            id(attn_metadata), tokens, heads, kv_heads, head_dim,
+            tuple(int(d) for d in kv_cache.shape),
+            id(getattr(attn_metadata, "seq_lens", None)),
+            id(getattr(attn_metadata, "query_start_loc", None)),
+            tuple(qs_cpu_hint) if qs_cpu_hint is not None else None,
+            tuple(sl_exact_hint) if sl_exact_hint is not None else None,
+        )
         entry = prefill_meta_cache.get(cache_key)
         if entry is not None and entry[0] is attn_metadata:
             qs_list, sl_list, uniform, plan = entry[1]
         else:
-            qs_cpu = getattr(attn_metadata, "_jittor_acl_query_start_loc_cpu", None)
+            qs_cpu = qs_cpu_hint
             # Mixed/prefill splits pass exact actualSeqLengths without device mask;
             # NEVER accept seq_lens_cpu_upper_bound here (only exact _seq_lens_cpu or device seq_lens).
-            sl_exact = getattr(attn_metadata, "_jittor_acl_seq_lens_exact", None)
+            sl_exact = sl_exact_hint
             qs_list = list(qs_cpu) if qs_cpu is not None else [
                 int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()
             ]
@@ -1594,13 +1604,18 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         )(q_c, k_c, v_c, atten_mask=_get_acl_causal_mask(2048))
 
     def _validate_acl_active_block_table(block_table_t, seq_lens_list, req_indices=None):
-        """Reject negative or OOB physical pages in active columns before mixed/paged FIA."""
+        """Reject negative or OOB physical pages in active columns before mixed/paged FIA.
+
+        Returns an active-slice content signature (bytes) when the active table bytes were
+        observed on host so callers can safely reuse per-step ``safe_bt`` across layers
+        without stale hits after in-place block-table mutations.
+        """
         if kv_cache.ndim != 5 or int(kv_cache.shape[0]) != 2 or not seq_lens_list:
-            return
+            return None
         num_kv_blocks = int(kv_cache.shape[1])
         max_n_blk = max((int(s) + block_size - 1) // block_size for s in seq_lens_list)
         if max_n_blk <= 0:
-            return
+            return None
         req_idx_tuple = None
         if req_indices is not None:
             if isinstance(req_indices, (list, tuple)):
@@ -1609,9 +1624,6 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
                 req_idx_tuple = tuple(int(r) for r in req_indices.numpy().reshape(-1).tolist())
             else:
                 req_idx_tuple = tuple(int(r) for r in req_indices)
-        v_sig = (id(block_table_t), num_kv_blocks, tuple(int(s) for s in seq_lens_list), req_idx_tuple)
-        if getattr(attn_metadata, "_acl_bt_valid_sig", None) == v_sig:
-            return
         n_rows = len(seq_lens_list) if req_idx_tuple is None else (max(req_idx_tuple) + 1)
         if int(block_table_t.shape[0]) < n_rows or int(block_table_t.shape[1]) < max_n_blk:
             raise ValueError(
@@ -1632,8 +1644,12 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         else:
             keep_graph = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
             if keep_graph != 0 or not hasattr(block_table_t, "numpy"):
-                return
+                return None
             bt_np = _np.asarray(block_table_t[:n_rows, :max_n_blk].numpy())
+        active_bytes = _np.ascontiguousarray(bt_np[:n_rows, :max_n_blk]).tobytes()
+        v_sig = (id(block_table_t), num_kv_blocks, tuple(int(s) for s in seq_lens_list), req_idx_tuple, active_bytes)
+        if getattr(attn_metadata, "_acl_bt_valid_sig", None) == v_sig:
+            return active_bytes
         for idx, s_len in enumerate(seq_lens_list):
             row = idx if req_idx_tuple is None else req_idx_tuple[idx]
             n_blk_r = (int(s_len) + block_size - 1) // block_size
@@ -1650,6 +1666,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             attn_metadata._acl_bt_valid_sig = v_sig
         except Exception:
             pass
+        return active_bytes
 
     def _run_acl_mixed_parts(q_dec, bt_dec, dec_sl, q_pf, k_pf, v_pf, pf_cu):
         n_dec = len(dec_sl)
@@ -1713,20 +1730,21 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
                     for r in range(n_reqs))):
         max_n_blk = max((s + block_size - 1) // block_size for s in sl_list)
         if int(block_table.shape[0]) >= n_reqs and int(block_table.shape[1]) >= max_n_blk:
-            _validate_acl_active_block_table(block_table, sl_list)
-            sbt_key = (id(block_table), n_reqs, max_n_blk)
+            bt_sig = _validate_acl_active_block_table(block_table, sl_list)
+            sbt_key = (id(block_table), n_reqs, max_n_blk, bt_sig) if bt_sig is not None else None
             cached_sbt = getattr(attn_metadata, "_acl_cached_safe_bt", None)
-            if cached_sbt is not None and cached_sbt[0] == sbt_key:
+            if sbt_key is not None and cached_sbt is not None and cached_sbt[0] == sbt_key:
                 safe_bt = cached_sbt[1]
             else:
                 bt_slice = block_table[:n_reqs, :max_n_blk]
                 safe_bt = jt.where(bt_slice >= 0, bt_slice, jt.zeros_like(bt_slice))
                 if str(safe_bt.dtype) != "int32":
                     safe_bt = safe_bt.cast("int32")
-                try:
-                    attn_metadata._acl_cached_safe_bt = (sbt_key, safe_bt)
-                except Exception:
-                    pass
+                if sbt_key is not None:
+                    try:
+                        attn_metadata._acl_cached_safe_bt = (sbt_key, safe_bt)
+                    except Exception:
+                        pass
             q_c = q_act if q_act._storage_is_contiguous() else q_act.contiguous()
             paged_out = _call_acl_paged_fia(
                 acl_fused_infer_attention, heads, kv_heads, float(scale),
@@ -3046,7 +3064,22 @@ def patch_triton_attention_impl(module):
                     max_len = int(getattr(mc, "max_model_len", 0) or 0)
                     if 0 < max_len < 128:
                         return [16, 32, 64, 128, 256, 512]
-                    sw = getattr(mc, "sliding_window", None)
+                    sw = None
+                    get_sw = getattr(mc, "get_sliding_window", None)
+                    if callable(get_sw):
+                        try:
+                            sw = get_sw()
+                        except TypeError:
+                            try:
+                                sw = get_sw(mc)
+                            except Exception:
+                                sw = None
+                        except Exception:
+                            sw = None
+                    if sw is None:
+                        sw = getattr(mc, "sliding_window", None)
+                    if sw is None:
+                        sw = getattr(getattr(mc, "hf_text_config", None), "sliding_window", None)
                     if isinstance(sw, int) and sw > 0 and sw % 128 != 0:
                         return [16, 32, 64, 128, 256, 512]
             except Exception:
