@@ -271,45 +271,124 @@ def _maybe_detach(tensor, keep_vars: bool):
     return tensor
 
 
-def _find_live_shared_tensor(raw_state, src_w, expected_shape=None):
-    """If ``src_w`` shares storage with a live entry in ``raw_state``, return it."""
-    if src_w is None or _tensor_numel(src_w) == 0:
+def _is_contiguous_stride(shape, stride) -> bool:
+    if not shape or len(shape) != len(stride):
+        return False
+    expected = 1
+    for dim, st in zip(reversed(shape), reversed(stride)):
+        if dim != 1 and st != expected:
+            return False
+        expected *= dim
+    return True
+
+
+def _slice_contiguous_subtensor(parent, parent_off: int, child_off: int, child_shape):
+    """Return a zero-copy contiguous view of ``parent`` covering ``[child_off, child_off + numel)``."""
+    child_numel = 1
+    for dim in child_shape:
+        child_numel *= int(dim)
+    parent_numel = _tensor_numel(parent)
+    rel_off = child_off - parent_off
+    if rel_off < 0 or rel_off + child_numel > parent_numel:
         return None
-    if expected_shape is not None:
-        src_shape = getattr(src_w, "shape", None)
-        if src_shape is None or tuple(int(d) for d in src_shape) != tuple(expected_shape):
-            return None
-    src_ptr_fn = getattr(src_w, "data_ptr", None)
-    src_ptr = None
-    if callable(src_ptr_fn):
+    if rel_off == 0 and tuple(int(d) for d in getattr(parent, "shape", ())) == tuple(child_shape):
+        return parent
+    view_fn = getattr(parent, "view", None)
+    if callable(view_fn):
         try:
-            p = int(src_ptr_fn())
-            if p > 0:
-                src_ptr = p
+            flat = view_fn(-1)
+            sliced = flat[rel_off:rel_off + child_numel]
+            return sliced.view(*child_shape)
         except Exception:
+            return None
+    return None
+
+
+def _find_live_shared_tensor(raw_state, mod, expected_shape=None):
+    """If ``mod``'s original weight shares storage with (or is a subtensor of) a live entry in ``raw_state``, return a matching view."""
+    if not raw_state:
+        return None
+    src_w = _source_weight_if_unchanged(mod)
+    if src_w is not None and _tensor_numel(src_w) > 0:
+        src_shape = getattr(src_w, "shape", None)
+        if expected_shape is None or (
+            src_shape is not None
+            and tuple(int(d) for d in src_shape) == tuple(expected_shape)
+        ):
+            src_ptr_fn = getattr(src_w, "data_ptr", None)
             src_ptr = None
-    src_shape_t = tuple(int(d) for d in getattr(src_w, "shape", ()))
-    src_dt = str(getattr(src_w, "dtype", "")).removeprefix("torch.")
-    src_stride_fn = getattr(src_w, "stride", None)
-    src_stride = tuple(int(s) for s in src_stride_fn()) if callable(src_stride_fn) else None
-    for val in raw_state.values():
-        if val is src_w:
-            return val
-        if src_ptr is not None and val is not None:
-            val_ptr_fn = getattr(val, "data_ptr", None)
-            if callable(val_ptr_fn):
+            if callable(src_ptr_fn):
                 try:
-                    val_stride_fn = getattr(val, "stride", None)
-                    val_stride = tuple(int(s) for s in val_stride_fn()) if callable(val_stride_fn) else None
-                    if (
-                        int(val_ptr_fn()) == src_ptr
-                        and tuple(int(d) for d in getattr(val, "shape", ())) == src_shape_t
-                        and str(getattr(val, "dtype", "")).removeprefix("torch.") == src_dt
-                        and (src_stride is None or val_stride is None or val_stride == src_stride)
-                    ):
-                        return val
+                    p = int(src_ptr_fn())
+                    if p > 0:
+                        src_ptr = p
                 except Exception:
-                    pass
+                    src_ptr = None
+            src_shape_t = tuple(int(d) for d in getattr(src_w, "shape", ()))
+            src_dt = str(getattr(src_w, "dtype", "")).removeprefix("torch.")
+            src_stride_fn = getattr(src_w, "stride", None)
+            src_stride = tuple(int(s) for s in src_stride_fn()) if callable(src_stride_fn) else None
+            for val in raw_state.values():
+                if val is src_w:
+                    return val
+                if src_ptr is not None and val is not None:
+                    val_ptr_fn = getattr(val, "data_ptr", None)
+                    if callable(val_ptr_fn):
+                        try:
+                            val_stride_fn = getattr(val, "stride", None)
+                            val_stride = tuple(int(s) for s in val_stride_fn()) if callable(val_stride_fn) else None
+                            if (
+                                int(val_ptr_fn()) == src_ptr
+                                and tuple(int(d) for d in getattr(val, "shape", ())) == src_shape_t
+                                and str(getattr(val, "dtype", "")).removeprefix("torch.") == src_dt
+                                and (src_stride is None or val_stride is None or val_stride == src_stride)
+                            ):
+                                return val
+                        except Exception:
+                            pass
+
+    storage_tok = getattr(mod, "_acl_source_storage_token", None)
+    view_sig = getattr(mod, "_acl_source_view_sig", None)
+    if (storage_tok is not None and view_sig is not None
+            and callable(getattr(storage_tok, "is_alive", None))
+            and storage_tok.is_alive()):
+        tok_cdata = getattr(storage_tok, "cdata", None)
+        sub_fallback = None
+        for val in raw_state.values():
+            if val is None or _tensor_numel(val) == 0:
+                continue
+            untyped_fn = getattr(val, "untyped_storage", None)
+            if not callable(untyped_fn):
+                continue
+            try:
+                if getattr(untyped_fn(), "_cdata", None) != tok_cdata:
+                    continue
+                off_fn = getattr(val, "storage_offset", None)
+                str_fn = getattr(val, "stride", None)
+                val_shape = tuple(int(d) for d in getattr(val, "shape", ()))
+                val_dt = str(getattr(val, "dtype", "")).removeprefix("torch.")
+                val_ver = getattr(val, "_version", None)
+                if callable(off_fn) and callable(str_fn):
+                    val_off = int(off_fn())
+                    val_stride = tuple(int(s) for s in str_fn())
+                    val_sig = (val_off, val_shape, val_stride, val_dt, val_ver)
+                else:
+                    val_off = None
+                    val_stride = None
+                    val_sig = (val_shape, val_dt, val_ver)
+                if val_sig == view_sig and (expected_shape is None or val_shape == tuple(expected_shape)):
+                    return val
+                if (sub_fallback is None and val_off is not None and len(view_sig) == 5
+                        and val_dt == view_sig[3] and val_ver == view_sig[4]
+                        and _is_contiguous_stride(val_shape, val_stride)
+                        and _is_contiguous_stride(view_sig[1], view_sig[2])):
+                    candidate = _slice_contiguous_subtensor(val, val_off, view_sig[0], view_sig[1])
+                    if candidate is not None:
+                        sub_fallback = candidate
+            except Exception:
+                pass
+        if sub_fallback is not None:
+            return sub_fallback
     return None
 
 
@@ -413,12 +492,11 @@ def _populate_acl_sharded_state_dict(
     """Populate ``raw_state`` in-place with restored ACL FRACTAL_NZ / BF16_ND weights.
 
     Preserves caller-supplied ``destination`` identity, ``prefix``, ``keep_vars``,
-    and shared-weight / shared-module storage aliasing so upstream
-    ``ShardedStateLoader._filter_subtensors`` produces reload-compatible shards.
+    and shared-weight / shared-module storage aliasing (including cross-format
+    FRACTAL_NZ + BF16_ND sharing and distinct wrappers over one storage) so
+    upstream ``ShardedStateLoader._filter_subtensors`` emits reload-compatible shards.
     """
-    unpacked_cache = {}
-    restored_key_prefixes = set()
-
+    pending = []
     for mod_prefix, mod in _iter_all_named_modules(model, recurse=recurse):
         if not _is_acl_packed_module(mod):
             continue
@@ -427,56 +505,125 @@ def _populate_acl_sharded_state_dict(
         _check_acl_module_saveable(mod, mod_prefix, key_prefix, raw_state=raw_state)
 
         has_live_weight = w_key in raw_state and _tensor_numel(raw_state[w_key]) > 0
-        if not has_live_weight:
-            w_nz = getattr(mod, "_acl_unquant_w_nz", None)
-            w_nd = getattr(mod, "_acl_unquant_bf16_w_nd", None)
-            lm_nz = getattr(mod, "_acl_lm_w_nz", None)
-            src_w = _source_weight_if_unchanged(mod)
-            if w_nz is not None:
-                n = getattr(mod, "_acl_unquant_n", None)
-                k = getattr(mod, "_acl_unquant_k", None)
-                shared = _find_live_shared_tensor(raw_state, src_w, (n, k))
-                if shared is not None:
-                    raw_state[w_key] = shared
-                else:
-                    cache_key = ("nz", id(w_nz), n, k)
-                    if cache_key not in unpacked_cache:
-                        unpacked_cache[cache_key] = _unpack_acl_fractal_nz(w_nz, n, k)
-                    raw_state[w_key] = unpacked_cache[cache_key]
-                restored_key_prefixes.add(key_prefix)
-            elif w_nd is not None:
-                shape = getattr(w_nd, "shape", None)
-                if shape is None or len(shape) != 2 or _tensor_numel(w_nd) == 0:
-                    raise ValueError(
-                        f"Invalid ACL BF16 ND linear weight for {w_key!r}: "
-                        f"shape={shape!r}"
-                    )
-                shared = _find_live_shared_tensor(raw_state, src_w, shape)
-                if shared is not None:
-                    raw_state[w_key] = shared
-                else:
-                    cache_key = ("nd", id(w_nd), keep_vars)
-                    if cache_key not in unpacked_cache:
-                        unpacked_cache[cache_key] = _maybe_detach(w_nd, keep_vars)
-                    raw_state[w_key] = unpacked_cache[cache_key]
-                restored_key_prefixes.add(key_prefix)
-            elif lm_nz is not None:
-                n = getattr(mod, "_acl_lm_n", None)
-                k = getattr(mod, "_acl_lm_k", None)
-                shared = _find_live_shared_tensor(raw_state, src_w, (n, k))
-                if shared is not None:
-                    raw_state[w_key] = shared
-                else:
-                    cache_key = ("nz", id(lm_nz), n, k)
-                    if cache_key not in unpacked_cache:
-                        unpacked_cache[cache_key] = _unpack_acl_fractal_nz(lm_nz, n, k)
-                    raw_state[w_key] = unpacked_cache[cache_key]
-                restored_key_prefixes.add(key_prefix)
+        if has_live_weight:
+            continue
 
-    if restored_key_prefixes:
-        for key_prefix in restored_key_prefixes:
-            for attr in _ACL_PACKED_PRIVATE_ATTRS:
-                raw_state.pop(f"{key_prefix}{attr}", None)
+        w_nz = getattr(mod, "_acl_unquant_w_nz", None)
+        w_nd = getattr(mod, "_acl_unquant_bf16_w_nd", None)
+        lm_nz = getattr(mod, "_acl_lm_w_nz", None)
+        if w_nz is not None:
+            n = getattr(mod, "_acl_unquant_n", None)
+            k = getattr(mod, "_acl_unquant_k", None)
+            pending.append((mod, key_prefix, w_key, "nz", w_nz, (n, k)))
+        elif w_nd is not None:
+            shape = getattr(w_nd, "shape", None)
+            if shape is None or len(shape) != 2 or _tensor_numel(w_nd) == 0:
+                raise ValueError(
+                    f"Invalid ACL BF16 ND linear weight for {w_key!r}: "
+                    f"shape={shape!r}"
+                )
+            pending.append((
+                mod, key_prefix, w_key, "nd", w_nd, (int(shape[0]), int(shape[1]))
+            ))
+        elif lm_nz is not None:
+            n = getattr(mod, "_acl_lm_n", None)
+            k = getattr(mod, "_acl_lm_k", None)
+            pending.append((mod, key_prefix, w_key, "nz", lm_nz, (n, k)))
+
+    if not pending:
+        return raw_state
+
+    group_resolved = {}
+    live_matches = {}
+
+    # Priority 1: reuse a live unpacked tensor already present in raw_state.
+    for idx, (mod, _, _, _, _, shape_nk) in enumerate(pending):
+        shared = _find_live_shared_tensor(raw_state, mod, shape_nk)
+        if shared is not None:
+            live_matches[idx] = shared
+            gid = getattr(mod, "_acl_weight_alias_group", None)
+            if gid is not None:
+                group_resolved.setdefault((gid, shape_nk), shared)
+
+    # Priority 2: for cross-format alias groups containing a contiguous BF16_ND
+    # copy, reuse that tensor across the whole group without unpacking NZ.
+    for mod, _, _, kind, packed_obj, shape_nk in pending:
+        if kind != "nd":
+            continue
+        gid = getattr(mod, "_acl_weight_alias_group", None)
+        if gid is not None and (gid, shape_nk) not in group_resolved:
+            group_resolved[(gid, shape_nk)] = _maybe_detach(packed_obj, keep_vars)
+
+    unpacked_cache = {}
+    resolved_items = {}
+    for idx, (mod, key_prefix, w_key, kind, packed_obj, shape_nk) in enumerate(pending):
+        gid = getattr(mod, "_acl_weight_alias_group", None)
+        gkey = (gid, shape_nk) if gid is not None else None
+        if gkey is not None and gkey in group_resolved:
+            tensor = group_resolved[gkey]
+        elif idx in live_matches:
+            tensor = live_matches[idx]
+        elif kind == "nz":
+            cache_key = ("nz", id(packed_obj), shape_nk[0], shape_nk[1])
+            if cache_key not in unpacked_cache:
+                unpacked_cache[cache_key] = _unpack_acl_fractal_nz(
+                    packed_obj, shape_nk[0], shape_nk[1]
+                )
+            tensor = unpacked_cache[cache_key]
+            if gkey is not None:
+                group_resolved[gkey] = tensor
+        else:
+            cache_key = ("nd", id(packed_obj), keep_vars)
+            if cache_key not in unpacked_cache:
+                unpacked_cache[cache_key] = _maybe_detach(packed_obj, keep_vars)
+            tensor = unpacked_cache[cache_key]
+            if gkey is not None:
+                group_resolved[gkey] = tensor
+        resolved_items[idx] = tensor
+
+    # Priority 3: if two packed modules originated as contiguous subtensors of
+    # the same root storage (same storage group, dtype, and version), re-anchor
+    # the narrower slice onto a zero-copy view of the covering restored tensor.
+    by_storage_group = {}
+    for idx, (mod, _, _, _, _, _) in enumerate(pending):
+        sgid = getattr(mod, "_acl_weight_storage_group", None)
+        vsig = getattr(mod, "_acl_source_view_sig", None)
+        if sgid is not None and isinstance(vsig, tuple) and len(vsig) == 5:
+            off, shape, stride, dt, ver = vsig
+            if _is_contiguous_stride(shape, stride):
+                by_storage_group.setdefault((sgid, dt, ver), []).append((idx, off, shape))
+    for entries in by_storage_group.values():
+        if len(entries) < 2:
+            continue
+        for idx, off, shape in entries:
+            child_numel = 1
+            for dim in shape:
+                child_numel *= int(dim)
+            best_parent = None
+            best_span = child_numel
+            for p_idx, p_off, p_shape in entries:
+                if p_idx == idx:
+                    continue
+                p_numel = 1
+                for dim in p_shape:
+                    p_numel *= int(dim)
+                if p_off <= off and p_off + p_numel >= off + child_numel and p_numel > best_span:
+                    best_parent = (p_idx, p_off)
+                    best_span = p_numel
+            if best_parent is not None:
+                p_idx, p_off = best_parent
+                view_t = _slice_contiguous_subtensor(resolved_items[p_idx], p_off, off, shape)
+                if view_t is not None:
+                    resolved_items[idx] = view_t
+
+    restored_key_prefixes = set()
+    for idx, (_, key_prefix, w_key, _, _, _) in enumerate(pending):
+        raw_state[w_key] = resolved_items[idx]
+        restored_key_prefixes.add(key_prefix)
+
+    for key_prefix in restored_key_prefixes:
+        for attr in _ACL_PACKED_PRIVATE_ATTRS:
+            raw_state.pop(f"{key_prefix}{attr}", None)
 
     return raw_state
 
@@ -484,6 +631,43 @@ def _populate_acl_sharded_state_dict(
 def _materialize_acl_sharded_state_dict(model):
     """Build a complete state_dict for ``ShardedStateLoader.save_model``."""
     return _populate_acl_sharded_state_dict(model, dict(model.state_dict()))
+
+
+def _resolve_state_dict_args(model, args, kwargs):
+    """Extract ``(prefix, keep_vars, recurse)`` for both Torch and Jittor signatures."""
+    prefix = kwargs.get("prefix", "")
+    keep_vars = kwargs.get("keep_vars", False)
+    recurse = kwargs.get("recurse", True)
+    state_dict_fn = getattr(model, "state_dict", None)
+    if args and callable(state_dict_fn):
+        try:
+            sig = inspect.signature(state_dict_fn)
+            bound = sig.bind_partial(*args, **kwargs)
+            if "prefix" in bound.arguments and isinstance(bound.arguments["prefix"], str):
+                prefix = bound.arguments["prefix"]
+            if "keep_vars" in bound.arguments and bound.arguments["keep_vars"] is not None:
+                keep_vars = bool(bound.arguments["keep_vars"])
+            if "recurse" in bound.arguments and bound.arguments["recurse"] is not None:
+                recurse = bool(bound.arguments["recurse"])
+            var_pos = next(
+                (
+                    name for name, p in sig.parameters.items()
+                    if p.kind is inspect.Parameter.VAR_POSITIONAL
+                ),
+                None,
+            )
+            if var_pos is not None and var_pos in bound.arguments:
+                pos = bound.arguments[var_pos]
+                if "prefix" not in kwargs and len(pos) >= 2 and isinstance(pos[1], str):
+                    prefix = pos[1]
+                if "keep_vars" not in kwargs and len(pos) >= 3 and isinstance(pos[2], bool):
+                    keep_vars = pos[2]
+        except (TypeError, ValueError):
+            if "prefix" not in kwargs and len(args) >= 2 and isinstance(args[1], str):
+                prefix = args[1]
+            if "keep_vars" not in kwargs and len(args) >= 3 and isinstance(args[2], bool):
+                keep_vars = args[2]
+    return prefix, bool(keep_vars), bool(recurse)
 
 
 class _StateDictProxy:
@@ -496,19 +680,15 @@ class _StateDictProxy:
 
     def state_dict(self, *args, **kwargs):
         raw_state = self._model.state_dict(*args, **kwargs)
-        prefix = kwargs.get("prefix", "")
-        keep_vars = kwargs.get("keep_vars", False)
-        recurse = kwargs.get("recurse", True)
-        if args and "prefix" not in kwargs and len(args) >= 2 and isinstance(args[1], str):
-            prefix = args[1]
-        if args and "keep_vars" not in kwargs and len(args) >= 3 and isinstance(args[2], bool):
-            keep_vars = args[2]
+        prefix, keep_vars, recurse = _resolve_state_dict_args(
+            self._model, args, kwargs
+        )
         return _populate_acl_sharded_state_dict(
             self._model,
             raw_state,
             prefix=prefix,
-            keep_vars=bool(keep_vars),
-            recurse=bool(recurse),
+            keep_vars=keep_vars,
+            recurse=recurse,
         )
 
     def __getattr__(self, name):

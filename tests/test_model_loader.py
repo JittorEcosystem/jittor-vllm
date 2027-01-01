@@ -547,3 +547,121 @@ def test_sharded_save_packed_linear_sharing_live_unpacked_weight():
     st = recorded[-1]["state"]
     assert set(st.keys()) == {"embed.weight", "proj.weight"}
     assert st["proj.weight"] is live_embed_w
+
+
+def test_acl_fp8_mixed_nz_and_bf16_nd_and_storage_view_wrappers_share_alias_group(monkeypatch):
+    from contextlib import nullcontext
+    import gc
+    import numpy as np
+    from jittor_vllm import acl_fp8
+
+    class _ViewableFakeTensor(_FakeShardedTensor):
+        def __init__(self, array, *, base=None, dtype="bfloat16"):
+            super().__init__(array)
+            self.dtype = dtype
+            self._base_ref = base
+
+        def _storage_view_base_object(self):
+            return self._base_ref
+
+        def _storage_is_contiguous(self):
+            return True
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(acl_fp8.jt, "Var", _ViewableFakeTensor, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "no_grad", nullcontext, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "sync", lambda *a, **kw: None, raising=False)
+    monkeypatch.setattr(acl_fp8, "jtk", types.SimpleNamespace(
+        acl_pack_linear_weight=lambda w: _pack_fractal_nz_np(w.numpy()),
+        acl_packed_linear=lambda *a, **kw: None,
+        acl_bf16_matmul_all_reduce=lambda *a, **kw: None,
+    ))
+    monkeypatch.setattr(acl_fp8, "_maybe_batched_load_gc", lambda *a, **kw: None)
+    monkeypatch.setenv("JT_ACL_PACK_BF16_LINEAR", "1")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "off")
+    monkeypatch.setenv("JITTOR_VLLM_ACL_MC2", "1")
+    monkeypatch.setenv("JITTOR_VLLM_ACL_MC2_MAX_TP", "2")
+
+    class _LinearMethod:
+        def apply(self, *a, **kw):
+            return None
+
+    fake_linear_mod = types.ModuleType("vllm.model_executor.layers.linear")
+    fake_linear_mod.UnquantizedLinearMethod = _LinearMethod
+    assert acl_fp8.patch_unquantized_linear_nz(fake_linear_mod)
+
+    rng = np.random.default_rng(2983)
+    w_orig = rng.standard_normal((32, 32)).astype(np.float16)
+    base_w = _ViewableFakeTensor(w_orig, dtype="bfloat16")
+    alias_w = _ViewableFakeTensor(w_orig, base=base_w, dtype="bfloat16")
+
+    lin_a = _StructuredFakeModule()
+    lin_a.weight = base_w
+    lin_a.input_is_parallel = lin_a.reduce_results = True
+    lin_a.tp_size = 2
+    lin_a._acl_disable_mc2 = True  # FRACTAL_NZ
+
+    lin_z = _StructuredFakeModule()
+    lin_z.weight = alias_w  # distinct wrapper over same storage root
+    lin_z.input_is_parallel = lin_z.reduce_results = True
+    lin_z.tp_size = 2
+    lin_z._acl_disable_mc2 = False  # MC2 BF16_ND
+
+    method = _LinearMethod()
+    method.process_weights_after_loading(lin_a)
+    method.process_weights_after_loading(lin_z)
+    assert hasattr(lin_a, "_acl_unquant_w_nz")
+    assert hasattr(lin_z, "_acl_unquant_bf16_w_nd")
+    assert lin_a._acl_weight_alias_group == lin_z._acl_weight_alias_group
+
+    base_id = id(base_w)
+    del base_w, alias_w
+
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+    root = _StructuredFakeModule()
+    root.add_child("a", lin_a)
+    root.add_child("z", lin_z)
+    assert mod.ShardedStateLoader.save_model(root, "/tmp/mixed_alias") == "SAVED"
+    st = recorded[-1]["state"]
+    assert set(st.keys()) == {"a.weight", "z.weight"}
+    assert st["a.weight"] is st["z.weight"]
+    assert np.array_equal(st["a.weight"].numpy(), w_orig)
+
+    # Once the layer holding the direct BF16_ND view is dropped, the weak cache evicts.
+    del root, lin_a, lin_z, st, recorded[:]
+    gc.collect()
+    assert base_id not in acl_fp8._ACL_PACKED_WEIGHT_CACHE
+
+
+def test_sharded_save_proxy_core_positional_recurse_false():
+    import numpy as np
+
+    class _CoreStyleModule:
+        def __init__(self):
+            self._modules = {}
+
+        def add_child(self, name, child):
+            self._modules[name] = child
+            setattr(self, name, child)
+
+        def state_dict(self, to=None, recurse=True, destination=None, prefix="", keep_vars=None):
+            del to, keep_vars
+            out = {} if destination is None else destination
+            if not recurse:
+                return out
+            return out
+
+    w_orig = np.ones((16, 16), dtype=np.float16)
+    child = _StructuredFakeModule()
+    child._acl_unquant_w_nz = _pack_fractal_nz_np(w_orig)
+    child._acl_unquant_n = 16
+    child._acl_unquant_k = 16
+
+    root = _CoreStyleModule()
+    root.add_child("proj", child)
+
+    proxy = model_loader._StateDictProxy(root)
+    assert list(proxy.state_dict(recurse=False)) == []
+    assert list(proxy.state_dict(None, False)) == []
+    assert list(proxy.state_dict(None, True)) == ["proj.weight"]

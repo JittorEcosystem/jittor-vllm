@@ -5,8 +5,10 @@ Matmul+AllReduce kernels to Jittor core (:mod:`jittor.kernels`).
 """
 from __future__ import annotations
 
+import itertools
 import json
 import os
+import sys
 import weakref
 from ._guards import host_numpy
 import struct
@@ -82,66 +84,215 @@ def _acl_bf16_nd_linear(x: jt.Var, w_nd: jt.Var, bias=None) -> jt.Var:
 
 _ACL_LOAD_GC_PENDING_BYTES = [0]
 _ACL_LOAD_GC_THRESHOLD = 512 * 1024 * 1024
-_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, dict[tuple, tuple[bool, object]]]] = {}
+_ACL_ALIAS_GROUP_SEQ = itertools.count(1)
+_ACL_STORAGE_GROUP_SEQ = itertools.count(1)
+# Track B (Jittor jt.Var / general Python tensors): root id -> (weakref(root), storage_gid, {view_sig: [group_id, {fmt: (is_weak, ref)}]})
+_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, int, dict[tuple, list]]] = {}
+# Track A (PyTorch UntypedStorage C++ weak ref): storage _cdata -> _TorchStorageAliasEntry
+_ACL_TORCH_STORAGE_CACHE: dict[int, "_TorchStorageAliasEntry"] = {}
 
 
-def _acl_weight_cache_key(w, fmt: str):
-    """Return ``(root_obj, entry_key)`` for lossless sharing of packed ACL weights."""
-    root = getattr(w, "_base", None)
+class _TorchStorageAliasEntry:
+    """Weak lifetime tracker for a PyTorch ``StorageImpl`` across tensor wrappers."""
+
+    __slots__ = ("cdata", "storage_group_id", "wptr", "free_fn", "use_count_fn", "views")
+
+    def __init__(self, cdata: int, wptr: int, free_fn, use_count_fn):
+        self.cdata = cdata
+        self.storage_group_id = next(_ACL_STORAGE_GROUP_SEQ)
+        self.wptr = wptr
+        self.free_fn = free_fn
+        self.use_count_fn = use_count_fn
+        self.views: dict[tuple, list] = {}
+
+    def is_alive(self) -> bool:
+        wptr = self.wptr
+        if wptr is None:
+            return False
+        try:
+            alive = int(self.use_count_fn(wptr)) > 0
+        except Exception:
+            alive = False
+        if not alive:
+            self.release()
+        return alive
+
+    def release(self) -> None:
+        wptr = self.wptr
+        if wptr is not None:
+            self.wptr = None
+            self.views.clear()
+            try:
+                self.free_fn(wptr)
+            except Exception:
+                pass
+
+    def __del__(self):
+        self.release()
+
+
+def _prune_dead_torch_storage_entries() -> None:
+    if not _ACL_TORCH_STORAGE_CACHE:
+        return
+    dead = [k for k, entry in list(_ACL_TORCH_STORAGE_CACHE.items()) if not entry.is_alive()]
+    for k in dead:
+        entry = _ACL_TORCH_STORAGE_CACHE.pop(k, None)
+        if entry is not None:
+            entry.release()
+
+
+def _torch_storage_weak_info(w):
+    """Return ``(cdata, storage, free_fn, use_count_fn)`` for a PyTorch tensor, or None."""
+    untyped_fn = getattr(w, "untyped_storage", None)
+    if not callable(untyped_fn):
+        return None
+    try:
+        storage = untyped_fn()
+    except Exception:
+        return None
+    cdata = getattr(storage, "_cdata", None)
+    weak_fn = getattr(storage, "_weak_ref", None)
+    free_fn = getattr(type(storage), "_free_weak_ref", None) or getattr(storage, "_free_weak_ref", None)
+    if not (isinstance(cdata, int) and cdata > 0 and callable(weak_fn) and callable(free_fn)):
+        return None
+    torch_mod = sys.modules.get("torch")
+    c_mod = getattr(torch_mod, "_C", None) if torch_mod is not None else None
+    use_count_fn = getattr(c_mod, "_storage_Use_Count", None) if c_mod is not None else None
+    if not callable(use_count_fn):
+        return None
+    return cdata, storage, free_fn, use_count_fn
+
+
+def _acl_storage_root(w):
+    """Walk Jittor/PyTorch physical storage-view chains to the owning root tensor."""
+    cur = w
+    seen = set()
+    while cur is not None:
+        cid = id(cur)
+        if cid in seen:
+            break
+        seen.add(cid)
+        phys_fn = getattr(cur, "_storage_view_is_physical", None)
+        if callable(phys_fn):
+            try:
+                if not bool(phys_fn()):
+                    break
+            except Exception:
+                break
+        base = None
+        for attr in ("_storage_view_base_object", "_view_base_object"):
+            base_fn = getattr(cur, attr, None)
+            if callable(base_fn):
+                try:
+                    base = base_fn()
+                except Exception:
+                    base = None
+                if base is not None:
+                    break
+        if base is None:
+            base = getattr(cur, "_base", None)
+        if base is None or base is cur:
+            break
+        cur = base
+    return cur
+
+
+def _acl_weight_view_sig(w, root):
+    """Return a layout/dtype/version signature distinguishing slices of the same storage."""
     off_fn = getattr(w, "storage_offset", None)
     str_fn = getattr(w, "stride", None)
     dtype_s = str(getattr(w, "dtype", "")).removeprefix("torch.")
     shape = tuple(int(d) for d in w.shape)
-    if root is not None and callable(off_fn) and callable(str_fn):
-        try:
-            return root, (
-                fmt,
-                int(off_fn()),
-                shape,
-                tuple(int(s) for s in str_fn()),
-                dtype_s,
-                getattr(root, "_version", None),
-            )
-        except Exception:
-            pass
+    ver = getattr(root, "_version", None) if root is not None else getattr(w, "_version", None)
     if callable(off_fn) and callable(str_fn):
         try:
-            return w, (
-                fmt,
+            return (
                 int(off_fn()),
                 shape,
                 tuple(int(s) for s in str_fn()),
                 dtype_s,
-                getattr(w, "_version", None),
+                ver,
             )
         except Exception:
             pass
-    return w, (fmt, shape, dtype_s, getattr(w, "_version", None))
+    return (shape, dtype_s, ver)
 
 
 def _pack_or_reuse_acl_weight(w, fmt: str, packer):
-    """Pack ``w`` once per live shared source tensor without retaining ``w``."""
-    root, entry_key = _acl_weight_cache_key(w, fmt)
-    rid = id(root)
-    cached = _ACL_PACKED_WEIGHT_CACHE.get(rid)
-    if cached is not None:
-        root_ref, entries = cached
-        if root_ref() is root:
-            hit = entries.get(entry_key)
+    """Pack ``w`` once per live shared storage slice without retaining ``w``.
+
+    Returns ``(packed, alias_group_id, storage_group_id, storage_token)`` where
+    ``alias_group_id`` unifies all formats (FRACTAL_NZ, BF16_ND, LM_HEAD) for
+    the same storage slice, ``storage_group_id`` identifies the owning root
+    storage for subtensor-view preservation, and ``storage_token`` (if any)
+    weakly tracks the underlying C++ storage across distinct wrappers.
+    """
+    _prune_dead_torch_storage_entries()
+    torch_info = _torch_storage_weak_info(w)
+    if torch_info is not None:
+        cdata, storage, free_fn, use_count_fn = torch_info
+        view_sig = _acl_weight_view_sig(w, w)
+        entry = _ACL_TORCH_STORAGE_CACHE.get(cdata)
+        if entry is not None and not entry.is_alive():
+            _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
+            entry = None
+        if entry is None:
+            wptr = storage._weak_ref()
+            entry = _TorchStorageAliasEntry(cdata, wptr, free_fn, use_count_fn)
+            _ACL_TORCH_STORAGE_CACHE[cdata] = entry
+        view_slot = entry.views.get(view_sig)
+        if view_slot is not None:
+            group_id, formats = view_slot
+            hit = formats.get(fmt)
             if hit is not None:
                 is_weak, stored = hit
                 value = stored() if is_weak else stored
                 if value is not None:
-                    return value
+                    return value, group_id, entry.storage_group_id, entry
+        else:
+            group_id = next(_ACL_ALIAS_GROUP_SEQ)
+            formats = {}
+            entry.views[view_sig] = [group_id, formats]
+
+        packed = packer(w)
+        try:
+            formats[fmt] = (True, weakref.ref(packed))
+        except TypeError:
+            formats[fmt] = (False, packed)
+        return packed, group_id, entry.storage_group_id, entry
+
+    root = _acl_storage_root(w)
+    view_sig = _acl_weight_view_sig(w, root)
+    rid = id(root)
+    cached = _ACL_PACKED_WEIGHT_CACHE.get(rid)
+    view_slot = None
+    storage_gid = None
+    if cached is not None:
+        root_ref, storage_gid, views = cached
+        if root_ref() is root:
+            view_slot = views.get(view_sig)
+            if view_slot is not None:
+                group_id, formats = view_slot
+                hit = formats.get(fmt)
+                if hit is not None:
+                    is_weak, stored = hit
+                    value = stored() if is_weak else stored
+                    if value is not None:
+                        return value, group_id, storage_gid, None
         else:
             _ACL_PACKED_WEIGHT_CACHE.pop(rid, None)
             cached = None
+            storage_gid = None
 
     packed = packer(w)
+    group_id = view_slot[0] if view_slot is not None else next(_ACL_ALIAS_GROUP_SEQ)
+    if storage_gid is None:
+        storage_gid = next(_ACL_STORAGE_GROUP_SEQ)
 
     try:
         if cached is not None and cached[0]() is root:
-            entries = cached[1]
+            storage_gid = cached[1]
+            views = cached[2]
         else:
             def _evict(_dead_ref, key=rid):
                 cur = _ACL_PACKED_WEIGHT_CACHE.get(key)
@@ -149,19 +300,32 @@ def _pack_or_reuse_acl_weight(w, fmt: str, packer):
                     _ACL_PACKED_WEIGHT_CACHE.pop(key, None)
 
             root_ref = weakref.ref(root, _evict)
-            entries = {}
-            _ACL_PACKED_WEIGHT_CACHE[rid] = (root_ref, entries)
+            views = {}
+            _ACL_PACKED_WEIGHT_CACHE[rid] = (root_ref, storage_gid, views)
+        slot = views.get(view_sig)
+        if slot is None:
+            formats = {}
+            views[view_sig] = [group_id, formats]
+        else:
+            group_id, formats = slot
         try:
-            entries[entry_key] = (True, weakref.ref(packed))
+            formats[fmt] = (True, weakref.ref(packed))
         except TypeError:
-            entries[entry_key] = (False, packed)
+            formats[fmt] = (False, packed)
     except TypeError:
         pass
-    return packed
+    return packed, group_id, storage_gid, None
 
 
-def _record_acl_source_weight(layer, w) -> None:
-    """Keep only a weak reference to a packed weight's source tensor."""
+def _record_acl_source_weight(layer, w, alias_group_id: int, storage_group_id: int, storage_token=None) -> None:
+    """Keep only weak/group metadata for a packed weight's source storage."""
+    layer._acl_weight_alias_group = alias_group_id
+    layer._acl_weight_storage_group = storage_group_id
+    layer._acl_source_view_sig = _acl_weight_view_sig(w, w if storage_token is not None else _acl_storage_root(w))
+    if storage_token is not None:
+        layer._acl_source_storage_token = storage_token
+    elif hasattr(layer, "_acl_source_storage_token"):
+        delattr(layer, "_acl_source_storage_token")
     try:
         layer._acl_source_weight_ref = weakref.ref(w)
         layer._acl_source_weight_version = getattr(w, "_version", None)
@@ -776,7 +940,14 @@ def patch_unquantized_linear_nz(module):
                 if hasattr(layer, attr):
                     delattr(layer, attr)
         else:
-            for attr in ("_acl_source_weight_ref", "_acl_source_weight_version"):
+            for attr in (
+                "_acl_source_weight_ref",
+                "_acl_source_weight_version",
+                "_acl_source_storage_token",
+                "_acl_source_view_sig",
+                "_acl_weight_alias_group",
+                "_acl_weight_storage_group",
+            ):
                 if hasattr(layer, attr):
                     delattr(layer, attr)
         if keep != "bf16_nd" and hasattr(layer, "_acl_unquant_bf16_w_nd"):
@@ -827,19 +998,19 @@ def patch_unquantized_linear_nz(module):
                             jt.sync([nd])
                             return nd
 
-                        w_nd = _pack_or_reuse_acl_weight(w, "bf16_nd", _pack_bf16_nd)
+                        w_nd, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "bf16_nd", _pack_bf16_nd)
                         layer._acl_unquant_bf16_w_nd = w_nd
-                        _record_acl_source_weight(layer, w)
+                        _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
                         _clear_other_unquant_formats(layer, "bf16_nd")
                         delattr(layer, "weight")
                         del w
                         _maybe_batched_load_gc(N * K * 2)
                     else:
-                        w_nz = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
+                        w_nz, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
                         layer._acl_unquant_w_nz = w_nz
                         layer._acl_unquant_k = K
                         layer._acl_unquant_n = N
-                        _record_acl_source_weight(layer, w)
+                        _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
                         _clear_other_unquant_formats(layer, "bf16_nz")
                         delattr(layer, "weight")
                         # Drop the local alias before collecting the original BF16
@@ -1026,11 +1197,11 @@ def patch_lm_head_embedding_nz(module):
                 and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16")
                 and int(w.shape[0]) % 16 == 0 and int(w.shape[1]) % 16 == 0):
             with jt.no_grad():
-                w_nz = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
+                w_nz, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
             layer._acl_lm_w_nz = w_nz
             layer._acl_lm_k = int(w.shape[1])
             layer._acl_lm_n = int(w.shape[0])
-            _record_acl_source_weight(layer, w)
+            _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
             try:
                 delattr(layer, "weight")
             except Exception:
