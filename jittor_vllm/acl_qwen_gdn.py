@@ -98,21 +98,72 @@ def patch_qwen_gdn_acl(module):
     orig_fwd_cuda = getattr(cls, "forward_cuda", None)
     orig_fwd_native = getattr(cls, "forward_native", None)
 
+    def _fallback(self, hidden_states, reason):
+        if orig_fwd_cuda is not None:
+            return orig_fwd_cuda(self, hidden_states)
+        if orig_fwd_native is not None:
+            return orig_fwd_native(self, hidden_states)
+        raise ValueError(reason)
+
     def acl_gdn_forward(self, hidden_states):
+        if getattr(self, "gqa_interleaved_layout", False):
+            return _fallback(
+                self, hidden_states,
+                "acl_gdn_forward requires non-interleaved QKVZ/BA layout (gqa_interleaved_layout=False)",
+            )
+        if (int(getattr(self, "head_k_dim", 128)) != 128
+                or int(getattr(self, "head_v_dim", 128)) != 128):
+            return _fallback(
+                self, hidden_states,
+                f"acl_gdn_forward requires head_k_dim==head_v_dim==128, got "
+                f"({getattr(self, 'head_k_dim', None)}, {getattr(self, 'head_v_dim', None)})",
+            )
+        if (getattr(self, "in_proj_qkvz", None) is None
+                or getattr(self, "in_proj_ba", None) is None):
+            return _fallback(
+                self, hidden_states,
+                "acl_gdn_forward requires merged in_proj_qkvz and in_proj_ba projections",
+            )
+
         forward_context = get_forward_context()
         attn_metadata_raw = forward_context.attn_metadata
         attn_metadata = attn_metadata_raw.get(self.prefix) if isinstance(attn_metadata_raw, dict) else None
 
         if attn_metadata is not None:
             _nd = int(attn_metadata.num_decodes)
+            _np = int(attn_metadata.num_prefills)
+            _nsd = int(getattr(attn_metadata, "num_spec_decodes", 0) or 0)
+            _nsdt = int(getattr(attn_metadata, "num_spec_decode_tokens", 0) or 0)
+            if (_nsd > 0 or _nsdt > 0
+                    or getattr(attn_metadata, "spec_state_indices_tensor", None) is not None
+                    or getattr(attn_metadata, "spec_sequence_masks", None) is not None):
+                return _fallback(
+                    self, hidden_states,
+                    f"acl_gdn_forward does not support speculative decode batches: "
+                    f"num_spec_decodes={_nsd}, num_spec_decode_tokens={_nsdt}",
+                )
             if int(getattr(attn_metadata, "num_decode_tokens", _nd)) != _nd:
-                if orig_fwd_cuda is not None:
-                    return orig_fwd_cuda(self, hidden_states)
-                if orig_fwd_native is not None:
-                    return orig_fwd_native(self, hidden_states)
-                raise ValueError(
+                return _fallback(
+                    self, hidden_states,
                     f"acl_gdn_forward does not support multi-token decode per request: "
-                    f"num_decodes={_nd}, num_decode_tokens={int(attn_metadata.num_decode_tokens)}"
+                    f"num_decodes={_nd}, num_decode_tokens={int(attn_metadata.num_decode_tokens)}",
+                )
+            if _np == 0 and _nd == 0:
+                return _fallback(
+                    self, hidden_states,
+                    "acl_gdn_forward requires at least one non-speculative prefill or decode request",
+                )
+            _nsi = getattr(attn_metadata, "non_spec_state_indices_tensor", None)
+            _pfi = getattr(attn_metadata, "prefill_state_indices", None)
+            if _nd > 0 and _nsi is None:
+                return _fallback(
+                    self, hidden_states,
+                    "acl_gdn_forward requires non_spec_state_indices_tensor for decode batches",
+                )
+            if _np > 0 and _nsi is None and _pfi is None:
+                return _fallback(
+                    self, hidden_states,
+                    "acl_gdn_forward requires state indices for prefill batches",
                 )
 
         mixed_qkvz, _ = self.in_proj_qkvz(hidden_states)

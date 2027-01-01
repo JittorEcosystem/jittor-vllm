@@ -4567,3 +4567,123 @@ def test_acl_fp8_nan_preservation_and_5d_nb2_kv_axis_guards(monkeypatch):
     out_dec_b = ta._acl_decode_attention(q_dec, cache_nb2, None, None, 0.1, (meta_nb2.block_table, None, drop))
     assert out_dec_b.shape == (1, 8, 128)
     assert ifa_events[-1] == ("paged_axis", 0, (2, 2, 16, 2, 128))
+
+
+def test_acl_qwen_gdn_rejects_interleaved_layout_and_speculative_batches(monkeypatch):
+    """acl_qwen_gdn must delegate interleaved Qwen3-Next layouts, non-128 head dims,
+    and speculative decode batches instead of misrouting channels or slicing None indices."""
+    import jittor_vllm.acl_qwen_gdn as gdn
+
+    monkeypatch.setattr(gdn, "_acl_active", lambda _jt: True)
+    kernel_calls = []
+    monkeypatch.setattr(
+        gdn,
+        "jtk",
+        types.SimpleNamespace(
+            acl_gdn_decode_fused=lambda *a, **kw: kernel_calls.append("decode"),
+            acl_gdn_prefill_chunked=lambda *a, **kw: kernel_calls.append("prefill"),
+            acl_gdn_build_prefill_plan=lambda *a, **kw: kernel_calls.append("plan"),
+        ),
+    )
+
+    meta_holder = [None]
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm.forward_context",
+        types.SimpleNamespace(get_forward_context=lambda: types.SimpleNamespace(attn_metadata={"test": meta_holder[0]})),
+    )
+
+    fallback_calls = []
+
+    class _FakeGdn:
+        def __init__(self, *, interleaved=False, head_k_dim=128, head_v_dim=128, with_proj=True):
+            self.prefix = "test"
+            self.num_k_heads = 2
+            self.num_v_heads = 4
+            self.tp_size = 1
+            self.gqa_interleaved_layout = interleaved
+            self.head_k_dim = head_k_dim
+            self.head_v_dim = head_v_dim
+            if with_proj:
+                self.in_proj_qkvz = lambda x: (x, None)
+                self.in_proj_ba = lambda x: (x, None)
+
+        def forward_cuda(self, hidden_states):
+            fallback_calls.append(("cuda", hidden_states))
+            return ("fallback", hidden_states)
+
+        def forward_native(self, hidden_states):
+            fallback_calls.append(("native", hidden_states))
+            return ("fallback_native", hidden_states)
+
+    mod = types.SimpleNamespace(QwenGatedDeltaNetAttention=_FakeGdn)
+    assert gdn.patch_qwen_gdn_acl(mod) is True
+
+    # 1. Qwen3-Next interleaved layout (gqa_interleaved_layout=True) falls back cleanly.
+    meta_holder[0] = types.SimpleNamespace(
+        num_decodes=1,
+        num_decode_tokens=1,
+        num_actual_tokens=1,
+        num_prefills=0,
+        non_spec_state_indices_tensor=types.SimpleNamespace(shape=(1,), dtype="int32"),
+    )
+    layer_interleaved = _FakeGdn(interleaved=True)
+    assert layer_interleaved.forward_cuda("x_interleaved") == ("fallback", "x_interleaved")
+
+    # 2. Non-128 head_k_dim / head_v_dim and missing merged projections fall back cleanly.
+    assert _FakeGdn(head_k_dim=64).forward_cuda("x_hd64") == ("fallback", "x_hd64")
+    assert _FakeGdn(with_proj=False).forward_cuda("x_lora") == ("fallback", "x_lora")
+
+    # 3. Pure speculative decode (non_spec_state_indices_tensor=None) and mixed spec+prefill fall back cleanly.
+    layer_std = _FakeGdn(interleaved=False)
+    meta_holder[0] = types.SimpleNamespace(
+        num_prefills=0,
+        num_decodes=0,
+        num_decode_tokens=0,
+        num_spec_decodes=1,
+        num_spec_decode_tokens=2,
+        num_actual_tokens=2,
+        non_spec_state_indices_tensor=None,
+        spec_state_indices_tensor=types.SimpleNamespace(shape=(1, 2), dtype="int32"),
+        spec_sequence_masks=types.SimpleNamespace(shape=(1,), dtype="bool"),
+    )
+    assert layer_std.forward_cuda("x_pure_spec") == ("fallback", "x_pure_spec")
+
+    meta_holder[0] = types.SimpleNamespace(
+        num_prefills=1,
+        num_decodes=0,
+        num_decode_tokens=0,
+        num_spec_decodes=1,
+        num_spec_decode_tokens=2,
+        num_actual_tokens=6,
+        non_spec_state_indices_tensor=types.SimpleNamespace(shape=(1,), dtype="int32"),
+        spec_state_indices_tensor=types.SimpleNamespace(shape=(1, 2), dtype="int32"),
+        spec_sequence_masks=types.SimpleNamespace(shape=(2,), dtype="bool"),
+    )
+    assert layer_std.forward_cuda("x_mixed_spec") == ("fallback", "x_mixed_spec")
+
+    # 4. Standalone patched class without original forward raises ValueError (never silently misroutes or TypeError).
+    class _StandaloneGdn:
+        prefix = "test"
+        num_k_heads = 2
+        num_v_heads = 4
+        tp_size = 1
+        gqa_interleaved_layout = True
+        head_k_dim = 128
+        head_v_dim = 128
+        in_proj_qkvz = lambda self, x: (x, None)
+        in_proj_ba = lambda self, x: (x, None)
+
+    mod_standalone = types.SimpleNamespace(QwenGatedDeltaNetAttention=_StandaloneGdn)
+    assert gdn.patch_qwen_gdn_acl(mod_standalone) is True
+    with pytest.raises(ValueError, match="non-interleaved"):
+        _StandaloneGdn().forward_cuda("x")
+
+    _StandaloneGdn.gqa_interleaved_layout = False
+    with pytest.raises(ValueError, match="speculative"):
+        _StandaloneGdn().forward_cuda("x")
+
+    assert kernel_calls == []
+    assert [c[1] for c in fallback_calls] == [
+        "x_interleaved", "x_hd64", "x_lora", "x_pure_spec", "x_mixed_spec"
+    ]
