@@ -13,7 +13,7 @@ import pytest
 from jittor_vllm import cli, runtime, serve, worker
 
 
-CHECKS = ("device_execution", "accelerator_memory_info", "int32_cumsum",
+CHECKS = ("device_execution", "core_api_surface", "accelerator_memory_info", "int32_cumsum",
           "noncontiguous_dtype_view", "backend_fallback")
 
 
@@ -383,3 +383,113 @@ def test_upstream_plugin_rejects_native_torch(child, monkeypatch):
     with pytest.raises(runtime.PrerequisiteError, match="not the active Jittor frontend"):
         worker.bootstrap()
     assert worker._STATE is None
+
+
+def test_validate_workers_requires_core_api_surface_and_matches_npu_target():
+    ascend_report = evidence()
+    ascend_report["device"] = "npu:0"
+    ascend_report["parameter_devices"] = ["npu:0"]
+    assert serve._validate_workers([ascend_report], "session", 100, target="npu:0") == [ascend_report]
+    with pytest.raises(runtime.PrerequisiteError, match="requested Jittor device"):
+        serve._validate_workers([ascend_report], "session", 100, target="cuda:0")
+    with pytest.raises(runtime.PrerequisiteError, match="requested Jittor device"):
+        serve._validate_workers([evidence()], "session", 100, target="npu:0")
+    missing_core_api = evidence()
+    missing_core_api["runtime_checks"] = [
+        item for item in missing_core_api["runtime_checks"] if item["name"] != "core_api_surface"
+    ]
+    with pytest.raises(runtime.PrerequisiteError, match="required runtime contracts"):
+        serve._validate_workers([missing_core_api], "session", 100, target="cuda:0")
+
+
+def test_cli_routes_serve_ascend_device_and_dtype(monkeypatch, capsys):
+    calls = []
+    monkeypatch.setattr(cli, "serve", lambda **kwargs: calls.append(kwargs) or {"fixture_only": True})
+    assert cli.main(["serve", "--experimental", "--model", "/local/model",
+                     "--device", "ascend", "--dtype", "bfloat16"]) == 0
+    assert calls[0]["device"] == "ascend" and calls[0]["dtype"] == "bfloat16"
+    assert json.loads(capsys.readouterr().out)["fixture_only"]
+
+
+def test_serve_ascend_sets_acl_backend_and_passes_npu_target(monkeypatch):
+    events = []
+    @contextmanager
+    def scope(**kwargs):
+        events.append(("scope", kwargs))
+        yield
+        events.append(("scope-close", None))
+    jt = SimpleNamespace(runtime=SimpleNamespace(scope=scope))
+    monkeypatch.setattr(runtime, "doctor", lambda **kwargs: events.append(("doctor", kwargs)) or {
+        "preflight_ok": True, "model": {"path": "/local/model"}})
+    monkeypatch.setattr(serve, "_require_guard_installation", lambda: None)
+    monkeypatch.setattr(runtime, "_require_fresh_process", lambda: None)
+    monkeypatch.setattr(runtime, "_activate_frontend", lambda: (jt, object()))
+    def contracts(owner, torch_mod, device, device_index):
+        events.append(("contracts", device, device_index))
+        assert os.environ["JT_BACKEND"] == "acl"
+        assert os.environ["JITTOR_VLLM_DEVICE"] == "ascend"
+        return {"ok": True, "device": "npu:0", "checks": evidence()["runtime_checks"]}
+    monkeypatch.setattr(runtime, "_runtime_contracts", contracts)
+    monkeypatch.setattr(serve, "_child_pythonpath", lambda owner: "/shim:/backend:/adapter")
+    def parse(*args):
+        events.append(("official-args", args[-1]))
+        return object()
+    monkeypatch.setattr(serve, "_official_args", parse)
+    async def start(args, session, parent, timeout, output, target="cuda:0"):
+        events.append(("official-server", target))
+        return {"phase": "stopped", "target": target}
+    monkeypatch.setattr(serve, "_serve_verified", start)
+    result = serve.serve("/local/model", experimental=True, device="ascend", dtype="bfloat16")
+    assert result["target"] == "npu:0"
+    assert ("doctor", {"model": "/local/model", "device": "ascend"}) in events
+    assert ("contracts", "ascend", 0) in events
+    assert ("official-args", "bfloat16") in events
+    assert ("official-server", "npu:0") in events
+
+
+@pytest.mark.parametrize("mode", ["env_device", "jt_backend", "acl_capability"])
+def test_worker_resolves_ascend_device_and_validates_npu_evidence(child, monkeypatch, mode):
+    monkeypatch.delenv("JITTOR_VLLM_DEVICE", raising=False)
+    monkeypatch.delenv("JT_BACKEND", raising=False)
+    if mode == "env_device":
+        monkeypatch.setenv("JITTOR_VLLM_DEVICE", "ascend")
+    elif mode == "jt_backend":
+        monkeypatch.setenv("JT_BACKEND", "acl")
+    else:
+        child.jt.capability = SimpleNamespace(
+            accelerator=lambda name: SimpleNamespace(
+                enabled=(name == "acl"), evidence={"build_backend": "acl"}
+            )
+        )
+    seen = []
+    monkeypatch.setattr(runtime, "doctor", lambda **kwargs: seen.append(("doctor", kwargs["device"])) or {
+        "preflight_ok": True, "versions": {"vllm": "0.29.0"}})
+    def contracts(jt_mod, torch_mod, device, device_index):
+        seen.append(("contracts", device, device_index))
+        return {"ok": True, "device": "npu:0", "checks": evidence()["runtime_checks"]}
+    monkeypatch.setattr(runtime, "_runtime_contracts", contracts)
+    npu_var = child.jt.Var()
+    npu_var.device = "npu:0"
+    child.model.parameters = lambda: [npu_var]
+    worker.bootstrap()
+    assert seen == [("doctor", "ascend"), ("contracts", "ascend", 0)]
+    report = child.instance.jittor_runtime_evidence()
+    assert serve._validate_workers([report], "session", 100, target="npu:0") == [report]
+
+
+def test_worker_rejects_unknown_device_env(child, monkeypatch):
+    for bad in ("tpu", "   "):
+        monkeypatch.setenv("JITTOR_VLLM_DEVICE", bad)
+        with pytest.raises(runtime.PrerequisiteError, match="JITTOR_VLLM_DEVICE"):
+            worker.bootstrap()
+
+
+def test_worker_explicit_cuda_backend_not_overridden_by_acl_capability(child, monkeypatch):
+    monkeypatch.delenv("JITTOR_VLLM_DEVICE", raising=False)
+    monkeypatch.setenv("JT_BACKEND", "cuda")
+    child.jt.capability = SimpleNamespace(
+        accelerator=lambda name: SimpleNamespace(
+            enabled=(name == "acl"), evidence={"build_backend": "acl"}
+        )
+    )
+    assert worker._resolve_worker_device(child.jt) == "cuda"

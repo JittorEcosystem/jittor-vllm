@@ -45,14 +45,42 @@ def _configure_engine_thread_scheduling(scope):
     scope.callback(restore)
 
 
+def _resolve_worker_device(jt):
+    explicit = os.environ.get("JITTOR_VLLM_DEVICE")
+    if explicit is not None and explicit != "":
+        device = explicit.strip().lower()
+        if device not in ("cuda", "ascend"):
+            raise runtime.PrerequisiteError(
+                "JITTOR_VLLM_DEVICE must be cuda or ascend; got %r" % (explicit,)
+            )
+        return device
+    backend = os.environ.get("JT_BACKEND", "").strip().lower()
+    if backend in ("acl", "npu"):
+        return "ascend"
+    if backend == "cuda":
+        return "cuda"
+    cap_mod = getattr(jt, "capability", None)
+    accel_fn = getattr(cap_mod, "accelerator", None) if cap_mod is not None else None
+    if callable(accel_fn):
+        try:
+            acl_cap = accel_fn("acl")
+            if getattr(acl_cap, "enabled", False) and (
+                getattr(acl_cap, "evidence", None) or {}
+            ).get("build_backend") == "acl":
+                return "ascend"
+        except Exception:
+            pass
+    return "cuda"
+
+
 def _activate_worker_scope(jt, torch, checks, *, error_prefix, session,
-                           parent_pid, extra_factory=None):
+                           parent_pid, extra_factory=None, device="cuda"):
     global _STATE, _SCOPE
     scope = ExitStack()
     try:
         scope.enter_context(jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"))
         baseline = int(jt.core.backend_fallback_count())
-        contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
+        contracts = runtime._runtime_contracts(jt, torch, device, 0)
         if not contracts["ok"]:
             raise runtime.PrerequisiteError(error_prefix + ": %r" % contracts["checks"])
         _configure_engine_thread_scheduling(scope)
@@ -95,7 +123,8 @@ def bootstrap():
         return
     if os.environ.get("VLLM_WORKER_MULTIPROC_METHOD") != "spawn":
         raise runtime.PrerequisiteError("Serving workers require spawn, not inherited CUDA state")
-    checks = runtime.doctor(device="cuda")
+    device = _resolve_worker_device(jt)
+    checks = runtime.doctor(device=device)
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("Worker installation preflight failed: " + "; ".join(checks["issues"]))
     # Torch is already active and vLLM has extended its module graph. Verify
@@ -105,7 +134,7 @@ def bootstrap():
     _activate_worker_scope(
         jt, torch, checks,
         error_prefix="Worker runtime contracts failed",
-        session=session, parent_pid=int(parent),
+        session=session, parent_pid=int(parent), device=device,
     )
 
 
@@ -125,14 +154,15 @@ def _bootstrap_upstream():
         return
     if os.environ.get("VLLM_WORKER_MULTIPROC_METHOD") != "spawn":
         raise runtime.PrerequisiteError("Set VLLM_WORKER_MULTIPROC_METHOD=spawn")
-    checks = runtime.doctor(device="cuda")
+    device = _resolve_worker_device(jt)
+    checks = runtime.doctor(device=device)
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))
     runtime._install_adapter_patches()
     _activate_worker_scope(
         jt, torch, checks,
         error_prefix="Runtime contracts failed",
-        session=None, parent_pid=os.getppid,
+        session=None, parent_pid=os.getppid, device=device,
         extra_factory=lambda: {
             "start_method": (
                 "in_process"

@@ -777,3 +777,12 @@ def test_decode_invariants_no_truncation_off_acl_and_decode_attention_handles_ac
         out = ta._decode_attention(q, kv, sl, bt, 1.0, invariants=inv_acl)
     assert out.shape == (1, 1, 2)
     assert np.allclose(out._arr, [[[3.0, 4.0]]], atol=1e-5)
+
+
+def test_decode_mirror_disabled_when_acl_activates_after_import():
+    with patch.object(ta, "_MIRROR", True), patch.object(ta, "_acl_active", return_value=True):
+        assert ta._decode_mirror_enabled() is False
+    with patch.object(ta, "_MIRROR", True), patch.object(ta, "_acl_active", return_value=False):
+        assert ta._decode_mirror_enabled() is True
+    with patch.object(ta, "_MIRROR", False), patch.object(ta, "_acl_active", return_value=False):
+        assert ta._decode_mirror_enabled() is False
