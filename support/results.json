@@ -138228,6 +138228,906 @@
         "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_client.py (both non-stream and --stream transports, 5 constraints each = 10 requests: choice, regex, JSON, SQL grammar, structural_tag) live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits descriptive L2 audit plus exact 752/752 worker-captured post-mask sampled token IDs and 10/10 text match on the same RTX 4090.",
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 9f2104fc9 with zero source overlay inside isolated netns localhost:8000."
       ]
+    },
+    "r296_native_api_server_fp32_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch AsyncLLMEngine api_server + unmodified official client.py; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/applications/api_server/server.py",
+        "examples/applications/api_server/client.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/api_server/server.py": "14d832488615331b04fc9404987e539fbe8fd966d704a491157058c4eef95483",
+        "examples/applications/api_server/client.py": "8128d47fc248351177f92eaa052e589190c251506ec0599bcf0e1838d77a308d"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": 16,
+        "temperature": 0.0,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "network": "Isolated private network namespace (unshare -r -n); 127.0.0.1:8000",
+        "input": "Unchanged official server.py + client.py against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/native/native_receipt.json",
+      "raw_sha256": "e5933a395bf6a136fa78f3311618c1b1ec7821bd184e9eb42ae76a76130f3851",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/native_server.log",
+      "stdout_sha256": "f3ba65bae051a61b3a1dbfa59fcb55723f6dc4a2ccfe15c749ce02e0924ad64f",
+      "execution_run_id": "slurm_328041_native_api_server_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-api-server-observer>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "calls": 2,
+        "sampled_tokens": 32,
+        "seconds": 36.62420137785375,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "worker_evidence_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/native/worker_evidence.json",
+        "worker_evidence_sha256": "6f45c3ffd0f2db22c6d0d19a7fee0f904aef86bc83479e917b62668af77d4ffe",
+        "client_nonstream_log_sha256": "1fba19f164690dbd6cae85ea2ae8079eaed99c566e140f16e07d6502ff527158",
+        "client_stream_log_sha256": "1b314a3fe6edd66ad2d762354d2273f248d549262a0a1fb4ce4a0ff4598bc62a"
+      },
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/applications/api_server/{server,client}.py (Slurm 328041)."
+    },
+    "r296_jittor_api_server_fp32_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_code_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error in spawned EngineCore worker",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "collected": [],
+      "official_examples": [
+        "examples/applications/api_server/server.py",
+        "examples/applications/api_server/client.py"
+      ],
+      "official_source_sha256": {
+        "examples/applications/api_server/server.py": "14d832488615331b04fc9404987e539fbe8fd966d704a491157058c4eef95483",
+        "examples/applications/api_server/client.py": "8128d47fc248351177f92eaa052e589190c251506ec0599bcf0e1838d77a308d"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": 16,
+        "temperature": 0.0,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "network": "Isolated private network namespace (unshare -r -n); 127.0.0.1:8000",
+        "input": "Unchanged official server.py + client.py against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/jittor/jittor_receipt.json",
+      "raw_sha256": "09d0c7ba2620cf2d66b01373def62b892d1796b2547071a942651ccdc680278b",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/jittor_server.log",
+      "stdout_sha256": "d3959f64b57e10f8601eb92086fc8a79cd1f957d503163e70b700f7011d997ca",
+      "execution_run_id": "slurm_328041_jittor_api_server_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-api-server-observer>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "unchanged_official_api_server_and_client_exit0",
+        "both_nonstream_and_stream_generate_requests_succeed",
+        "client_stdout_byte_identical_for_nonstream_and_stream",
+        "worker_sampled_tokens_32_of_32_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "evidence": {
+        "calls": 2,
+        "sampled_tokens": 32,
+        "seconds": 45.59034402389079,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef",
+        "worker_evidence_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/api_server/jittor/worker_evidence.json",
+        "worker_evidence_sha256": "373f075c5261d412d7cc3de31eb8512510ec0a28a680639d272778ea61f825b3",
+        "client_nonstream_log_sha256": "1fba19f164690dbd6cae85ea2ae8079eaed99c566e140f16e07d6502ff527158",
+        "client_stream_log_sha256": "1b314a3fe6edd66ad2d762354d2273f248d549262a0a1fb4ce4a0ff4598bc62a"
+      },
+      "l2_audit": {
+        "reference_run_id": "r296_native_api_server_fp32_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_API_SERVER_0841bb44f.json",
+        "raw_sha256": "86d733cfd14a3ced7443f4f272e99c580d244b74f5b0b3f16a3400c796ac2b9a",
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "network": "Isolated private network namespace (unshare -r -n); 127.0.0.1:8000",
+          "input": "Unchanged official server.py + client.py against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              2,
+              151936
+            ],
+            "elements": 303872,
+            "max_abs": 0.010727524757385254,
+            "mean_abs": 0.0016661174545092423,
+            "p99_abs": 0.0056373494863510044,
+            "rmse": 0.0021238716188889755,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 492.4925373134328,
+              "mean": 0.007714418673961851,
+              "p99": 0.03422515087713141
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_steps": {
+            "dtype": "float32",
+            "shape": [
+              16,
+              2,
+              151936
+            ],
+            "elements": 4861952,
+            "max_abs": 0.028725147247314453,
+            "mean_abs": 0.0025516251540328794,
+            "p99_abs": 0.011391639709472656,
+            "rmse": 0.003489710885318824,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 1061.8157894736842,
+              "mean": 0.005671109683209837,
+              "p99": 0.04131311117914719
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 2,
+          "sampled_tokens_matched": 32,
+          "sampled_tokens_total": 32,
+          "all_sampled_token_ids_equal": true,
+          "all_client_stdouts_equal": true,
+          "first_token_divergence": null,
+          "per_phase": [
+            {
+              "phase": "nonstream",
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "stdout_equal": true,
+              "first_token_divergence": null
+            },
+            {
+              "phase": "stream",
+              "native_tokens": 16,
+              "jittor_tokens": 16,
+              "tokens_equal": true,
+              "stdout_equal": true,
+              "first_token_divergence": null
+            }
+          ]
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "all_steps": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Full-vocabulary first-step (2, 151936) and all-16-step (16, 2, 151936) raw logits plus 32/32 exact worker-captured sampled tokens and byte-identical non-stream and --stream client stdout for unchanged examples/applications/api_server/{server,client}.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328041)."
+      },
+      "notes": "Direct RTX 4090 verification of unchanged examples/applications/api_server/{server,client}.py on adapter 9f2104fc9: 32/32 exact sampled tokens, byte-identical non-stream and --stream client stdout, first_raw RMSE 0.002124, all_steps RMSE 0.003490, zero fallback."
+    },
+    "r296_native_sharded_state_fp32_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch save_sharded_state_offline.py + load_sharded_state_offline.py; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/features/sharded_state/save_sharded_state_offline.py",
+        "examples/features/sharded_state/load_sharded_state_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/sharded_state/save_sharded_state_offline.py": "b02e3173d7cfa45c0b72e5f7a47ee2e4606f5944341953293cfd0b3e5aff30bc",
+        "examples/features/sharded_state/load_sharded_state_offline.py": "6319befa74523e535970b48aff85864ca00a0c82f32698a5c0e4ff7116714289"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "gpu_memory_utilization": 0.5,
+        "load_format": "sharded_state",
+        "max_tokens": 16,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official save_sharded_state_offline.py (338 saved tensors in model-rank-0-part-0.safetensors) followed by unchanged load_sharded_state_offline.py with prompt \"Hello, world!\" (temperature=0.0, top_p=1.0, max_tokens=16)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/sharded_state/native/native_receipt.json",
+      "raw_sha256": "7450e75723c9a38dc040c0814a4cb9224db484c10d9e01f28f8812e5cf950ed2",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/sharded_state/native.log",
+      "stdout_sha256": "374c470a58750553dcb67ccd93102ca532c7508b1a8b1d7df2f2718aea0b3791",
+      "execution_run_id": "slurm_328041_native_sharded_state_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-sharded-state-observer>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "requests": 1,
+        "generated_tokens": 16,
+        "shard_tensor_count": 338,
+        "seconds": 28.181173821911216,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        }
+      },
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/features/sharded_state/{save,load}_sharded_state_offline.py (Slurm 328041)."
+    },
+    "r296_jittor_sharded_state_fp32_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_code_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "collected": [],
+      "official_examples": [
+        "examples/features/sharded_state/save_sharded_state_offline.py",
+        "examples/features/sharded_state/load_sharded_state_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/sharded_state/save_sharded_state_offline.py": "b02e3173d7cfa45c0b72e5f7a47ee2e4606f5944341953293cfd0b3e5aff30bc",
+        "examples/features/sharded_state/load_sharded_state_offline.py": "6319befa74523e535970b48aff85864ca00a0c82f32698a5c0e4ff7116714289"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 512,
+        "kv_cache_memory_bytes": 268435456,
+        "gpu_memory_utilization": 0.5,
+        "load_format": "sharded_state",
+        "max_tokens": 16,
+        "temperature": 0.0,
+        "top_p": 1.0,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official save_sharded_state_offline.py (338 saved tensors in model-rank-0-part-0.safetensors) followed by unchanged load_sharded_state_offline.py with prompt \"Hello, world!\" (temperature=0.0, top_p=1.0, max_tokens=16)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/sharded_state/jittor/jittor_receipt.json",
+      "raw_sha256": "d709e3bb692b7b55d73b7af4229403e79f5c24dc8ac0de5d6d04db5a7424e461",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/sharded_state/jittor.log",
+      "stdout_sha256": "73e1bc8367795110bf0ffb808d88b2db27188446d8f61e1b3aa81d49a7efd7f2",
+      "execution_run_id": "slurm_328041_jittor_sharded_state_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-sharded-state-observer>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "unchanged_save_sharded_state_offline_exit0",
+        "saved_safetensors_338_tensor_schemas_equal",
+        "unchanged_load_sharded_state_offline_exit0",
+        "reloaded_inference_16_of_16_tokens_and_text_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "evidence": {
+        "requests": 1,
+        "generated_tokens": 16,
+        "shard_tensor_count": 338,
+        "seconds": 48.94524832628667,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
+      },
+      "l2_audit": {
+        "reference_run_id": "r296_native_sharded_state_fp32_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json",
+        "raw_sha256": "e4ba166830a6875a5fa5433f472e091534742c5bd887831f01804b21c075d356",
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "max_num_batched_tokens": 512,
+          "kv_cache_memory_bytes": 268435456,
+          "gpu_memory_utilization": 0.5,
+          "load_format": "sharded_state",
+          "max_tokens": 16,
+          "temperature": 0.0,
+          "top_p": 1.0,
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "input": "Unchanged official save_sharded_state_offline.py (338 saved tensors in model-rank-0-part-0.safetensors) followed by unchanged load_sharded_state_offline.py with prompt \"Hello, world!\" (temperature=0.0, top_p=1.0, max_tokens=16)",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              1,
+              151936
+            ],
+            "elements": 151936,
+            "max_abs": 0.013859391212463379,
+            "mean_abs": 0.002479794403874163,
+            "p99_abs": 0.007833236455917356,
+            "rmse": 0.0030825653437725636,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 3320.7021276595747,
+              "mean": 0.0437340262652554,
+              "p99": 0.06746259457827493
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_steps": {
+            "dtype": "float32",
+            "shape": [
+              16,
+              1,
+              151936
+            ],
+            "elements": 2430976,
+            "max_abs": 0.013859391212463379,
+            "mean_abs": 0.0019353777252770405,
+            "p99_abs": 0.006477832794189453,
+            "rmse": 0.0024356524072566385,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 4179.2,
+              "mean": 0.014237116417166483,
+              "p99": 0.06173229299419959
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 1,
+          "shard_tensors_matched": 338,
+          "shard_tensor_schemas_equal": true,
+          "sampled_tokens_matched": 16,
+          "sampled_tokens_total": 16,
+          "all_sampled_token_ids_equal": true,
+          "text_equal": true,
+          "first_token_divergence": null
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "all_steps": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Round-trip save_sharded_state_offline.py (338 tensors with identical shard schemas) + load_sharded_state_offline.py first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits plus 16/16 exact token and text comparison on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328041)."
+      },
+      "notes": "Direct RTX 4090 verification of unchanged examples/features/sharded_state/{save,load}_sharded_state_offline.py on adapter 9f2104fc9: 338 saved shard tensors with identical schemas, 16/16 exact reloaded tokens and text, first_raw RMSE 0.003083, all_steps RMSE 0.002436, zero fallback."
+    },
+    "r296_native_trace_replay_bf16_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch V2 Model Runner trace_replay_offline.py; no Jittor Core loaded",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "collected": [],
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "enable_trace_replay": true,
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "kv_cache_memory_bytes": 268435456,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": 8,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official trace_replay_offline.py with default prompt \"Hello, my name is\": Step 1 normal greedy generation (temperature=0.0, max_tokens=8, logprobs=1) followed by Step 2 trace-replay of captured 8-token decode trace (logprobs=5)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/trace_replay/native/native_receipt.json",
+      "raw_sha256": "e6e59685ba3f55c4377f0e477399dd49ee24d5b0d747a5368e811f535d258497",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/trace_replay/native.log",
+      "stdout_sha256": "8090d931a9bf0874a1e4dd19e01ab46ea74c7773b35d98a25ab346e893b3ff1e",
+      "execution_run_id": "slurm_328041_native_trace_replay_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-trace-replay-observer>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "requests": 2,
+        "generated_tokens": 16,
+        "seconds": 22.35132361855358,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        }
+      },
+      "notes": "Independent same-GPU Native PyTorch BF16 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328041)."
+    },
+    "r296_jittor_trace_replay_bf16_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "source_adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_code_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "collected": [],
+      "official_examples": [
+        "examples/generate/trace_replay_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/generate/trace_replay_offline.py": "120556c2a4e35cfd08778d2b92b8ab5952b8ea7fcf2d1f2f18ec39ad3d63f5ca"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "bfloat16",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "enable_trace_replay": true,
+        "seed": 7,
+        "max_model_len": 512,
+        "max_num_seqs": 4,
+        "kv_cache_memory_bytes": 268435456,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": 8,
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official trace_replay_offline.py with default prompt \"Hello, my name is\": Step 1 normal greedy generation (temperature=0.0, max_tokens=8, logprobs=1) followed by Step 2 trace-replay of captured 8-token decode trace (logprobs=5)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/trace_replay/jittor/jittor_receipt.json",
+      "raw_sha256": "f73dd4d6236f4153d1d1464cd70e1ea0e2e0f941a71fcb2aa7c797e894dfdaf7",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/trace_replay/jittor.log",
+      "stdout_sha256": "2a49f6c9bbcf0332e66ec766af76d7bcbd7fbed3d703cb9726554f3daf258f9e",
+      "execution_run_id": "slurm_328041_jittor_trace_replay_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-trace-replay-observer>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "passed_conditions": [
+        "unchanged_trace_replay_offline_exit0",
+        "step1_normal_greedy_8_tokens_exact",
+        "step2_trace_replay_replayed_ids_equal_trace_and_native",
+        "step2_replay_logprobs_8_elements_audited",
+        "same_gpu_native_first_raw_and_all_steps_bf16_logits_audit",
+        "real_cuda_zero_fallback_exit0"
+      ],
+      "evidence": {
+        "requests": 2,
+        "generated_tokens": 16,
+        "seconds": 154.890553352423,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.bfloat16",
+          "device": "cuda:0"
+        },
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
+      },
+      "l2_audit": {
+        "reference_run_id": "r296_native_trace_replay_bf16_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_TRACE_REPLAY_0841bb44f.json",
+        "raw_sha256": "5739d48838e347c3149641296f8715e464ac0a8c8291e1e498b41765fbfa5a15",
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "bfloat16",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "enable_trace_replay": true,
+          "seed": 7,
+          "max_model_len": 512,
+          "max_num_seqs": 4,
+          "kv_cache_memory_bytes": 268435456,
+          "gpu_memory_utilization": 0.5,
+          "max_tokens": 8,
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "disable_custom_all_reduce": true,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "input": "Unchanged official trace_replay_offline.py with default prompt \"Hello, my name is\": Step 1 normal greedy generation (temperature=0.0, max_tokens=8, logprobs=1) followed by Step 2 trace-replay of captured 8-token decode trace (logprobs=5)",
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "outputs": {
+          "first_raw": {
+            "dtype": "bfloat16",
+            "shape": [
+              2,
+              151936
+            ],
+            "elements": 303872,
+            "max_abs": 0.15625,
+            "mean_abs": 0.03312482680574612,
+            "p99_abs": 0.09375,
+            "rmse": 0.0400946070832044,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 2,
+              "max": 11343.76923076923,
+              "mean": 0.21619886674430813,
+              "p99": 0.94
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_steps": {
+            "dtype": "bfloat16",
+            "shape": [
+              8,
+              2,
+              151936
+            ],
+            "elements": 2430976,
+            "max_abs": 0.21875,
+            "mean_abs": 0.034665341379270805,
+            "p99_abs": 0.11328125,
+            "rmse": 0.04371666613856317,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 2,
+              "max": 11343.76923076923,
+              "mean": 0.16489063619481778,
+              "p99": 0.9560872703938428
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 2,
+          "sampled_tokens_matched": 16,
+          "sampled_tokens_total": 16,
+          "normal_tokens_equal": true,
+          "replay_tokens_equal": true,
+          "native_self_replay_exact": true,
+          "jittor_self_replay_exact": true,
+          "texts_equal": [
+            true,
+            true
+          ],
+          "replay_logprobs_audit": {
+            "dtype": "float32",
+            "shape": [
+              8
+            ],
+            "elements": 8,
+            "max_abs": 0.06653499603271484,
+            "mean_abs": 0.026508206501603127,
+            "p99_abs": 0.06489423751831054,
+            "rmse": 0.03338501129925644,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.060745317787865065,
+              "mean": 0.02448419571247889,
+              "p99": 0.05939942098444447
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "first_token_divergence": null
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "all_steps": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "scope": "Full-vocabulary BF16 first-step (2, 151936) and all-8-step (8, 2, 151936) raw logits plus 16/16 exact normal and replayed token IDs, identical texts, and 8 replayed logprobs comparison for unchanged examples/generate/trace_replay_offline.py on Qwen3-0.6B BF16 TP1 eager TRITON_ATTN (Slurm 328041)."
+      },
+      "notes": "Direct RTX 4090 BF16 verification of unchanged examples/generate/trace_replay_offline.py on adapter 9f2104fc9: 16/16 exact normal and replayed tokens, identical texts, 8 replay logprobs RMSE 0.033385, first_raw RMSE 0.040095, all_steps RMSE 0.043717, zero fallback."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
