@@ -9675,7 +9675,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "959ce20c36a56f595b48892f487fced78662970694fd366219e6b8add180f477"
+        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
       },
       "performance": {},
       "evidence": [
@@ -9697,7 +9697,7 @@
       "limitations": [
         "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN 512-cap configuration only; other models, dtypes, and compilation modes remain unverified.",
         "Streaming, tools, and beam search are excluded by the original /v1/chat/completions/batch endpoint limitations.",
-        "Numerical scope: unchanged official examples/generate/batched_chat_completions_online.py (5 HTTP requests, 9 conversations, 813/813 completion tokens) live first-step (9, 151936) and all_steps (813, 151936) FP32 compute_logits descriptive L2 audit plus regex/JSON-schema/integer-field verification on the same RTX 4090.",
+        "Numerical scope: unchanged official examples/generate/batched_chat_completions_online.py (5 HTTP requests, 9 conversations, 813/813 post-mask sampled completion tokens verified via V2 GPUModelRunner.sample return value aligned by (call_index, choice_index) and cross-checked with Qwen3-0.6B tokenizer.decode and HTTP usage) live first-step (9, 151936) and all_steps (813, 151936) FP32 compute_logits descriptive L2 audit plus regex/JSON-schema/integer-field verification on the same RTX 4090.",
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."
       ],
       "owner": "Jittor maintainers",
