@@ -1826,7 +1826,7 @@
 
 - vLLM: [`98dff2a`](https://github.com/vllm-project/vllm/commit/98dff2a81d747d1dba01a47f939f48c3526d4206)
 - Jittor 核心与兼容层: [`855ffe5`](https://github.com/Jittor/jittor/commit/855ffe5c36df7d6063613deb0787871221728b45)
-- vLLM 集成: [`aafd893`](https://github.com/JittorEcosystem/jittor-vllm/commit/aafd893d4032517b9c0e4c7fb7807793f5653013)
+- vLLM 集成: [`13abc90`](https://github.com/JittorEcosystem/jittor-vllm/commit/13abc907039e8380664878b1fcbdf30f370ddeb8)
 上一个依赖版本的原始验收记录：
 
 - [main (dd97083)](https://github.com/JittorEcosystem/jittor-vllm/blob/dd97083c71fbd1ff7fb98eb8cd920780c6776f41/docs/validation.md)
@@ -22439,6 +22439,48 @@ Original four prompts. Descriptive FP32 errors at the first compute_logits outpu
 
 离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 非有限值：{"all_steps": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-issue263-cuda-fp32-native-325645"></a>
+
+### PyTorch：issue263 cuda fp32 native 325645
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+Qwen3-0.6B FP32 TP1 native reference on the same RTX 4090
+
+
+<a id="execution-issue263-cuda-fp32-jittor-325645"></a>
+
+### Jittor：issue263 cuda fp32 jittor 325645
+
+| 通过 | 失败 | 跳过 | 退出码 |
+|---|---|---|---|
+| 1 | 0 | 0 | 0 |
+
+设备记录：NVIDIA GeForce RTX 4090; cuda.
+
+实测版本：vLLM 0.29.0, torch API None.
+
+Qwen3-0.6B FP32 TP1 CUDA regression on current PR source
+
+描述性 L2 审计（未设数值 PASS 阈值）
+
+Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons.
+
+| 输出 | 最大绝对误差 | 平均绝对误差 | P99 绝对误差 | RMSE | 相对误差 P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.024930953979492188 | 0.0022455756267087787 | 0.011275904178619373 | 0.0032542551962628234 | 0.043054266846270256 |
+| all_steps (float32) | 0.024930953979492188 | 0.0019935417918757856 | 0.007369518280029297 | 0.00259244205860546 | 0.041924531113268965 |
+
+离散输出：{"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
+非有限值：{"all_steps": {"jittor": 0, "native": 0}, "first_raw": {"jittor": 0, "native": 0}}
 
 
 复现命令与验收要求见[测试说明](testing.md)。机器记录、文件摘要和仓外原始日志位置供维护者核查，见[记录格式](../support/README.md)。
