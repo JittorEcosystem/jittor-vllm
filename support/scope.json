@@ -7851,7 +7851,7 @@
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN --profile both representative is verified; --profile none/prefill/decode, simple_profiling_offline.py, default Llama-3.2-1B-Instruct model, default compilation, and other dtypes/parallel layouts remain unverified.",
         "Both exported .pt.trace.json.gz traces contain positive-duration GPU kernel events (Native 6,619 kernels / 6,833 GPU device events; Jittor 5,273 kernels / 6,282 GPU device events under Chrome trace ph=='X', dur>0, args.device==0, stream present); profiler timings are not compared across backends and no performance claim is made.",
-        "Non-fatal warnings disclosed in retained raw logs: Jittor logs wrapper.py:299 add_metadata_json unsupported on the compat profiler and parallel_state.py:2305 empty_host_cache during engine shutdown; Native completed cleanly in Slurm 328111 (historical baselines also noted occasional non-fatal Native UTF-8 profiler-stop warnings).",
+        "Non-fatal warnings disclosed in retained raw logs: Jittor logs optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN), tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled), wrapper.py:299 add_metadata_json unsupported on the compat profiler, and parallel_state.py:2305 empty_host_cache during engine shutdown; Native logs jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention) and stopped cleanly in Slurm 328111 (historical baselines also noted occasional non-fatal Native UTF-8 profiler-stop warnings).",
         "Descriptive L2 scope covers first-step (1, 151936) and all-16-step (16, 1, 151936) FP32 raw logits plus 16/16 token comparison; no quality or throughput claim."
       ],
       "owner": "Agent B",
@@ -11315,6 +11315,7 @@
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration (engine seed=7, overriding the script's default facebook/opt-125m checkpoint) is verified; default OPT checkpoint, default compilation, other dtypes, and parallel layouts remain unverified.",
         "All 45 returned Gauge (9), Counter (21), and Histogram (15) metrics with labels, counts, sums, and monotonic buckets are audited; 0 Vector metrics were emitted, so the Vector display branch remains unclaimed.",
+        "Non-fatal warnings disclosed in retained raw logs: Jittor logs optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN), tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled), and parallel_state.py:2305 torch.accelerator.empty_host_cache() warning during engine shutdown.",
         "Descriptive L2 scope covers first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 raw logits plus 64/64 token comparison; no throughput or quality claim."
       ],
       "owner": "Agent B",
