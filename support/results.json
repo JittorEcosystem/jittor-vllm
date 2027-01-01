@@ -139185,11 +139185,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/native/native_receipt.json",
-      "raw_sha256": "8358de60c12b663419e56f884afb709d7b9c5d3b67425cb796b8c3f96a875d8b",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/native.log",
-      "stdout_sha256": "2e07f6e7e162d8b3be74fb6d8cc5013fa34ab3b94ab6ecb7e74957f62c5a4a4a",
-      "execution_run_id": "slurm_328090_native_observability_metrics_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/native/native_receipt.json",
+      "raw_sha256": "6e317285e534eca22f26f7d5cb6e16e923498e41b2c75006f21466ca98515fc6",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/native.log",
+      "stdout_sha256": "34210aaedb2699e12c5e8a2cd09afdded8d39b2da2857a1fb6418a6687429f53",
+      "execution_run_id": "slurm_328111_native_observability_metrics_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -139208,9 +139208,12 @@
           "histogram": 15,
           "vector": 0
         },
-        "metrics_dump_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/native/metrics_dump.json",
-        "metrics_dump_sha256": "6784570eda645a805fb6c26c78bbc5b5c5dade1a7b2c12163e9d1882200f91d6",
-        "seconds": 32.607634173706174,
+        "metrics_dump_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/native/metrics_dump.json",
+        "metrics_dump_sha256": "56937b06eca65313abed0b22f46182a58d6d727e7b5433fd030f2895975d1fcc",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/native/process_exit.json",
+        "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
+        "engine_shutdown_verified": true,
+        "seconds": 32.596283913590014,
         "actual_parameter": {
           "shape": [
             151936,
@@ -139220,7 +139223,7 @@
           "device": "cuda:0"
         }
       },
-      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/observability/metrics/offline.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328090): 4 outputs (64 tokens), 45 typed metrics (9 Gauge, 21 Counter, 15 Histogram, 0 Vector), clean engine shutdown exit 0."
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/observability/metrics/offline.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328111): 4 outputs (64 tokens), 45 typed metrics (9 Gauge, 21 Counter, 15 Histogram, 0 Vector), unswallowed engine_core.shutdown() verified and external process_exit.json exit_code=0."
     },
     "r297_jittor_observability_metrics_fp32_0841bb44f": {
       "backend": "jittor",
@@ -139281,11 +139284,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/jittor/jittor_receipt.json",
-      "raw_sha256": "b2384f7db51e8007cce789922959a56100c456b2cbbfc1f7dedd2086b1a47661",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/jittor.log",
-      "stdout_sha256": "448480498892e8cc2fbb1d9662079605baef6131562a39a23392e16a4efc5805",
-      "execution_run_id": "slurm_328090_jittor_observability_metrics_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/jittor/jittor_receipt.json",
+      "raw_sha256": "f0f76322957849e7c097f0fcab8bb94792d6de8cfed04fd32e60e0b50a910ee5",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/jittor.log",
+      "stdout_sha256": "245b8056bc17517146512f51b69f6827f1a9617723c265d0228c471b061d1953",
+      "execution_run_id": "slurm_328111_jittor_observability_metrics_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -139319,9 +139322,12 @@
           "histogram": 15,
           "vector": 0
         },
-        "metrics_dump_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/metrics/jittor/metrics_dump.json",
-        "metrics_dump_sha256": "e76c94e7f145be4be334aaf820ae80aa8d5586433549f026a19a6be162656bb3",
-        "seconds": 39.31625047232956,
+        "metrics_dump_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/jittor/metrics_dump.json",
+        "metrics_dump_sha256": "7dafd241aa53c9b6a932aa8e0b8d9f427fdc20dd8257925d9a749ce76e1b0377",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/metrics/jittor/process_exit.json",
+        "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
+        "engine_shutdown_verified": true,
+        "seconds": 34.387824941426516,
         "actual_parameter": {
           "shape": [
             151936,
@@ -139334,8 +139340,8 @@
       },
       "l2_audit": {
         "reference_run_id": "r297_native_observability_metrics_fp32_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/PAIR_METRICS_0841bb44f.json",
-        "raw_sha256": "fc1547d3331de450199dc2c117d016e804bb83404cc77af24851aba966669ece",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/PAIR_METRICS_0841bb44f.json",
+        "raw_sha256": "2cd22957653765eeb040c28624b3484c293e8707716ae426fb3771ce160c5aa1",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -139506,6 +139512,10 @@
             "actual_generation_tokens": 64,
             "generation_tokens_match": true
           },
+          "native_exit_code": 0,
+          "jittor_exit_code": 0,
+          "native_engine_shutdown_verified": true,
+          "jittor_engine_shutdown_verified": true,
           "sampling_mode": "stochastic (temperature=0.8, top_p=0.95, default max_tokens=16, engine seed=7)"
         },
         "nonfinite": {
@@ -139520,9 +139530,9 @@
         },
         "fallback_count": 0,
         "exit_code": 0,
-        "scope": "Full-vocabulary FP32 first-step (4, 151936) and all-16-step (16, 4, 151936) raw logits plus 64/64 exact token comparison and full 45-metric typed Gauge/Counter/Histogram inventory audit for unchanged examples/observability/metrics/offline.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328090)."
+        "scope": "Full-vocabulary FP32 first-step (4, 151936) and all-16-step (16, 4, 151936) raw logits plus 64/64 exact token comparison and full 45-metric typed Gauge/Counter/Histogram inventory audit for unchanged examples/observability/metrics/offline.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328111)."
       },
-      "notes": "Direct RTX 4090 verification of unchanged examples/observability/metrics/offline.py on adapter 9f2104fc9 (Slurm 328090): all 13 original conditions passed, 64/64 exact tokens across 4 prompts (first_token_divergence=null), 45 typed metrics matching Native names and invariants (request_success=4, prompt_tokens=22, generation_tokens=64, running=0, waiting=0, all finite, monotonic histograms), first_raw RMSE 0.003255, all_steps RMSE 0.002589, zero fallback, clean shutdown exit 0."
+      "notes": "Direct RTX 4090 verification of unchanged examples/observability/metrics/offline.py on adapter 9f2104fc9 (Slurm 328111): all 13 original conditions passed, 64/64 exact tokens across 4 prompts (first_token_divergence=null), 45 typed metrics matching Native names and invariants (request_success=4, prompt_tokens=22, generation_tokens=64, running=0, waiting=0, all finite, monotonic histograms), first_raw RMSE 0.003255, all_steps RMSE 0.002589, zero fallback, unswallowed engine_core.shutdown() verified and external process_exit.json exit_code=0."
     },
     "r297_native_profiling_one_batch_both_fp32_0841bb44f": {
       "backend": "torch",
@@ -139583,11 +139593,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/native/native_receipt.json",
-      "raw_sha256": "bde43b682c6d67c365e81c6c41715cde71647ec48bdf69666cef966f37f000c3",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/native.log",
-      "stdout_sha256": "1b5991501a9127df14234a22ed3f7490bc6947f04e451ce09c89dfd20ba0c99d",
-      "execution_run_id": "slurm_328090_native_profiling_both_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/native/native_receipt.json",
+      "raw_sha256": "79e185080ac452b7ae0931775ec74616002ac2a2adf3888ed6a2824d7952251f",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/native.log",
+      "stdout_sha256": "10227e1edad350deff177dcc2f4ce681a8cfe244be4d3f4731e0eb79815783f7",
+      "execution_run_id": "slurm_328111_native_profiling_both_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -139599,11 +139609,19 @@
         "requests": 1,
         "prompt_tokens": 38,
         "generated_tokens": 16,
-        "exported_trace_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/native/traces/rank0.1798839766534208787.pt.trace.json.gz",
-        "exported_trace_sha256": "dc571f6060d8e80bb92ddd46b195b462fb91a5bccde8c98f020be2fa028b5d9c",
-        "exported_trace_bytes": 10171834,
-        "cuda_duration_events": 131129,
-        "seconds": 35.943127600476146,
+        "exported_trace_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/native/traces/rank0.1798840686995639648.pt.trace.json.gz",
+        "exported_trace_sha256": "b4cc2ad87535d0482395ff9999b8760bb28ad181284452635b4b5eb70f9ad02e",
+        "exported_trace_bytes": 10207230,
+        "gpu_kernel_events": 6619,
+        "gpu_kernel_duration_us": 55406.67300000009,
+        "gpu_memcpy_events": 118,
+        "gpu_memset_events": 96,
+        "gpu_device_events": 6833,
+        "gpu_device_duration_us": 55969.903000000086,
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/native/process_exit.json",
+        "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
+        "engine_shutdown_verified": true,
+        "seconds": 156.38001605775207,
         "actual_parameter": {
           "shape": [
             151936,
@@ -139613,7 +139631,7 @@
           "device": "cuda:0"
         }
       },
-      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/features/profiling/run_one_batch_offline.py --profile both on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328090): 16 forced tokens, exported non-empty CUDA duration trace, clean shutdown exit 0."
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/features/profiling/run_one_batch_offline.py --profile both on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328111): 16 forced tokens, profiler stopped cleanly and exported non-empty trace with 6,619 positive-duration GPU kernel events (6,833 GPU device events including 118 memcpy and 96 memset; GPU kernel total 55406.673 us), unswallowed engine_core.shutdown() verified and external process_exit.json exit_code=0."
     },
     "r297_jittor_profiling_one_batch_both_fp32_0841bb44f": {
       "backend": "jittor",
@@ -139677,11 +139695,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/jittor/jittor_receipt.json",
-      "raw_sha256": "14dbfd64bc49f07fe232e6a614af50fba293269d2847335e8553fbeca61cdc56",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/jittor.log",
-      "stdout_sha256": "6b34e6739e9517926a399d99c34e0292a177180324c1efde3cb9da5e9818cb57",
-      "execution_run_id": "slurm_328090_jittor_profiling_both_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/jittor/jittor_receipt.json",
+      "raw_sha256": "41a0c8d8e3ce6564e3d280b6458d4a4007f34e452b0e94f5d109a93b3e378fc1",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/jittor.log",
+      "stdout_sha256": "e79b6b0f753e2ae89100349cefc483f7c68951e80a5090761220faa97d60f985",
+      "execution_run_id": "slurm_328111_jittor_profiling_both_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -139700,11 +139718,19 @@
         "requests": 1,
         "prompt_tokens": 38,
         "generated_tokens": 16,
-        "exported_trace_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/profiling/jittor/traces/rank0.1798839819769805961.pt.trace.json.gz",
-        "exported_trace_sha256": "e3037f14e2de798729af64a919259831d390d8532d2e413716b6455d6b9e2483",
-        "exported_trace_bytes": 309250,
-        "cuda_duration_events": 7255,
-        "seconds": 37.280853661708534,
+        "exported_trace_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/jittor/traces/rank0.1798840859223889505.pt.trace.json.gz",
+        "exported_trace_sha256": "0aefc9de5f870a5ccf6de71c608376a0824c2efd6230a6df6e672a3b022ba251",
+        "exported_trace_bytes": 310650,
+        "gpu_kernel_events": 5273,
+        "gpu_kernel_duration_us": 62866.45699999994,
+        "gpu_memcpy_events": 688,
+        "gpu_memset_events": 321,
+        "gpu_device_events": 6282,
+        "gpu_device_duration_us": 64430.77699999994,
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/profiling/jittor/process_exit.json",
+        "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
+        "engine_shutdown_verified": true,
+        "seconds": 34.20133637543768,
         "actual_parameter": {
           "shape": [
             151936,
@@ -139717,8 +139743,8 @@
       },
       "l2_audit": {
         "reference_run_id": "r297_native_profiling_one_batch_both_fp32_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/PAIR_PROFILING_0841bb44f.json",
-        "raw_sha256": "6e811d9c6af949f34aff38a09bb18a6f91854bb0357c2375fc855eb96cab4e3b",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/PAIR_PROFILING_0841bb44f.json",
+        "raw_sha256": "6f45425432030b12c601f63aa02e36f4ded3ee8cf0b1b8fe46fd7b7f150bb185",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -139810,27 +139836,43 @@
           "exact_token_match": true,
           "native_traces": [
             {
-              "relpath": "rank0.1798839766534208787.pt.trace.json.gz",
-              "bytes": 10171834,
-              "sha256": "dc571f6060d8e80bb92ddd46b195b462fb91a5bccde8c98f020be2fa028b5d9c",
-              "total_events": 493381,
-              "positive_duration_events": 478937,
-              "cuda_duration_events": 131129,
-              "total_cuda_duration_us": 10002856.685999706
+              "relpath": "rank0.1798840686995639648.pt.trace.json.gz",
+              "bytes": 10207230,
+              "sha256": "b4cc2ad87535d0482395ff9999b8760bb28ad181284452635b4b5eb70f9ad02e",
+              "total_events": 493395,
+              "positive_duration_x_events": 478951,
+              "gpu_kernel_events": 6619,
+              "gpu_kernel_duration_us": 55406.67300000009,
+              "gpu_memcpy_events": 118,
+              "gpu_memcpy_duration_us": 474.74899999999957,
+              "gpu_memset_events": 96,
+              "gpu_memset_duration_us": 88.48100000000004,
+              "gpu_device_events": 6833,
+              "gpu_device_duration_us": 55969.903000000086
             }
           ],
           "jittor_traces": [
             {
-              "relpath": "rank0.1798839819769805961.pt.trace.json.gz",
-              "bytes": 309250,
-              "sha256": "e3037f14e2de798729af64a919259831d390d8532d2e413716b6455d6b9e2483",
+              "relpath": "rank0.1798840859223889505.pt.trace.json.gz",
+              "bytes": 310650,
+              "sha256": "0aefc9de5f870a5ccf6de71c608376a0824c2efd6230a6df6e672a3b022ba251",
               "total_events": 24756,
-              "positive_duration_events": 12369,
-              "cuda_duration_events": 7255,
-              "total_cuda_duration_us": 490845.36299999896
+              "positive_duration_x_events": 12369,
+              "gpu_kernel_events": 5273,
+              "gpu_kernel_duration_us": 62866.45699999994,
+              "gpu_memcpy_events": 688,
+              "gpu_memcpy_duration_us": 1336.991999999997,
+              "gpu_memset_events": 321,
+              "gpu_memset_duration_us": 227.32799999999978,
+              "gpu_device_events": 6282,
+              "gpu_device_duration_us": 64430.77699999994
             }
           ],
-          "both_nonempty_cuda_duration_traces": true,
+          "native_exit_code": 0,
+          "jittor_exit_code": 0,
+          "native_engine_shutdown_verified": true,
+          "jittor_engine_shutdown_verified": true,
+          "both_nonempty_cuda_kernel_traces": true,
           "sampling_mode": "model-default stochastic (temperature=0.6, top_p=0.95, top_k=20, forced min=max=16, ignore_eos=True, engine seed=7)"
         },
         "nonfinite": {
@@ -139845,9 +139887,9 @@
         },
         "fallback_count": 0,
         "exit_code": 0,
-        "scope": "Full-vocabulary FP32 first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits, 16/16 exact token comparison, and exported non-empty CUDA duration trace verification for unchanged examples/features/profiling/run_one_batch_offline.py --profile both on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328090)."
+        "scope": "Full-vocabulary FP32 first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits, 16/16 exact token comparison, and exported non-empty CUDA kernel/device trace verification (Chrome trace ph=='X', dur>0, args.device==0, stream present) for unchanged examples/features/profiling/run_one_batch_offline.py --profile both on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328111)."
       },
-      "notes": "Direct RTX 4090 verification of unchanged examples/features/profiling/run_one_batch_offline.py --profile both on adapter 9f2104fc9 (Slurm 328090): all 5 original conditions passed, 16/16 exact forced tokens (first_token_divergence=null), exported non-empty .pt.trace.json.gz with 7,255 positive CUDA duration events (timings not compared across backends), first_raw RMSE 0.002358, all_steps RMSE 0.002467, zero fallback, clean shutdown exit 0."
+      "notes": "Direct RTX 4090 verification of unchanged examples/features/profiling/run_one_batch_offline.py --profile both on adapter 9f2104fc9 (Slurm 328111): all 5 original conditions passed, 16/16 exact forced tokens (first_token_divergence=null), exported non-empty .pt.trace.json.gz with 5,273 positive-duration GPU kernel events (6,282 GPU device events including 688 memcpy and 321 memset; GPU kernel total 62866.457 us; timings not compared across backends), first_raw RMSE 0.002358, all_steps RMSE 0.002467, zero fallback, unswallowed engine_core.shutdown() verified and external process_exit.json exit_code=0. Non-fatal warnings observed on Jittor: wrapper.py:299 add_metadata_json unsupported on compat profiler, and parallel_state.py:2305 empty_host_cache warning during shutdown; Native stopped cleanly without UTF-8 warning in this run."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",

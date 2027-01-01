@@ -7819,7 +7819,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r297_native_profiling_one_batch_both_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/profiling/run_one_batch_offline.py (Slurm 328090)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/profiling/run_one_batch_offline.py (Slurm 328111)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -7846,11 +7846,12 @@
         },
         "r297_native_profiling_one_batch_both_fp32_0841bb44f",
         "r297_jittor_profiling_one_batch_both_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/PAIR_PROFILING_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/PAIR_PROFILING_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN --profile both representative is verified; --profile none/prefill/decode, simple_profiling_offline.py, default Llama-3.2-1B-Instruct model, default compilation, and other dtypes/parallel layouts remain unverified.",
-        "Both exported .pt.trace.json.gz traces contain positive CUDA kernel/duration events; profiler timings are not compared across backends and no performance claim is made.",
+        "Both exported .pt.trace.json.gz traces contain positive-duration GPU kernel events (Native 6,619 kernels / 6,833 GPU device events; Jittor 5,273 kernels / 6,282 GPU device events under Chrome trace ph=='X', dur>0, args.device==0, stream present); profiler timings are not compared across backends and no performance claim is made.",
+        "Non-fatal warnings disclosed in retained raw logs: Jittor logs wrapper.py:299 add_metadata_json unsupported on the compat profiler and parallel_state.py:2305 empty_host_cache during engine shutdown; Native completed cleanly in Slurm 328111 (historical baselines also noted occasional non-fatal Native UTF-8 profiler-stop warnings).",
         "Descriptive L2 scope covers first-step (1, 151936) and all-16-step (16, 1, 151936) FP32 raw logits plus 16/16 token comparison; no quality or throughput claim."
       ],
       "owner": "Agent B",
@@ -7880,7 +7881,7 @@
           },
           "l2_audit": {
             "status": "descriptive_complete",
-            "summary": "16/16 exact forced tokens (first_token_divergence=null), both Native (131,129 CUDA events) and Jittor (7,255 CUDA events) exported non-empty CUDA duration traces, first_raw RMSE 0.002358, all_steps RMSE 0.002467, zero non-finite, zero fallback."
+            "summary": "16/16 exact forced tokens (first_token_divergence=null), both Native (6,619 GPU kernel / 6,833 GPU device events) and Jittor (5,273 GPU kernel / 6,282 GPU device events) exported non-empty CUDA kernel traces, first_raw RMSE 0.002358, all_steps RMSE 0.002467, zero non-finite, zero fallback."
           },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
@@ -11262,7 +11263,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r297_native_observability_metrics_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/observability/metrics/offline.py (Slurm 328090)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/observability/metrics/offline.py (Slurm 328111)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -11309,7 +11310,7 @@
         },
         "r297_native_observability_metrics_fp32_0841bb44f",
         "r297_jittor_observability_metrics_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r1/PAIR_METRICS_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-wave2-r2/PAIR_METRICS_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration (engine seed=7, overriding the script's default facebook/opt-125m checkpoint) is verified; default OPT checkpoint, default compilation, other dtypes, and parallel layouts remain unverified.",
