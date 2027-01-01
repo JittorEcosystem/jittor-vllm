@@ -6,8 +6,8 @@
   "previous_base_commit": "b309ba366a0d38d17d857c556f56f4bb2f22d794",
   "previous_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
   "qualified_source_sha256": {
-    "support/scope.json": "ddb903103debac4daf8e572714be328cd4692e6515da24507fab8538e295f819",
-    "support/results.json": "1f40993a95bdd99c07be8213d34cacfeebe4645db6b996a3cc09f9a3806ed608",
+    "support/scope.json": "029076621858eea0251b07a99887ed5db7a98f9718e381c7527062e6e5575d7d",
+    "support/results.json": "a9def920c674bec8dfbbfc8dfa9a1993c7a026000ca6c458964676b6096bd67f",
     "support/tasks.json": "48b836bff5128152f2e98834b78fae3051689be62db8d02d341184b698a3e57b",
     "upstream/catalog.json": "91f2bbef4590ccc0c7d5618a90e53b34c9548af068dc654676011af395436032"
   },
