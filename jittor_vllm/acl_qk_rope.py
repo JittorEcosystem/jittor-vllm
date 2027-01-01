@@ -683,10 +683,18 @@ def acl_fused_qk_rmsnorm_rope_gate(
     keep_graph = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
     if keep_graph == 0 and hasattr(positions, "numpy"):
         pos_ver_fn = getattr(positions, "_saved_storage_version", None)
-        pos_ver = tuple(pos_ver_fn()) if callable(pos_ver_fn) else getattr(positions, "_version", None)
-        pos_sig = (id(positions), getattr(positions, "var_ptr", None), tuple(int(d) for d in positions.shape), pos_ver)
-        cached_b = getattr(pos_bounds_cache_owner, "_acl_qk_rope_pos_bounds", None) if pos_bounds_cache_owner is not None else None
-        if cached_b is not None and cached_b[0] == pos_sig:
+        _raw_pv = pos_ver_fn() if callable(pos_ver_fn) else getattr(positions, "_version", None)
+        pos_ver = tuple(_raw_pv) if isinstance(_raw_pv, (tuple, list)) else _raw_pv
+        if pos_ver is not None and pos_ver != ():
+            pos_hgen = int(getattr(positions, "_acl_h2d_write_gen", 0))
+            pos_sig = (id(positions), getattr(positions, "var_ptr", None), tuple(int(d) for d in positions.shape), pos_ver, pos_hgen)
+            cached_b = getattr(positions, "_acl_qk_rope_pos_bounds", None)
+            if not (cached_b is not None and cached_b[0] == pos_sig):
+                cached_b = getattr(pos_bounds_cache_owner, "_acl_qk_rope_pos_bounds", None) if pos_bounds_cache_owner is not None else None
+        else:
+            pos_sig = None
+            cached_b = None
+        if pos_sig is not None and cached_b is not None and cached_b[0] == pos_sig:
             p_min, p_max = cached_b[1], cached_b[2]
         else:
             pos_np = host_numpy(positions)
@@ -695,7 +703,7 @@ def acl_fused_qk_rmsnorm_rope_gate(
                 p_max = int(pos_np.max())
             else:
                 p_min, p_max = 0, -1
-            if pos_bounds_cache_owner is not None:
+            if pos_sig is not None and pos_bounds_cache_owner is not None:
                 try:
                     pos_bounds_cache_owner._acl_qk_rope_pos_bounds = (pos_sig, p_min, p_max)
                 except Exception:

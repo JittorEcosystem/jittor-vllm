@@ -4687,3 +4687,459 @@ def test_acl_qwen_gdn_rejects_interleaved_layout_and_speculative_batches(monkeyp
     assert [c[1] for c in fallback_calls] == [
         "x_interleaved", "x_hd64", "x_lora", "x_pure_spec", "x_mixed_spec"
     ]
+
+
+def test_acl_unquant_bf16_mc2_unwraps_parameter_subclass_to_plain_var(monkeypatch):
+    """BF16 MC2 weight caching unwraps Parameter subclasses to exact jt.Var to avoid __torch_function__ overhead."""
+    import jittor_vllm.acl_fp8 as acl_fp8
+
+    class _BaseVar:
+        def __init__(self, shape, dtype="bfloat16"):
+            self.shape = tuple(shape)
+            self.ndim = len(self.shape)
+            self.dtype = dtype
+        def _storage_is_contiguous(self):
+            return True
+        def contiguous(self):
+            return self
+        def stop_grad(self):
+            return self
+
+    class _ParamSubclass(_BaseVar):
+        pass
+
+    reshape_calls = []
+    def _fake_core_reshape(var, shape):
+        reshape_calls.append((type(var), tuple(shape)))
+        return _BaseVar(shape, dtype=var.dtype)
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(acl_fp8, "_can_use_bf16_mc2", lambda _layer, _k, _n: True)
+    monkeypatch.setattr(acl_fp8, "_acl_linear_int8_config", lambda: None)
+    monkeypatch.setattr(acl_fp8, "_maybe_batched_load_gc", lambda _nbytes: None)
+    import contextlib
+    monkeypatch.setattr(acl_fp8.jt, "Var", _BaseVar, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "sync", lambda *a, **kw: None, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "no_grad", contextlib.nullcontext, raising=False)
+    monkeypatch.setattr(
+        acl_fp8.jt,
+        "core",
+        types.SimpleNamespace(ops=types.SimpleNamespace(reshape=_fake_core_reshape)),
+        raising=False,
+    )
+    monkeypatch.setattr(
+        acl_fp8,
+        "jtk",
+        types.SimpleNamespace(
+            acl_pack_linear_weight=lambda w: w,
+            acl_packed_linear=lambda *a, **kw: None,
+            acl_bf16_matmul_all_reduce=lambda *a, **kw: None,
+        ),
+    )
+
+    class _UnquantMethod:
+        def process_weights_after_loading(self, layer):
+            return None
+        def apply(self, layer, x, bias=None):
+            return x
+
+    mod = types.SimpleNamespace(UnquantizedLinearMethod=_UnquantMethod)
+    assert acl_fp8.patch_unquantized_linear_nz(mod) is True
+
+    layer = types.SimpleNamespace(weight=_ParamSubclass((64, 128), "bfloat16"))
+    _UnquantMethod().process_weights_after_loading(layer)
+    assert type(layer._acl_unquant_bf16_w_nd) is _BaseVar
+    assert layer._acl_unquant_bf16_w_nd.shape == (64, 128)
+    assert reshape_calls == [(_ParamSubclass, (64, 128))]
+    assert not hasattr(layer, "weight")
+
+
+def test_acl_qwen3_next_layer_name_lookup_and_pos_bounds_invalidation(monkeypatch):
+    """Qwen3NextAttention resolves attn.layer_name and invalidates position bounds on storage or H2D writes."""
+    import jittor_vllm.acl_platform as plat
+    import jittor_vllm.acl_qk_rope as qkr
+
+    class _TrackedPos:
+        def __init__(self, arr, dtype="int64", var_ptr=900, ver=(1,)):
+            self._arr = np.asarray(arr)
+            self.shape = self._arr.shape
+            self.dtype = dtype
+            self.var_ptr = var_ptr
+            self._ver = list(ver) if ver is not None else None
+            self.is_cuda = True
+            self.reads = 0
+        def numel(self):
+            return int(self._arr.size)
+        def _storage_is_contiguous(self):
+            return True
+        def _storage_offset(self):
+            return 0
+        def contiguous(self):
+            return self
+        def float32(self):
+            return _TrackedPos(self._arr.astype(np.float32), "float32", self.var_ptr, self._ver)
+        def bfloat16(self):
+            return _TrackedPos(self._arr, "bfloat16", self.var_ptr, self._ver)
+        def int64(self):
+            return self
+        def stop_grad(self):
+            return self
+        def _saved_storage_version(self):
+            return tuple(self._ver) if self._ver is not None else None
+        def detach(self):
+            return self
+        def cpu(self):
+            return self
+        def numpy(self):
+            self.reads += 1
+            return self._arr
+
+    monkeypatch.setattr(qkr.jt, "code", lambda *a, **kw: ("q", "k", "v", "g"), raising=False)
+    monkeypatch.setattr(qkr.jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+
+    qkv = _TrackedPos(np.zeros((4, (2 * 2 + 2 * 1) * 256), dtype=np.float32), "bfloat16", var_ptr=1)
+    qw = _TrackedPos(np.ones((256,), dtype=np.float32), "bfloat16", var_ptr=2)
+    kw = _TrackedPos(np.ones((256,), dtype=np.float32), "bfloat16", var_ptr=3)
+    cs = _TrackedPos(np.zeros((16, 64), dtype=np.float32), "float32", var_ptr=4)
+
+    # 1. Stamped version-tagged bounds on positions skip host_numpy completely (0 reads)
+    pos = _TrackedPos(np.array([[0, 1, 2, 15]] * 3, dtype=np.int64), "int64", var_ptr=910, ver=(7,))
+    sig = (id(pos), pos.var_ptr, pos.shape, (7,), 0)
+    pos._acl_qk_rope_pos_bounds = (sig, 0, 15)
+    meta = types.SimpleNamespace(_jittor_acl_seq_lens_exact=(16,))
+    qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    assert pos.reads == 0
+
+    # Stamped OOB bounds are still rejected without bypassing validation
+    pos._acl_qk_rope_pos_bounds = (sig, 0, 16)
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    pos._acl_qk_rope_pos_bounds = (sig, 0, 15)
+
+    # 2. Storage version bump invalidates stamped bounds and catches newly written OOB value
+    pos._arr = np.array([[0, 1, 2, 16]] * 3, dtype=np.int64)
+    pos._ver[0] += 1
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    assert pos.reads == 1
+
+    # 3. Direct acl_copy_prefix_async write bumps _acl_h2d_write_gen and invalidates BOTH
+    #    positions._acl_qk_rope_pos_bounds and step_meta._acl_qk_rope_pos_bounds
+    pos._arr = np.array([[0, 1, 2, 10]] * 3, dtype=np.int64)
+    pos._ver[0] += 1
+    qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    assert pos.reads == 2
+    qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    assert pos.reads == 2  # cached on meta
+
+    monkeypatch.setattr(plat, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(plat.jt, "Var", _TrackedPos, raising=False)
+    monkeypatch.setattr(plat.jt, "sync", lambda *a, **kw: None, raising=False)
+    bad_arr = np.array([[0, 1, 2, 99]] * 3, dtype=np.int64)
+    def _fake_h2d(dst_v, arr, _off):
+        dst_v._arr = arr.copy()
+        return True
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(acl_copy_h2d_async=_fake_h2d))
+    assert plat.acl_copy_prefix_async(pos, bad_arr) is True
+    assert pos._acl_h2d_write_gen == 1
+    assert pos._acl_qk_rope_pos_bounds is None
+    with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+        qkr.acl_fused_qk_rmsnorm_rope_gate(qkv, qw, kw, cs, pos, 2, 1, pos_bounds_cache_owner=meta)
+    assert pos.reads == 3
+
+    # 4. Positions without version tracking never trust self-stamped OR owner-cached bounds
+    for shape in ((4,), (3, 4)):
+        pos_unver = _TrackedPos(
+            np.broadcast_to(np.arange(4, dtype=np.int64), shape).copy(),
+            "int64",
+            var_ptr=911,
+            ver=None,
+        )
+        pos_unver._acl_qk_rope_pos_bounds = ((id(pos_unver), 911, shape, None, 0), 0, 3)
+        owner = types.SimpleNamespace()
+        qkr.acl_fused_qk_rmsnorm_rope_gate(
+            qkv, qw, kw, cs, pos_unver, 2, 1, pos_bounds_cache_owner=owner
+        )
+        assert pos_unver.reads == 1
+        assert not hasattr(owner, "_acl_qk_rope_pos_bounds")
+        pos_unver._arr.flat[-1] = 99
+        with pytest.raises(ValueError, match="out of cos_sin_cache rows"):
+            qkr.acl_fused_qk_rmsnorm_rope_gate(
+                qkv, qw, kw, cs, pos_unver, 2, 1, pos_bounds_cache_owner=owner
+            )
+        assert pos_unver.reads == 2
+
+    # 5. Qwen3NextAttention resolves self.attn.layer_name even when self.prefix is absent or parent-scoped
+    seen = []
+    monkeypatch.setattr(
+        qkr,
+        "acl_fused_qk_rmsnorm_rope_gate",
+        lambda *a, **kw: (seen.append((kw.get("max_position_hint"), kw.get("pos_bounds_cache_owner"))), "OK")[1],
+    )
+    shared_meta = types.SimpleNamespace(_jittor_acl_seq_lens_exact=(16,))
+    monkeypatch.setitem(
+        sys.modules,
+        "vllm.forward_context",
+        types.SimpleNamespace(
+            get_forward_context=lambda: types.SimpleNamespace(
+                attn_metadata={"model.layers.3.self_attn.attn": shared_meta}
+            )
+        ),
+    )
+
+    class _FakeQ3NextNested:
+        def __init__(self, parent_prefix, attn_layer_name):
+            self.prefix = parent_prefix
+            self.attn = types.SimpleNamespace(layer_name=attn_layer_name)
+            self.attn_output_gate = True
+            self.head_dim = 256
+            self.num_heads = 2
+            self.num_kv_heads = 1
+            self.rotary_emb = types.SimpleNamespace(
+                rotary_dim=64, is_neox_style=True, cos_sin_cache=cs,
+                mrope_section=(11, 11, 10), mrope_interleaved=True,
+            )
+            self.q_norm = types.SimpleNamespace(weight=qw, variance_epsilon=1e-6)
+            self.k_norm = types.SimpleNamespace(weight=kw, variance_epsilon=1e-6)
+        def _project_qkv_gate(self, _qkv, _pos):
+            return "ORIG"
+
+    mod = types.SimpleNamespace(Qwen3NextAttention=_FakeQ3NextNested)
+    assert plat.patch_qwen3_next_attn_acl(mod) is True
+    matched = _FakeQ3NextNested("model.layers.3.self_attn", "model.layers.3.self_attn.attn")
+    unmatched = _FakeQ3NextNested("model.layers.7.self_attn", "model.layers.7.self_attn.attn")
+    pos1d = _TrackedPos(np.array([0, 1, 2, 3], dtype=np.int64), "int64", var_ptr=912)
+    assert matched._project_qkv_gate(qkv, pos1d) == "OK"
+    assert unmatched._project_qkv_gate(qkv, pos1d) == "OK"
+    assert seen == [(15, shared_meta), (None, None)]
+
+
+def test_acl_mrope_contig_staging_flushes_on_padding_and_yields_on_recompute(monkeypatch):
+    """Widened contiguous M-RoPE staging must flush on padded batches and yield to preprocess recomputes."""
+    import jittor as jt
+    import torch
+    import jittor_vllm.acl_platform as plat
+    import jittor_vllm.buffers as buf
+
+    class _FakeVar:
+        is_cuda = True
+
+        def __init__(self, arr, dtype=None, tok=None, offset=0, track_ver=True):
+            self.a = np.asarray(arr)
+            self.dtype = dtype or str(self.a.dtype)
+            self.shape = self.a.shape
+            self.ndim = self.a.ndim
+            self.var_ptr = id(self)
+            self.tok = tok if tok is not None else [0]
+            self._offset = offset
+            self._track_ver = track_ver
+            self.requires_grad = False
+
+        def _storage_is_contiguous(self):
+            return self.a.flags.c_contiguous
+
+        def _storage_offset(self):
+            return self._offset
+
+        def _saved_storage_version(self):
+            if not self._track_ver:
+                return None
+            return [self.var_ptr, id(self.tok), self.tok[0]]
+
+        def numel(self):
+            return self.a.size
+
+        def __getitem__(self, key):
+            return _FakeVar(self.a[key], self.dtype, self.tok, offset=0, track_ver=self._track_ver)
+
+        def fill_(self, val):
+            self.a.fill(val)
+            self.tok[0] += 1
+
+        def copy_(self, other):
+            self.a[...] = other.a
+            self.tok[0] += 1
+
+    def _zeros(shape, dtype="int64", **kw):
+        return _FakeVar(np.zeros(shape, dtype=dtype), dtype)
+
+    def _h2d(v, arr, off):
+        v.a.view("u1").ravel()[off : off + arr.nbytes] = arr.view("u1").ravel()
+        v.tok[0] += 1
+        return True
+
+    monkeypatch.setattr(jt, "Var", _FakeVar, raising=False)
+    monkeypatch.setattr(jt, "sync", lambda *a, **kw: None, raising=False)
+    monkeypatch.setattr(jt, "flags", types.SimpleNamespace(keep_graph=0), raising=False)
+    monkeypatch.setattr(jt, "array", lambda a, dtype: _FakeVar(np.asarray(a, dtype=dtype)), raising=False)
+    monkeypatch.setattr(torch, "zeros", _zeros, raising=False)
+    monkeypatch.setattr(torch, "Tensor", lambda v: v, raising=False)
+    monkeypatch.setattr(plat, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(buf, "_acl_active", lambda _jt: True)
+    monkeypatch.setitem(sys.modules, "jittor.kernels", types.SimpleNamespace(acl_copy_h2d_async=_h2d))
+
+    class _Runner:
+        def _prepare_inputs(self, *a):
+            return "original"
+
+        def _preprocess(self, sched, n, inter=None):
+            if getattr(self, "recompute_in_place", False):
+                self.mrope_positions.np[:, :n] = 7
+                self.mrope_positions.gpu[:, :n].fill_(7)
+            if getattr(self, "return_fresh_tensor", False):
+                return (None, None, _FakeVar(np.full((3, n), 11, dtype=np.int64)), None, None, None)
+            return (None, None, self.mrope_positions.gpu[:, :n], None, None, None)
+
+        def _get_positions(self, n):
+            return self.mrope_positions.gpu[:, :n]
+
+        _model_forward = lambda self, *a, **kw: None
+        _compute_prev_positions = lambda self, *a, **kw: None
+        _prepare_input_ids = lambda self, *a, **kw: None
+        _calc_mrope_positions = lambda self, *a, **kw: None
+        _get_cumsum_and_arange = lambda self, counts, pos: np.cumsum(counts)
+
+    mod = types.SimpleNamespace(GPUModelRunner=_Runner)
+    assert buf.patch_model_runner_host_lengths(mod) is True
+    assert plat.patch_gpu_model_runner_replay(mod) is True
+
+    r = object.__new__(_Runner)
+    r.is_multimodal_pruning_enabled = False
+    r.recompute_in_place = False
+    r.return_fresh_tensor = False
+    r.uses_mrope = True
+    r.device = "cuda"
+    r.requests = {"a": types.SimpleNamespace(prompt_token_ids=[0] * 600, num_tokens=600)}
+    r.input_batch = types.SimpleNamespace(
+        block_table=types.SimpleNamespace(
+            commit_block_table=lambda *a: None,
+            compute_slot_mapping=lambda *a: None,
+        ),
+        num_reqs=1,
+        req_ids=["a"],
+        num_computed_tokens_cpu=np.zeros(1, np.int32),
+        token_ids_cpu=np.arange(600).reshape(1, -1),
+    )
+    r.arange_np = np.arange(600)
+    for key in (
+        "query_start_loc",
+        "query_pos",
+        "req_indices",
+        "num_scheduled_tokens",
+        "num_accepted_tokens",
+        "discard_request_mask",
+    ):
+        setattr(
+            r,
+            key,
+            types.SimpleNamespace(
+                np=np.arange(600, dtype=np.int32),
+                gpu=_zeros((600,), "int32"),
+                copy_to_gpu=lambda *a: None,
+            ),
+        )
+    r.input_ids = types.SimpleNamespace(cpu=types.SimpleNamespace(data=np.zeros(600, np.int32)))
+    r.optimistic_seq_lens_cpu = types.SimpleNamespace(data=np.zeros(1, np.int32))
+    r.positions = _zeros((600,))
+    r.seq_lens = _zeros((1,), "int32")
+    r.num_computed_tokens = _zeros((1,), "int32")
+    r.mrope_positions = types.SimpleNamespace(
+        np=np.tile(np.arange(600, dtype=np.int64), (3, 1)),
+        gpu=_FakeVar(np.full((3, 600), -1, dtype=np.int64)),
+    )
+
+    def _prepare(n):
+        sched = types.SimpleNamespace(total_num_scheduled_tokens=n)
+        r._prepare_inputs(sched, np.array([n], dtype=np.int32))
+        return sched
+
+    # 1. Batch > 512 writes 9s to mrope_positions.gpu
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    assert np.all(r.mrope_positions.gpu.a[:, :513] == 9)
+
+    # 2. Unpadded batch of 127 uses contiguous buffer; padded preprocess (128) flushes 0..126 to gpu!
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    expected = np.tile(np.arange(127, dtype=np.int64), (3, 1))
+    direct = r._preprocess(sched, 127)[2]
+    assert np.array_equal(direct.a, expected)
+    # Mutating host buffer after _prepare_inputs must not corrupt deferred flush copy
+    r.mrope_positions.np[:, :127] = 55
+    padded = r._preprocess(sched, 128)[2]
+    assert np.array_equal(padded.a[:, :127], expected)
+    assert np.array_equal(r._get_positions(128).a[:, :127], expected)
+
+    # 3. Multimodal pruning enabled (both before and after _prepare_inputs) returns recomputed 7s
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    r.is_multimodal_pruning_enabled = True
+    r.recompute_in_place = True
+    sched = _prepare(127)
+    assert r._acl_mrope_contig_active is None
+    assert np.all(r._preprocess(sched, 127)[2].a == 7)
+
+    # Even if pruning flag is False, an in-place gpu mutation inside _preprocess invalidates cbuf!
+    r.is_multimodal_pruning_enabled = False
+    r.recompute_in_place = True
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert r._acl_mrope_contig_active is not None
+    assert np.all(r._preprocess(sched, 127)[2].a == 7)
+    assert r._acl_mrope_contig_active is None
+    assert np.all(r._get_positions(127).a == 7)
+
+    # 4. Returning a fresh non-aliased tensor, clone, or offset slice from _preprocess never loses
+    # current positions or overwrites the returned tensor with cbuf.
+    r.recompute_in_place = False
+    r.return_fresh_tensor = True
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert np.all(r._preprocess(sched, 127)[2].a == 11)
+    assert r._acl_mrope_contig_active is None
+    assert np.array_equal(r._get_positions(127).a, expected)
+
+    # 5. External tail/partial writes, async prefix updates, and declined async writes on
+    # mrope_positions.gpu never revert the active prefix to a previous batch's positions.
+    r.return_fresh_tensor = False
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    r.mrope_positions.gpu[:, 127:128].fill_(7)
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, expected)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    r.mrope_positions.gpu[:, :1].fill_(7)
+    partial_exp = expected.copy()
+    partial_exp[:, 0] = 7
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, partial_exp)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert plat.acl_copy_prefix_async(r.mrope_positions.gpu, np.array([7], dtype=np.int64))
+    async_exp = expected.copy()
+    async_exp[0, 0] = 7
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, async_exp)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert not plat.acl_copy_prefix_async(
+        r.mrope_positions.gpu,
+        np.array([7], dtype=np.int64),
+        dst_byte_off=r.mrope_positions.gpu.a.nbytes,
+    )
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, expected)
+
+    # 6. Untrackable mrope_positions.gpu (_saved_storage_version() -> None) writes gpu directly
+    r.mrope_positions.gpu = _FakeVar(np.full((3, 600), 9, dtype=np.int64), track_ver=False)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert r._acl_mrope_contig_active is None
+    assert np.array_equal(r._preprocess(sched, 128)[2].a[:, :127], expected)

@@ -517,6 +517,13 @@ def acl_copy_prefix_async(dst, src, dst_byte_off: int = 0) -> bool:
     except Exception:
         return False
     dst_v = dst._var if hasattr(dst, "_var") else dst
+    for _target in (dst, dst_v) if dst_v is not dst else (dst,):
+        try:
+            _target._acl_h2d_write_gen = int(getattr(_target, "_acl_h2d_write_gen", 0)) + 1
+            if getattr(_target, "_acl_qk_rope_pos_bounds", None) is not None:
+                _target._acl_qk_rope_pos_bounds = None
+        except Exception:
+            pass
     h2d_fn = getattr(jtk, "acl_copy_h2d_async", None)
     acl_on = _acl_active(jt)
     if (acl_on
@@ -760,29 +767,104 @@ def patch_gpu_model_runner_replay(module):
         set_attr(cls, "initialize_kv_cache", acl_initialize_kv_cache)
         set_attr(cls, "_jittor_acl_init_kv_cfg_patched", True)
     # Fast contiguous M-RoPE positions lookup for C++ _try_fast_cuda_step_replay
-    from .buffers import _cached_prefix_view as _cpv
+    from .buffers import (
+        _cached_prefix_view as _cpv,
+        _read_storage_version,
+    )
+
+    def _mrope_contig_valid(runner, act):
+        if not isinstance(act, dict):
+            return False
+        if getattr(runner, "is_multimodal_pruning_enabled", False):
+            return False
+        mrope_gpu = getattr(getattr(runner, "mrope_positions", None), "gpu", None)
+        if mrope_gpu is not act["mrope_gpu"]:
+            return False
+        cbuf = act["cbuf"]
+        cur_ver = _read_storage_version(mrope_gpu)
+        cur_hgen = int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0))
+        cur_cbuf_ver = _read_storage_version(cbuf)
+        cur_cbuf_hgen = int(getattr(cbuf, "_acl_h2d_write_gen", 0))
+        return (
+            act["mrope_gpu_ver"] is not None
+            and cur_ver == act["mrope_gpu_ver"]
+            and cur_hgen == act["mrope_gpu_hgen"]
+            and act["cbuf_ver"] is not None
+            and cur_cbuf_ver == act["cbuf_ver"]
+            and cur_cbuf_hgen == act["cbuf_hgen"]
+        )
 
     orig_get_pos = getattr(cls, "_get_positions", None)
     if orig_get_pos is not None:
         def acl_get_positions(self, num_tokens):
-            if isinstance(num_tokens, int):
-                if self.uses_mrope:
-                    act = getattr(self, "_acl_mrope_contig_active", None)
-                    if act is not None and act[0] == num_tokens:
-                        return act[1]
-                elif getattr(self, "uses_xdrope_dim", 0) == 0:
-                    return _cpv(self.positions, num_tokens)
+            if self.uses_mrope:
+                act = getattr(self, "_acl_mrope_contig_active", None)
+                if isinstance(act, dict):
+                    if not _mrope_contig_valid(self, act):
+                        self._acl_mrope_contig_active = None
+                    elif (isinstance(num_tokens, int)
+                            and not isinstance(num_tokens, bool)
+                            and act["num_tokens"] == num_tokens):
+                        return act["cbuf"]
+            elif (isinstance(num_tokens, int)
+                    and not isinstance(num_tokens, bool)
+                    and getattr(self, "uses_xdrope_dim", 0) == 0):
+                return _cpv(self.positions, num_tokens)
             return orig_get_pos(self, num_tokens)
         set_attr(cls, "_get_positions", acl_get_positions)
 
     orig_preprocess = getattr(cls, "_preprocess", None)
     if orig_preprocess is not None:
         def acl_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors=None):
+            act = getattr(self, "_acl_mrope_contig_active", None) if self.uses_mrope else None
+            if isinstance(act, dict) and not _mrope_contig_valid(self, act):
+                self._acl_mrope_contig_active = None
+                act = None
             res = orig_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors)
-            if self.uses_mrope:
-                act = getattr(self, "_acl_mrope_contig_active", None)
-                if act is not None and act[0] == int(num_input_tokens):
-                    return (res[0], res[1], act[1], res[3], res[4], res[5])
+            if self.uses_mrope and isinstance(act, dict):
+                if not _mrope_contig_valid(self, act):
+                    self._acl_mrope_contig_active = None
+                    return res
+                if (not isinstance(num_input_tokens, bool)
+                        and act["num_tokens"] == int(num_input_tokens)):
+                    res_pos = res[2] if (isinstance(res, tuple) and len(res) >= 3) else None
+                    cbuf = act["cbuf"]
+                    if res_pos is cbuf:
+                        return res
+                    mrope_gpu = act["mrope_gpu"]
+                    ver_after = act["mrope_gpu_ver"]
+                    res_ver = _read_storage_version(res_pos)
+                    same_storage = (
+                        res_pos is mrope_gpu
+                        or (isinstance(res_ver, tuple) and isinstance(ver_after, tuple)
+                            and len(res_ver) >= 2 and len(ver_after) >= 2
+                            and res_ver[1] == ver_after[1])
+                    )
+                    res_off_fn = getattr(res_pos, "_storage_offset", None)
+                    base_off_fn = getattr(mrope_gpu, "_storage_offset", None)
+                    same_offset = (
+                        res_pos is mrope_gpu
+                        or (callable(res_off_fn) and callable(base_off_fn)
+                            and res_off_fn() == base_off_fn())
+                    )
+                    same_shape = (
+                        tuple(int(d) for d in getattr(res_pos, "shape", ()))
+                        == tuple(int(d) for d in cbuf.shape)
+                    )
+                    same_dtype = (
+                        str(getattr(res_pos, "dtype", ""))
+                        == str(getattr(cbuf, "dtype", ""))
+                    )
+                    res_stride_fn = getattr(res_pos, "stride", None)
+                    base_stride_fn = getattr(mrope_gpu, "stride", None)
+                    same_stride = (
+                        tuple(res_stride_fn()) == tuple(base_stride_fn())
+                        if (callable(res_stride_fn) and callable(base_stride_fn))
+                        else True
+                    )
+                    if same_storage and same_offset and same_shape and same_dtype and same_stride:
+                        return res[:2] + (cbuf,) + res[3:]
+                    self._acl_mrope_contig_active = None
             return res
         set_attr(cls, "_preprocess", acl_preprocess)
 
@@ -1390,10 +1472,16 @@ def patch_qwen3_next_attn_acl(module):
             if am is None:
                 return None
             if isinstance(am, dict):
-                pref = getattr(layer, "prefix", None)
-                if pref is None:
-                    return None
-                return am.get(pref)
+                attn = getattr(layer, "attn", None)
+                for pref in (
+                    getattr(layer, "prefix", None),
+                    getattr(layer, "layer_name", None),
+                    getattr(attn, "layer_name", None),
+                    getattr(attn, "prefix", None),
+                ):
+                    if pref is not None and pref in am:
+                        return am[pref]
+                return None
             return am
         except Exception:
             return None
