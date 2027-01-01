@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "25361696eece41f20d3c97b539fd83aff95dc62a",
+      "adapter_commit": "f11983eff47c9693853fe9eff7993c094b41a5d9",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r285_native_official_generate_fp32_default_on_0841bb44f"
+        "run_id": "r286_native_official_generate_fp32_default_on_0841bb44f"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -92,13 +92,15 @@
         "r284_native_official_generate_fp32_default_on_0841bb44f",
         "r284_jittor_official_generate_fp32_default_on_0841bb44f",
         "r285_native_official_generate_fp32_default_on_0841bb44f",
-        "r285_jittor_official_generate_fp32_default_on_0841bb44f"
+        "r285_jittor_official_generate_fp32_default_on_0841bb44f",
+        "r286_native_official_generate_fp32_default_on_0841bb44f",
+        "r286_jittor_official_generate_fp32_default_on_0841bb44f"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 25361696e with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter f11983eff with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Jittor maintainers",
@@ -112,7 +114,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r285_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r286_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -120,7 +122,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 25361696e (Ascend Triton-less logits import and strict Torch .numpy()/.data/overload compatibility; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter f11983eff (official --device ascend CLI/runtime/worker/serve support, 6-contract serve worker validation, and dynamic ACL decode mirror guard; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
