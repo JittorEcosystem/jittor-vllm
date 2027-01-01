@@ -5143,3 +5143,171 @@ def test_acl_mrope_contig_staging_flushes_on_padding_and_yields_on_recompute(mon
     sched = _prepare(127)
     assert r._acl_mrope_contig_active is None
     assert np.array_equal(r._preprocess(sched, 128)[2].a[:, :127], expected)
+
+
+def test_acl_cpu_gpu_buffer_uint64_allocates_int64_view_without_uint64_zeros(monkeypatch):
+    """On ACL, uint64 CpuGpuBuffer avoids uint64 device zeros (which hit CPU fallback) via int64.view(uint64)."""
+    import jittor_vllm.buffers as buf
+    import torch
+
+    class _FakeDtype:
+        def __init__(self, name):
+            self.name = name
+
+        def __repr__(self):
+            return f"torch.{self.name}"
+
+        def __eq__(self, other):
+            if type(other) is type(self):
+                return self.name == other.name
+            return NotImplemented
+
+    u64_dt = getattr(torch, "uint64", None)
+    i64_dt = getattr(torch, "int64", None)
+    i32_dt = getattr(torch, "int32", None)
+    if u64_dt is None:
+        u64_dt = _FakeDtype("uint64")
+        monkeypatch.setattr(torch, "uint64", u64_dt, raising=False)
+    if i64_dt is None:
+        i64_dt = _FakeDtype("int64")
+        monkeypatch.setattr(torch, "int64", i64_dt, raising=False)
+    if i32_dt is None:
+        i32_dt = _FakeDtype("int32")
+        monkeypatch.setattr(torch, "int32", i32_dt, raising=False)
+
+    calls = []
+    inf_mode_args = []
+
+    class _InfCtx:
+        def __init__(self, mode):
+            inf_mode_args.append(mode)
+
+        def __enter__(self):
+            return self
+
+        def __exit__(self, exc_type, exc, tb):
+            return False
+
+    class _FakeTensor:
+        def __init__(self, shape, dtype, device, pin_memory=False):
+            self.shape = tuple(shape)
+            self.dtype = dtype
+            self.device = device
+            self.pin_memory = pin_memory
+            np_dt = np.uint64 if dtype == u64_dt else np.int64
+            self.data = np.zeros(self.shape, dtype=np_dt)
+
+        def view(self, new_dtype):
+            calls.append(("view", self.shape, self.dtype, new_dtype, self.device))
+            out = _FakeTensor(self.shape, new_dtype, self.device, self.pin_memory)
+            out.data = self.data.view(np.uint64 if new_dtype == u64_dt else np.int64)
+            return out
+
+        def numpy(self):
+            return self.data
+
+        def _jt_host_numpy(self):
+            return self.data
+
+    acl_enabled = [True]
+
+    def _fake_zeros(*size, dtype=None, device=None, pin_memory=False):
+        if len(size) == 1 and isinstance(size[0], (tuple, list)):
+            shape = tuple(size[0])
+        else:
+            shape = tuple(size)
+        dev_type = getattr(device, "type", None) or str(device).lower().split(":", 1)[0]
+        calls.append(("zeros", shape, dtype, str(device), pin_memory))
+        if acl_enabled[0] and dtype == u64_dt and dev_type in ("cuda", "npu", "acl"):
+            raise AssertionError("uint64 device zeros should not be called on ACL")
+        return _FakeTensor(shape, dtype, device, pin_memory)
+
+    class _FakeCpuGpuBuffer:
+        def __init__(self, *size, dtype, device, pin_memory=True, with_numpy=True, **extra):
+            calls.append(("orig_init", size, dtype, str(device), pin_memory, with_numpy, tuple(sorted(extra))))
+            self.cpu = _fake_zeros(*size, dtype=dtype, device="cpu", pin_memory=pin_memory)
+            self.gpu = _fake_zeros(self.cpu.shape, dtype=dtype, device=device)
+            if with_numpy:
+                self.np = self.cpu.numpy()
+
+        def copy_to_gpu(self, n=None):
+            return self.gpu
+
+    # Notice PIN_MEMORY=False on module while original_init default is pin_memory=True:
+    # signature default of original_init must win, matching Python's default-arg binding.
+    mod = types.SimpleNamespace(CpuGpuBuffer=_FakeCpuGpuBuffer, PIN_MEMORY=False)
+    monkeypatch.setattr(torch, "zeros", _fake_zeros, raising=False)
+    monkeypatch.setattr(torch, "inference_mode", _InfCtx, raising=False)
+    monkeypatch.setattr(buf, "_acl_active", lambda _jt: acl_enabled[0])
+    assert buf.patch_cpu_gpu_buffer(mod) is True
+    # Idempotence: second patch returns False without double-wrapping
+    assert buf.patch_cpu_gpu_buffer(mod) is False
+
+    # 1. ACL + uint64 + cuda device allocates gpu as int64 then views as uint64
+    dev_ctor = getattr(torch, "device", None)
+    if callable(dev_ctor):
+        cuda0 = dev_ctor("cuda", 0)
+    else:
+        class _FakeDevice:
+            def __init__(self, dev_type, index=None):
+                self.type = dev_type
+                self.index = index
+
+            def __str__(self):
+                return f"{self.type}:{self.index}" if self.index is not None else self.type
+
+        cuda0 = _FakeDevice("cuda", 0)
+    b1 = _FakeCpuGpuBuffer(16, dtype=u64_dt, device=cuda0)
+    assert b1.cpu.dtype == u64_dt and b1.cpu.pin_memory is True
+    assert b1.gpu.dtype == u64_dt and b1.gpu.shape == (16,)
+    assert b1.np.dtype == np.uint64 and b1.np.shape == (16,)
+    assert ("zeros", (16,), i64_dt, str(cuda0), False) in calls
+    assert ("view", (16,), i64_dt, u64_dt, cuda0) in calls
+    assert inf_mode_args[-1] is False
+
+    # 2. 0-element, 0-D scalar, 2D tuple-arg, pin_memory=False, and with_numpy=False
+    b2 = _FakeCpuGpuBuffer((2, 4), dtype=u64_dt, device="npu:0", pin_memory=False, with_numpy=False)
+    assert b2.cpu.shape == (2, 4) and b2.cpu.pin_memory is False
+    assert b2.gpu.shape == (2, 4) and b2.gpu.dtype == u64_dt
+    with pytest.raises(AttributeError, match="with_numpy=False"):
+        _ = b2.np
+
+    b0 = _FakeCpuGpuBuffer(0, dtype=u64_dt, device="cuda")
+    assert b0.gpu.shape == (0,) and b0.gpu.dtype == u64_dt
+
+    bs = _FakeCpuGpuBuffer(dtype=u64_dt, device="cuda")
+    assert bs.gpu.shape == () and bs.gpu.dtype == u64_dt
+
+    # 3. CPU device, non-uint64 dtype, string spoof, extra kwargs, or non-ACL delegate verbatim
+    calls.clear()
+    _FakeCpuGpuBuffer(8, dtype=u64_dt, device="cpu")
+    _FakeCpuGpuBuffer(8, dtype=i32_dt, device="cuda")
+    _FakeCpuGpuBuffer(8, dtype="torch.uint64", device="cuda")
+    _FakeCpuGpuBuffer(8, dtype=u64_dt, device="cpu", extra_flag=1)
+    acl_enabled[0] = False
+    _FakeCpuGpuBuffer(8, dtype=u64_dt, device="cuda")
+    assert sum(1 for c in calls if c[0] == "orig_init") == 5
+
+    # 4. Transaction rollback restores original __init__, np, and copy_to_gpu
+    class _BareCpuGpuBuffer:
+        def __init__(self, *size, dtype, device, pin_memory=False, with_numpy=True):
+            self.orig = True
+
+        def copy_to_gpu(self, n=None):
+            return None
+
+    orig_init = _BareCpuGpuBuffer.__init__
+    orig_copy = _BareCpuGpuBuffer.copy_to_gpu
+    bare_mod = types.SimpleNamespace(CpuGpuBuffer=_BareCpuGpuBuffer)
+    from jittor.compat.transaction import InstallTransaction
+    tx = InstallTransaction("test_acl_u64")
+    tx.acquire()
+    try:
+        assert buf.patch_cpu_gpu_buffer(bare_mod) is True
+        assert _BareCpuGpuBuffer.__init__ is not orig_init
+        tx.rollback()
+    finally:
+        tx.release()
+    assert _BareCpuGpuBuffer.__init__ is orig_init
+    assert _BareCpuGpuBuffer.copy_to_gpu is orig_copy
+    assert not hasattr(_BareCpuGpuBuffer, "_jittor_numpy_view")

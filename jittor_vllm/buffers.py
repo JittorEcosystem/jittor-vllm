@@ -2744,6 +2744,73 @@ def patch_cpu_gpu_buffer(module):
                     return _cached_prefix_view(self.gpu, count)
         return original_copy_to_gpu(self, n)
 
+    original_init = cls.__init__
+    _unset = object()
+
+    if original_init is not object.__init__:
+        try:
+            _sig_params = inspect.signature(original_init).parameters
+        except (TypeError, ValueError):
+            _sig_params = {}
+        _pin_param = _sig_params.get('pin_memory')
+        _default_pin_memory = (
+            _pin_param.default
+            if _pin_param is not None and _pin_param.default is not inspect.Parameter.empty
+            else getattr(module, 'PIN_MEMORY', False)
+        )
+        _with_numpy_param = _sig_params.get('with_numpy')
+        _default_with_numpy = (
+            _with_numpy_param.default
+            if _with_numpy_param is not None and _with_numpy_param.default is not inspect.Parameter.empty
+            else True
+        )
+
+        @wraps(original_init)
+        def init_buffer(self, *args, **kwargs):
+            dtype = kwargs.get('dtype', _unset)
+            device = kwargs.get('device', _unset)
+            extra_keys = set(kwargs) - {'dtype', 'device', 'pin_memory', 'with_numpy'}
+            if extra_keys or dtype is _unset or device is _unset or not _acl_active(jt):
+                return original_init(self, *args, **kwargs)
+            dev_type = getattr(device, 'type', None)
+            if isinstance(dev_type, str):
+                dev_kind = dev_type.lower()
+            elif isinstance(device, str):
+                dev_kind = device.lower().split(':', 1)[0]
+            else:
+                dev_kind = ''
+            if dev_kind not in ('cuda', 'npu', 'acl'):
+                return original_init(self, *args, **kwargs)
+            import torch
+            u64_dtype = getattr(torch, 'uint64', None)
+            i64_dtype = getattr(torch, 'int64', None)
+            if u64_dtype is None or i64_dtype is None:
+                return original_init(self, *args, **kwargs)
+            if dtype is not u64_dtype and not (
+                type(dtype) is type(u64_dtype) and bool(dtype == u64_dtype)
+            ):
+                return original_init(self, *args, **kwargs)
+            from contextlib import nullcontext
+            pin_memory = kwargs.get('pin_memory', _default_pin_memory)
+            with_numpy = kwargs.get('with_numpy', _default_with_numpy)
+            inf_mode = getattr(torch, 'inference_mode', None)
+            ctx = inf_mode(False) if callable(inf_mode) else nullcontext()
+            with ctx:
+                # CANN ACLNN Expand does not support uint64; materialize zeroed
+                # NPU storage as int64 and reinterpret as uint64 with zero CPU fallback.
+                self.cpu = torch.zeros(
+                    *args, dtype=dtype, device='cpu', pin_memory=pin_memory,
+                )
+                self.gpu = torch.zeros(
+                    tuple(int(d) for d in self.cpu.shape),
+                    dtype=i64_dtype,
+                    device=device,
+                ).view(self.cpu.dtype)
+            if with_numpy:
+                self.np = self.cpu.numpy()
+
+        set_attr(cls, '__init__', init_buffer)
+
     set_attr(cls, 'np', property(get_numpy, enable_numpy))
     set_attr(cls, 'copy_to_gpu', copy_to_gpu)
     set_attr(cls, '_jittor_numpy_view', True)
