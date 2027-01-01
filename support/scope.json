@@ -16571,60 +16571,78 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor isolated OpenAI-compatible servers + unmodified official client, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
-          "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
-          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "scope": "Declared verified RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration"
         }
       ],
       "parameters": {
-        "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_tool_calls_with_reasoning.py; all original requests and parser/history semantics",
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
         "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
         "enforce_eager": true,
         "seed": 7,
-        "temperature": 0.0,
-        "max_new_tokens": 2048,
         "max_model_len": 4096,
-        "attention_backend": "TRITON_ATTN",
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "gpu_memory_utilization": 0.5,
         "reasoning_parser": "qwen3",
+        "enable_auto_tool_choice": true,
         "tool_call_parser": "hermes",
+        "structured_outputs_backend": "xgrammar",
+        "override_generation_config": {
+          "temperature": 0.0
+        },
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
-        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official openai_chat_completion_tool_calls_with_reasoning.py against isolated OpenAI-compatible server: 4 chat completion calls on 3-turn weather conversation with get_current_weather tool (non-stream auto, stream auto, non-stream named tool_choice, stream named tool_choice; 145+145+146+146=582 tokens)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r152_native_reasoning_originals_and_numeric",
-        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
+        "backend": "torch",
+        "run_id": "r294_native_reasoning_tools_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py (Slurm 327938)"
       },
       "tolerances": {
-        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
+        "parameter_count": 226,
         "fallback_count": 0,
-        "actual_jittor_variables": true,
-        "physical_GPU_identity": "Matched privately; UUID not published",
-        "Core_global_profile": null,
-        "Core_global_trace": null
+        "all_parameters_jittor_vars": true,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -16635,20 +16653,18 @@
         "r152_native_reasoning_originals_and_numeric",
         "r152_jittor_reasoning_originals",
         "r152_jittor_reasoning_numeric_stage",
-        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json",
+        "r294_native_reasoning_tools_fp32_0841bb44f",
+        "r294_jittor_reasoning_tools_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-reasoning-r1/PAIR_REASONING_TOOLS_0841bb44f.json"
       ],
       "limitations": [
-        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
-        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
-        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
-        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
-        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
-        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
-        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
-        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with qwen3 reasoning parser, hermes tool parser, and xgrammar backend is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-582-step raw logits plus 582/582 worker-verified post-mask sampled token IDs and parsed client outputs; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_tool_calls_with_reasoning.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-20",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -16657,9 +16673,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r294_jittor_reasoning_tools_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_tool_calls_with_reasoning.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B).",
+          "selection": {
+            "reason": "Unchanged official openai_chat_completion_tool_calls_with_reasoning.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c against independent Native PyTorch on the same RTX 4090.",
+            "target_level": "L2",
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server (--reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser hermes --structured-outputs-config backend=xgrammar) + unchanged examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py",
+            "reference_command": "Independent Native PyTorch server with identical flags + unchanged examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py on the same RTX 4090"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "summary": "582/582 exact worker-verified sampled tokens across all 4 calls (145+145+146+146, first_token_divergence=null), non-empty reasoning and parsed get_current_weather tool calls identical in both non-stream and stream modes, first_raw RMSE 0.004140, all_steps RMSE 0.004256, zero non-finite, zero fallback."
+          },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
@@ -16691,11 +16723,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r152_jittor_reasoning_originals"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -16705,16 +16733,12 @@
         }
       },
       "required_conditions": [
-        "all_four_original_sources_unchanged",
-        "chat_two_rounds_reasoning_and_final_content",
-        "stream_reasoning_and_final_content",
-        "tool_auto_named_stream_nonstream_json_valid",
-        "responses_two_turns_reasoning_carried",
-        "all_nine_requests_complete_without_truncation",
-        "same_native_checkpoint_dtype_gpu",
-        "actual_cuda_zero_jittor_fallback",
-        "api_and_real_enginecore_exit0",
-        "declared_numeric_sample_and_output_differences_recorded"
+        "unchanged_official_client_exit0",
+        "online_server_qwen3_reasoning_and_hermes_tool_calls_auto_and_named",
+        "all_four_calls_nonempty_reasoning_and_parsed_tool_calls_equal",
+        "worker_post_mask_sampled_tokens_582_of_582_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
       ],
       "validation_history": [
         {
@@ -16731,60 +16755,78 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_with_reasoning.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor isolated OpenAI-compatible servers + unmodified official client, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
-          "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
-          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "scope": "Declared verified RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration"
         }
       ],
       "parameters": {
-        "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_with_reasoning.py; all original requests and parser/history semantics",
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
         "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
         "enforce_eager": true,
         "seed": 7,
-        "temperature": 0.0,
-        "max_new_tokens": 2048,
         "max_model_len": 4096,
-        "attention_backend": "TRITON_ATTN",
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "gpu_memory_utilization": 0.5,
         "reasoning_parser": "qwen3",
+        "enable_auto_tool_choice": true,
         "tool_call_parser": "hermes",
+        "structured_outputs_backend": "xgrammar",
+        "override_generation_config": {
+          "temperature": 0.0
+        },
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
-        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: '9.11 and 9.8, which is greater?', 795 tokens; Round 2 multi-turn follow-up: 'How many Rs are there in the word strawberry?', 494 tokens)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_with_reasoning.py"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r152_native_reasoning_originals_and_numeric",
-        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
+        "backend": "torch",
+        "run_id": "r294_native_reasoning_chat_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/reasoning/openai_chat_completion_with_reasoning.py (Slurm 327938)"
       },
       "tolerances": {
-        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
+        "parameter_count": 226,
         "fallback_count": 0,
-        "actual_jittor_variables": true,
-        "physical_GPU_identity": "Matched privately; UUID not published",
-        "Core_global_profile": null,
-        "Core_global_trace": null
+        "all_parameters_jittor_vars": true,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -16795,20 +16837,18 @@
         "r152_native_reasoning_originals_and_numeric",
         "r152_jittor_reasoning_originals",
         "r152_jittor_reasoning_numeric_stage",
-        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json",
+        "r294_native_reasoning_chat_fp32_0841bb44f",
+        "r294_jittor_reasoning_chat_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-reasoning-r1/PAIR_REASONING_CHAT_0841bb44f.json"
       ],
       "limitations": [
-        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
-        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
-        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
-        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
-        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
-        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
-        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
-        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with qwen3 reasoning parser, hermes tool parser, and xgrammar backend is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-1289-step raw logits plus 1289/1289 worker-verified post-mask sampled token IDs and parsed client outputs; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_with_reasoning.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-20",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -16817,9 +16857,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r294_jittor_reasoning_chat_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_with_reasoning.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B).",
+          "selection": {
+            "reason": "Unchanged official openai_chat_completion_with_reasoning.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c against independent Native PyTorch on the same RTX 4090.",
+            "target_level": "L2",
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server (--reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser hermes --structured-outputs-config backend=xgrammar) + unchanged examples/reasoning/openai_chat_completion_with_reasoning.py",
+            "reference_command": "Independent Native PyTorch server with identical flags + unchanged examples/reasoning/openai_chat_completion_with_reasoning.py on the same RTX 4090"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "summary": "1289/1289 exact worker-verified sampled tokens (795 + 494, first_token_divergence=null), both rounds non-empty reasoning and final content identical, first_raw RMSE 0.005722, all_steps RMSE 0.003494, zero non-finite, zero fallback."
+          },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
@@ -16851,11 +16907,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r152_jittor_reasoning_originals"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -16865,16 +16917,12 @@
         }
       },
       "required_conditions": [
-        "all_four_original_sources_unchanged",
-        "chat_two_rounds_reasoning_and_final_content",
-        "stream_reasoning_and_final_content",
-        "tool_auto_named_stream_nonstream_json_valid",
-        "responses_two_turns_reasoning_carried",
-        "all_nine_requests_complete_without_truncation",
-        "same_native_checkpoint_dtype_gpu",
-        "actual_cuda_zero_jittor_fallback",
-        "api_and_real_enginecore_exit0",
-        "declared_numeric_sample_and_output_differences_recorded"
+        "unchanged_official_client_exit0",
+        "online_server_qwen3_reasoning_parser_two_round_chat",
+        "both_rounds_nonempty_reasoning_and_content_equal",
+        "worker_post_mask_sampled_tokens_1289_of_1289_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
       ],
       "validation_history": [
         {
@@ -16891,60 +16939,78 @@
       "catalog_refs": [
         "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Independent Native/Jittor isolated OpenAI-compatible servers + unmodified official client, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
-          "checkpoint": "Qwen3-8B",
-          "revision": "NOT_COLLECTED; exact local checkpoint/Tokenizer file hashes",
-          "file_manifest_artifact": "private-evidence:support-reasoning-new-pin-b2-r152/MODEL_IDENTITY.json",
-          "file_manifest_sha256": "86179783532aecc2390bf75fc81d4155fe0c0a32cbf99a0080447d70d92ddfbf"
+          "checkpoint": "Qwen3-0.6B",
+          "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "scope": "Declared verified RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration"
         }
       ],
       "parameters": {
-        "dtype": "float16",
-        "input": "Unmodified openai_chat_completion_with_reasoning_streaming.py; all original requests and parser/history semantics",
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
         "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
         "enforce_eager": true,
         "seed": 7,
-        "temperature": 0.0,
-        "max_new_tokens": 2048,
         "max_model_len": 4096,
-        "attention_backend": "TRITON_ATTN",
+        "max_num_seqs": 4,
+        "max_num_batched_tokens": 4096,
+        "kv_cache_memory_bytes": 1073741824,
+        "gpu_memory_utilization": 0.5,
         "reasoning_parser": "qwen3",
+        "enable_auto_tool_choice": true,
         "tool_call_parser": "hermes",
+        "structured_outputs_backend": "xgrammar",
+        "override_generation_config": {
+          "temperature": 0.0
+        },
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
-        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call ('9.11 and 9.8, which is greater?', 795 tokens with streamed reasoning and content deltas)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/reasoning/openai_chat_completion_with_reasoning_streaming.py"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r152_native_reasoning_originals_and_numeric",
-        "comparison": "Same actual checkpoint/dtype/public service config/GPU and original sources. Second-turn generated histories differ and are not same-input arithmetic comparisons."
+        "backend": "torch",
+        "run_id": "r294_native_reasoning_stream_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py (Slurm 327938)"
       },
       "tolerances": {
-        "policy": "Existing descriptiveL2; no bitwise or uniform numerical threshold"
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
+        "parameter_count": 226,
         "fallback_count": 0,
-        "actual_jittor_variables": true,
-        "physical_GPU_identity": "Matched privately; UUID not published",
-        "Core_global_profile": null,
-        "Core_global_trace": null
+        "all_parameters_jittor_vars": true,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -16955,20 +17021,18 @@
         "r152_native_reasoning_originals_and_numeric",
         "r152_jittor_reasoning_originals",
         "r152_jittor_reasoning_numeric_stage",
-        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json"
+        "private-evidence:support-reasoning-register-b-r152/PRIMARY_B_REASONING_VERIFICATION.json",
+        "r294_native_reasoning_stream_fp32_0841bb44f",
+        "r294_jittor_reasoning_stream_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-reasoning-r1/PAIR_REASONING_STREAM_0841bb44f.json"
       ],
       "limitations": [
-        "Only the declared actual Qwen3-8B FP16 TP1 eager/TRITON configuration with qwen3 reasoning and Hermes tool parsers. Other models/dtypes/default compilation/parallel layouts/performance and reasoning quality are unverified. All nine original requests use a transparent public2048 service cap; older Tool/Responses1024 records remain historical.",
-        "Original accepted RequestOutput Token IDs, prompt IDs, complete text, finish events and exact SDK ID mappings retained privately. Chat and Responses initial outputs differ; generated second-turn histories differ, so those second turns are output-only comparisons, not same-input arithmetic evidence.",
-        "Descriptive numerical scope is a separately labeled matched128-token greedy first-question API sample with selected and common Top2 Logprobs. Internal Logprob tensor dtype, full Raw/Processed Logits, later intermediates and KV bytes NOT_COLLECTED. No numerical threshold or bitwise claim.",
-        "Native actual HTTP bodies NOT_COLLECTED; request semantics are explicitly source-derived from unchanged original clients and actual SDK results, supported by accepted IDs/prompt IDs and server HTTP200 logs. Jittor prepared HTTP JSON is captured. No reconstructed Native body is represented as a transport capture.",
-        "Private optional Native Raw observer assumed a V1 interface and failed before an effective original request; Core cleanup exit-15 is preserved. A separate Jittor client-probe typo failed before originalChat POST; its later independent128-token sample and real server/Core exit0 remain valid. Both are HARNESS errors, not product FAIL, and are not hidden or promoted to official-client PASS.",
-        "Intentional SIGINT shutdown emits async EngineDeadError diagnostics after completed requests. Actual API and held EngineCore Process waits exit0; no inference HTTP500. Full original diagnostic text stays private.",
-        "Tools validate function name and JSON arguments in auto/named and stream/nonstream modes; original client does not invoke an external weather service. Responses reasoning items may contain only a newline: protocol transport, not reasoning-quality acceptance.",
-        "Official clients remain byte-identical. Successful tests retain actual5f016ef/Framework2e identities; old0a23 evidence and failed private attempts are not relabeled."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with qwen3 reasoning parser, hermes tool parser, and xgrammar backend is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-795-step raw logits plus 795/795 worker-verified post-mask sampled token IDs and parsed client outputs; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_with_reasoning_streaming.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-20",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -16977,9 +17041,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r294_jittor_reasoning_stream_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_with_reasoning_streaming.py; overall Reasoning outputs task remains partial (3 of 4 examples verified; openai_responses_client.py hardcodes Qwen/Qwen3-8B).",
+          "selection": {
+            "reason": "Unchanged official openai_chat_completion_with_reasoning_streaming.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c against independent Native PyTorch on the same RTX 4090.",
+            "target_level": "L2",
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server (--reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser hermes --structured-outputs-config backend=xgrammar) + unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py",
+            "reference_command": "Independent Native PyTorch server with identical flags + unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py on the same RTX 4090"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "summary": "795/795 exact worker-verified sampled tokens (first_token_divergence=null), streamed reasoning and content deltas identical, first_raw RMSE 0.007291, all_steps RMSE 0.003339, zero non-finite, zero fallback."
+          },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "5f016efb082a1dee36fa19ade25ef92abca5c64c",
@@ -17011,11 +17091,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r152_jittor_reasoning_originals"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -17025,16 +17101,12 @@
         }
       },
       "required_conditions": [
-        "all_four_original_sources_unchanged",
-        "chat_two_rounds_reasoning_and_final_content",
-        "stream_reasoning_and_final_content",
-        "tool_auto_named_stream_nonstream_json_valid",
-        "responses_two_turns_reasoning_carried",
-        "all_nine_requests_complete_without_truncation",
-        "same_native_checkpoint_dtype_gpu",
-        "actual_cuda_zero_jittor_fallback",
-        "api_and_real_enginecore_exit0",
-        "declared_numeric_sample_and_output_differences_recorded"
+        "unchanged_official_client_exit0",
+        "online_server_qwen3_reasoning_parser_streaming_deltas",
+        "streamed_reasoning_and_content_nonempty_and_equal",
+        "worker_post_mask_sampled_tokens_795_of_795_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
       ],
       "validation_history": [
         {
@@ -18732,17 +18804,18 @@
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/tool_calling/openai_chat_completion_client_with_tools.py"
       },
       "tolerances": {
-        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
         "parameter_count": 226,
         "fallback_count": 0,
         "all_parameters_jittor_vars": true,
-        "owner_Core_exit0": true
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -18770,17 +18843,12 @@
         }
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.",
-        "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.",
-        "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.",
-        "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
-        "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
-        "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
-        "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with hermes tool parser is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-408-step raw logits plus 408/408 worker-verified post-mask sampled token IDs and parsed tool calls; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools.py; overall Tool calling task remains partial (3 of 6 examples verified)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -18797,7 +18865,7 @@
           "coverage_complete": true,
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
-          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools.py; overall Tool calling task remains partial (2 of 6 examples verified).",
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools.py; overall Tool calling task remains partial (3 of 6 examples verified).",
           "selection": {
             "reason": "Unchanged official openai_chat_completion_client_with_tools.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c (fixing CUDA prefill replay corruption on repeated >128-token FP32 prompts) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
@@ -18921,17 +18989,18 @@
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/tool_calling/openai_chat_completion_client_with_tools_required.py"
       },
       "tolerances": {
-        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
         "parameter_count": 226,
         "fallback_count": 0,
         "all_parameters_jittor_vars": true,
-        "owner_Core_exit0": true
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -18959,17 +19028,12 @@
         }
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.",
-        "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.",
-        "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.",
-        "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
-        "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
-        "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
-        "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with hermes tool parser is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-68-step raw logits plus 68/68 worker-verified post-mask sampled token IDs and parsed tool calls; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools_required.py; overall Tool calling task remains partial (3 of 6 examples verified)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -18986,7 +19050,7 @@
           "coverage_complete": true,
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
-          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools_required.py; overall Tool calling task remains partial (2 of 6 examples verified).",
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_chat_completion_client_with_tools_required.py; overall Tool calling task remains partial (3 of 6 examples verified).",
           "selection": {
             "reason": "Unchanged official openai_chat_completion_client_with_tools_required.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c (fixing CUDA prefill replay corruption on repeated 478-token FP32 prompts) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
@@ -19401,75 +19465,78 @@
       "catalog_refs": [
         "example:examples/tool_calling/openai_responses_client_with_tools.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "0e9e9247159af3932e941e9e792d660c4c14c73b",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
         "GPU": "NVIDIA GeForce RTX 4090",
-        "execution": "One separate Native/Jittor shared service per backend, three original clients serial, same physicalCUDA verified privately."
+        "execution": "Independent Native/Jittor isolated OpenAI-compatible servers + unmodified official client, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "fullfile_manifest": {
-            "artifact": "private-evidence:support-tool-calling-new-pin-b2-r213/MODEL_IDENTITY.json",
-            "sha256": "72ab1bd4ea5827473b8452046ec03228e594bea20ec59d2d8c157cf6e5b6ef94"
-          }
+          "scope": "Declared verified RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration"
         }
       ],
       "parameters": {
-        "model": "Qwen3-0.6B",
-        "tokenizer": "Qwen3-0.6B",
+        "model": "Qwen/Qwen3-0.6B",
         "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
         "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-        "dtype": "float16",
+        "dtype": "float32",
         "tp": 1,
-        "enforce_eager": true,
+        "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
-        "tool_call_parser": "hermes",
-        "enable_auto_tool_choice": true,
+        "enforce_eager": true,
         "seed": 7,
         "max_model_len": 4096,
         "max_num_seqs": 4,
         "max_num_batched_tokens": 4096,
-        "kv_cache_memory_bytes": 536870912,
-        "gpu_memory_utilization": 0.1,
-        "enable_prefix_caching": "original default enabled",
-        "reasoning_parser": null,
-        "client_sampling_overrides": "NONE; all original kwargs preserved",
-        "effective_model_generation_defaults": {
-          "temperature": 0.6,
-          "top_k": 20,
-          "top_p": 0.95
+        "kv_cache_memory_bytes": 1073741824,
+        "gpu_memory_utilization": 0.5,
+        "reasoning_parser": "qwen3",
+        "enable_auto_tool_choice": true,
+        "tool_call_parser": "hermes",
+        "structured_outputs_backend": "xgrammar",
+        "override_generation_config": {
+          "temperature": 0.0
         },
-        "same_physical_GPU_verified_privately": true,
-        "input": "Unmodified Paris strict weather function; original required functioncall, actual20C callback and preserved call_id history followed by answer."
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "disable_custom_all_reduce": true,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "input": "Unchanged official openai_responses_client_with_tools.py against isolated OpenAI-compatible server: 2 /v1/responses calls (Call 0: tool_choice=required strict get_weather function call with reasoning, 172 tokens; Call 1: function_call_output follow-up producing reasoning and final assistant text, 139 tokens)",
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/tool_calling/openai_responses_client_with_tools.py"
       ],
       "oracle": {
-        "backend": "Independent NativePyTorch-vLLM0.29.0",
-        "run_id": "b_r213_native_tool_calling_shared_service"
+        "backend": "torch",
+        "run_id": "r294_native_responses_tools_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/tool_calling/openai_responses_client_with_tools.py (Slurm 327938)"
       },
       "tolerances": {
-        "L2": "Descriptive first-step Raw errors only; no new threshold or bitwise requirement."
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
-        "dtype": "float16",
+        "dtype": "float32",
         "parameter_count": 226,
         "fallback_count": 0,
         "all_parameters_jittor_vars": true,
-        "owner_Core_exit0": true
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -19494,20 +19561,18 @@
         {
           "artifact": "private-evidence:support-tool-calling-register-b-r215/PRIMARY_B_TOOL_CALLING_AUDIT.json",
           "sha256": "80476424ce181347197ca49711375917e321dd659eb9d324e8d94c33efd0d5a7"
-        }
+        },
+        "r294_native_responses_tools_fp32_0841bb44f",
+        "r294_jittor_responses_tools_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-reasoning-r1/PAIR_RESPONSES_TOOLS_0841bb44f.json"
       ],
       "limitations": [
-        "Selected Qwen3-0.6B FP16TP1eager/hermes configuration; documented other model families not certified.",
-        "Common Native Python OpenAI SDK clients consume both services. HTTPwire/headers and rawmodels.list body NOT_COLLECTED; originalmodels.list dependency completed.",
-        "APIaccepted TokenIDs fully collected via actual RequestState return; DELTA append, FINAL/CUMULATIVE assign, no text reencoding or postEOS worker substitution.",
-        "Only one initialauto firstPrefillRaw row captured. Other6 firstRaw, laterRaw/Processed/LP NOT_COLLECTED.",
-        "Auto followup from Token74 differs, Native158/Jit139; both originalweather answer85F and stop. Other6 complete TokenID sequences identical. No rootcause claim.",
-        "Jitwatch partial because receipt JSONread race near servicecompletion; exactaccepted output/clients/owner/Core complete0, observedpeak is lowerbound.",
-        "Whole six-source ToolCalling task remainsPARTIAL: Mistraloffline checkpoint absent; xLAM3B dependency restored in R345 with final-answer quality gaps, not wholegroupPASS.",
-        "Primary independent review reconstructed all seven actual API-accepted Token sequences, SDK stream events and callback history, checked the exact 293-input/position0..292/row0 first-auto Raw vector and all64 frozen evidence hashes. Actual service runs remain two, shared by three original clients per backend; no per-client process or model rerun is invented."
+        "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration with qwen3 reasoning parser, hermes tool parser, and xgrammar backend is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
+        "Descriptive L2 scope covers first-step and all-311-step raw logits plus 311/311 worker-verified post-mask sampled token IDs and parsed client outputs; no model-quality or throughput claim.",
+        "Complete declared RTX 4090 FP32 workflow for openai_responses_client_with_tools.py; overall Tool calling task remains partial (3 of 6 examples verified)."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-21",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -19516,9 +19581,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r294_jittor_responses_tools_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
+          "core_usable": true,
+          "scope": "Complete declared RTX 4090 FP32 workflow for openai_responses_client_with_tools.py; overall Tool calling task remains partial (3 of 6 examples verified).",
+          "selection": {
+            "reason": "Unchanged official openai_responses_client_with_tools.py verified on Jittor master 0841bb44f + adapter 4d9b5d7c against independent Native PyTorch on the same RTX 4090.",
+            "target_level": "L2",
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server (--reasoning-parser qwen3 --enable-auto-tool-choice --tool-call-parser hermes --structured-outputs-config backend=xgrammar) + unchanged examples/tool_calling/openai_responses_client_with_tools.py",
+            "reference_command": "Independent Native PyTorch server with identical flags + unchanged examples/tool_calling/openai_responses_client_with_tools.py on the same RTX 4090"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "summary": "311/311 exact worker-verified post-mask sampled tokens across 2 /v1/responses calls (172 + 139, first_token_divergence=null), reasoning, strict get_weather function_call, and final assistant message identical, first_raw RMSE 0.005211, all_steps RMSE 0.004311, zero non-finite, zero fallback."
+          },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "0e9e9247159af3932e941e9e792d660c4c14c73b",
@@ -19550,11 +19631,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "b_r213_jittor_tool_calling_shared_service"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -19562,7 +19639,15 @@
         "ascend": {
           "status": "unverified"
         }
-      }
+      },
+      "required_conditions": [
+        "unchanged_official_client_exit0",
+        "online_server_responses_api_strict_tool_calling_with_xgrammar",
+        "call0_function_call_and_call1_followup_output_items_equal",
+        "worker_post_mask_sampled_tokens_311_of_311_exact",
+        "same_gpu_native_first_raw_and_all_steps_logits_audit",
+        "real_cuda_zero_fallback_exit0"
+      ]
     },
     {
       "id": "test_file:tests/basic_correctness/test_basic_correctness.py",
