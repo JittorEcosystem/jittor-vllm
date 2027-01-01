@@ -197,13 +197,23 @@ def _acl_storage_root(w):
     return cur
 
 
+def _safe_tensor_version(tensor):
+    """Read ``tensor._version`` without failing on PyTorch inference-mode tensors."""
+    if tensor is None:
+        return None
+    try:
+        return getattr(tensor, "_version", None)
+    except RuntimeError:
+        return None
+
+
 def _acl_weight_view_sig(w, root):
     """Return a layout/dtype/version signature distinguishing slices of the same storage."""
     off_fn = getattr(w, "storage_offset", None)
     str_fn = getattr(w, "stride", None)
     dtype_s = str(getattr(w, "dtype", "")).removeprefix("torch.")
     shape = tuple(int(d) for d in w.shape)
-    ver = getattr(root, "_version", None) if root is not None else getattr(w, "_version", None)
+    ver = _safe_tensor_version(root if root is not None else w)
     if callable(off_fn) and callable(str_fn):
         try:
             return (
@@ -319,18 +329,26 @@ def _pack_or_reuse_acl_weight(w, fmt: str, packer):
 
 def _record_acl_source_weight(layer, w, alias_group_id: int, storage_group_id: int, storage_token=None) -> None:
     """Keep only weak/group metadata for a packed weight's source storage."""
+    root = _acl_storage_root(w)
     layer._acl_weight_alias_group = alias_group_id
     layer._acl_weight_storage_group = storage_group_id
-    layer._acl_source_view_sig = _acl_weight_view_sig(w, w if storage_token is not None else _acl_storage_root(w))
+    layer._acl_source_view_sig = _acl_weight_view_sig(w, w if storage_token is not None else root)
     if storage_token is not None:
         layer._acl_source_storage_token = storage_token
     elif hasattr(layer, "_acl_source_storage_token"):
         delattr(layer, "_acl_source_storage_token")
     try:
         layer._acl_source_weight_ref = weakref.ref(w)
-        layer._acl_source_weight_version = getattr(w, "_version", None)
+        layer._acl_source_weight_version = _safe_tensor_version(w)
     except TypeError:
         for attr in ("_acl_source_weight_ref", "_acl_source_weight_version"):
+            if hasattr(layer, attr):
+                delattr(layer, attr)
+    try:
+        layer._acl_source_root_ref = weakref.ref(root)
+        layer._acl_source_root_version = _safe_tensor_version(root)
+    except TypeError:
+        for attr in ("_acl_source_root_ref", "_acl_source_root_version"):
             if hasattr(layer, attr):
                 delattr(layer, attr)
 
@@ -943,6 +961,8 @@ def patch_unquantized_linear_nz(module):
             for attr in (
                 "_acl_source_weight_ref",
                 "_acl_source_weight_version",
+                "_acl_source_root_ref",
+                "_acl_source_root_version",
                 "_acl_source_storage_token",
                 "_acl_source_view_sig",
                 "_acl_weight_alias_group",

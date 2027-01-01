@@ -665,3 +665,160 @@ def test_sharded_save_proxy_core_positional_recurse_false():
     assert list(proxy.state_dict(recurse=False)) == []
     assert list(proxy.state_dict(None, False)) == []
     assert list(proxy.state_dict(None, True)) == ["proj.weight"]
+
+
+def test_sharded_save_overwrites_stale_destination_and_handles_inference_version_error(monkeypatch):
+    from contextlib import nullcontext
+    import numpy as np
+    from jittor_vllm import acl_fp8
+
+    class _InferenceFakeTensor(_FakeShardedTensor):
+        @property
+        def _version(self):
+            raise RuntimeError("Inference tensors do not track version counter.")
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(acl_fp8.jt, "Var", _InferenceFakeTensor, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "no_grad", nullcontext, raising=False)
+    monkeypatch.setattr(acl_fp8, "jtk", types.SimpleNamespace(
+        acl_pack_linear_weight=lambda w: _pack_fractal_nz_np(w.numpy()),
+        acl_packed_linear=lambda *a, **kw: None,
+    ))
+    monkeypatch.setattr(acl_fp8, "_maybe_batched_load_gc", lambda *a, **kw: None)
+    monkeypatch.setenv("JT_ACL_PACK_BF16_LINEAR", "1")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "off")
+
+    class _LinearMethod:
+        def apply(self, *a, **kw):
+            return None
+
+    fake_linear_mod = types.ModuleType("vllm.model_executor.layers.linear")
+    fake_linear_mod.UnquantizedLinearMethod = _LinearMethod
+    assert acl_fp8.patch_unquantized_linear_nz(fake_linear_mod)
+
+    w_orig = np.arange(16 * 16, dtype=np.float16).reshape(16, 16) + 1.0
+    child = _StructuredFakeModule()
+    child.weight = _InferenceFakeTensor(w_orig)
+    _LinearMethod().process_weights_after_loading(child)
+    assert hasattr(child, "_acl_unquant_w_nz")
+
+    root = _StructuredFakeModule()
+    root.add_child("big", child)
+    stale_dest = {"p.big.weight": _FakeShardedTensor(np.zeros((16, 16), dtype=np.float16))}
+    got = model_loader._StateDictProxy(root).state_dict(destination=stale_dest, prefix="p.")
+    assert got is stale_dest
+    assert np.array_equal(stale_dest["p.big.weight"].numpy(), w_orig)
+
+
+def test_sharded_save_general_storage_graph_live_child_reshape_and_strided():
+    import numpy as np
+    import weakref
+
+    class _StridedFakeTensor(_FakeShardedTensor):
+        def __init__(self, flat_buf, shape, stride, offset=0, *, base=None, storage_id=None):
+            self._buf = flat_buf
+            self._off = int(offset)
+            self._stride = tuple(int(s) for s in stride)
+            self._base_obj = base
+            self._storage_id = id(flat_buf) if storage_id is None else storage_id
+            arr = np.lib.stride_tricks.as_strided(
+                flat_buf[self._off:],
+                shape=tuple(int(d) for d in shape),
+                strides=tuple(int(s) * flat_buf.itemsize for s in self._stride),
+            )
+            self._arr = arr
+            self.shape = tuple(int(d) for d in shape)
+            self.ndim = len(self.shape)
+            self.dtype = str(flat_buf.dtype)
+
+        def storage_offset(self):
+            return self._off
+
+        def stride(self):
+            return self._stride
+
+        def data_ptr(self):
+            return int(self._buf.ctypes.data) + self._off * self._buf.itemsize
+
+        def _storage_view_base_object(self):
+            return self._base_obj
+
+        def view(self, *shape):
+            if shape == (-1,):
+                return _StridedFakeTensor(self._buf, (int(self._arr.size),), (1,), self._off, base=self._base_obj or self, storage_id=self._storage_id)
+            return _StridedFakeTensor(self._buf, shape, (int(shape[1]), 1), self._off, base=self._base_obj or self, storage_id=self._storage_id)
+
+        def permute(self, *dims):
+            out = np.ascontiguousarray(np.transpose(self._arr, dims))
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _StridedFakeTensor(out.reshape(-1), out.shape, strides, 0)
+
+        def reshape(self, shape):
+            out = np.ascontiguousarray(self._arr.reshape(shape))
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _StridedFakeTensor(out.reshape(-1), out.shape, strides, 0)
+
+        def contiguous(self):
+            out = np.ascontiguousarray(self._arr)
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _StridedFakeTensor(out.reshape(-1), out.shape, strides, 0)
+
+        def as_strided(self, size, stride, storage_offset=0):
+            return _StridedFakeTensor(self._buf, size, stride, storage_offset, base=self._base_obj or self, storage_id=self._storage_id)
+
+    def _pack_strided(weight_np):
+        packed_np = _pack_fractal_nz_np(weight_np).numpy()
+        strides = tuple(s // packed_np.itemsize for s in packed_np.strides)
+        return _StridedFakeTensor(packed_np.reshape(-1), packed_np.shape, strides, 0)
+
+    rng = np.random.default_rng(2984)
+    flat = np.ascontiguousarray(rng.standard_normal(64 * 32).astype(np.float16))
+    big_t = _StridedFakeTensor(flat, (64, 32), (32, 1), 0)
+    sub_t = _StridedFakeTensor(flat, (32, 32), (32, 1), 16 * 32, base=big_t)
+    reshape_t = _StridedFakeTensor(flat, (32, 64), (64, 1), 0, base=big_t)
+    stride2_t = _StridedFakeTensor(flat, (64, 16), (32, 2), 0, base=big_t)
+
+    # 1) Packed parent + live child slice -> child re-anchored onto unpacked parent storage
+    big_mod = _StructuredFakeModule()
+    big_mod._acl_unquant_w_nz = _pack_strided(big_t.numpy())
+    big_mod._acl_unquant_n = 64
+    big_mod._acl_unquant_k = 32
+    big_mod._acl_weight_storage_group = 9001
+    big_mod._acl_source_root_ref = weakref.ref(big_t)
+    big_mod._acl_source_view_sig = (0, (64, 32), (32, 1), "float16", None)
+
+    sub_live = _StructuredFakeModule(weights={"weight": sub_t})
+    root1 = _StructuredFakeModule()
+    root1.add_child("big", big_mod)
+    root1.add_child("sub", sub_live)
+    st1 = model_loader._StateDictProxy(root1).state_dict()
+    assert st1["sub.weight"]._storage_id == st1["big.weight"]._storage_id
+    assert np.array_equal(st1["sub.weight"].numpy(), sub_t.numpy())
+    assert np.array_equal(st1["big.weight"].numpy(), big_t.numpy())
+
+    # 2) Packed parent + packed reshaped (32,64) + packed non-contiguous stride2 (64,16)
+    re_mod = _StructuredFakeModule()
+    re_mod._acl_unquant_w_nz = _pack_strided(reshape_t.numpy())
+    re_mod._acl_unquant_n = 32
+    re_mod._acl_unquant_k = 64
+    re_mod._acl_weight_storage_group = 9001
+    re_mod._acl_source_view_sig = (0, (32, 64), (64, 1), "float16", None)
+
+    s2_mod = _StructuredFakeModule()
+    s2_mod._acl_unquant_w_nz = _pack_strided(stride2_t.numpy())
+    s2_mod._acl_unquant_n = 64
+    s2_mod._acl_unquant_k = 16
+    s2_mod._acl_weight_storage_group = 9001
+    s2_mod._acl_source_view_sig = (0, (64, 16), (32, 2), "float16", None)
+
+    root2 = _StructuredFakeModule()
+    root2.add_child("big", big_mod)
+    root2.add_child("re", re_mod)
+    root2.add_child("s2", s2_mod)
+    st2 = model_loader._StateDictProxy(root2).state_dict()
+    assert st2["re.weight"]._storage_id == st2["big.weight"]._storage_id
+    assert st2["s2.weight"]._storage_id == st2["big.weight"]._storage_id
+    assert st2["re.weight"].shape == (32, 64)
+    assert st2["s2.weight"].shape == (64, 16) and st2["s2.weight"].stride() == (32, 2)
+    assert np.array_equal(st2["re.weight"].numpy(), reshape_t.numpy())
+    assert np.array_equal(st2["s2.weight"].numpy(), stride2_t.numpy())
