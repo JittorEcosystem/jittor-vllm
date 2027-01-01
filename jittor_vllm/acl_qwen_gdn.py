@@ -6,6 +6,7 @@ Jittor core (:mod:`jittor.kernels`).
 from __future__ import annotations
 
 import jittor as jt
+from ._guards import host_numpy
 try:
     import jittor.kernels as jtk
 except Exception:
@@ -288,14 +289,14 @@ def patch_qwen_gdn_acl(module):
                 cu_list = (
                     list(_c[:num_prefills + 1])
                     if _c is not None
-                    else [int(v) for v in qsl.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                    else [int(v) for v in host_numpy(qsl).reshape(-1).tolist()][:num_prefills + 1]
                 )
             elif is_mixed:
                 _c = _cpu_tagged("_jittor_acl_non_spec_qsl_cpu", attn_metadata.non_spec_query_start_loc, num_decodes + num_prefills + 1)
                 full_cu = (
                     _c
                     if _c is not None
-                    else [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()]
+                    else [int(v) for v in host_numpy(attn_metadata.non_spec_query_start_loc).reshape(-1).tolist()]
                 )
                 base = full_cu[num_decodes]
                 cu_list = [v - base for v in full_cu[num_decodes:num_decodes + num_prefills + 1]]
@@ -304,7 +305,7 @@ def patch_qwen_gdn_acl(module):
                 cu_list = (
                     list(_c[:num_prefills + 1])
                     if _c is not None
-                    else [int(v) for v in attn_metadata.non_spec_query_start_loc.numpy().reshape(-1).tolist()][:num_prefills + 1]
+                    else [int(v) for v in host_numpy(attn_metadata.non_spec_query_start_loc).reshape(-1).tolist()][:num_prefills + 1]
                 )
 
             if pf_idx is not None:
@@ -312,14 +313,14 @@ def patch_qwen_gdn_acl(module):
                 idx_list = (
                     list(_cp[:num_prefills])
                     if _cp is not None
-                    else [int(v) for v in pf_idx.numpy().reshape(-1).tolist()][:num_prefills]
+                    else [int(v) for v in host_numpy(pf_idx).reshape(-1).tolist()][:num_prefills]
                 )
                 if is_mixed:
                     _cd = _cpu_tagged("_jittor_acl_non_spec_si_cpu", state_indices, num_decodes)
                     dec_idx_list = (
                         list(_cd[:num_decodes])
                         if _cd is not None
-                        else [int(v) for v in state_indices[:num_decodes].numpy().reshape(-1).tolist()]
+                        else [int(v) for v in host_numpy(state_indices[:num_decodes]).reshape(-1).tolist()]
                     )
                 else:
                     dec_idx_list = None
@@ -328,7 +329,7 @@ def patch_qwen_gdn_acl(module):
                 all_idx = (
                     list(_ca[:num_decodes + num_prefills])
                     if _ca is not None
-                    else [int(v) for v in state_indices[:num_decodes + num_prefills].numpy().reshape(-1).tolist()]
+                    else [int(v) for v in host_numpy(state_indices[:num_decodes + num_prefills]).reshape(-1).tolist()]
                 )
                 dec_idx_list = all_idx[:num_decodes]
                 idx_list = all_idx[num_decodes:num_decodes + num_prefills]
@@ -338,7 +339,7 @@ def patch_qwen_gdn_acl(module):
                 idx_list = (
                     list(_ca[:num_prefills])
                     if _ca is not None
-                    else [int(v) for v in state_indices[:num_prefills].numpy().reshape(-1).tolist()]
+                    else [int(v) for v in host_numpy(state_indices[:num_prefills]).reshape(-1).tolist()]
                 )
 
             if pf_init is not None:
@@ -346,7 +347,7 @@ def patch_qwen_gdn_acl(module):
                 init_list = (
                     list(_ci[:num_prefills])
                     if _ci is not None
-                    else [1 if bool(v) else 0 for v in pf_init.numpy().reshape(-1).tolist()][:num_prefills]
+                    else [1 if bool(v) else 0 for v in host_numpy(pf_init).reshape(-1).tolist()][:num_prefills]
                 )
             elif attn_metadata.has_initial_state is not None:
                 _need = (num_decodes + num_prefills) if is_mixed else num_prefills
@@ -354,7 +355,7 @@ def patch_qwen_gdn_acl(module):
                 full_init = (
                     _ci
                     if _ci is not None
-                    else [1 if bool(v) else 0 for v in attn_metadata.has_initial_state.numpy().reshape(-1).tolist()]
+                    else [1 if bool(v) else 0 for v in host_numpy(attn_metadata.has_initial_state).reshape(-1).tolist()]
                 )
                 init_list = full_init[num_decodes:num_decodes + num_prefills] if is_mixed else full_init[:num_prefills]
             else:

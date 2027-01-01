@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import os
 import weakref
+from ._guards import host_numpy
 import jittor as jt
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active
@@ -299,21 +300,21 @@ def patch_qwen4_qsa_backend(module):
                 )
                 sl_exact = getattr(common_attn_metadata, "_seq_lens_cpu", None)
                 if sl_exact is not None and not getattr(sl_exact, "is_cuda", False):
-                    sl_t = tuple(int(v) for v in sl_exact[:n_req].numpy().reshape(-1).tolist())
+                    sl_t = tuple(int(v) for v in host_numpy(sl_exact[:n_req]).reshape(-1).tolist())
                     if len(sl_t) == n_req and all(v > 0 for v in sl_t):
                         meta._jittor_acl_seq_lens_exact = sl_t
                         meta._jittor_acl_seq_lens_upper = sl_t
                 if not hasattr(meta, "_jittor_acl_seq_lens_upper"):
                     sl_ub = getattr(common_attn_metadata, "seq_lens_cpu_upper_bound", None)
                     if sl_ub is not None and not getattr(sl_ub, "is_cuda", False):
-                        sl_t = tuple(int(v) for v in sl_ub[:n_req].numpy().reshape(-1).tolist())
+                        sl_t = tuple(int(v) for v in host_numpy(sl_ub[:n_req]).reshape(-1).tolist())
                         if len(sl_t) == n_req and all(v > 0 for v in sl_t):
                             meta._jittor_acl_seq_lens_upper = sl_t
                             if not _is_async_spec:
                                 meta._jittor_acl_seq_lens_exact = sl_t
                 qs_cpu = getattr(common_attn_metadata, "query_start_loc_cpu", None)
                 if qs_cpu is not None and not getattr(qs_cpu, "is_cuda", False):
-                    qs_t = tuple(int(v) for v in qs_cpu[:n_req + 1].numpy().reshape(-1).tolist())
+                    qs_t = tuple(int(v) for v in host_numpy(qs_cpu[:n_req + 1]).reshape(-1).tolist())
                     if (len(qs_t) == n_req + 1 and qs_t[0] == 0 and qs_t[-1] == n_tok
                             and all(qs_t[i + 1] > qs_t[i] for i in range(n_req))):
                         meta._jittor_acl_query_start_loc_cpu = qs_t
@@ -819,7 +820,7 @@ def patch_qwen4_qsa_backend(module):
                     if sl_ex is not None and len(sl_ex) == 1:
                         sl_list = (int(sl_ex[0]),)
                     else:
-                        sl_list = (int(_as_jt(attn_metadata.seq_lens).int32().numpy().reshape(-1)[0]),)
+                        sl_list = (int(host_numpy(_as_jt(attn_metadata.seq_lens).int32()).reshape(-1)[0]),)
                     qsl_list = (0, num_tokens)
                 elif (sl_ex is not None and len(sl_ex) == B_req
                         and qsl_ex is not None and len(qsl_ex) == B_req + 1

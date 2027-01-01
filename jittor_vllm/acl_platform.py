@@ -12,6 +12,7 @@ CudaOmniPlatform backed by Jittor's torch.cuda compat surface.
 import jittor as jt
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active
+from ._guards import host_numpy
 
 _VLLM_MARKER = "_jittor_acl_vllm_platform_patched"
 _OMNI_MARKER = "_jittor_acl_omni_platform_patched"
@@ -536,7 +537,7 @@ def acl_copy_prefix_async(dst, src, dst_byte_off: int = 0) -> bool:
                 if isinstance(src, np.ndarray):
                     arr = np.ascontiguousarray(src, dtype=np_dt)
                 elif hasattr(src, "is_cuda") and not src.is_cuda and hasattr(src, "numpy"):
-                    arr = np.ascontiguousarray(src.numpy(), dtype=np_dt)
+                    arr = np.ascontiguousarray(host_numpy(src), dtype=np_dt)
                 if arr is not None:
                     elem_sz = int(arr.dtype.itemsize)
                     dst_total_bytes = int(dst_v.numel()) * elem_sz
@@ -639,7 +640,7 @@ class _AclDeferredCpuTensor:
 
     def numpy(self):
         arr = self._ensure()
-        return arr if not hasattr(arr, "numpy") else arr.numpy()
+        return host_numpy(arr)
 
     def __getitem__(self, item):
         return self._ensure()[item]
@@ -871,7 +872,7 @@ def patch_gpu_model_runner_replay(module):
                 if len(kv_cache_groups) == 0:
                     return {}, None
                 import numpy as np, torch
-                opt_np = self.optimistic_seq_lens_cpu.numpy()
+                opt_np = host_numpy(self.optimistic_seq_lens_cpu)
                 max_seq_len = int(opt_np[:num_reqs].max()) if num_reqs > 0 else 0
                 bt_all = self.input_batch.block_table
 
@@ -885,7 +886,7 @@ def patch_gpu_model_runner_replay(module):
                 npt_cpu = self.input_batch.num_prompt_tokens_cpu_tensor[:num_reqs]
                 seq_lens_cpu = self.optimistic_seq_lens_cpu[:num_reqs]
                 nct_np = np.asarray(self.input_batch.num_computed_tokens_cpu[:num_reqs])
-                npt_np = np.asarray(npt_cpu.numpy())
+                npt_np = np.asarray(host_numpy(npt_cpu))
                 sl_np = np.asarray(opt_np[:num_reqs], dtype=np.int32).reshape(-1)
                 is_pref_np = (nct_np < npt_np)
                 any_first_pf = bool(np.any(is_pref_np & (sl_np <= 1)))
@@ -1150,7 +1151,7 @@ def patch_minimax_h3_transformer(module):
             hit = _HOST_META_CACHE.get(ckey)
             if hit is not None and hit[0] is var:
                 return hit[1]
-            vals = tuple(int(x) for x in var.numpy().reshape(-1).tolist())
+            vals = tuple(int(x) for x in host_numpy(var).reshape(-1).tolist())
             if len(_HOST_META_CACHE) >= 32:
                 _HOST_META_CACHE.clear()
             _HOST_META_CACHE[ckey] = (var, vals)
@@ -1898,8 +1899,8 @@ def patch_gdn_attn_acl(module):
                 if _fmeta_ok:
                     _has_first_pf = bool(fmeta[5])
                 else:
-                    sl_np = np.asarray(sl_ub[:n_req].numpy(), dtype=np.int32).reshape(-1)
-                    ip_np = np.asarray(is_pref[:n_req].numpy(), dtype=np.bool_).reshape(-1)
+                    sl_np = np.asarray(host_numpy(sl_ub[:n_req]), dtype=np.int32).reshape(-1)
+                    ip_np = np.asarray(host_numpy(is_pref[:n_req]), dtype=np.bool_).reshape(-1)
                     _has_first_pf = bool(np.any(ip_np & (sl_np <= 1)))
                 if not _has_first_pf:
                     phys_ids = [int(x) for x in col0.tolist()]
@@ -1985,7 +1986,7 @@ def patch_gdn_attn_acl(module):
             qsl_vals = None
             has_zero_len_pad = True
             if qsl_cpu_t is not None and not getattr(qsl_cpu_t, "is_cuda", False):
-                qsl_vals = [int(v) for v in qsl_cpu_t.numpy().reshape(-1).tolist()]
+                qsl_vals = [int(v) for v in host_numpy(qsl_cpu_t).reshape(-1).tolist()]
                 if (len(qsl_vals) == nd + npf + 1
                         and all(qsl_vals[i + 1] > qsl_vals[i] for i in range(nd + npf))):
                     has_zero_len_pad = False
@@ -2010,7 +2011,7 @@ def patch_gdn_attn_acl(module):
                 if (nct_cpu_t is not None
                         and not getattr(nct_cpu_t, "is_cuda", False)
                         and int(getattr(self, "num_spec", 0) or 0) == 0):
-                    init_vals = [1 if int(v) > 0 else 0 for v in nct_cpu_t.numpy().reshape(-1).tolist()]
+                    init_vals = [1 if int(v) > 0 else 0 for v in host_numpy(nct_cpu_t).reshape(-1).tolist()]
                     if len(init_vals) == nd + npf:
                         h_init = getattr(meta, "has_initial_state", None)
                         if h_init is not None:

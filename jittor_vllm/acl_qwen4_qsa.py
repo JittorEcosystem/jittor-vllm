@@ -22,6 +22,7 @@ except Exception:
     jtk = None
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active, _cached_prefix_view
+from ._guards import host_numpy
 
 _ASCENDC_SRC = r"""
 using namespace AscendC;
@@ -4420,9 +4421,9 @@ def acl_qsa_select_paged_tokens(
                 is_pure_decode = True
             else:
                 import numpy as _np
-                _t2r_chk = t2r.numpy()
-                _sl_chk = sl.numpy()
-                _qpos_chk = qpos.numpy()
+                _t2r_chk = host_numpy(t2r)
+                _sl_chk = host_numpy(sl)
+                _qpos_chk = host_numpy(qpos)
                 is_pure_decode = bool(
                     _np.array_equal(_t2r_chk, _np.arange(B, dtype=_t2r_chk.dtype))
                     and _np.array_equal(_qpos_chk, _sl_chk - 1)
@@ -4435,8 +4436,8 @@ def acl_qsa_select_paged_tokens(
         _dec_sl_np = hm[3] if hm_valid else None
         if (_dec_pt_np is None or _dec_sl_np is None) and int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0) == 0:
             if hasattr(pt, "numpy") and hasattr(sl, "numpy"):
-                _dec_pt_np = pt.numpy()
-                _dec_sl_np = sl.numpy()
+                _dec_pt_np = host_numpy(pt)
+                _dec_sl_np = host_numpy(sl)
         if _dec_pt_np is not None and _dec_sl_np is not None:
             _validate_qsa_comp_page_table(
                 _dec_pt_np, _dec_sl_np, range(B), int(compress_ratio), 0,
@@ -4448,10 +4449,10 @@ def acl_qsa_select_paged_tokens(
         if hm_valid:
             t2r_np, qpos_np, sl_np, pt_np = hm[1:5]
         else:
-            t2r_np = t2r.numpy()
-            sl_np = sl.numpy()
-            qpos_np = qpos.numpy()
-            pt_np = pt.numpy()
+            t2r_np = host_numpy(t2r)
+            sl_np = host_numpy(sl)
+            qpos_np = host_numpy(qpos)
+            pt_np = host_numpy(pt)
         import numpy as _np
         page_size = int(kv.shape[1])
         D = int(kv.shape[3])
@@ -5566,11 +5567,11 @@ def patch_qsa_indexer_acl(module):
                         t2r_chk, qpos_chk, sl_chk = _fb_cached[1]
                     else:
                         if _fb_t2r is not None and hasattr(_fb_t2r, "numpy"):
-                            t2r_chk = _np.asarray(_fb_t2r.numpy()).reshape(-1)
+                            t2r_chk = _np.asarray(host_numpy(_fb_t2r)).reshape(-1)
                         if _fb_qp is not None and hasattr(_fb_qp, "numpy"):
-                            qpos_chk = _np.asarray(_fb_qp.numpy()).reshape(-1)
+                            qpos_chk = _np.asarray(host_numpy(_fb_qp)).reshape(-1)
                         if _fb_sl is not None and hasattr(_fb_sl, "numpy"):
-                            sl_chk = _np.asarray(_fb_sl.numpy()).reshape(-1)
+                            sl_chk = _np.asarray(host_numpy(_fb_sl)).reshape(-1)
                         try:
                             compressed_metadata._acl_qsa_fb_meta_np = (_fb_key, (t2r_chk, qpos_chk, sl_chk))
                         except Exception:
@@ -5627,7 +5628,7 @@ def patch_qsa_indexer_acl(module):
                     if cached_pb is not None and cached_pb[0] == ps_sig:
                         ps_min, ps_max = cached_pb[1], cached_pb[2]
                     else:
-                        ps_np = pos_slice.numpy()
+                        ps_np = host_numpy(pos_slice)
                         if ps_np.ndim == 2 and ps_np.shape[1] >= num_tokens:
                             act_p = ps_np[:, :num_tokens][:, non_pad] if non_pad is not None else ps_np[:, :num_tokens]
                         elif ps_np.ndim == 1 and ps_np.shape[0] >= num_tokens:
@@ -5801,15 +5802,15 @@ def acl_build_qsa_metadata(
         from .acl_platform import acl_copy_prefix_async as copy_prefix_async
         _shared = getattr(common_attn_metadata, "_acl_qsa_shared_np", None)
         _bt_raw = _bt_obj.block_table.np[:_num_reqs]
-        bt_np = _bt_raw if isinstance(_bt_raw, np.ndarray) else np.asarray(_bt_raw.numpy() if hasattr(_bt_raw, "numpy") else _bt_raw, dtype=np.int32)
+        bt_np = _bt_raw if isinstance(_bt_raw, np.ndarray) else np.asarray(host_numpy(_bt_raw), dtype=np.int32)
         if bt_np.dtype != np.int32:
             bt_np = bt_np.astype(np.int32, copy=False)
         bt_cols = int(bt_np.shape[1])
         if _shared is not None and _shared[0] == _num_reqs and _shared[1] == num_tokens:
             qsl_np, sl_np, ql_np, num_mapped, _is_pure_dec, t2r_np, lpos_np, qe_tok = _shared[2:]
         else:
-            qsl_np = np.asarray(_qsl_cpu[:_num_reqs + 1].numpy(), dtype=np.int32).reshape(-1)
-            sl_np = np.asarray(_sl_cpu[:_num_reqs].numpy(), dtype=np.int32).reshape(-1)
+            qsl_np = np.asarray(host_numpy(_qsl_cpu[:_num_reqs + 1]), dtype=np.int32).reshape(-1)
+            sl_np = np.asarray(host_numpy(_sl_cpu[:_num_reqs]), dtype=np.int32).reshape(-1)
             ql_np = np.diff(qsl_np)
             num_mapped = int(qsl_np[_num_reqs])
             _is_pure_dec = bool(
@@ -5866,7 +5867,7 @@ def acl_build_qsa_metadata(
                         if ok.any():
                             if _has_bt_sm:
                                 _cs_raw = _bt_obj.slot_mapping.np[:num_tokens]
-                                cslot_np = _cs_raw if isinstance(_cs_raw, np.ndarray) else np.asarray(_cs_raw.numpy() if hasattr(_cs_raw, "numpy") else _cs_raw, dtype=np.int64)
+                                cslot_np = _cs_raw if isinstance(_cs_raw, np.ndarray) else np.asarray(host_numpy(_cs_raw), dtype=np.int64)
                                 ok = ok & (cslot_np >= 0)
                             if ok.any():
                                 idx_ok = np.flatnonzero(ok)
@@ -5900,7 +5901,7 @@ def acl_build_qsa_metadata(
                         if ok.any():
                             if _has_bt_sm:
                                 _cs_raw = _bt_obj.slot_mapping.np[:valid_n]
-                                cslot_np = _cs_raw if isinstance(_cs_raw, np.ndarray) else np.asarray(_cs_raw.numpy() if hasattr(_cs_raw, "numpy") else _cs_raw, dtype=np.int64)
+                                cslot_np = _cs_raw if isinstance(_cs_raw, np.ndarray) else np.asarray(host_numpy(_cs_raw), dtype=np.int64)
                                 ok = ok & (cslot_np >= 0)
                             if ok.any():
                                 idx_ok = np.flatnonzero(ok)

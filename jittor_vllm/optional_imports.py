@@ -9,7 +9,10 @@ the real dependency and propagates its failure.
 The logits NaN counter imports libdevice through a private Inductor re-export.
 Torch 2.13's triton_compat imports that object from triton.language.extra; use
 the same public import directly, leaving both the Triton kernel and its caller
-unchanged. This does not provide an Inductor module or a replacement libdevice.
+unchanged. On Ascend ACL without triton.language.extra, reuse vLLM's own public
+vllm.triton_utils.tldevice (the placeholder path used by sibling GPU worker
+modules when HAS_TRITON is False). This does not provide an Inductor module or
+a replacement libdevice.
 
 The unavailable CuMem allocator is imported by ordinary Worker shutdown. Defer
 only its pool-context return annotation so that an unsupported MemPool type is
@@ -103,6 +106,14 @@ def _compile_source(source, filename, version):
     return compile(tree, filename, "exec")
 
 
+def _acl_backend_active():
+    jt = sys.modules.get("jittor")
+    if jt is None:
+        return False
+    from .buffers import _acl_active
+    return _acl_active(jt)
+
+
 def _compile_logits_source(source, filename, version):
     tree = _parse_verified_source(
         source, filename, version, LOGITS_SOURCE_SHA256,
@@ -116,14 +127,20 @@ def _compile_logits_source(source, filename, version):
             or imports[0].names[0].asname is not None):
         raise UnsupportedOptionalImport("Logits libdevice import shape changed")
     # The original functions and their source locations remain unchanged.
-    # On backends without a working triton package (e.g. Ascend ACL), keep the
-    # torch._inductor.runtime.triton_helpers import only when jittor.compat has
-    # already installed it into sys.modules.
+    # On Ascend ACL without triton.language.extra, reuse vLLM's own public
+    # vllm.triton_utils.tldevice (the placeholder path used by sibling
+    # vllm.v1.worker.gpu modules when HAS_TRITON is False). On all other
+    # backends or whenever triton.language.extra is available, import the
+    # public triton.language.extra.libdevice directly.
     try:
         has_triton_extra = importlib.util.find_spec("triton.language.extra") is not None
     except (ImportError, ModuleNotFoundError, ValueError):
         has_triton_extra = False
-    if has_triton_extra or "torch._inductor.runtime.triton_helpers" not in sys.modules:
+    if not has_triton_extra and _acl_backend_active():
+        imports[0].module = "vllm.triton_utils"
+        imports[0].names[0].name = "tldevice"
+        imports[0].names[0].asname = "libdevice"
+    else:
         imports[0].module = "triton.language.extra"
     return compile(tree, filename, "exec")
 
@@ -204,7 +221,9 @@ class _LazyCompilationImport(importlib.abc.Loader):
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
     if fullname != CUMEM_MODULE and (
-            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE) or os.environ.get(OPT_IN) != "1"):
+            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE)
+            or (os.environ.get(OPT_IN) != "1"
+                and not (fullname == LOGITS_MODULE and _acl_backend_active()))):
         return None
     spec = importlib.machinery.PathFinder.find_spec(fullname, path, target)
     if (spec is None or not isinstance(spec.loader, importlib.machinery.SourceFileLoader)

@@ -14,9 +14,23 @@ from ._guards import (
     core_kernel_op,
     core_nn_op,
     dtype_name,
+    host_numpy,
     is_root_contiguous_var,
     spans_overlap,
 )
+
+
+def _cpu_storage_ndarray(tensor):
+    """Return the writable host ndarray view of a CPU tensor across Core pins."""
+    import numpy as np
+    data = getattr(tensor, 'data', None)
+    if isinstance(data, np.ndarray):
+        return data
+    if hasattr(tensor, 'numpy'):
+        if bool(getattr(tensor, 'requires_grad', False)) and hasattr(tensor, 'detach'):
+            return tensor.detach().numpy()
+        return tensor.numpy()
+    return data
 
 
 _READONLY_SAMPLE_META = '_jittor_readonly_sample_meta'
@@ -822,7 +836,7 @@ def patch_async_copy_to_np(module):
         # Through the Torch facade, ``to('cpu').numpy()`` builds an extra lazy
         # transfer Var and then immediately waits for it. Native ``numpy()``
         # performs the same required synchronous readback in one operation.
-        return value.numpy() if direct_readback else original(*args, **kwargs)
+        return host_numpy(value) if direct_readback else original(*args, **kwargs)
 
     CompletedCopyEvent = _CompletedCopyEvent
 
@@ -975,10 +989,10 @@ def patch_decode_metadata(module):
             return original_prefill(
                 input_ids, next_prefill_tokens, idx_mapping, query_start_loc,
                 all_token_ids, prefill_len, num_computed_tokens)
-        request_ids = idx_mapping.numpy()
-        starts = query_start_loc.numpy()
-        limits = prefill_len.numpy()
-        computed = num_computed_tokens.numpy()
+        request_ids = host_numpy(idx_mapping)
+        starts = host_numpy(query_start_loc)
+        limits = host_numpy(prefill_len)
+        computed = host_numpy(num_computed_tokens)
         for batch, state in enumerate(request_ids):
             state = int(state)
             base = int(computed[state])
@@ -1002,9 +1016,9 @@ def patch_decode_metadata(module):
         if _acl_active(jt):
             import numpy as np
             import torch
-            request_ids = idx_mapping.numpy()
-            starts = query_start_loc.numpy()
-            computed = num_computed_tokens.numpy()
+            request_ids = host_numpy(idx_mapping)
+            starts = host_numpy(query_start_loc)
+            computed = host_numpy(num_computed_tokens)
             positions = np.empty(int(starts[-1]), dtype=np.int64)
             lengths = np.zeros(int(seq_lens.shape[0]), dtype=np.int32)
             for batch, state in enumerate(request_ids):
@@ -1099,11 +1113,11 @@ def patch_decode_metadata(module):
             import numpy as np
             if num_new_sampled_tokens not in (0, 1):
                 raise ValueError('num_new_sampled_tokens must be 0 or 1')
-            request_ids = idx_mapping.numpy()
-            starts = query_start_loc.numpy()
-            lengths = seq_lens.numpy()
-            prefill = prefill_len.numpy()
-            offsets = cu_num_logits.numpy()
+            request_ids = host_numpy(idx_mapping)
+            starts = host_numpy(query_start_loc)
+            lengths = host_numpy(seq_lens)
+            prefill = host_numpy(prefill_len)
+            offsets = host_numpy(cu_num_logits)
             indices = np.empty(int(num_logits), dtype=np.int64)
             for batch, state in enumerate(request_ids):
                 state = int(state)
@@ -1247,11 +1261,11 @@ def patch_decode_metadata(module):
                                    idx_mapping, prefill_len)
         import numpy as np
         import torch
-        counts = num_sampled.numpy().copy()
-        lengths = seq_lens.numpy()
-        offsets = cu_num_logits.numpy()
-        states = idx_mapping.numpy()
-        prefill = prefill_len.numpy()
+        counts = host_numpy(num_sampled).copy()
+        lengths = host_numpy(seq_lens)
+        offsets = host_numpy(cu_num_logits)
+        states = host_numpy(idx_mapping)
+        prefill = host_numpy(prefill_len)
         rejected = np.empty_like(counts)
         for batch, state in enumerate(states):
             if int(lengths[batch]) < int(prefill[int(state)]):
@@ -1275,15 +1289,15 @@ def patch_decode_metadata(module):
                 num_rejected, query_start_loc, all_token_ids, total_len)
         import numpy as np
         import torch
-        states = idx_mapping.numpy()
-        computed = num_computed_tokens.numpy().copy()
-        last = last_sampled_tokens.numpy().copy()
-        sampled = sampled_tokens.numpy()
-        accepted = num_sampled.numpy()
-        rejected = num_rejected.numpy()
-        starts = (query_start_loc.numpy() if query_start_loc is not None
+        states = host_numpy(idx_mapping)
+        computed = host_numpy(num_computed_tokens).copy()
+        last = host_numpy(last_sampled_tokens).copy()
+        sampled = host_numpy(sampled_tokens)
+        accepted = host_numpy(num_sampled)
+        rejected = host_numpy(num_rejected)
+        starts = (host_numpy(query_start_loc) if query_start_loc is not None
                   else None)
-        lengths = total_len.numpy().copy()
+        lengths = host_numpy(total_len).copy()
         for batch, state in enumerate(states):
             state = int(state)
             if state < 0:
@@ -1305,7 +1319,7 @@ def patch_decode_metadata(module):
                     for token, increment in zip(values, frequency):
                         token = int(token)
                         cell = output_bin_counts[state, token:token + 1]
-                        old = int(cell.numpy()[0])
+                        old = int(host_numpy(cell)[0])
                         cell.copy_(torch.tensor(
                             [old + int(increment)], dtype=output_bin_counts.dtype,
                             device=output_bin_counts.device))
@@ -1326,9 +1340,9 @@ def patch_decode_metadata(module):
             return original_post_computed(
                 idx_mapping, num_computed_tokens, query_start_loc)
         import torch
-        states = idx_mapping.numpy()
-        starts = query_start_loc.numpy()
-        computed = num_computed_tokens.numpy().copy()
+        states = host_numpy(idx_mapping)
+        starts = host_numpy(query_start_loc)
+        computed = host_numpy(num_computed_tokens).copy()
         for batch, state in enumerate(states):
             computed[int(state)] += int(starts[batch + 1] - starts[batch])
         num_computed_tokens.copy_(
@@ -1344,8 +1358,8 @@ def patch_decode_metadata(module):
                                    cu_num_logits, max_expand_len)
         import numpy as np
         import torch
-        states = idx_mapping.numpy()
-        offsets = cu_num_logits.numpy()
+        states = host_numpy(idx_mapping)
+        offsets = host_numpy(cu_num_logits)
         if (len(offsets) != len(states) + 1 or int(offsets[0]) != 0
                 or int(offsets[-1]) != total_num_logits
                 or np.any(offsets[1:] < offsets[:-1])):
@@ -1516,7 +1530,7 @@ def patch_v1_block_table_metadata(module):
                     if isinstance(_bt_raw, np.ndarray):
                         bt = _bt_raw[:num_reqs]
                     else:
-                        bt = np.asarray(_bt_raw.numpy() if hasattr(_bt_raw, "numpy") else _bt_raw)[:num_reqs]
+                        bt = np.asarray(host_numpy(_bt_raw))[:num_reqs]
                     nbpr = np.asarray(self.num_blocks_per_row[:num_reqs], dtype=np.int64)
                     bt_cols = int(bt.shape[1]) if bt.ndim >= 2 else 0
                     if bs > 0 and bt_cols > 0:
@@ -1541,8 +1555,8 @@ def patch_v1_block_table_metadata(module):
                 else:
                     pos_np = np.empty(0, dtype=np.int64)
         if qsl_np is None or pos_np is None:
-            qsl_np = query_start_loc.numpy() if not getattr(query_start_loc, "is_cuda", False) else query_start_loc.cpu().numpy()
-            pos_np = positions.numpy() if not getattr(positions, "is_cuda", False) else positions.cpu().numpy()
+            qsl_np = host_numpy(query_start_loc)
+            pos_np = host_numpy(positions)
         host = _acl_compute_v1_slot_mapping(
             self.block_table.np[:num_reqs],
             self.num_blocks_per_row[:num_reqs],
@@ -1707,7 +1721,7 @@ def patch_block_table_metadata(module):
             if self.cp_size != 1:
                 raise NotImplementedError(
                     'Jittor ACL block metadata does not support context parallelism')
-            request_ids = idx_mapping.numpy().copy()
+            request_ids = host_numpy(idx_mapping).copy()
             mirrors = [table._jittor_acl_host_mirror
                        for table in self.block_tables]
             tables = _acl_gather_block_tables(
@@ -1749,14 +1763,14 @@ def patch_block_table_metadata(module):
             cached = getattr(self, '_jittor_acl_request_ids', None)
             request_ids = (cached[1] if cached is not None
                            and cached[0] is idx_mapping
-                           else idx_mapping.numpy().copy())
+                           else host_numpy(idx_mapping).copy())
             mirrors = [table._jittor_acl_host_mirror
                        for table in self.block_tables]
-            starts = query_start_loc.numpy()
+            starts = host_numpy(query_start_loc)
             actual = int(starts[-1])
             slot_ids = _acl_compute_slot_mappings(
                 mirrors, self.num_blocks.np, request_ids, starts,
-                positions[:actual].numpy(), self.kernel_block_sizes,
+                host_numpy(positions[:actual]), self.kernel_block_sizes,
                 self.max_num_batched_tokens, int(module.PAD_SLOT_ID))
             self.slot_mappings.copy_(torch.from_numpy(slot_ids).to(self.device))
             self._jittor_acl_request_ids = None
@@ -2257,7 +2271,7 @@ def patch_model_runner_host_lengths(module):
                     positions_np + req_indices * self.input_batch.token_ids_cpu.shape[1]
                 )
                 ids_np = np.take(self.input_batch.token_ids_cpu.reshape(-1), token_indices)
-                self.input_ids.cpu.data[:total_num_scheduled_tokens] = ids_np
+                _cpu_storage_ndarray(self.input_ids.cpu)[:total_num_scheduled_tokens] = ids_np
 
                 h2d_cache = getattr(self, '_acl_h2d_cache', None)
                 if h2d_cache is None:
@@ -2285,7 +2299,7 @@ def patch_model_runner_host_lengths(module):
 
                 # optimistic_seq_lens_cpu (pure NumPy)
                 sl_np = (nct_cpu[:num_reqs] + num_scheduled_tokens).astype(np.int32, copy=False)
-                opt_arr = self.optimistic_seq_lens_cpu.data
+                opt_arr = _cpu_storage_ndarray(self.optimistic_seq_lens_cpu)
                 opt_arr[:num_reqs] = sl_np
                 opt_arr[num_reqs:] = 0
 
@@ -2644,7 +2658,7 @@ def patch_cpu_gpu_buffer(module):
         mirror = getattr(self, '_jittor_numpy_mirror', None)
         if mirror is not None:
             return mirror
-        return self.cpu.data
+        return _cpu_storage_ndarray(self.cpu)
 
     def enable_numpy(self, value):
         # The upstream constructor assigns cpu.numpy() once, after rejecting
@@ -2667,7 +2681,7 @@ def patch_cpu_gpu_buffer(module):
                 cpu_buf = getattr(self, 'cpu', None)
                 if cpu_buf is not None:
                     try:
-                        cpu_buf.data[:count] = arr
+                        _cpu_storage_ndarray(cpu_buf)[:count] = arr
                     except Exception:
                         cpu_buf[:count].copy_(torch.from_numpy(np.array(arr, copy=True)))
                 # Direct async host->device prefix copy on compute stream (zero host sync).
@@ -2686,7 +2700,7 @@ def patch_cpu_gpu_buffer(module):
             import numpy as np
             from .acl_platform import acl_copy_prefix_async
             if self.gpu._storage_is_contiguous():
-                cpu_arr = self.cpu.data
+                cpu_arr = _cpu_storage_ndarray(self.cpu)
                 count = len(cpu_arr) if n is None else n
                 arr = np.ascontiguousarray(cpu_arr[:count])
                 if acl_copy_prefix_async(self.gpu, arr):
@@ -2782,7 +2796,7 @@ def patch_ngram_numpy_inputs(module):
                 return value
             if not getattr(value, 'is_cpu', False):
                 raise TypeError('N-gram proposal inputs must reside on CPU')
-            return np.asarray(value.numpy())
+            return np.asarray(host_numpy(value))
 
         return original(
             self, num_speculative_tokens, sampled_token_ids,
@@ -2822,7 +2836,7 @@ def _host_array_property(array_name, tensor_name):
             t = self.__dict__.get(slot_t)
             if t is None:
                 raise AttributeError(array_name)
-            arr = np.array(t.numpy(), copy=True)
+            arr = np.array(host_numpy(t), copy=True)
             self.__dict__[slot_np] = arr
         return arr
 
@@ -2873,7 +2887,7 @@ def patch_input_batch_host_arrays(module):
         # This helper's local array has the same alias requirement as the
         # persistent fields above. Populate the returned tensor's storage,
         # not a detached numpy() snapshot; vocab_size is the padding sentinel.
-        prompt_tokens = result.data
+        prompt_tokens = _cpu_storage_ndarray(result)
         prompt_tokens[:] = self.token_ids_cpu[:num_reqs, :max_prompt_len]
         for i in range(num_reqs):
             prompt_tokens[i, self.num_prompt_tokens[i]:] = self.vocab_size

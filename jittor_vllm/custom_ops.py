@@ -112,6 +112,7 @@ _UNSUPPORTED_COMPUTE_OPS = (
     "dynamic_per_token_scaled_fp8_quant",
     "per_token_group_fp8_quant",
     "scaled_fp4_quant",
+    "scaled_fp4_quant.out",
     "rms_norm_static_fp8_quant",
     "rms_norm_dynamic_per_token_quant",
     "rms_norm_per_block_quant",
@@ -446,6 +447,20 @@ def register(torch_module):
             **implementations, **cpu_attention.IMPLEMENTATIONS, **cpu_moe.IMPLEMENTATIONS,
             "gelu_quick": _cpu_gelu_quick,
         }
+    def op_present(mapping, name):
+        if name in mapping:
+            return True
+        if "." not in name:
+            return False
+        base, overload = name.split(".", 1)
+        packet = mapping.get(base)
+        if packet is None:
+            return False
+        overloads = getattr(packet, "_overloads", None)
+        if isinstance(overloads, dict):
+            return overload in overloads
+        return hasattr(packet, overload)
+
     names = ([name for name, _ in operators]
              + list(_CAPABILITY_PROBES) + list(_UNSUPPORTED_COMPUTE_OPS))
     if hook is None and namespace_before_creation is not None:
@@ -456,11 +471,11 @@ def register(torch_module):
         # operator library refuses to register the same slot twice, so report
         # the declared names instead of redefining them.
         owned = vars(namespace_before_creation).get("_ops", {})
-        if all(name in owned for name in names):
+        if all(op_present(owned, name) for name in names):
             return tuple(names)
     if hook is not None and namespace_before_creation is not None:
         existing = vars(namespace_before_creation).get("_ops", {})
-        if any(name in existing for name in names):
+        if any(op_present(existing, name) for name in names):
             raise TransactionConflict("vLLM cannot replace an existing _C operator")
     fragment = library.Library("_C", "FRAGMENT")
     owned_ops = None
@@ -486,22 +501,33 @@ def register(torch_module):
                         raise TransactionConflict("vLLM operator namespace changed externally")
                     del namespaces["_C"]
                 hook.record_undo(undo_namespace)
-            if any(name in owned_ops for name in names):
+            if any(op_present(owned_ops, name) for name in names):
                 raise TransactionConflict("vLLM cannot replace an existing _C operator")
 
+    recorded_snapshots = {}
+
     def record_operator(name):
-        if owned_ops is None or name not in owned_ops:
+        if owned_ops is None:
             return
-        value = owned_ops[name]
+        slot = name if name in owned_ops else (name.split(".", 1)[0] if "." in name else name)
+        if slot not in owned_ops:
+            return
+        value = owned_ops[slot]
         attributes = dict(vars(value))
         mappings = {key: dict(item) for key, item in attributes.items() if isinstance(item, dict)}
+        if slot in recorded_snapshots:
+            recorded_snapshots[slot][:] = [value, attributes, mappings]
+            return
+        snapshot = [value, attributes, mappings]
+        recorded_snapshots[slot] = snapshot
         def undo():
-            current = vars(value)
-            if owned_ops.get(name) is not value or current.keys() != attributes.keys() \
-                    or any(current[key] is not item for key, item in attributes.items()) \
-                    or any(current[key] != item for key, item in mappings.items()):
-                raise TransactionConflict("vLLM operator changed externally: " + name)
-            del owned_ops[name]
+            expected_value, expected_attributes, expected_mappings = snapshot
+            current = vars(expected_value)
+            if owned_ops.get(slot) is not expected_value or current.keys() != expected_attributes.keys() \
+                    or any(current[key] is not item for key, item in expected_attributes.items()) \
+                    or any(current[key] != item for key, item in expected_mappings.items()):
+                raise TransactionConflict("vLLM operator changed externally: " + slot)
+            del owned_ops[slot]
         hook.record_undo(undo)
 
     def register_one(name, schema, implementation):
