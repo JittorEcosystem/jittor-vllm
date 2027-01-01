@@ -138315,7 +138315,7 @@
         "client_nonstream_log_sha256": "1fba19f164690dbd6cae85ea2ae8079eaed99c566e140f16e07d6502ff527158",
         "client_stream_log_sha256": "1b314a3fe6edd66ad2d762354d2273f248d549262a0a1fb4ce4a0ff4598bc62a"
       },
-      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/applications/api_server/{server,client}.py (Slurm 328041)."
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/applications/api_server/{server,client}.py valid default n=1 non-stream and --stream modes (Slurm 328041; historical r51 n=2 matrix entries excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling with VLLMValidationError)."
     },
     "r296_jittor_api_server_fp32_0841bb44f": {
       "backend": "jittor",
@@ -138391,7 +138391,7 @@
       "command_redacted": true,
       "passed_conditions": [
         "unchanged_official_api_server_and_client_exit0",
-        "both_nonstream_and_stream_generate_requests_succeed",
+        "both_valid_n1_nonstream_and_stream_generate_requests_succeed",
         "client_stdout_byte_identical_for_nonstream_and_stream",
         "worker_sampled_tokens_32_of_32_exact",
         "same_gpu_native_first_raw_and_all_steps_logits_audit",
@@ -138536,7 +138536,7 @@
         "exit_code": 0,
         "scope": "Full-vocabulary first-step (2, 151936) and all-16-step (16, 2, 151936) raw logits plus 32/32 exact worker-captured sampled tokens and byte-identical non-stream and --stream client stdout for unchanged examples/applications/api_server/{server,client}.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328041)."
       },
-      "notes": "Direct RTX 4090 verification of unchanged examples/applications/api_server/{server,client}.py on adapter 9f2104fc9: 32/32 exact sampled tokens, byte-identical non-stream and --stream client stdout, first_raw RMSE 0.002124, all_steps RMSE 0.003490, zero fallback."
+      "notes": "Direct RTX 4090 verification of unchanged examples/applications/api_server/{server,client}.py on adapter 9f2104fc9 covering both valid default n=1 modes (non-stream and --stream): 32/32 exact sampled tokens, byte-identical client stdout, first_raw RMSE 0.002124, all_steps RMSE 0.003490, zero fallback. Historical r51 n=2 matrix entries are excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.)."
     },
     "r296_native_sharded_state_fp32_0841bb44f": {
       "backend": "torch",
