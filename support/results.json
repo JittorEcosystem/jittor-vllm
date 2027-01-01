@@ -129000,7 +129000,7 @@
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter a3b1d092a with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
-      "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f",
+      "core_sha256": "959ce20c36a56f595b48892f487fced78662970694fd366219e6b8add180f477",
       "fallback_before": 0,
       "fallback_after": 0,
       "l2_audit": {
