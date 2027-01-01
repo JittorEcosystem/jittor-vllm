@@ -473,7 +473,12 @@ def test_readable_evidence_replaces_json_links_and_preserves_counts(english):
     assert '| 70 | 1 | 0 | 1 |' in text
     assert '| 71 | 0 | 0 | 0 |' in text
     assert '| 14 | 0 | 0 | 0 |' in text
-    assert '#execution-jittor-host)' in text
+    host_run_id = next(
+        case['backends']['cpu']['run_id']
+        for case in scope['cases']
+        if case['id'] == 'official:tests/test_sampling_params.py'
+    )
+    assert f'#execution-{report.anchor(host_run_id)})' in text
     assert ('Historical execution' if english else '历史执行') in text
     assert 'id="execution-jittor-host"' in text
     assert 'id="execution-torch-host"' in text
