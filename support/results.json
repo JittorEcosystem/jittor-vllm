@@ -128669,7 +128669,7 @@
         "doctor_preflight_ok": true,
         "doctor_sha256": "5ba495184d7bb0e3b7abb8970efc3cfb63a30e63b77070a41597de1af6baba80",
         "issue254_lora_metadata_passed": true,
-        "issue254_log_sha256": "6875c3539c6b45507b1a818cb98640fca9113ce7fad0f166a26aa587f99980df",
+        "issue254_log_sha256": "e4a04290b760e91c14865fa1f5331bc2fc697a5b898808b5697e765141e72891",
         "pip_install_report_sha256": "58f718223110ff3771fdaeb1652a8fb14f075477a01a67413f7bc1718749d632",
         "direct_url_archive_sha256": "3f7dec27200ebb1f051b1f5e9d5ed41a17a4ff6aa8c5ed42b44378ee31525159",
         "raw_scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090.",
