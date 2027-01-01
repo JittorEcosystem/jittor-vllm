@@ -517,6 +517,13 @@ def acl_copy_prefix_async(dst, src, dst_byte_off: int = 0) -> bool:
     except Exception:
         return False
     dst_v = dst._var if hasattr(dst, "_var") else dst
+    for _target in (dst, dst_v) if dst_v is not dst else (dst,):
+        try:
+            _target._acl_h2d_write_gen = int(getattr(_target, "_acl_h2d_write_gen", 0)) + 1
+            if getattr(_target, "_acl_qk_rope_pos_bounds", None) is not None:
+                _target._acl_qk_rope_pos_bounds = None
+        except Exception:
+            pass
     h2d_fn = getattr(jtk, "acl_copy_h2d_async", None)
     acl_on = _acl_active(jt)
     if (acl_on
@@ -1390,10 +1397,16 @@ def patch_qwen3_next_attn_acl(module):
             if am is None:
                 return None
             if isinstance(am, dict):
-                pref = getattr(layer, "prefix", None)
-                if pref is None:
-                    return None
-                return am.get(pref)
+                attn = getattr(layer, "attn", None)
+                for pref in (
+                    getattr(layer, "prefix", None),
+                    getattr(layer, "layer_name", None),
+                    getattr(attn, "layer_name", None),
+                    getattr(attn, "prefix", None),
+                ):
+                    if pref is not None and pref in am:
+                        return am[pref]
+                return None
             return am
         except Exception:
             return None

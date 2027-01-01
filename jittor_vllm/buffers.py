@@ -2366,9 +2366,10 @@ def patch_model_runner_host_lengths(module):
                 if self.uses_mrope:
                     mrope_rows = int(self.mrope_positions.gpu.shape[0])
                     mrope_dtype = self.mrope_positions.gpu.dtype
-                    # For decode/small batches (T <= 64), upload into an exact contiguous (3, T) buffer:
-                    # 1 H2D copy instead of 3 AND contiguous input unlocks C++ _try_fast_cuda_step_replay!
-                    if total_num_scheduled_tokens <= 64:
+                    # For decode and small prefills (T <= 512, <= 12 KB per bucket), upload into an
+                    # exact contiguous (3, T) buffer: 1 H2D copy instead of 3, zero per-layer contiguous
+                    # copies, and version-tagged host bounds for QK-RoPE validation without D2H syncs.
+                    if total_num_scheduled_tokens <= 512:
                         import torch
                         cbufs = getattr(self, '_acl_mrope_contig_bufs', None)
                         if cbufs is None:
@@ -2391,6 +2392,17 @@ def patch_model_runner_host_lengths(module):
                         else:
                             cbuf.copy_(torch.Tensor(jt.array(mat, dtype=mrope_dtype)))
                             self._acl_mrope_contig_active = (int(total_num_scheduled_tokens), cbuf)
+                        if mat.size > 0:
+                            _pv_fn = getattr(cbuf, "_saved_storage_version", None)
+                            _raw_pv = _pv_fn() if callable(_pv_fn) else getattr(cbuf, "_version", None)
+                            _pv = tuple(_raw_pv) if isinstance(_raw_pv, (tuple, list)) else _raw_pv
+                            if _pv is not None:
+                                _hgen = int(getattr(cbuf, "_acl_h2d_write_gen", 0))
+                                cbuf._acl_qk_rope_pos_bounds = (
+                                    (id(cbuf), getattr(cbuf, "var_ptr", None), tuple(int(d) for d in cbuf.shape), _pv, _hgen),
+                                    int(mat.min()),
+                                    int(mat.max()),
+                                )
                     else:
                         mrope_gpu = self.mrope_positions.gpu
                         mrope_cols = int(mrope_gpu.shape[1])

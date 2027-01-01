@@ -723,6 +723,14 @@ def patch_unquantized_linear_nz(module):
                         return
                     if w_dt == "bfloat16" and _can_use_bf16_mc2(layer, K, N):
                         w_nd = (w if (hasattr(w, "_storage_is_contiguous") and w._storage_is_contiguous()) else w.contiguous()).stop_grad()
+                        if type(w_nd) is not jt.Var:
+                            _core_ops = getattr(getattr(jt, "core", None), "ops", None)
+                            _core_reshape = getattr(_core_ops, "reshape", None)
+                            if callable(_core_reshape):
+                                try:
+                                    w_nd = _core_reshape(w_nd, (N, K)).stop_grad()
+                                except Exception:
+                                    pass
                         jt.sync([w_nd])
                         layer._acl_unquant_bf16_w_nd = w_nd
                         _clear_other_unquant_formats(layer, "bf16_nd")
