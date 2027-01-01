@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
+      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,8 +61,8 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r293_native_official_generate_fp32_default_on_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 327883)"
+        "run_id": "r295_native_official_generate_fp32_default_on_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328037)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -70,7 +70,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "959ce20c36a56f595b48892f487fced78662970694fd366219e6b8add180f477"
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -99,17 +99,20 @@
         "r287_native_official_generate_fp32_default_on_0841bb44f",
         "r287_jittor_official_generate_fp32_default_on_0841bb44f",
         "r288_native_official_generate_fp32_default_on_0841bb44f",
-        "r288_jittor_official_generate_fp32_default_on_0841bb44f"
+        "r288_jittor_official_generate_fp32_default_on_0841bb44f",
+        "r295_native_official_generate_fp32_default_on_0841bb44f",
+        "r295_jittor_official_generate_fp32_default_on_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/pair/PAIR_VERIFICATION_0841bb44f.json"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 9f2104fc9 with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Jittor maintainers",
-      "reviewed_at": "2027-01-01",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -119,7 +122,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r293_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r295_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -127,7 +130,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 4d9b5d7c (CUDA prefill replay eligibility & fail-closed uncapturable prefill fallback guard; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 9f2104fc9 (Ascend ACL-native XGrammar token bitmask application; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
@@ -9071,7 +9074,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -9119,16 +9122,23 @@
         "examples/features/structured_outputs/structured_outputs_client.py"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r292_native_structured_client_fp32_0841bb44f"
+        "backend": "torch",
+        "run_id": "r295_native_structured_client_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged structured_outputs_client.py (Slurm 328037)"
       },
       "tolerances": {
         "policy": "Existing descriptiveL2; no new threshold"
       },
       "device_execution": {
         "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "dtype": "float32",
+        "parameter_count": 226,
         "fallback_count": 0,
-        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
+        "all_parameters_jittor_vars": true,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -9140,12 +9150,15 @@
         "r151_jittor_structured_client",
         "private-evidence:support-structured-register-b-r151/PRIMARY_B_STRUCTURED_VERIFICATION.json",
         "r292_native_structured_client_fp32_0841bb44f",
-        "r292_jittor_structured_client_fp32_0841bb44f"
+        "r292_jittor_structured_client_fp32_0841bb44f",
+        "r295_native_structured_client_fp32_0841bb44f",
+        "r295_jittor_structured_client_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/PAIR_STRUCTURED_CLIENT_0841bb44f.json"
       ],
       "limitations": [
         "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server-default temperature=0.0 configuration only; other models, dtypes, and compilation modes remain unverified.",
         "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_client.py (both non-stream and --stream transports, 5 constraints each = 10 requests: choice, regex, JSON, SQL grammar, structural_tag) live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits descriptive L2 audit plus exact 752/752 worker-captured post-mask sampled token IDs and 10/10 text match on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 9f2104fc9 with zero source overlay inside isolated netns localhost:8000."
       ],
       "owner": "Jittor maintainers",
       "reviewed_at": "2027-01-02",
@@ -9158,15 +9171,14 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r292_jittor_structured_client_fp32_0841bb44f",
+          "run_id": "r295_jittor_structured_client_fp32_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": true,
           "l2_audit": {
             "status": "descriptive_complete",
-            "reference_run_id": "r292_native_structured_client_fp32_0841bb44f",
-            "scope": "Live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits plus exact 752/752 post-mask sampled token IDs and 10/10 text match across non-stream and --stream transports on same RTX 4090"
+            "summary": "752/752 exact worker-captured post-mask sampled token IDs and 10/10 exact texts across non-stream and --stream transports (5 constraints each); first_raw RMSE 0.005341, all_steps RMSE 0.003994, zero non-finite, zero Jittor fallback."
           },
           "selection": {
             "reason": "Byte-preserved official structured_outputs_client.py covering all 5 constraints across non-stream and --stream transports verified against paired Native PyTorch on the same RTX 4090",
@@ -9239,7 +9251,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -9285,16 +9297,23 @@
         "examples/features/structured_outputs/structured_outputs_offline.py"
       ],
       "oracle": {
-        "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r292_native_structured_offline_fp32_0841bb44f"
+        "backend": "torch",
+        "run_id": "r295_native_structured_offline_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged structured_outputs_offline.py (Slurm 328037)"
       },
       "tolerances": {
         "policy": "Existing descriptiveL2; no new threshold"
       },
       "device_execution": {
         "probe_device": "cuda:0",
+        "parameter_devices": [
+          "cuda:0"
+        ],
+        "dtype": "float32",
+        "parameter_count": 226,
         "fallback_count": 0,
-        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
+        "all_parameters_jittor_vars": true,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -9306,12 +9325,15 @@
         "r151_jittor_structured_offline",
         "private-evidence:support-structured-register-b-r151/PRIMARY_B_STRUCTURED_VERIFICATION.json",
         "r292_native_structured_offline_fp32_0841bb44f",
-        "r292_jittor_structured_offline_fp32_0841bb44f"
+        "r292_jittor_structured_offline_fp32_0841bb44f",
+        "r295_native_structured_offline_fp32_0841bb44f",
+        "r295_jittor_structured_offline_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/PAIR_STRUCTURED_OFFLINE_0841bb44f.json"
       ],
       "limitations": [
         "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN max_model_len=100 configuration only; other models, dtypes, and compilation modes remain unverified.",
         "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_offline.py (choice, regex, CarDescription JSON, SQL grammar) keeps original stochastic SamplingParams (temperature=1.0, seed=None); pre-sampling first_raw (4, 151936) FP32 compute_logits descriptive L2 audit at equal prefill histories plus all 4 constraint validations on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 9f2104fc9 with zero source overlay."
       ],
       "owner": "Jittor maintainers",
       "reviewed_at": "2027-01-02",
@@ -9324,15 +9346,14 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r292_jittor_structured_offline_fp32_0841bb44f",
+          "run_id": "r295_jittor_structured_offline_fp32_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": true,
           "l2_audit": {
             "status": "descriptive_complete",
-            "reference_run_id": "r292_native_structured_offline_fp32_0841bb44f",
-            "scope": "Pre-sampling first_raw (4, 151936) FP32 compute_logits at equal prefill histories plus 4/4 constraint validations (choice, regex, JSON, SQL grammar) on same RTX 4090"
+            "summary": "4/4 constraint validations passed (choice, regex, CarDescription JSON, SQL grammar); first_raw RMSE 0.002891, zero non-finite, zero Jittor fallback."
           },
           "selection": {
             "reason": "Byte-preserved official structured_outputs_offline.py covering choice, regex, JSON schema, and SQL grammar verified against paired Native PyTorch on the same RTX 4090",
