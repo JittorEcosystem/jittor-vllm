@@ -1834,7 +1834,7 @@
         "python": "3.11.17",
         "vllm": "0.29.0",
         "GPU": "NVIDIA GeForce RTX 4090",
-        "execution": "Independent Native/Jittor isolated api_server/server.py + unmodified api_server/client.py inside private netns, same physical RTX 4090 serial paired execution"
+        "execution": "Independent Native/Jittor isolated observer invoking official api_server/server.py init_app() + serve_http() with unmodified api_server/client.py subprocesses inside private netns, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
@@ -1868,7 +1868,7 @@
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
         "network": "Isolated private network namespace (unshare -r -n); 127.0.0.1:8000",
-        "input": "Unchanged official server.py + client.py against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
+        "input": "Unchanged official server.py (init_app + serve_http) + client.py subprocesses against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -1903,6 +1903,7 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_API_SERVER_0841bb44f.json"
       ],
       "limitations": [
+        "Server lifecycle scope: the observer imports unchanged official server.py and calls init_app(args) + serve_http() rather than running server.py's standalone run_server() CLI entrypoint as a separate process. Unchanged client.py subprocesses exited 0 and the observer exited 0, while teardown logged EngineCore force-kill under mode=abort timeout=0s and 1 multiprocessing resource_tracker leaked semaphore warning on both Native and Jittor; standalone server.py run_server() shutdown and exit code remain unverified.",
         "Scope revision vs. historical r51 matrix: unchanged official client.py hardcodes temperature=0.0, and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.); the two invalid n=2 requests from r51 are therefore excluded from positive acceptance, and this verification covers both valid default n=1 client modes (non-stream and --stream) only.",
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; default compilation, other models, dtypes, parallel layouts, SSL/TLS options, and performance remain unverified.",
         "Descriptive L2 scope covers first-step (2, 151936) and all-16-step (16, 2, 151936) raw logits plus 32/32 worker-captured sampled tokens and byte-identical non-stream/--stream client stdout; no throughput or quality claim."
@@ -1923,14 +1924,14 @@
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": true,
-          "l1_status": "PASS_REVISED_VALID_N1_CLIENT_MODES_N2_EXCLUDED_UPSTREAM_GREEDY_CONSTRAINT",
+          "l1_status": "PASS_REVISED_INIT_APP_HTTP_AND_VALID_N1_CLIENT_MODES",
           "core_usable": true,
-          "scope": "Revised RTX 4090 FP32 acceptance scope for client.py: both valid default n=1 client modes (non-stream and --stream) are verified across server.py and client.py; historical r51 n=2 entries are excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.).",
+          "scope": "Revised RTX 4090 FP32 acceptance scope for client.py: covers official server.py init_app()+serve_http() HTTP handling and unmodified client.py subprocesses (exit_code=0) in both valid default n=1 modes (non-stream and --stream). Historical r51 n=2 entries are excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.); standalone server.py run_server() CLI shutdown and exit code are not verified.",
           "selection": {
-            "reason": "Unchanged official client.py valid default n=1 non-stream and --stream modes verified on Jittor master 0841bb44f + adapter 9f2104fc9 against independent Native PyTorch on the same RTX 4090 (historical r51 n=2 entries excluded due to upstream vLLM 0.29.0 greedy-sampling validation constraint).",
+            "reason": "Unchanged official client.py verified on Jittor master 0841bb44f + adapter 9f2104fc9 against independent Native PyTorch on the same RTX 4090 via official server.py init_app()+serve_http() and unmodified client.py subprocesses in valid default n=1 non-stream and --stream modes (historical r51 n=2 entries excluded due to upstream vLLM 0.29.0 greedy-sampling constraint; standalone server.py run_server() process lifecycle not tested).",
             "target_level": "L2",
-            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') running unchanged examples/applications/api_server/server.py + examples/applications/api_server/client.py (n=1 non-stream and --stream)",
-            "reference_command": "Independent Native PyTorch with identical flags running unchanged examples/applications/api_server/server.py + examples/applications/api_server/client.py (n=1 non-stream and --stream) on the same RTX 4090"
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') invoking official examples/applications/api_server/server.py init_app()+serve_http() and running unchanged examples/applications/api_server/client.py subprocesses (n=1 non-stream and --stream)",
+            "reference_command": "Independent Native PyTorch with identical flags invoking official examples/applications/api_server/server.py init_app()+serve_http() and running unchanged examples/applications/api_server/client.py subprocesses (n=1 non-stream and --stream) on the same RTX 4090"
           },
           "l2_audit": {
             "status": "descriptive_complete",
@@ -1969,12 +1970,12 @@
         }
       },
       "required_conditions": [
-        "unchanged_official_api_server_and_client_exit0",
+        "official_server_init_app_http_and_unchanged_client_exit0",
         "both_valid_n1_nonstream_and_stream_generate_requests_succeed",
         "client_stdout_byte_identical_for_nonstream_and_stream",
         "worker_sampled_tokens_32_of_32_exact",
         "same_gpu_native_first_raw_and_all_steps_logits_audit",
-        "real_cuda_zero_fallback_exit0"
+        "real_cuda_zero_fallback_observer_exit0"
       ]
     },
     {
@@ -1991,7 +1992,7 @@
         "python": "3.11.17",
         "vllm": "0.29.0",
         "GPU": "NVIDIA GeForce RTX 4090",
-        "execution": "Independent Native/Jittor isolated api_server/server.py + unmodified api_server/client.py inside private netns, same physical RTX 4090 serial paired execution"
+        "execution": "Independent Native/Jittor isolated observer invoking official api_server/server.py init_app() + serve_http() with unmodified api_server/client.py subprocesses inside private netns, same physical RTX 4090 serial paired execution"
       },
       "models": [
         {
@@ -2025,7 +2026,7 @@
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
         "network": "Isolated private network namespace (unshare -r -n); 127.0.0.1:8000",
-        "input": "Unchanged official server.py + client.py against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
+        "input": "Unchanged official server.py (init_app + serve_http) + client.py subprocesses against /generate: 2 calls with prompt \"San Francisco is a\" (n=1, temperature=0.0, max_tokens=16; non-stream and --stream)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -2060,6 +2061,7 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_API_SERVER_0841bb44f.json"
       ],
       "limitations": [
+        "Server lifecycle scope: the observer imports unchanged official server.py and calls init_app(args) + serve_http() rather than running server.py's standalone run_server() CLI entrypoint as a separate process. Unchanged client.py subprocesses exited 0 and the observer exited 0, while teardown logged EngineCore force-kill under mode=abort timeout=0s and 1 multiprocessing resource_tracker leaked semaphore warning on both Native and Jittor; standalone server.py run_server() shutdown and exit code remain unverified.",
         "Scope revision vs. historical r51 matrix: unchanged official client.py hardcodes temperature=0.0, and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.); the two invalid n=2 requests from r51 are therefore excluded from positive acceptance, and this verification covers both valid default n=1 client modes (non-stream and --stream) only.",
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; default compilation, other models, dtypes, parallel layouts, SSL/TLS options, and performance remain unverified.",
         "Descriptive L2 scope covers first-step (2, 151936) and all-16-step (16, 2, 151936) raw logits plus 32/32 worker-captured sampled tokens and byte-identical non-stream/--stream client stdout; no throughput or quality claim."
@@ -2080,14 +2082,14 @@
             "NVIDIA GeForce RTX 4090"
           ],
           "coverage_complete": true,
-          "l1_status": "PASS_REVISED_VALID_N1_CLIENT_MODES_N2_EXCLUDED_UPSTREAM_GREEDY_CONSTRAINT",
+          "l1_status": "PASS_REVISED_INIT_APP_HTTP_AND_VALID_N1_CLIENT_MODES",
           "core_usable": true,
-          "scope": "Revised RTX 4090 FP32 acceptance scope for server.py: both valid default n=1 client modes (non-stream and --stream) are verified across server.py and client.py; historical r51 n=2 entries are excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.).",
+          "scope": "Revised RTX 4090 FP32 acceptance scope for server.py: covers official server.py init_app()+serve_http() HTTP handling and unmodified client.py subprocesses (exit_code=0) in both valid default n=1 modes (non-stream and --stream). Historical r51 n=2 entries are excluded because unchanged client.py hardcodes temperature=0.0 and upstream vLLM 0.29.0 rejects n>1 under greedy sampling (VLLMValidationError: n must be 1 when using greedy sampling, got 2.); standalone server.py run_server() CLI shutdown and exit code are not verified.",
           "selection": {
-            "reason": "Unchanged official server.py valid default n=1 non-stream and --stream modes verified on Jittor master 0841bb44f + adapter 9f2104fc9 against independent Native PyTorch on the same RTX 4090 (historical r51 n=2 entries excluded due to upstream vLLM 0.29.0 greedy-sampling validation constraint).",
+            "reason": "Unchanged official server.py verified on Jittor master 0841bb44f + adapter 9f2104fc9 against independent Native PyTorch on the same RTX 4090 via official server.py init_app()+serve_http() and unmodified client.py subprocesses in valid default n=1 non-stream and --stream modes (historical r51 n=2 entries excluded due to upstream vLLM 0.29.0 greedy-sampling constraint; standalone server.py run_server() process lifecycle not tested).",
             "target_level": "L2",
-            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') running unchanged examples/applications/api_server/server.py + examples/applications/api_server/client.py (n=1 non-stream and --stream)",
-            "reference_command": "Independent Native PyTorch with identical flags running unchanged examples/applications/api_server/server.py + examples/applications/api_server/client.py (n=1 non-stream and --stream) on the same RTX 4090"
+            "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') invoking official examples/applications/api_server/server.py init_app()+serve_http() and running unchanged examples/applications/api_server/client.py subprocesses (n=1 non-stream and --stream)",
+            "reference_command": "Independent Native PyTorch with identical flags invoking official examples/applications/api_server/server.py init_app()+serve_http() and running unchanged examples/applications/api_server/client.py subprocesses (n=1 non-stream and --stream) on the same RTX 4090"
           },
           "l2_audit": {
             "status": "descriptive_complete",
@@ -2126,12 +2128,12 @@
         }
       },
       "required_conditions": [
-        "unchanged_official_api_server_and_client_exit0",
+        "official_server_init_app_http_and_unchanged_client_exit0",
         "both_valid_n1_nonstream_and_stream_generate_requests_succeed",
         "client_stdout_byte_identical_for_nonstream_and_stream",
         "worker_sampled_tokens_32_of_32_exact",
         "same_gpu_native_first_raw_and_all_steps_logits_audit",
-        "real_cuda_zero_fallback_exit0"
+        "real_cuda_zero_fallback_observer_exit0"
       ]
     },
     {
