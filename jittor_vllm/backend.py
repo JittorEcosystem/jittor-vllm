@@ -150,11 +150,24 @@ def route_default_decoder_attention(module):
                "use_non_causal", "use_batch_invariant", "use_kv_connector",
                "use_pcp", "use_adaptive_verification", "use_dcp")
 
+    def _acl_enabled():
+        try:
+            import jittor as jt
+            from .buffers import _acl_active
+            return _acl_active(jt)
+        except Exception:
+            return False
+
     def get_attn_backend_cls(cls, selected_backend, attn_selector_config, num_heads=None):
         if (selected_backend is None
-                and getattr(attn_selector_config, "attn_type", None) == "decoder"
-                and not any(getattr(attn_selector_config, name, False) for name in special)):
-            selected_backend = backends.TRITON_ATTN
+                and getattr(attn_selector_config, "attn_type", None) == "decoder"):
+            active_special = (
+                tuple(name for name in special if name != "has_sliding_window")
+                if _acl_enabled()
+                else special
+            )
+            if not any(getattr(attn_selector_config, name, False) for name in active_special):
+                selected_backend = backends.TRITON_ATTN
         return original(cls, selected_backend, attn_selector_config, num_heads)
 
     set_attr(platform, "get_attn_backend_cls", classmethod(get_attn_backend_cls))

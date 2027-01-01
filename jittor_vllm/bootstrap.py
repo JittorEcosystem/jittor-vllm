@@ -72,6 +72,17 @@ _PATCH_MODULES = (
     "acl_platform",
 )
 
+# Ascend ACL-only patch providers armed when an ACL backend is available.
+_ACL_PATCH_MODULES = (
+    "acl_fp8",
+    "acl_qwen_gdn",
+    "acl_qwen4_hc",
+    "acl_qwen4_ple",
+    "acl_qwen4_moe",
+    "acl_qwen4_qsa",
+    "acl_qwen4",
+)
+
 
 # The compiled bundles vLLM tries to import. Being importable-but-empty is what
 # tells vLLM its kernels are present, which is the question that leads it to
@@ -116,6 +127,10 @@ def install():
     cpu = _require_supported_version()
     if _installed:
         return False
+    # On multi-NPU Ascend 910B3, ACL_MEM_MALLOC_HUGE_FIRST_P2P cuts Cube GEMM
+    # throughput ~4.8x vs ordinary HBM (ACL_MEM_MALLOC_HUGE_FIRST) while HCCL
+    # and peer copies work on ordinary HBM. Default off unless explicitly set.
+    os.environ.setdefault("JT_ACL_DISABLE_P2P", "1")
     import torch
     if cpu is not None:
         probes = ("_is_avx512_supported", "_is_avx512_bf16_supported")
@@ -237,9 +252,17 @@ def arm(transaction=None, *, register_callback=None):
     # Load all patch providers and resolve their PATCHES tables up front so an
     # import or attribute error leaves no env flag, meta_path finder, or
     # partial callback registrations behind.
+    modules_to_arm = list(_PATCH_MODULES)
+    try:
+        import jittor as _jt
+        _acl_capable = bool(getattr(getattr(_jt, "compiler", None), "has_acl", False))
+    except Exception:
+        _acl_capable = False
+    if _acl_capable:
+        modules_to_arm.extend(_ACL_PATCH_MODULES)
     patch_entries = tuple(
         (path, patch)
-        for name in _PATCH_MODULES
+        for name in modules_to_arm
         for path, patch in importlib.import_module("." + name, __package__).PATCHES.items()
     )
     registrar = register_module_patch if register_callback is None else register_callback
