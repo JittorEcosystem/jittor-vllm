@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_commit": "f7133e1ca4205e7abfa4d1316742f39b27fa8e08",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r295_native_official_generate_fp32_default_on_0841bb44f",
+        "run_id": "r298_native_official_generate_fp32_0841bb44f",
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328037)"
       },
       "tolerances": {
@@ -102,14 +102,19 @@
         "r288_jittor_official_generate_fp32_default_on_0841bb44f",
         "r295_native_official_generate_fp32_default_on_0841bb44f",
         "r295_jittor_official_generate_fp32_default_on_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/pair/PAIR_VERIFICATION_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/pair/PAIR_VERIFICATION_0841bb44f.json",
+        "r298_native_official_generate_fp32_0841bb44f",
+        "r298_jittor_official_generate_fp32_default_on_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r1/pair/PAIR_VERIFICATION_0841bb44f.json"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 9f2104fc9 with zero source overlay.",
-        "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
+        "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.",
+        "Non-fatal warnings disclosed in retained raw log pair/native.log: ProcessGroupNCCL destroy_process_group exit warning.",
+        "Non-fatal warnings disclosed in retained raw log pair/jittor.log: optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled)."
       ],
       "owner": "Jittor maintainers",
       "reviewed_at": "2027-01-02",
@@ -122,7 +127,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r295_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r298_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -8577,7 +8582,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_commit": "f7133e1ca4205e7abfa4d1316742f39b27fa8e08",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -8628,7 +8633,7 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r296_native_sharded_state_fp32_0841bb44f",
+        "run_id": "r298_native_sharded_state_fp32_0841bb44f",
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/load_sharded_state_offline.py (Slurm 328041)"
       },
       "tolerances": {
@@ -8650,11 +8655,16 @@
         "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/AGENT_A_SHARDED_PUBLIC_FRAMEWORK_FAILURE.json",
         "r296_native_sharded_state_fp32_0841bb44f",
         "r296_jittor_sharded_state_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json",
+        "r298_native_sharded_state_fp32_0841bb44f",
+        "r298_jittor_sharded_state_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r1/PAIR_SHARDED_STATE_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; multi-GPU TP>1 sharding, default compilation, other models, and dtypes remain unverified.",
-        "Descriptive L2 scope covers 338 saved shard tensor schemas plus reloaded inference first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits and 16/16 token/text comparison; no throughput claim."
+        "Descriptive L2 scope covers 338 saved shard tensor schemas plus reloaded inference first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits and 16/16 token/text comparison; no throughput claim.",
+        "Non-fatal warnings disclosed in retained raw log sharded_state/native.log: jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning; workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload.",
+        "Non-fatal warnings disclosed in retained raw log sharded_state/jittor.log: optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
       ],
       "owner": "Agent B",
       "reviewed_at": "2027-01-02",
@@ -8667,7 +8677,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r296_jittor_sharded_state_fp32_0841bb44f",
+          "run_id": "r298_jittor_sharded_state_fp32_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -8734,7 +8744,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_commit": "f7133e1ca4205e7abfa4d1316742f39b27fa8e08",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -8785,7 +8795,7 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r296_native_sharded_state_fp32_0841bb44f",
+        "run_id": "r298_native_sharded_state_fp32_0841bb44f",
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/save_sharded_state_offline.py (Slurm 328041)"
       },
       "tolerances": {
@@ -8807,11 +8817,16 @@
         "/home/chk/jittor-lab/_state/support-next-tasks-b-r55/AGENT_A_SHARDED_PUBLIC_FRAMEWORK_FAILURE.json",
         "r296_native_sharded_state_fp32_0841bb44f",
         "r296_jittor_sharded_state_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json",
+        "r298_native_sharded_state_fp32_0841bb44f",
+        "r298_jittor_sharded_state_fp32_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r1/PAIR_SHARDED_STATE_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; multi-GPU TP>1 sharding, default compilation, other models, and dtypes remain unverified.",
-        "Descriptive L2 scope covers 338 saved shard tensor schemas plus reloaded inference first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits and 16/16 token/text comparison; no throughput claim."
+        "Descriptive L2 scope covers 338 saved shard tensor schemas plus reloaded inference first-step (1, 151936) and all-16-step (16, 1, 151936) raw logits and 16/16 token/text comparison; no throughput claim.",
+        "Non-fatal warnings disclosed in retained raw log sharded_state/native.log: jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning; workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload.",
+        "Non-fatal warnings disclosed in retained raw log sharded_state/jittor.log: optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
       ],
       "owner": "Agent B",
       "reviewed_at": "2027-01-02",
@@ -8824,7 +8839,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r296_jittor_sharded_state_fp32_0841bb44f",
+          "run_id": "r298_jittor_sharded_state_fp32_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -10988,7 +11003,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "9f2104fc92ee25e20daba0a8ae528e0bf17ca325",
+      "adapter_commit": "f7133e1ca4205e7abfa4d1316742f39b27fa8e08",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -11036,7 +11051,7 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r296_native_trace_replay_bf16_0841bb44f",
+        "run_id": "r298_native_trace_replay_bf16_0841bb44f",
         "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328041)"
       },
       "tolerances": {
@@ -11064,11 +11079,16 @@
         },
         "r296_native_trace_replay_bf16_0841bb44f",
         "r296_jittor_trace_replay_bf16_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_TRACE_REPLAY_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_TRACE_REPLAY_0841bb44f.json",
+        "r298_native_trace_replay_bf16_0841bb44f",
+        "r298_jittor_trace_replay_bf16_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r1/PAIR_TRACE_REPLAY_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B BF16 TP1 eager TRITON_ATTN configuration is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
-        "Descriptive L2 scope covers BF16 first-step (2, 151936) and all-8-step (8, 2, 151936) raw logits, 16/16 exact normal and replayed tokens/texts, and 8 replayed logprobs; no throughput claim."
+        "Descriptive L2 scope covers BF16 first-step (2, 151936) and all-8-step (8, 2, 151936) raw logits, 16/16 exact normal and replayed tokens/texts, and 8 replayed logprobs; no throughput claim.",
+        "Non-fatal warnings disclosed in retained raw log trace_replay/native.log: jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning.",
+        "Non-fatal warnings disclosed in retained raw log trace_replay/jittor.log: optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention)."
       ],
       "owner": "Agent B",
       "reviewed_at": "2027-01-02",
@@ -11081,7 +11101,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r296_jittor_trace_replay_bf16_0841bb44f",
+          "run_id": "r298_jittor_trace_replay_bf16_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
