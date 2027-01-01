@@ -342,3 +342,163 @@ def test_source_sha256_helper():
     assert _guards.source_sha256(object(), inspect_module=fake_inspect) == hashlib.sha256(
         src.encode()
     ).hexdigest()
+
+
+def test_host_numpy_moves_device_and_grad_tensors_without_extra_cpu_on_host():
+    import numpy as np
+
+    events = []
+
+    class FakeTensor:
+        def __init__(self, arr, *, is_cuda=False, dev_type="cpu", requires_grad=False):
+            self._arr = np.asarray(arr)
+            self.is_cuda = is_cuda
+            self.device = SimpleNamespace(type=dev_type)
+            self.requires_grad = requires_grad
+
+        def detach(self):
+            events.append(("detach", self.device.type))
+            return FakeTensor(
+                self._arr,
+                is_cuda=self.is_cuda,
+                dev_type=self.device.type,
+                requires_grad=False,
+            )
+
+        def cpu(self):
+            events.append(("cpu", self.device.type))
+            return FakeTensor(
+                self._arr,
+                is_cuda=False,
+                dev_type="cpu",
+                requires_grad=self.requires_grad,
+            )
+
+        def numpy(self):
+            if self.is_cuda or self.device.type != "cpu":
+                raise TypeError(f"can't convert {self.device.type} tensor to numpy")
+            if self.requires_grad:
+                raise RuntimeError("Can't call numpy() on Tensor that requires grad")
+            events.append(("numpy", self.device.type))
+            return self._arr
+
+    assert _guards.host_numpy(None) is None
+    raw = np.array([1, 2], dtype=np.int32)
+    assert _guards.host_numpy(raw) is raw
+
+    host = FakeTensor([3, 4])
+    np.testing.assert_array_equal(_guards.host_numpy(host), [3, 4])
+    assert events == [("numpy", "cpu")]
+
+    events.clear()
+    host_grad = FakeTensor([5, 6], requires_grad=True)
+    np.testing.assert_array_equal(_guards.host_numpy(host_grad), [5, 6])
+    assert events == [("detach", "cpu"), ("numpy", "cpu")]
+
+    events.clear()
+    cuda_t = FakeTensor([7, 8], is_cuda=True, dev_type="cuda", requires_grad=True)
+    np.testing.assert_array_equal(_guards.host_numpy(cuda_t), [7, 8])
+    assert events == [("detach", "cuda"), ("cpu", "cuda"), ("numpy", "cpu")]
+
+    events.clear()
+    npu_t = FakeTensor([9, 10], is_cuda=False, dev_type="npu")
+    np.testing.assert_array_equal(_guards.host_numpy(npu_t), [9, 10])
+    assert events == [("detach", "npu"), ("cpu", "npu"), ("numpy", "cpu")]
+
+
+def test_cpu_storage_ndarray_supports_ndarray_and_tensor_data_views():
+    import numpy as np
+    from jittor_vllm.buffers import _cpu_storage_ndarray
+
+    arr_old = np.zeros(4, dtype=np.int32)
+    legacy = SimpleNamespace(data=arr_old)
+    view_old = _cpu_storage_ndarray(legacy)
+    assert view_old is arr_old
+    view_old[:2] = [11, 22]
+    assert arr_old.tolist() == [11, 22, 0, 0]
+
+    arr_new = np.zeros(4, dtype=np.int32)
+
+    class TensorDataView:
+        def __init__(self, buf, requires_grad=False):
+            self._buf = buf
+            self.requires_grad = requires_grad
+
+        @property
+        def data(self):
+            return TensorDataView(self._buf, requires_grad=False)
+
+        def detach(self):
+            return TensorDataView(self._buf, requires_grad=False)
+
+        def numpy(self):
+            if self.requires_grad:
+                raise RuntimeError("Can't call numpy() on Tensor that requires grad")
+            return self._buf
+
+    strict_tensor = TensorDataView(arr_new, requires_grad=True)
+    view_new = _cpu_storage_ndarray(strict_tensor)
+    assert view_new is arr_new
+    view_new[1:3] = [33, 44]
+    assert arr_new.tolist() == [0, 33, 44, 0]
+
+
+def test_custom_ops_registers_scaled_fp4_quant_out_overload():
+    from jittor.compat import transaction as tx
+    from jittor_vllm import custom_ops
+    import uuid
+
+    assert "scaled_fp4_quant.out" in custom_ops._UNSUPPORTED_COMPUTE_OPS
+    reject = custom_ops._unsupported_compute("scaled_fp4_quant.out")
+    with pytest.raises(NotImplementedError, match="scaled_fp4_quant\\.out"):
+        reject()
+
+    class Packet:
+        def __init__(self):
+            self._overloads = {}
+
+    class Dispatcher:
+        def __init__(self):
+            self._namespaces = {}
+
+        def __getattr__(self, name):
+            return self._namespaces.setdefault(name, SimpleNamespace(_ops={}))
+
+    dispatcher = Dispatcher()
+
+    defined_schemas = []
+
+    class Library:
+        def __init__(self, namespace, kind):
+            self.namespace = getattr(dispatcher, namespace)
+
+        def define(self, schema):
+            defined_schemas.append(schema)
+            full = schema.split("(")[0]
+            base, _, ov = full.partition(".")
+            pkt = self.namespace._ops.setdefault(base, Packet())
+            pkt._overloads[ov or "default"] = None
+
+        def impl(self, name, fn):
+            base, _, ov = name.partition(".")
+            self.namespace._ops[base]._overloads[ov or "default"] = fn
+
+    target = SimpleNamespace(ops=dispatcher, library=SimpleNamespace(Library=Library))
+    hook_name = "custom-ops-overload-" + uuid.uuid4().hex
+    with tx.runtime_hook(hook_name):
+        registered = custom_ops.register(target)
+        assert "scaled_fp4_quant" in registered
+        assert "scaled_fp4_quant.out" in registered
+        pkt = dispatcher._namespaces["_C"]._ops["scaled_fp4_quant"]
+        assert set(pkt._overloads) == {"default", "out"}
+        with pytest.raises(NotImplementedError, match="scaled_fp4_quant\\.out"):
+            pkt._overloads["out"]()
+    try:
+        # Hook-less repeat call must recognize overload presence without redefining.
+        define_calls_before = len(defined_schemas)
+        again = custom_ops.register(target)
+        assert again == registered
+        assert len(defined_schemas) == define_calls_before
+    finally:
+        tx.release_runtime_hooks(hook_name)
+    assert dispatcher._namespaces == {}

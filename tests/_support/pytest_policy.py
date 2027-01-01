@@ -249,6 +249,14 @@ def pytest_configure(config):
         sys.modules["jittor.compat.torch"] = torch_domain
         sys.modules["jittor"] = native
         sys.modules["jittor.compat"] = compat
+        arg_policy = types.ModuleType("jittor._arg_policy")
+        arg_policy.env_flag_enabled = lambda name: (
+            os.environ.get(name) is not None
+            and str(os.environ.get(name)).strip().lower()
+            not in ("", "0", "false", "no", "off")
+        )
+        native._arg_policy = arg_policy
+        sys.modules["jittor._arg_policy"] = arg_policy
         # Load the real pure-Python owner/rollback support before tests replace
         # import finders. Only the package bootstrap is bypassed; the mechanism
         # under test is never replaced with a no-op transaction implementation.

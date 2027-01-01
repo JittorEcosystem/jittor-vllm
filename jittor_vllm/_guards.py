@@ -526,3 +526,22 @@ def validate_kimi_rope_indices(position_ids, slot_mapping, cos_sin_cache, k_cach
     if (any(v >= int(k_cache.shape[0]) * cache_block_size for v in active)
             or len(set(active)) != len(active)):
         raise ValueError(f'{label} active slots must be valid and distinct')
+
+
+def host_numpy(value):
+    """Convert a host or device tensor to a NumPy array under strict Torch .numpy()."""
+    if value is None or not hasattr(value, "numpy"):
+        return value
+    dev = getattr(value, "device", None)
+    dev_type = getattr(dev, "type", None)
+    is_device = bool(getattr(value, "is_cuda", False)) or (
+        isinstance(dev_type, str) and dev_type != "cpu"
+    )
+    if is_device:
+        if hasattr(value, "detach"):
+            value = value.detach()
+        if hasattr(value, "cpu"):
+            value = value.cpu()
+    elif bool(getattr(value, "requires_grad", False)) and hasattr(value, "detach"):
+        value = value.detach()
+    return value.numpy()

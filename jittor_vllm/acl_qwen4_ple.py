@@ -10,6 +10,7 @@ import numpy as np
 import jittor as jt
 from jittor.compat.transaction import set_attr
 from .buffers import _acl_active, _cached_prefix_view
+from ._guards import host_numpy
 from .acl_fp8 import _build_fp8_e4m3fn_lut
 
 _ASCENDC_SRC = r"""
@@ -1502,15 +1503,15 @@ def patch_ple_short_conv_builder_acl(module):
                 if _fmeta_ok:
                     _has_first_pf = bool(fmeta[5])
                 else:
-                    sl_np = np.asarray(sl_ub[:n_req].numpy(), dtype=np.int32).reshape(-1)
-                    ip_np = np.asarray(is_pref[:n_req].numpy(), dtype=np.bool_).reshape(-1)
+                    sl_np = np.asarray(host_numpy(sl_ub[:n_req]), dtype=np.int32).reshape(-1)
+                    ip_np = np.asarray(host_numpy(is_pref[:n_req]), dtype=np.bool_).reshape(-1)
                     _has_first_pf = bool(np.any(ip_np & (sl_np <= 1)))
                 # Matches mamba_attn.py L459-483: only first-token prefills (is_pref & sl<=1) stay prefill.
                 if not _has_first_pf:
                     nct_np = (
                         np.asarray(fmeta[3], dtype=np.int32).reshape(-1)
                         if _fmeta_ok
-                        else np.asarray(cm._num_computed_tokens_cpu[:n_req].numpy(), dtype=np.int32).reshape(-1)
+                        else np.asarray(host_numpy(cm._num_computed_tokens_cpu[:n_req]), dtype=np.int32).reshape(-1)
                     )
                     init_np = (nct_np > 0)
                     col0_np = np.asarray(col0, dtype=np.int32).reshape(-1)
@@ -1561,7 +1562,7 @@ def patch_ple_short_conv_builder_acl(module):
                 state_indices_d = metadata.state_indices_tensor_d
                 if state_indices_d is not None and state_indices_d.dim() > 1:
                     state_indices_d = state_indices_d[:, 0].contiguous()
-                nct_np = np.asarray(cm._num_computed_tokens_cpu[:n_dec].numpy(), dtype=np.int32).reshape(-1)
+                nct_np = np.asarray(host_numpy(cm._num_computed_tokens_cpu[:n_dec]), dtype=np.int32).reshape(-1)
                 init_np = (nct_np > 0)
                 has_init_v = _acl_upload_1d_cached(
                     self, "_acl_has_init_d_buf", "_acl_has_init_d_sig",

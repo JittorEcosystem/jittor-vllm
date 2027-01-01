@@ -28,6 +28,7 @@ from ._guards import (
     core_op_accepts,
     core_ops_enabled,
     dtype_name,
+    host_numpy,
     is_float_dtype as _is_float_dtype,
     jittor_float_dtype,
     tensor_method_call,
@@ -307,7 +308,7 @@ def _scatter_kv(key, value, kv_cache, slot_mapping):
         if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
             return kv_cache
     if not (_acl_active(jt) and jt.flags.keep_graph == 2):
-        slot_np = slot_mapping.numpy().reshape(-1)
+        slot_np = host_numpy(slot_mapping).reshape(-1)
         if (slot_np < 0).any():
             if _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
                 return kv_cache
@@ -755,8 +756,8 @@ def _prefill_cudnn_sdpa(query, key, value, attn_metadata, scale):
             return None
         ranges = getattr(attn_metadata, "_jittor_prefill_ranges", None)
         if ranges is None:
-            starts = [int(x) for x in attn_metadata.query_start_loc.numpy().reshape(-1)]
-            slens = [int(x) for x in attn_metadata.seq_lens.numpy().reshape(-1)]
+            starts = [int(x) for x in host_numpy(attn_metadata.query_start_loc).reshape(-1)]
+            slens = [int(x) for x in host_numpy(attn_metadata.seq_lens).reshape(-1)]
             fresh = (len(starts) == num_reqs + 1 and starts[0] == 0
                      and starts[-1] == tokens)
             pairs = []
@@ -1395,8 +1396,8 @@ def _acl_5d_reference_prefill(query, kv_cache, attn_metadata, scale, sliding_win
     heads, head_dim = int(query.shape[1]), int(query.shape[2])
     block_size = int(kv_cache.shape[2])
     kv_heads = int(kv_cache.shape[3])
-    qs_list = [int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()]
-    sl_list = [int(v) for v in attn_metadata.seq_lens.numpy().reshape(-1).tolist()]
+    qs_list = [int(v) for v in host_numpy(attn_metadata.query_start_loc).reshape(-1).tolist()]
+    sl_list = [int(v) for v in host_numpy(attn_metadata.seq_lens).reshape(-1).tolist()]
     bt = attn_metadata.block_table
     outs = []
     for r, s_len in enumerate(sl_list):
@@ -1470,10 +1471,10 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             # NEVER accept seq_lens_cpu_upper_bound here (only exact _seq_lens_cpu or device seq_lens).
             sl_exact = sl_exact_hint
             qs_list = list(qs_cpu) if qs_cpu is not None else [
-                int(v) for v in attn_metadata.query_start_loc.numpy().reshape(-1).tolist()
+                int(v) for v in host_numpy(attn_metadata.query_start_loc).reshape(-1).tolist()
             ]
             sl_list = list(sl_exact) if sl_exact is not None else [
-                int(v) for v in attn_metadata.seq_lens.numpy().reshape(-1).tolist()
+                int(v) for v in host_numpy(attn_metadata.seq_lens).reshape(-1).tolist()
             ]
             num_reqs = len(sl_list)
             uniform = None
@@ -1605,7 +1606,7 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
             if isinstance(req_indices, (list, tuple)):
                 req_idx_tuple = tuple(int(r) for r in req_indices)
             elif hasattr(req_indices, "numpy"):
-                req_idx_tuple = tuple(int(r) for r in req_indices.numpy().reshape(-1).tolist())
+                req_idx_tuple = tuple(int(r) for r in host_numpy(req_indices).reshape(-1).tolist())
             else:
                 req_idx_tuple = tuple(int(r) for r in req_indices)
         n_rows = len(seq_lens_list) if req_idx_tuple is None else (max(req_idx_tuple) + 1)
@@ -1624,12 +1625,12 @@ def _acl_prefill_attention(query, key, value, kv_cache, attn_metadata, scale,
         elif (bt_raw is not None and hasattr(bt_raw, "numpy")
               and getattr(bt_raw, "ndim", 0) >= 2
               and int(bt_raw.shape[0]) >= n_rows and int(bt_raw.shape[1]) >= max_n_blk):
-            bt_np = _np.asarray(bt_raw[:n_rows, :max_n_blk].numpy())
+            bt_np = _np.asarray(host_numpy(bt_raw[:n_rows, :max_n_blk]))
         else:
             keep_graph = int(getattr(getattr(jt, "flags", None), "keep_graph", 0) or 0)
             if keep_graph != 0 or not hasattr(block_table_t, "numpy"):
                 return None
-            bt_np = _np.asarray(block_table_t[:n_rows, :max_n_blk].numpy())
+            bt_np = _np.asarray(host_numpy(block_table_t[:n_rows, :max_n_blk]))
         active_bytes = _np.ascontiguousarray(bt_np[:n_rows, :max_n_blk]).tobytes()
         v_sig = (id(block_table_t), num_kv_blocks, tuple(int(s) for s in seq_lens_list), req_idx_tuple, active_bytes)
         if getattr(attn_metadata, "_acl_bt_valid_sig", None) == v_sig:
@@ -3449,21 +3450,21 @@ def patch_triton_attention_impl(module):
                     )
                     sl_exact = getattr(common_attn_metadata, "_seq_lens_cpu", None)
                     if sl_exact is not None and not getattr(sl_exact, "is_cuda", False):
-                        sl_t = tuple(int(v) for v in sl_exact[:n_req].numpy().reshape(-1).tolist())
+                        sl_t = tuple(int(v) for v in host_numpy(sl_exact[:n_req]).reshape(-1).tolist())
                         if len(sl_t) == n_req and all(v > 0 for v in sl_t):
                             meta._jittor_acl_seq_lens_exact = sl_t
                             meta._jittor_acl_seq_lens_upper = sl_t
                     if not hasattr(meta, "_jittor_acl_seq_lens_upper"):
                         sl_ub = getattr(common_attn_metadata, "seq_lens_cpu_upper_bound", None)
                         if sl_ub is not None and not getattr(sl_ub, "is_cuda", False):
-                            sl_t = tuple(int(v) for v in sl_ub[:n_req].numpy().reshape(-1).tolist())
+                            sl_t = tuple(int(v) for v in host_numpy(sl_ub[:n_req]).reshape(-1).tolist())
                             if len(sl_t) == n_req and all(v > 0 for v in sl_t):
                                 meta._jittor_acl_seq_lens_upper = sl_t
                                 if not _is_async_spec:
                                     meta._jittor_acl_seq_lens_exact = sl_t
                     qs_cpu = getattr(common_attn_metadata, "query_start_loc_cpu", None)
                     if qs_cpu is not None and not getattr(qs_cpu, "is_cuda", False):
-                        qs_t = tuple(int(v) for v in qs_cpu[:n_req + 1].numpy().reshape(-1).tolist())
+                        qs_t = tuple(int(v) for v in host_numpy(qs_cpu[:n_req + 1]).reshape(-1).tolist())
                         if (len(qs_t) == n_req + 1 and qs_t[0] == 0 and qs_t[-1] == n_tok
                                 and all(qs_t[i + 1] > qs_t[i] for i in range(n_req))):
                             meta._jittor_acl_query_start_loc_cpu = qs_t
@@ -4111,8 +4112,8 @@ def _uniform_prefill_metadata_now(max_tokens=8192):
         qs_list = list(qs_cpu)
         sl_list = list(sl_ex)
     else:
-        qs_list = [int(v) for v in m0.query_start_loc.numpy().reshape(-1).tolist()]
-        sl_list = [int(v) for v in m0.seq_lens.numpy().reshape(-1).tolist()]
+        qs_list = [int(v) for v in host_numpy(m0.query_start_loc).reshape(-1).tolist()]
+        sl_list = [int(v) for v in host_numpy(m0.seq_lens).reshape(-1).tolist()]
     num_reqs = len(sl_list)
     toks = int(m0.num_actual_tokens)
     if num_reqs <= 0 or len(qs_list) < num_reqs + 1:
@@ -4766,7 +4767,7 @@ class _ReplayModel:
                     dummy = False
                     if not object.__getattribute__(self, "_real"):
                         if shape > 0 and _in_ids is not None:
-                            ids_np = _in_ids.numpy().reshape(-1)
+                            ids_np = host_numpy(_in_ids).reshape(-1)
                             dummy = bool((ids_np <= 1).all())
                             if not dummy:
                                 object.__setattr__(self, "_real", True)

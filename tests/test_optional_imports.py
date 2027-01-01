@@ -245,6 +245,87 @@ def test_missing_public_libdevice_is_not_hidden(logits_digest, monkeypatch):
     assert error.value.name == "triton.language.extra"
 
 
+def test_non_acl_still_uses_public_libdevice_even_with_compat_triton_helpers(
+        logits_digest, monkeypatch):
+    monkeypatch.setitem(sys.modules, "torch._inductor.runtime.triton_helpers",
+                        types.ModuleType("torch._inductor.runtime.triton_helpers"))
+    monkeypatch.setattr(optional, "_acl_backend_active", lambda: False)
+    monkeypatch.setattr(optional.importlib.util, "find_spec", lambda name: None)
+    original_import = builtins.__import__
+
+    def checked_import(name, *args, **kwargs):
+        if name == "triton.language.extra":
+            raise ModuleNotFoundError("real Triton dependency unavailable", name=name)
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", checked_import)
+    with pytest.raises(ModuleNotFoundError) as error:
+        exec(optional._compile_logits_source(LOGITS_FIXTURE, "logits.py", "0.29.0"), {})
+    assert error.value.name == "triton.language.extra"
+
+
+def test_acl_without_triton_reuses_vllm_tldevice_without_opt_in(
+        tmp_path, logits_digest, monkeypatch):
+    (tmp_path / "logits.py").write_bytes(LOGITS_FIXTURE)
+    monkeypatch.delenv(optional.OPT_IN, raising=False)
+    fake_jt = types.SimpleNamespace(
+        compiler=types.SimpleNamespace(has_acl=True),
+        flags=types.SimpleNamespace(use_acl=1),
+    )
+    monkeypatch.setitem(sys.modules, "jittor", fake_jt)
+
+    def missing_triton_extra(name):
+        if name == "triton.language.extra":
+            raise ModuleNotFoundError(
+                "No module named 'triton.language.extra'; 'triton.language' is not a package",
+                name=name,
+            )
+        return None
+
+    monkeypatch.setattr(optional.importlib.util, "find_spec", missing_triton_extra)
+    spec = optional.find_spec(optional.LOGITS_MODULE, [str(tmp_path)])
+    assert spec is not None
+    assert spec.origin == str(tmp_path / "logits.py")
+
+    placeholder = types.SimpleNamespace(isnan=lambda x: ("tldevice", x))
+    triton_utils = types.ModuleType("vllm.triton_utils")
+    triton_utils.tldevice = placeholder
+    monkeypatch.setitem(sys.modules, "vllm.triton_utils", triton_utils)
+
+    before_ns = {}
+    fake_helpers = types.ModuleType("torch._inductor.runtime.triton_helpers")
+    fake_helpers.libdevice = placeholder
+    monkeypatch.setitem(sys.modules, "torch._inductor.runtime.triton_helpers", fake_helpers)
+    exec(compile(LOGITS_FIXTURE, "logits.py", "exec"), before_ns)
+
+    after_ns = {}
+    exec(optional._compile_logits_source(LOGITS_FIXTURE, "logits.py", "0.29.0"), after_ns)
+    assert after_ns["libdevice"] is placeholder
+    assert after_ns["check"](42) == ("tldevice", 42)
+    assert before_ns["check"].__code__.co_code == after_ns["check"].__code__.co_code
+    assert before_ns["check"].__code__.co_consts == after_ns["check"].__code__.co_consts
+
+
+def test_acl_with_real_triton_extra_still_uses_public_libdevice(logits_digest, monkeypatch):
+    monkeypatch.setattr(optional, "_acl_backend_active", lambda: True)
+    monkeypatch.setattr(optional.importlib.util, "find_spec", lambda name: object())
+    original_import = builtins.__import__
+    device_library = object()
+    imports = []
+
+    def checked_import(name, *args, **kwargs):
+        if name == "triton.language.extra":
+            imports.append(name)
+            return types.SimpleNamespace(libdevice=device_library)
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", checked_import)
+    namespace = {}
+    exec(optional._compile_logits_source(LOGITS_FIXTURE, "logits.py", "0.29.0"), namespace)
+    assert imports == ["triton.language.extra"]
+    assert namespace["libdevice"] is device_library
+
+
 @pytest.mark.parametrize("version", ["0.28.0", "0.29.0+local", "0.29.1", None])
 def test_logits_unknown_versions_rejected(logits_digest, version):
     with pytest.raises(optional.UnsupportedOptionalImport, match="requires vLLM 0.29.0"):

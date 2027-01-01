@@ -33,7 +33,7 @@ def test_get_cuda_view_from_cpu_tensor_is_a_real_device_copy(registered_ops):
 @pytest.mark.parametrize("name", [
     "static_scaled_fp8_quant", "dynamic_scaled_fp8_quant",
     "dynamic_per_token_scaled_fp8_quant", "per_token_group_fp8_quant",
-    "scaled_fp4_quant", "rms_norm_static_fp8_quant",
+    "scaled_fp4_quant", "scaled_fp4_quant.out", "rms_norm_static_fp8_quant",
     "rms_norm_dynamic_per_token_quant", "rms_norm_per_block_quant",
     "fused_add_rms_norm_static_fp8_quant", "silu_and_mul_nvfp4_quant",
     "silu_and_mul_per_block_quant", "silu_and_mul_quant",
@@ -44,11 +44,12 @@ def test_unsupported_compute_ops_are_importable_but_refuse_execution(name, regis
     import torch
     if not torch.cuda.is_available():
         pytest.skip("requires CUDA accelerator")
-    op = getattr(registered_ops, name).default
+    base, _, overload = name.partition(".")
+    op = getattr(getattr(registered_ops, base), overload or "default")
     out = torch.zeros(4, device="cuda")
     source = torch.ones(4, device="cuda")
     scale = torch.ones(1, device="cuda")
-    with pytest.raises(NotImplementedError, match=name):
+    with pytest.raises(NotImplementedError, match=name.replace(".", "\\.")):
         op(out, source, scale)
 
 

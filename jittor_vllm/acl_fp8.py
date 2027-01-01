@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+from ._guards import host_numpy
 import struct
 import numpy as np
 import jittor as jt
@@ -223,7 +224,7 @@ def _core_fp8_e4m3_preserves_nan(kernels=None) -> bool:
         out = fn(probe_w, probe_s, block_size=(1, 2))
         out_f32 = out.float32() if hasattr(out, "float32") else out
         vals = np.asarray(
-            out_f32.numpy() if hasattr(out_f32, "numpy") else out_f32,
+            host_numpy(out_f32),
             dtype=np.float32,
         ).reshape(-1)
         ok = bool(vals.size == 2 and np.all(np.isnan(vals)))
@@ -243,11 +244,11 @@ def _fp8_tensor_has_nan(w_u8) -> bool:
                 else ((w_u8 == 127) | (w_u8 == 255))
             )
             any_res = jt.any(nan_mask) if callable(getattr(jt, "any", None)) else nan_mask.any()
-            return bool(any_res.item() if hasattr(any_res, "item") else np.any(any_res.numpy()))
+            return bool(any_res.item() if hasattr(any_res, "item") else np.any(host_numpy(any_res)))
         except Exception:
             pass
     if hasattr(w_u8, "numpy"):
-        arr = w_u8.numpy()
+        arr = host_numpy(w_u8)
     else:
         arr = np.asarray(w_u8)
         if arr.dtype == object:
@@ -453,7 +454,7 @@ def patch_fp8_linear_acl(module):
             _use_fast_on_device = K % 32 == 0 and N % 16 == 0 and (_s_valid_block or _s_valid_tensor)
             w_dev = None
             if _use_fast_on_device:
-                w_dev = jt.array(w_raw.numpy() if not isinstance(w_raw, jt.Var) else w_raw).uint8().contiguous()
+                w_dev = jt.array(host_numpy(w_raw) if not isinstance(w_raw, jt.Var) else w_raw).uint8().contiguous()
                 if mode == "w8a16_nz" and not _core_fp8_e4m3_preserves_nan() and _fp8_tensor_has_nan(w_dev):
                     _use_fast_on_device = False
                     del w_dev
@@ -489,11 +490,11 @@ def patch_fp8_linear_acl(module):
                         layer._acl_fp8_mode = "bf16_nz"
                         layer._acl_w_nz = w_nz
             else:
-                w_u8 = np.asarray(w_raw.numpy() if hasattr(w_raw, "numpy") else w_raw, dtype=np.uint8)
+                w_u8 = np.asarray(host_numpy(w_raw), dtype=np.uint8)
                 scale_np = np.asarray(
-                    scale_param.float32().numpy()
+                    host_numpy(scale_param.float32())
                     if hasattr(scale_param, "float32")
-                    else (scale_param.numpy() if hasattr(scale_param, "numpy") else scale_param),
+                    else host_numpy(scale_param),
                     dtype=np.float32,
                 )
                 logical_widths = None if self.block_quant else getattr(layer, "logical_widths", None)

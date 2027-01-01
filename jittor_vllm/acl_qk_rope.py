@@ -15,6 +15,7 @@ from __future__ import annotations
 
 import os
 import jittor as jt
+from ._guards import host_numpy
 
 _ASCENDC_SRC = r'''
 using namespace AscendC;
@@ -688,7 +689,7 @@ def acl_fused_qk_rmsnorm_rope_gate(
         if cached_b is not None and cached_b[0] == pos_sig:
             p_min, p_max = cached_b[1], cached_b[2]
         else:
-            pos_np = positions.numpy()
+            pos_np = host_numpy(positions)
             if pos_np.size > 0:
                 p_min = int(pos_np.min())
                 p_max = int(pos_np.max())
