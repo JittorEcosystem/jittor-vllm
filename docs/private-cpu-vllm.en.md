@@ -18,10 +18,11 @@ its original framework version.
 
 ## Installing in an isolated environment
 
-The public Core archive lacks the two CPU ISA probes used during kernel selection.
+The private CPU wheel recipe remains pinned to the commit named by
+`private_cpu_wheel.framework_commit` in `compatibility.json` rather than the
+default public Core archive.
 In a fresh Python 3.11 environment, set `CORE_REPO` to an authorized Git
-repository containing the commit named by `private_cpu_wheel.framework_commit`
-in `compatibility.json`, `CPU_WHEEL` to the original wheel and `PROFILE` to
+repository containing that commit, `CPU_WHEEL` to the original wheel and `PROFILE` to
 a new directory outside this checkout.
 
 ```bash

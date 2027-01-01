@@ -86,13 +86,23 @@ def framework_pin():
     commit = "a" * 40
     archive = "https://codeload.github.com/Jittor/jittor/tar.gz/" + commit
     matrix = {
+        "source_contracts": [
+            {
+                "module": "jittor_vllm/runtime.py",
+                "constants": {
+                    "ENGINE_API_VERSION": "0.29.0",
+                    "FRAMEWORK_VERSION": "2.0.0",
+                    "FRAMEWORK_COMMIT": commit,
+                },
+            }
+        ],
         "framework_source": {
             "repository": "https://github.com/Jittor/jittor",
-            "commit": commit, "version": "2.0.1",
+            "commit": commit, "version": "2.0.0",
         },
         "framework_prerequisites": {
-            "source_commit": commit, "core_version": "2.0.1",
-            "frontend_version": "2.0.1",
+            "source_commit": commit, "core_version": "2.0.0",
+            "frontend_version": "2.0.0",
         },
     }
     project = {"dependencies": [
@@ -112,6 +122,8 @@ def test_framework_source_accepts_one_public_immutable_archive(framework_pin):
 @pytest.mark.parametrize("fault", [
     "wrong_repository", "short_sha", "branch_sha", "missing_version",
     "old_version", "prerelease_version", "noncanonical_version",
+    "missing_runtime_contract", "missing_runtime_commit", "mismatched_runtime_commit",
+    "mismatched_runtime_version",
     "mismatched_frontend_version", "mismatched_core_version", "mismatched_record_sha",
     "wrong_dependency_sha", "branch_dependency", "missing_core", "missing_frontend",
     "wrong_subdirectory", "core_subdirectory", "conditional_core", "duplicate_core",
@@ -131,15 +143,23 @@ def test_framework_source_rejects_installation_drift(framework_pin, fault):
     elif fault == "missing_version":
         source.pop("version")
     elif fault == "old_version":
-        source["version"] = "2.0.0"
+        source["version"] = "1.9.9"
     elif fault == "prerelease_version":
-        source["version"] = "2.0.1.dev1"
+        source["version"] = "2.0.0.dev1"
     elif fault == "noncanonical_version":
-        source["version"] = "v2.0.1"
+        source["version"] = "v2.0.0"
+    elif fault == "missing_runtime_contract":
+        matrix["source_contracts"] = []
+    elif fault == "missing_runtime_commit":
+        matrix["source_contracts"][0]["constants"].pop("FRAMEWORK_COMMIT")
+    elif fault == "mismatched_runtime_commit":
+        matrix["source_contracts"][0]["constants"]["FRAMEWORK_COMMIT"] = "b" * 40
+    elif fault == "mismatched_runtime_version":
+        matrix["source_contracts"][0]["constants"]["FRAMEWORK_VERSION"] = "2.0.1"
     elif fault == "mismatched_frontend_version":
-        prerequisites["frontend_version"] = "2.0.0"
+        prerequisites["frontend_version"] = "2.0.1"
     elif fault == "mismatched_core_version":
-        prerequisites["core_version"] = "2.0.0"
+        prerequisites["core_version"] = "2.0.1"
     elif fault == "mismatched_record_sha":
         prerequisites["source_commit"] = "b" * 40
     elif fault == "wrong_dependency_sha":

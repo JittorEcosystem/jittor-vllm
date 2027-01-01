@@ -2,7 +2,7 @@
 
 [中文](support.md) · [English](support.en.md)
 
-> Historical results for the [published sources](../support/README.en.md). The current adapter and CPU wheel integration await independent qualification.
+> Current support and validation records track the pinned dependencies and repository sources ([record format](../support/README.en.md)); earlier dependency baselines remain traceable through baseline transition records.
 
 Work from the top in recommended implementation priority; select a device status for configurations and results.
 

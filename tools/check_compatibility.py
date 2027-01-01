@@ -45,14 +45,28 @@ def validate_framework_source(matrix, project):
             or len(parsed_version.release) != 3 or parsed_version.is_prerelease
             or parsed_version.is_devrelease or parsed_version.is_postrelease
             or parsed_version.epoch != 0 or parsed_version.local is not None
-            or parsed_version < Version('2.0.1')):
-        raise ValueError('framework source version must be a stable release >= 2.0.1')
+            or parsed_version < Version('2.0.0')):
+        raise ValueError('framework source version must be a stable release >= 2.0.0')
     prerequisites = matrix.get('framework_prerequisites')
     if prerequisites is not None and (
             prerequisites.get('source_commit') != commit
             or prerequisites.get('core_version') != version
             or prerequisites.get('frontend_version') != version):
         raise ValueError('framework prerequisite commit/version differs from source pin')
+    runtime_contracts = [
+        record.get('constants', {})
+        for record in matrix.get('source_contracts', ())
+        if record.get('module') == 'jittor_vllm/runtime.py'
+    ]
+    if parsed_version < Version('2.0.1') or runtime_contracts:
+        if len(runtime_contracts) != 1:
+            raise ValueError('framework source requires a single runtime.py source contract')
+        constants = runtime_contracts[0]
+        if constants.get('FRAMEWORK_VERSION') != version:
+            raise ValueError('framework runtime contract version differs from source pin')
+        if parsed_version < Version('2.0.1') or 'FRAMEWORK_COMMIT' in constants:
+            if constants.get('FRAMEWORK_COMMIT') != commit:
+                raise ValueError('framework runtime contract commit differs from source pin')
     archive = 'https://codeload.github.com/Jittor/jittor/tar.gz/' + commit
     expected = {'jittor': archive, 'jittor-compat': archive + '#subdirectory=compat'}
     dependencies = {}
@@ -92,6 +106,19 @@ def validate(root=ROOT):
         for module in item['modules']:
             if not (root / module).exists():
                 raise ValueError('missing adapter source: ' + module)
+        cpu = item.get('version_guard', {}).get('private_cpu_wheel')
+        if cpu is not None:
+            cpu_contracts = [
+                record.get('constants', {})
+                for record in matrix.get('source_contracts', ())
+                if record.get('module') == cpu.get('source_contract')
+            ]
+            if len(cpu_contracts) != 1:
+                raise ValueError('private CPU wheel requires a single source contract')
+            cpu_const = cpu_contracts[0]
+            if (cpu_const.get('CPU_FRAMEWORK_COMMIT') != cpu.get('framework_commit')
+                    or cpu_const.get('CPU_FRAMEWORK_VERSION') != cpu.get('framework_version')):
+                raise ValueError('private CPU wheel framework contract differs from compatibility matrix')
     count = 0
     for record in matrix['source_contracts']:
         path = root / record['module']

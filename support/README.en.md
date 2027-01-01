@@ -2,7 +2,7 @@
 
 [中文](README.md) · [Readable support table](../docs/support.en.md)
 
-The published scope and executions are frozen at their original source identity. `source-qualification.json` binds those records to the published adapter and lists the pending runtime separately. Changing that inventory does not qualify a new device. Validate new claims against the live adapter and pins before updating the report.
+`source-qualification.json` tracks the adapter's qualification state: in `pending` mode it freezes older records to the published adapter and lists pending runtime files separately (updating that inventory does not qualify a new device); in `qualified` mode it binds the pinned framework commit, adapter commit, runtime/compatibility digests, and support record digests together. Validate new claims against the live adapter and pins before updating the report.
 
 | File | Purpose | Updating |
 |---|---|---|

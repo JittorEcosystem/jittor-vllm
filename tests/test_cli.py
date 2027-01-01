@@ -4,6 +4,7 @@ from contextlib import contextmanager
 import json
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import sys
 from types import ModuleType, SimpleNamespace
@@ -22,15 +23,29 @@ def model(tmp_path):
     return root
 
 
+def _pinned_direct_url(name, commit=runtime.FRAMEWORK_COMMIT):
+    url = "https://codeload.github.com/Jittor/jittor/tar.gz/" + commit
+    payload = {"url": url, "archive_info": {"hashes": {"sha256": "0" * 64}}}
+    if name == "jittor-compat":
+        payload["subdirectory"] = "compat"
+    return ("ok", payload)
+
+
 @pytest.fixture
 def installed(monkeypatch):
     versions = {name: "2.0.0" for name in runtime.DISTRIBUTIONS}
-    versions.update({"jittor": "2.0.2", "jittor-compat": "2.0.2", "vllm": "0.29.0"})
+    versions.update({"jittor": runtime.FRAMEWORK_VERSION,
+                     "jittor-compat": runtime.FRAMEWORK_VERSION, "vllm": "0.29.0"})
     monkeypatch.setattr(runtime.metadata, "version", versions.__getitem__)
+    monkeypatch.setattr(runtime, "_direct_url_info", _pinned_direct_url)
     entries = [SimpleNamespace(name="jittor_vllm", value=runtime.ENTRY_POINT)]
     monkeypatch.setattr(runtime, "_entry_points", lambda: entries)
-    monkeypatch.setattr(runtime.importlib.machinery.PathFinder, "find_spec",
-                        lambda *args: SimpleNamespace(origin="/fixture/vllm/__init__.py"))
+    real_find_spec = runtime.importlib.machinery.PathFinder.find_spec
+    def fake_find_spec(fullname, *args, **kwargs):
+        if fullname == "vllm":
+            return SimpleNamespace(origin="/fixture/vllm/__init__.py")
+        return real_find_spec(fullname, *args, **kwargs)
+    monkeypatch.setattr(runtime.importlib.machinery.PathFinder, "find_spec", fake_find_spec)
     monkeypatch.setattr(runtime.shutil, "which", lambda name: "/fixture/bin/" + name)
     return versions, entries
 
@@ -79,7 +94,7 @@ def test_uninspected_engine_version_and_missing_weights_are_rejected(model, inst
 
 
 @pytest.mark.parametrize("distribution", ["jittor", "jittor-compat"])
-@pytest.mark.parametrize("version", ["2.0.0", "2.0.1", "2.0.3"])
+@pytest.mark.parametrize("version", ["1.9.9", "2.0.1", "2.0.2"])
 def test_framework_version_mismatch_blocks_runtime_before_initialization(
         model, installed, monkeypatch, distribution, version):
     versions, _ = installed
@@ -89,9 +104,163 @@ def test_framework_version_mismatch_blocks_runtime_before_initialization(
     report = runtime.doctor(model, "cuda", runtime=True)
     assert report["preflight_ok"] is False
     assert report["runtime_executed"] is False
-    assert any("requires %s==2.0.2; found %s" % (distribution, version) in issue
+    assert any("requires %s==%s; found %s" % (distribution, runtime.FRAMEWORK_VERSION, version) in issue
                for issue in report["issues"])
     assert "runtime_blocked_reason" in report
+
+
+@pytest.mark.parametrize("distribution", ["jittor", "jittor-compat"])
+@pytest.mark.parametrize("state,expected_fragment", [
+    (("missing", None), "direct_url.json provenance metadata is missing"),
+    (("corrupt", None), "unreadable or invalid"),
+    (("ok", {"url": "file:///tmp/jittor-2.0.0-py3-none-any.whl", "archive_info": {}}), "unverified provenance URL"),
+    (("ok", {"url": "file:///tmp/jittor-2.0.0-py3-none-any.whl", "archive_info": {},
+             "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}), "exactly one PEP 610 origin"),
+    (("ok", {"url": "file:///tmp/jittor-2.0.0-py3-none-any.whl",
+             "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}), "vcs_info or repository URL is invalid"),
+    (("ok", {"url": "https://codeload.github.com/Jittor/jittor/tar.gz/master",
+             "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}), "vcs_info or repository URL is invalid"),
+    (("ok", {"url": "   ",
+             "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}), "vcs_info or repository URL is invalid"),
+    (("ok", {"url": "https://[bad/core",
+             "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}), "vcs_info or repository URL is invalid"),
+    (("ok", {"url": "https://codeload.github.com/Jittor/jittor/tar.gz/" + runtime.FRAMEWORK_COMMIT,
+             "archive_info": "not-a-dict"}), "archive_info must be a JSON object"),
+    (("ok", {"url": "https://codeload.github.com/Jittor/jittor/tar.gz/" + runtime.FRAMEWORK_COMMIT + ".zip.tar.gz",
+             "archive_info": {}}), "unverified provenance URL"),
+    (("ok", {"url": "file:///tmp/jittor", "dir_info": {"editable": True}}), "local/editable checkout"),
+    (("ok", {"url": "https://codeload.github.com/jittor/jittor/tar.gz/master", "archive_info": {}}), "unverified provenance URL"),
+    (("ok", {"url": "git+https://github.com/Jittor/jittor.git"}), "exactly one PEP 610 origin"),
+    (("ok", {"url": "https://codeload.github.com/Jittor/jittor/tar.gz/" + "8" * 40, "archive_info": {}}), "found " + "8" * 40),
+    (("ok", {"url": "https://github.com/Jittor/jittor.git",
+             "vcs_info": {"vcs": "git", "commit_id": "9" * 40}}), "found " + "9" * 40),
+    (("ok", {"url": "https://github.com/Jittor/jittor.git",
+             "vcs_info": {"vcs": "git"}}), "lacks a full commit_id"),
+])
+def test_framework_provenance_fails_closed_before_runtime(
+        model, installed, monkeypatch, distribution, state, expected_fragment):
+    status, payload = state
+    if status == "ok" and distribution == "jittor-compat" and "subdirectory" not in payload:
+        payload = dict(payload, subdirectory="compat")
+    bad_state = (status, payload)
+    monkeypatch.setattr(
+        runtime, "_direct_url_info",
+        lambda name: bad_state if name == distribution else _pinned_direct_url(name),
+    )
+    monkeypatch.setattr(runtime, "_run_runtime_doctor",
+                        lambda *args: pytest.fail("unverified provenance must not initialize"))
+    report = runtime.doctor(model, "cuda", runtime=True)
+    assert report["preflight_ok"] is False
+    assert report["runtime_executed"] is False
+    assert any(expected_fragment in issue and distribution in issue for issue in report["issues"])
+    assert "runtime_blocked_reason" in report
+
+
+def test_direct_url_reader_detects_missing_and_corrupt_real_dist_info(tmp_path, monkeypatch):
+    dist_ok = tmp_path / "ok.dist-info"
+    dist_ok.mkdir()
+    (dist_ok / "METADATA").write_text("Name: jittor\nVersion: 2.0.0\n")
+    (dist_ok / "direct_url.json").write_text("{not valid json")
+    dist_non_utf8 = tmp_path / "nonutf8.dist-info"
+    dist_non_utf8.mkdir()
+    (dist_non_utf8 / "METADATA").write_text("Name: jittor-bad\nVersion: 2.0.0\n")
+    (dist_non_utf8 / "direct_url.json").write_bytes(b"\xff\xfe\xfd")
+    dist_missing = tmp_path / "missing.dist-info"
+    dist_missing.mkdir()
+    (dist_missing / "METADATA").write_text("Name: jittor-compat\nVersion: 2.0.0\n")
+    mapping = {
+        "jittor": runtime.metadata.PathDistribution(dist_ok),
+        "jittor-bad": runtime.metadata.PathDistribution(dist_non_utf8),
+        "jittor-compat": runtime.metadata.PathDistribution(dist_missing),
+    }
+    monkeypatch.setattr(runtime.metadata, "distribution", mapping.__getitem__)
+    assert runtime._direct_url_info("jittor") == ("corrupt", None)
+    assert runtime._direct_url_info("jittor-bad") == ("corrupt", None)
+    assert runtime._direct_url_info("jittor-compat") == ("missing", None)
+
+
+def test_compat_wrong_subdirectory_is_rejected(model, installed, monkeypatch):
+    bad_compat = ("ok", {
+        "url": "https://codeload.github.com/Jittor/jittor/tar.gz/" + runtime.FRAMEWORK_COMMIT,
+        "archive_info": {},
+        "subdirectory": "adapters",
+    })
+    monkeypatch.setattr(
+        runtime, "_direct_url_info",
+        lambda name: bad_compat if name == "jittor-compat" else _pinned_direct_url(name),
+    )
+    report = runtime.doctor(model, "cuda", runtime=False)
+    assert report["preflight_ok"] is False
+    assert any("subdirectory='compat'" in issue for issue in report["issues"])
+
+
+def test_framework_commit_matching_direct_url_passes_preflight(model, installed, monkeypatch):
+    matching = {
+        "jittor": ("ok", {
+            "url": "https://codeload.github.com/Jittor/jittor/tar.gz/" + runtime.FRAMEWORK_COMMIT,
+            "archive_info": {},
+        }),
+        "jittor-compat": ("ok", {
+            "url": "https://github.com/Jittor/jittor.git",
+            "subdirectory": "compat",
+            "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT},
+        }),
+    }
+    monkeypatch.setattr(runtime, "_direct_url_info", matching.__getitem__)
+    report = runtime.doctor(model, "cuda", runtime=False)
+    assert report["preflight_ok"] is True
+    assert report["expected_framework_version"] == runtime.FRAMEWORK_VERSION
+    assert report["expected_framework_commit"] == runtime.FRAMEWORK_COMMIT
+
+
+def test_doctor_rejects_cpu_wheel_opt_in_with_public_vllm(model, installed, monkeypatch):
+    monkeypatch.setenv("JT_BACKEND", "cpu")
+    monkeypatch.setenv("JITTOR_VLLM_CPU_WHEEL", "1")
+    monkeypatch.setattr(runtime, "verified_cpu_wheel", lambda v: False)
+    report = runtime.doctor(model, "cpu", runtime=False)
+    assert report["preflight_ok"] is False
+    assert report["cpu_wheel_active"] is False
+    assert any("JITTOR_VLLM_CPU_WHEEL=1" in issue for issue in report["issues"])
+
+
+def test_private_cpu_wheel_selects_dedicated_framework_contract(model, installed, monkeypatch):
+    from jittor_vllm import cpu_wheel
+    versions, _ = installed
+    versions["vllm"] = cpu_wheel.CPU_VERSION
+    monkeypatch.setattr(runtime, "verified_cpu_wheel", lambda v: v == cpu_wheel.CPU_VERSION)
+
+    # Under verified CPU wheel mode, default master (2.0.0 / 0841bb44f) must be rejected.
+    rejected = runtime.doctor(model, "cpu", runtime=False)
+    assert rejected["preflight_ok"] is False
+    assert rejected["cpu_wheel_active"] is True
+    assert rejected["expected_framework_commit"] == cpu_wheel.CPU_FRAMEWORK_COMMIT
+    assert any(cpu_wheel.CPU_FRAMEWORK_VERSION in issue for issue in rejected["issues"])
+
+    # Switching to the CPU recipe's pinned framework version & commit passes.
+    versions["jittor"] = cpu_wheel.CPU_FRAMEWORK_VERSION
+    versions["jittor-compat"] = cpu_wheel.CPU_FRAMEWORK_VERSION
+    cpu_urls = {
+        "jittor": ("ok", {
+            "url": "file:///tmp/core",
+            "vcs_info": {"vcs": "git", "commit_id": cpu_wheel.CPU_FRAMEWORK_COMMIT},
+        }),
+        "jittor-compat": ("ok", {
+            "url": "file:///tmp/core",
+            "subdirectory": "compat",
+            "vcs_info": {"vcs": "git", "commit_id": cpu_wheel.CPU_FRAMEWORK_COMMIT},
+        }),
+    }
+    monkeypatch.setattr(runtime, "_direct_url_info", cpu_urls.__getitem__)
+    accepted = runtime.doctor(model, "cpu", runtime=False)
+    assert accepted["preflight_ok"] is True
+    assert accepted["cpu_wheel_active"] is True
+    assert accepted["expected_framework_commit"] == cpu_wheel.CPU_FRAMEWORK_COMMIT
+    assert runtime._core_api_contract(SimpleNamespace(), cpu_wheel_active=True)["status"] == "not_applicable"
+
+    # Under CUDA mode, the private CPU wheel contract must NOT activate.
+    cuda_rejected = runtime.doctor(model, "cuda", runtime=False)
+    assert cuda_rejected["preflight_ok"] is False
+    assert cuda_rejected["cpu_wheel_active"] is False
 
 
 @pytest.mark.parametrize("value", ["[]", "[true]", "[-1]", "[1.2]", "a,b"])
@@ -422,6 +591,7 @@ def contract_fakes(monkeypatch):
         calls.append("device")
         return "cuda:%d" % index if device == "cuda" else "cpu"
     monkeypatch.setattr(runtime, "_probe_device", device_probe)
+    monkeypatch.setattr(runtime, "_core_api_contract", lambda *args, **kwargs: calls.append("core_api") or {"status": "passed"})
     monkeypatch.setattr(runtime, "_memory_contract", lambda *args: calls.append("memory") or {"status": "passed"})
     monkeypatch.setattr(runtime, "_cumsum_contract", lambda *args: calls.append("cumsum") or {"status": "passed"})
     monkeypatch.setattr(runtime, "_dtype_view_contract", lambda *args: calls.append("view") or {"status": "passed"})
@@ -435,11 +605,22 @@ def test_contracts_execute_once_and_report_named_failures(contract_fakes, monkey
         raise RuntimeError("noncontiguous view is not implemented")
     monkeypatch.setattr(runtime, "_dtype_view_contract", broken_view)
     outcome = runtime._runtime_contracts(jt, object(), "cuda", 0)
-    assert calls == ["device", "memory", "cumsum", "view"]
+    assert calls == ["device", "core_api", "memory", "cumsum", "view"]
     assert not outcome["ok"]
     failed, = [item for item in outcome["checks"] if item["status"] == "failed"]
     assert failed["name"] == "noncontiguous_dtype_view"
     assert "not implemented" in failed["error"]
+
+
+def test_core_api_contract_rejects_unpinned_old_core():
+    old_jt = SimpleNamespace(nn=SimpleNamespace(), kernels=SimpleNamespace())
+    with pytest.raises(runtime.PrerequisiteError, match="paged_attention.*gated_rms_norm.*fetch_async.*indexed_write_"):
+        runtime._core_api_contract(old_jt)
+    new_jt = SimpleNamespace(
+        nn=SimpleNamespace(paged_attention=lambda *a, **k: None, gated_rms_norm=lambda *a, **k: None),
+        kernels=SimpleNamespace(fetch_async=lambda *a, **k: None, indexed_write_=lambda *a, **k: None),
+    )
+    assert runtime._core_api_contract(new_jt)["status"] == "passed"
 
 
 def test_failed_device_probe_blocks_dependent_tensor_execution(contract_fakes, monkeypatch):
@@ -646,3 +827,69 @@ def test_official_sdk_chat_example_assembly_only(monkeypatch, capsys, stream):
     assert calls[1][1]["model"] == "tiny" and calls[1][1]["stream"] is stream
     assert calls[1][1]["messages"] == [{"role": "user", "content": "你好"}]
     assert calls[-1] == ("closed", None)
+
+
+@pytest.mark.parametrize("url", [
+    "file:///tmp/jittor-2.0.0-py3-none-any%2Ewhl",
+    "https://api.github.com/repos/Jittor/jittor/tarball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
+    "https://github.com/Jittor/jittor/zipball/b5e6cb27a2e83ce6c24f95df26efe658f13c7efd",
+    "https://github.com:abc/Jittor/jittor.git",
+    "https://github.com:99999/Jittor/jittor.git",
+])
+def test_vcs_info_rejects_percent_encoded_wheel_and_api_tarball_urls(url):
+    payload = {"url": url, "vcs_info": {"vcs": "git", "commit_id": runtime.FRAMEWORK_COMMIT}}
+    assert runtime._framework_commit_issue("jittor", ("ok", payload), runtime.FRAMEWORK_COMMIT) is not None
+
+
+def test_doctor_rejects_shadowed_framework_packages_on_sys_path(tmp_path, monkeypatch):
+    site = tmp_path / "site"
+    overlay = tmp_path / "overlay"
+    for base in (site, overlay):
+        (base / "jittor" / "compat").mkdir(parents=True)
+        (base / "jittor" / "__init__.py").write_text("# pkg\n")
+        (base / "jittor" / "compat" / "__init__.py").write_text("# compat\n")
+    for dist_name, subdir in (("jittor", None), ("jittor-compat", "compat")):
+        di = site / f"{dist_name.replace('-', '_')}-2.0.0.dist-info"
+        di.mkdir()
+        (di / "METADATA").write_text(f"Name: {dist_name}\nVersion: 2.0.0\n")
+        origin = {
+            "url": f"https://codeload.github.com/Jittor/jittor/tar.gz/{runtime.FRAMEWORK_COMMIT}",
+            "archive_info": {},
+        }
+        if subdir:
+            origin["subdirectory"] = subdir
+        (di / "direct_url.json").write_text(json.dumps(origin))
+    for pkg, ver in (("vllm", "0.29.0"), ("transformers", "5.13.0"), ("jittor-vllm", "2.0.0.dev6")):
+        di = site / f"{pkg.replace('-', '_')}-{ver}.dist-info"
+        di.mkdir()
+        (di / "METADATA").write_text(f"Name: {pkg}\nVersion: {ver}\n")
+    (site / "jittor_vllm-2.0.0.dev6.dist-info" / "entry_points.txt").write_text(
+        "[jittor.module_patches]\njittor_vllm = jittor_vllm:register\n"
+    )
+    (site / "vllm").mkdir()
+    (site / "vllm" / "__init__.py").write_text("")
+    monkeypatch.delenv("JITTOR_VLLM_CPU_WHEEL", raising=False)
+    monkeypatch.setenv("CXX", sys.executable)
+    monkeypatch.setattr(sys, "path", [str(site)] + [p for p in sys.path if "jittor" not in p])
+    monkeypatch.delitem(sys.modules, "jittor", raising=False)
+    monkeypatch.delitem(sys.modules, "jittor.compat", raising=False)
+
+    ok_report = runtime.doctor(device="cpu")
+    assert ok_report["preflight_ok"], ok_report["issues"]
+
+    monkeypatch.setattr(sys, "path", [str(overlay), str(site)] + [p for p in sys.path if "jittor" not in p])
+    bad_report = runtime.doctor(device="cpu")
+    assert not bad_report["preflight_ok"]
+    assert any("jittor" in msg and "shadowing" in msg for msg in bad_report["issues"])
+    assert any("jittor.compat" in msg and "shadowing" in msg for msg in bad_report["issues"])
+
+    # Stale dist-info only (no package files next to dist-info) while older source sits later on sys.path.
+    stale = tmp_path / "stale"
+    stale.mkdir()
+    for item in site.glob("jittor*-2.0.0.dist-info"):
+        shutil.copytree(item, stale / item.name)
+    monkeypatch.setattr(sys, "path", [str(stale), str(overlay), str(site)] + [p for p in sys.path if "jittor" not in p])
+    stale_report = runtime.doctor(device="cpu")
+    assert not stale_report["preflight_ok"]
+    assert any("expected package file" in msg and "jittor" in msg for msg in stale_report["issues"])
+    assert any("expected package file" in msg and "jittor-compat" in msg for msg in stale_report["issues"])

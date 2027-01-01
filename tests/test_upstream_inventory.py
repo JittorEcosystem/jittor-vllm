@@ -626,8 +626,10 @@ def test_official_example_claim_requires_original_source_and_all_conditions(inve
     case['backends']['cuda'].update(status='supported', run_id='official',
                                    hardware=['RTX 4090'], coverage_complete=True)
     run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
-               exit_code=0, failed=0, skipped=0, fallback_count=0,
+               exit_code=0, passed=1, failed=0, skipped=0, fallback_count=0,
                device_execution_verified=True, collected=[],
+               raw_artifact='private-evidence:official/logging.json',
+               raw_sha256='1' * 64, execution_run_id='exec_official_logging',
                source_adapter_commit=case['adapter_commit'], source_framework_commit=case['framework_commit'],
                official_examples=[source],
                official_source_sha256={source: hashlib.sha256(
@@ -659,26 +661,41 @@ def test_descriptive_l2_requires_paired_metrics_not_a_tolerance(inventory):
                             ('adapter_commit', 'adapter_code_commit'),
                             ('upstream_commit', 'upstream_commit')):
         case[key] = results[result_key]
+    cfg = {'model': 'qwen', 'dtype': 'float32', 'framework_pair_pin': case['framework_commit']}
+    case['parameters'] = dict(cfg)
+    case['oracle'] = {'run_id': 'native-run'}
     case['backends']['cuda'].update(status='partial', run_id='official', hardware=['RTX 4090'],
                                    coverage_complete=False,
                                    l2_audit={'status': 'descriptive_complete'})
+    src_sha = hashlib.sha256((inventory.SNAPSHOT / source).read_bytes()).hexdigest()
     run = dict(backend='jittor', hardware_backend='cuda', hardware=['RTX 4090'],
-               exit_code=0, failed=0, skipped=0, fallback_count=0,
+               probe_device='cuda:0', vllm_version='0.29.0',
+               exit_code=0, passed=1, failed=0, skipped=0, fallback_count=0,
                device_execution_verified=True, official_examples=[source],
+               raw_artifact='private-evidence:l2/jittor.json',
+               raw_sha256='b' * 64, execution_run_id='exec_l2_jittor',
                source_adapter_commit=case['adapter_commit'], source_framework_commit=case['framework_commit'],
-               config_identity={'model': 'qwen', 'dtype': 'float32'},
-               official_source_sha256={source: hashlib.sha256(
-                   (inventory.SNAPSHOT / source).read_bytes()).hexdigest()},
+               config_identity=dict(cfg),
+               official_source_sha256={source: src_sha},
                l2_audit=dict(reference_run_id='native-run', raw_artifact='raw.json',
-                             config_identity={'model': 'qwen', 'dtype': 'float32'}, scope='first five positions',
+                             config_identity=dict(cfg), scope='first five positions',
                              raw_sha256='a' * 64, outputs={'raw_logits': dict(dtype='float32',
                              max_abs=0.02, mean_abs=0.003, p99_abs=0.01, rmse=0.004,
                              relative_error={'p99': 0.01}, nonfinite={'native': 0, 'jittor': 0})},
                              discrete={'token_agreement': 1.0}, nonfinite={'count': 0},
                              fallback_count=0, exit_code=0))
     results['runs']['official'] = run
-    results['runs']['native-run'] = dict(backend='torch', hardware_backend='cuda', exit_code=0,
-                                        config_identity={'model': 'qwen', 'dtype': 'float32'})
+    results['runs']['native-run'] = dict(backend='torch', hardware_backend='cuda', hardware=['RTX 4090'],
+                                        probe_device='cuda:0', vllm_version='0.29.0',
+                                        exit_code=0, passed=1, failed=0, skipped=0,
+                                        device_execution_verified=True,
+                                        raw_artifact='private-evidence:l2/native.json',
+                                        raw_sha256='c' * 64, execution_run_id='exec_l2_native',
+                                        official_examples=[source],
+                                        official_source_sha256={source: src_sha},
+                                        source_adapter_commit=case['adapter_commit'],
+                                        comparison_dependency_framework=case['framework_commit'],
+                                        config_identity=dict(cfg))
     inventory.validate_device_claims({'cases': [case]}, results)
     del run['l2_audit']['outputs']['raw_logits']['p99_abs']
     with pytest.raises(ValueError, match='metrics incomplete'):
@@ -829,30 +846,197 @@ def test_dtype_bound_source_review_requires_same_dtype_current_regression(invent
         assert not inventory.adapter_record_matches(claim, backend, bad), mutation
 
 
-def test_publication_cannot_certify_the_pending_adapter(inventory):
+def test_commit_name_alone_cannot_certify_adapter(inventory):
     scope = json.loads((inventory.ROOT / 'support/scope.json').read_bytes())
     results = json.loads((inventory.ROOT / 'support/results.json').read_bytes())
-    with pytest.raises(ValueError, match='source identity'):
-        inventory.validate_device_claims(scope, results)
+    inventory.validate_device_claims(scope, results)
     # Neither a commit name alone nor removal of the manifest can grant credit.
     target = results['adapter_code_commit']
     assert not inventory.adapter_commit_matches(target, dict(adapter_code_commit=target))
 
 
-@pytest.mark.parametrize('field', ['status', 'new_device_claims', 'base_runtime_sha256',
+@pytest.mark.parametrize('field', ['status', 'qualified_framework_commit',
+                                   'qualified_adapter_commit', 'qualified_source_sha256',
                                    'current_runtime_sha256', 'current_compatibility_sha256'])
-def test_pending_wheel_cannot_relabel_published_results(inventory, field):
+def test_qualified_manifest_rejects_tampering_or_unreviewed_drift(inventory, field):
     path = inventory.ROOT / 'support/source-qualification.json'
     info = json.loads(path.read_bytes())
-    info[field] = {'status': 'accepted', 'new_device_claims': False,
-                   'current_compatibility_sha256': 'f' * 64}.get(field, {})
+    info[field] = {
+        'status': 'accepted',
+        'qualified_framework_commit': 'f' * 40,
+        'qualified_adapter_commit': '0' * 40,
+        'current_compatibility_sha256': 'f' * 64,
+    }.get(field, {})
     path.write_text(json.dumps(info))
-    with pytest.raises(ValueError, match='published adapter|pending adapter'):
+    with pytest.raises(ValueError, match='qualification|qualified|published adapter'):
         inventory.check()
 
 
-def test_published_results_reject_unreviewed_edits(inventory):
+def test_qualified_signed_evidence_rejects_unreviewed_edits(inventory):
     path = inventory.ROOT / 'support/results.json'
     path.write_bytes(path.read_bytes() + b' ')
-    with pytest.raises(ValueError, match='published support input'):
+    with pytest.raises(ValueError, match='qualified support input changed'):
+        inventory.check()
+
+
+@pytest.mark.parametrize('mutation', [
+    'reuse_historical_receipt',
+    'reclassify_historical_native_receipt',
+    'historical_l2_reference',
+    'unverified_native_reference',
+    'stale_framework_pair_pin',
+    'mismatched_oracle_run_id',
+    'missing_oracle_run_id',
+    'mismatched_tp_parameter',
+    'mismatched_attention_backend',
+    'empty_config_identities',
+    'deleted_framework_pair_pin',
+    'missing_receipt_fields',
+    'duplicate_native_jittor_receipt',
+    'mismatched_native_hardware',
+    'zero_native_passed',
+    'missing_native_failed_key',
+    'mismatched_native_vllm_version',
+    'missing_native_official_example',
+    'mismatched_run_adapter_code_commit',
+    'missing_all_steps_output',
+    'missing_all_steps_and_nonfinite',
+    'contradictory_nonfinite_counts',
+    'native_probe_and_param_on_cpu',
+    'wrong_vllm_version_both_sides',
+    'missing_candidate_exit_code',
+    'empty_relative_error',
+    'negative_l2_rmse',
+    'empty_l2_raw_sha256',
+    'one_step_all_steps_shape',
+    'flat_nonfinite_hiding_nonzero',
+    'mismatched_native_param_dtype',
+    'contradictory_fallback_counters',
+    'bool_exit_code',
+    'string_device_verified',
+    'non_numeric_probe_device',
+])
+def test_device_claims_reject_historical_receipt_and_reference_spoofing(inventory, mutation):
+    scope = json.loads((inventory.ROOT / 'support/scope.json').read_bytes())
+    results = json.loads((inventory.ROOT / 'support/results.json').read_bytes())
+    case = next(c for c in scope['cases'] if c['id'] == 'offline-generation')
+    run_id = case['backends']['cuda']['run_id']
+    run = results['runs'][run_id]
+    ref_id = run['l2_audit']['reference_run_id']
+    ref = results['runs'][ref_id]
+    old_jittor = results['runs']['r252_jittor_official_generate_fp32_default_on_35d33f752']
+    old_native_id = 'r252_native_official_generate_fp32_default_on_35d33f752'
+    old_native = results['runs'][old_native_id]
+
+    if mutation == 'reuse_historical_receipt':
+        run['raw_artifact'] = old_jittor['raw_artifact']
+        run['raw_sha256'] = old_jittor['raw_sha256']
+        run['execution_run_id'] = old_jittor['execution_run_id']
+    elif mutation == 'reclassify_historical_native_receipt':
+        results['baseline_transition']['historical_run_ids'].remove(old_native_id)
+        for key in ('raw_artifact', 'raw_sha256', 'execution_run_id'):
+            ref[key] = old_native[key]
+    elif mutation == 'historical_l2_reference':
+        run['l2_audit']['reference_run_id'] = old_native_id
+        case['oracle']['run_id'] = old_native_id
+        old_cfg = old_native['config_identity']
+        run['config_identity'] = copy.deepcopy(old_cfg)
+        run['l2_audit']['config_identity'] = copy.deepcopy(old_cfg)
+    elif mutation == 'unverified_native_reference':
+        ref['device_execution_verified'] = False
+    elif mutation == 'stale_framework_pair_pin':
+        case['parameters']['framework_pair_pin'] = '855ffe5c36df7d6063613deb0787871221728b45'
+    elif mutation == 'mismatched_oracle_run_id':
+        case['oracle']['run_id'] = 'other_native_run'
+    elif mutation == 'missing_oracle_run_id':
+        case['oracle'].pop('run_id', None)
+    elif mutation == 'mismatched_tp_parameter':
+        case['parameters']['tp'] = 8
+    elif mutation == 'mismatched_attention_backend':
+        case['parameters']['attention_backend'] = 'FLASH_ATTN'
+    elif mutation == 'empty_config_identities':
+        case['parameters'] = {}
+        run['config_identity'] = {}
+        ref['config_identity'] = {}
+        run['l2_audit']['config_identity'] = {}
+    elif mutation == 'deleted_framework_pair_pin':
+        for cfg in (case['parameters'], run['config_identity'], ref['config_identity'], run['l2_audit']['config_identity']):
+            cfg.pop('framework_pair_pin', None)
+    elif mutation == 'missing_receipt_fields':
+        for key in ('raw_artifact', 'raw_sha256', 'execution_run_id'):
+            run.pop(key, None)
+    elif mutation == 'duplicate_native_jittor_receipt':
+        for key in ('raw_artifact', 'raw_sha256', 'execution_run_id'):
+            ref[key] = run[key]
+    elif mutation == 'mismatched_native_hardware':
+        ref['hardware'] = ['NVIDIA H100']
+    elif mutation == 'zero_native_passed':
+        ref['passed'] = 0
+    elif mutation == 'missing_native_failed_key':
+        ref.pop('failed', None)
+    elif mutation == 'mismatched_native_vllm_version':
+        ref['vllm_version'] = '0.30.0'
+    elif mutation == 'missing_native_official_example':
+        ref['official_examples'] = []
+    elif mutation == 'mismatched_run_adapter_code_commit':
+        run['adapter_code_commit'] = '0' * 40
+    elif mutation == 'missing_all_steps_output':
+        run['l2_audit']['outputs'].pop('all_steps', None)
+    elif mutation == 'missing_all_steps_and_nonfinite':
+        run['l2_audit']['outputs'].pop('all_steps', None)
+        run['l2_audit']['nonfinite'].pop('all_steps', None)
+    elif mutation == 'contradictory_nonfinite_counts':
+        run['l2_audit']['outputs']['all_steps']['nonfinite']['jittor'] = 1
+    elif mutation == 'native_probe_and_param_on_cpu':
+        ref['probe_device'] = 'cpu'
+        ref['evidence']['actual_parameter']['device'] = 'cpu'
+    elif mutation == 'wrong_vllm_version_both_sides':
+        run['vllm_version'] = '0.28.0'
+        ref['vllm_version'] = '0.28.0'
+    elif mutation == 'missing_candidate_exit_code':
+        run['exit_code'] = None
+    elif mutation == 'empty_relative_error':
+        next(iter(run['l2_audit']['outputs'].values()))['relative_error'] = {}
+    elif mutation == 'negative_l2_rmse':
+        next(iter(run['l2_audit']['outputs'].values()))['rmse'] = -1.0
+    elif mutation == 'empty_l2_raw_sha256':
+        run['l2_audit']['raw_sha256'] = ''
+    elif mutation == 'one_step_all_steps_shape':
+        run['l2_audit']['outputs']['all_steps']['shape'] = [1, 4, 151936]
+        run['l2_audit']['outputs']['all_steps']['elements'] = 607744
+    elif mutation == 'flat_nonfinite_hiding_nonzero':
+        run['l2_audit']['nonfinite'] = {'native': 0, 'jittor': 0}
+        run['l2_audit']['outputs']['all_steps']['nonfinite']['jittor'] = 1
+    elif mutation == 'mismatched_native_param_dtype':
+        ref['evidence']['actual_parameter']['dtype'] = 'torch.float16'
+    elif mutation == 'contradictory_fallback_counters':
+        run['fallback_after'] = 1
+    elif mutation == 'bool_exit_code':
+        run['exit_code'] = False
+    elif mutation == 'string_device_verified':
+        run['device_execution_verified'] = 'false'
+    elif mutation == 'non_numeric_probe_device':
+        run['probe_device'] = 'cuda:unknown'
+
+    with pytest.raises(ValueError):
+        inventory.validate_device_claims(scope, results)
+
+
+def test_pending_qualification_cannot_certify_new_device_claims(inventory):
+    path = inventory.ROOT / 'support/source-qualification.json'
+    info = json.loads(path.read_bytes())
+    info['status'] = 'pending'
+    info['new_device_claims'] = 1
+    info['published_source_sha256'] = {}
+    info['base_commit'] = '0' * 40
+    info['base_runtime_sha256'] = {}
+    path.write_text(json.dumps(info))
+    with pytest.raises(ValueError, match='published adapter|pending status'):
+        inventory.check()
+
+
+def test_results_source_identity_rejects_unreviewed_runtime_edit(inventory):
+    runtime_file = inventory.ROOT / 'jittor_vllm/runtime.py'
+    runtime_file.write_text(runtime_file.read_text() + '\n# unreviewed drift\n')
+    with pytest.raises(ValueError, match='unreviewed change|source identity'):
         inventory.check()

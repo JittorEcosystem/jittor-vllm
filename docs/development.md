@@ -26,7 +26,7 @@
 
 ## Qwen3.5-4B 显式推理路径
 
-默认使用 `JITTOR_VLLM_QWEN35_MODE=off`。在导入 vLLM 前选择 `eager` 或 `graph`，配合 `JT_AUTO_GRAPH_REPLAY=0`，避免重复捕获。参见[单卡复现](benchmarks.md)。配套 Jittor 提交 `ef3f6e59ce561c605345289d2e4e298b7c3baa6a` 提供 `prepare_triton_call`、`InitializedOutput`、`storage_window`、`cublas_linear`、`prepare_bf16_linear` 和 `prepared_bf16_linear_bytes`。正式依赖仍固定在 `855ffe5c36df7d6063613deb0787871221728b45`，缺少所需接口。该实验需要另外构建核心与兼容层，不属于默认依赖的验收范围。
+默认使用 `JITTOR_VLLM_QWEN35_MODE=off`。在导入 vLLM 前选择 `eager` 或 `graph`，配合 `JT_AUTO_GRAPH_REPLAY=0`，避免重复捕获。参见[单卡复现](benchmarks.md)。当前固定的 `Jittor/jittor` `master` 提交 `0841bb44f` 已包含 `prepare_triton_call`、`InitializedOutput`、`storage_window`、`cublas_linear`、`prepare_bf16_linear` 和 `prepared_bf16_linear_bytes` 公开接口；该 Qwen3.5 实验路径仍保持默认关闭，不属于默认支持声明的验收范围。
 
 实验引擎导入固定版本的 Qwen GDN 模块时，先核对分发版本、整文件摘要、类名、方法名和装饰器语法。仅对 `prepare_gdn_attention_core_inputs` 移除要求 PyTorch 完整图编译的装饰器。布局变换保留原函数体。
 

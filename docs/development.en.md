@@ -26,7 +26,7 @@ Each downstream library has an independently released adapter. General operators
 
 ## Explicit Qwen3.5-4B inference
 
-The default is `JITTOR_VLLM_QWEN35_MODE=off`. Select `eager` or `graph` before importing vLLM. Set `JT_AUTO_GRAPH_REPLAY=0` to avoid nested capture. See the [single-GPU recipe](benchmarks.en.md). Companion Jittor revision `ef3f6e59ce561c605345289d2e4e298b7c3baa6a` supplies `prepare_triton_call`, `InitializedOutput`, `storage_window`, `cublas_linear`, `prepare_bf16_linear` and `prepared_bf16_linear_bytes`. The declared pin `855ffe5c36df7d6063613deb0787871221728b45` lacks required interfaces. Build the matching core and compatibility packages separately. This experiment is outside the default support claim.
+The default is `JITTOR_VLLM_QWEN35_MODE=off`. Select `eager` or `graph` before importing vLLM. Set `JT_AUTO_GRAPH_REPLAY=0` to avoid nested capture. See the [single-GPU recipe](benchmarks.en.md). The currently pinned `Jittor/jittor` `master` commit `0841bb44f` already provides `prepare_triton_call`, `InitializedOutput`, `storage_window`, `cublas_linear`, `prepare_bf16_linear` and `prepared_bf16_linear_bytes`; this Qwen3.5 experiment remains opt-in and outside the default support claim.
 
 On import of the pinned Qwen GDN module, the experimental engine checks the distribution version, full file hash, class, method and decorator syntax. It removes the PyTorch full-graph compilation decorator only from `prepare_gdn_attention_core_inputs`. The upstream function body still implements the layout transformation.
 
