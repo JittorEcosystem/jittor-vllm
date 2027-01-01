@@ -132360,7 +132360,7 @@
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server (Content-Length verified on put_memory and put_file)",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "passed_conditions": [
@@ -132438,7 +132438,7 @@
         "spawned_distinct_pid": true
       },
       "limits": [
-        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file chunked upload); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file via --output-tmp-dir with Content-Length); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
         "Numerical scope: unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (2 valid /v1/chat/completions HTTP 200 + 1 intentional unsupported /v1/completions HTTP 400 per mode); local-mode first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits plus all 4 modes returned selected_logprobs (32,) and top2_logprobs (64,) descriptive L2 audit, exact 32/32 token & top-2 order match, and API-vs-worker sampled token cross-check on the same RTX 4090.",
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
       ]
@@ -132506,7 +132506,7 @@
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server (Content-Length verified on put_memory and put_file)",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "passed_conditions": [
@@ -132586,7 +132586,7 @@
         "backend_fallback_policy": "error"
       },
       "limits": [
-        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file chunked upload); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file via --output-tmp-dir with Content-Length); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
         "Numerical scope: unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (2 valid /v1/chat/completions HTTP 200 + 1 intentional unsupported /v1/completions HTTP 400 per mode); local-mode first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits plus all 4 modes returned selected_logprobs (32,) and top2_logprobs (64,) descriptive L2 audit, exact 32/32 token & top-2 order match, and API-vs-worker sampled token cross-check on the same RTX 4090.",
         "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
       ],
@@ -132870,10 +132870,10 @@
           "VLLM_USE_FLASHINFER_SAMPLER": 0,
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
           "physical_gpu_identity": "same physical CUDA GPU verified privately",
-          "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+          "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server (Content-Length verified on put_memory and put_file)",
           "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
         },
-        "scope": "Unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (local, remote HTTP GET, put_memory HTTP PUT, put_file chunked HTTP PUT): local first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits, all-4-modes selected_logprobs (32,) and top2_logprobs (64,), 32/32 exact token & top-2 order match, 4/4 HTTP 400 unsupported-endpoint handling, on the same RTX 4090."
+        "scope": "Unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (local, remote HTTP GET, put_memory HTTP PUT, put_file temp-file HTTP PUT via --output-tmp-dir): local first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits, all-4-modes selected_logprobs (32,) and top2_logprobs (64,), 32/32 exact token & top-2 order match, 4/4 HTTP 400 unsupported-endpoint handling, on the same RTX 4090."
       }
     },
     "r292_native_structured_offline_fp32_0841bb44f": {
