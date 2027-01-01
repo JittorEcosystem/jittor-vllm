@@ -36,6 +36,7 @@ FRAMEWORK_VERSION = "2.0.0"
 FRAMEWORK_COMMIT = "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
 ENTRY_POINT = "jittor_vllm:register"
 DISTRIBUTIONS = ("jittor", "jittor-compat", "jittor-vllm", "vllm", "transformers")
+_VALID_DEVICES = ("cpu", "cuda", "ascend")
 _CODELOAD_ARCHIVE_RE = re.compile(
     r"^https://codeload\.github\.com/jittor/jittor/(?:tar\.gz|zip)/([0-9a-f]{40})$",
     re.IGNORECASE,
@@ -282,6 +283,14 @@ def _framework_commit_issue(name, direct_url_state, expected_commit):
     )
 
 
+def _target_device(device, device_index=0):
+    if device == "cuda":
+        return "cuda:%d" % device_index
+    if device == "ascend":
+        return "npu:%d" % device_index
+    return "cpu"
+
+
 def _compiler(names, defaults):
     for name in names:
         if name in os.environ:
@@ -291,6 +300,31 @@ def _compiler(names, defaults):
         found = shutil.which(command)
         if found:
             return found
+    return None
+
+
+def _ascend_compiler():
+    for name in ("JT_BUILD_TIKCC_PATH", "tikcc_path", "CCEC"):
+        if name in os.environ:
+            value = os.environ[name]
+            return shutil.which(value) if value else None
+    found = shutil.which("ccec")
+    if found:
+        return found
+    candidates = []
+    for env_name in ("ASCEND_TOOLKIT_HOME", "ASCEND_HOME_PATH"):
+        root = os.environ.get(env_name)
+        if root:
+            candidates.append(os.path.join(root, "bin", "ccec"))
+            candidates.append(os.path.join(root, "compiler", "ccec_compiler", "bin", "ccec"))
+    candidates.extend((
+        "/usr/local/Ascend/ascend-toolkit/latest/bin/ccec",
+        "/usr/local/Ascend/ascend-toolkit/latest/compiler/ccec_compiler/bin/ccec",
+    ))
+    for path in candidates:
+        resolved = shutil.which(path)
+        if resolved:
+            return resolved
     return None
 
 
@@ -322,8 +356,8 @@ def _model_info(model):
 
 def doctor(model=None, device="cuda", runtime=False, device_index=0):
     """Read host metadata by default; execute contracts only with runtime=True."""
-    if device not in ("cpu", "cuda"):
-        raise ValueError("device must be cpu or cuda")
+    if device not in _VALID_DEVICES:
+        raise ValueError("device must be cpu, cuda or ascend")
     if device_index < 0:
         raise ValueError("device_index must be nonnegative")
     versions, issues = {}, []
@@ -386,16 +420,22 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         issues.append("vllm Python package cannot be located")
     cxx = _compiler(("JT_BUILD_CC_PATH", "cc_path", "CXX"), ("g++", "clang++"))
     nvcc = _compiler(("JT_BUILD_NVCC_PATH", "nvcc_path"), ("nvcc",))
+    ccec = _ascend_compiler() if device == "ascend" else None
     if not cxx:
         issues.append("C++ compiler not found; configure JT_BUILD_CC_PATH")
     if device == "cuda" and not nvcc:
         issues.append("CUDA nvcc not found; configure JT_BUILD_NVCC_PATH or PATH")
+    if device == "ascend" and not ccec:
+        issues.append("Ascend CANN ccec not found; source Ascend set_env.sh or configure JT_BUILD_TIKCC_PATH")
     model_info = None
     if model is not None:
         try:
             model_info = _model_info(model)
         except PrerequisiteError as error:
             issues.append(str(error))
+    toolchain = {"cxx": cxx, "nvcc": nvcc}
+    if device == "ascend":
+        toolchain["ccec"] = ccec
     report = {
         "command": "doctor", "experimental_engine_api": ENGINE_API_VERSION,
         "expected_framework_version": expected_fw_version,
@@ -407,7 +447,7 @@ def doctor(model=None, device="cuda", runtime=False, device_index=0):
         "versions": versions, "vllm_source": origin,
         "entry_points": [{"name": ep.name, "value": ep.value} for ep in entries],
         "requested_device": device, "device_availability": "not probed (no JIT)",
-        "toolchain": {"cxx": cxx, "nvcc": nvcc}, "model": model_info, "issues": issues,
+        "toolchain": toolchain, "model": model_info, "issues": issues,
     }
     if runtime and not issues:
         _run_runtime_doctor(report, device, device_index)
@@ -425,10 +465,7 @@ def _environment(device):
               "JITTOR_VLLM_EXPERIMENTAL_ENGINE": "1", "JITTOR_TORCH_KEEP_HOME": "1",
               "VLLM_USE_FLASHINFER_SAMPLER": "0", "VLLM_NO_USAGE_STATS": "1",
               "DO_NOT_TRACK": "1", "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"}
-    if device == "cpu":
-        values["JT_BACKEND"] = "cpu"
-    else:
-        values["JT_BACKEND"] = "cuda"
+    values["JT_BACKEND"] = {"cpu": "cpu", "cuda": "cuda", "ascend": "acl"}[device]
     previous = {name: os.environ.get(name) for name in values}
     os.environ.update(values)
     try:
@@ -489,11 +526,19 @@ def _probe_device(jt, torch, device, device_index):
         if not torch.cuda.is_available() or torch.cuda.device_count() <= device_index:
             raise PrerequisiteError("Requested CUDA device is unavailable")
         torch.cuda.set_device(device_index)
-    target = "cuda:%d" % device_index if device == "cuda" else "cpu"
+    elif device == "ascend":
+        capability = jt.capability.accelerator("acl")
+        if not capability.enabled or capability.evidence.get("build_backend") != "acl":
+            raise PrerequisiteError("Requested Ascend is not the active native ACL backend")
+        if not torch.cuda.is_available() or torch.cuda.device_count() <= device_index:
+            raise PrerequisiteError("Requested Ascend device is unavailable")
+        torch.cuda.set_device(device_index)
+    target = _target_device(device, device_index)
     value = torch.tensor([1.0, 2.0], dtype=torch.float32, device=target)
     result = value * 2 + 1
     result.sync()
-    if str(result.device) != target or result.location() != ("device" if device == "cuda" else "cpu"):
+    expected_location = "device" if device in ("cuda", "ascend") else "cpu"
+    if str(result.device) != target or result.location() != expected_location:
         raise PrerequisiteError("Probe tensor did not execute on the requested device")
     if result.tolist() != [3.0, 5.0]:
         raise PrerequisiteError("Device probe returned an incorrect result")
@@ -573,13 +618,23 @@ def _dtype_view_contract(torch, target):
             raise PrerequisiteError("dtype-view copied storage or changed its byte offset")
         prefix = (1,) * (len(source_shape) - 1)
         float_index, byte_index = prefix + (1,), prefix + (slice(4, 8),)
-        viewed[float_index] = 1.25
+        if target.startswith("npu:"):
+            # ACL does not register a fused scalar index/void kernel for
+            # noncontiguous float32 views; a 1-element slice copy exercises
+            # the same physical aliasing without backend fallback.
+            float_slice = prefix + (slice(1, 2),)
+            viewed[float_slice].copy_(torch.tensor([1.25], dtype=torch.float32, device=target))
+        else:
+            viewed[float_index] = 1.25
         observed_bytes = source[byte_index].cpu().tolist()
         if observed_bytes != list(struct.pack("=f", 1.25)):
             raise PrerequisiteError("float32 view writes did not reach the original uint8 storage")
         replacement = torch.tensor(list(struct.pack("=f", -2.5)), dtype=torch.uint8, device=target)
         source[byte_index].copy_(replacement)
-        if viewed[float_index].item() != -2.5:
+        if target.startswith("npu:"):
+            if viewed[float_slice].cpu().tolist() != [-2.5]:
+                raise PrerequisiteError("uint8 storage writes did not reach the existing float32 view")
+        elif viewed[float_index].item() != -2.5:
             raise PrerequisiteError("uint8 storage writes did not reach the existing float32 view")
         records.append({"layout": name, "source_shape": source_shape,
                         "source_stride": source_stride, "view_shape": expected_shape,
@@ -618,7 +673,7 @@ def _core_api_contract(jt, cpu_wheel_active=False):
 
 def _runtime_contracts(jt, torch, device, device_index, cpu_wheel_active=False):
     """One shared set of small preconditions, not a model or engine test."""
-    target = "cuda:%d" % device_index if device == "cuda" else "cpu"
+    target = _target_device(device, device_index)
     before = int(jt.core.backend_fallback_count())
     checks = []
     try:
@@ -655,7 +710,7 @@ def _run_runtime_doctor(report, device, device_index):
             jt, torch = _activate_frontend()
             report["runtime_executed"] = True
             stage = "runtime_contract_execution"
-            with jt.runtime.scope(use_cuda=int(device == "cuda"), device_id=device_index,
+            with jt.runtime.scope(use_cuda=int(device in ("cuda", "ascend")), device_id=device_index,
                                   backend_fallback="error"):
                 if report.get("cpu_wheel_active"):
                     outcome = _runtime_contracts(jt, torch, device, device_index, cpu_wheel_active=True)
@@ -796,7 +851,7 @@ def generate(model, prompt=None, prompt_token_ids=None, device="cuda", device_in
     _require_fresh_process()
     with _environment(device):
         jt, torch = _activate_frontend()
-        with jt.runtime.scope(use_cuda=int(device == "cuda"), device_id=device_index,
+        with jt.runtime.scope(use_cuda=int(device in ("cuda", "ascend")), device_id=device_index,
                               backend_fallback="error"):
             baseline = int(jt.core.backend_fallback_count())
             if checks.get("cpu_wheel_active"):
@@ -810,7 +865,8 @@ def generate(model, prompt=None, prompt_token_ids=None, device="cuda", device_in
             target = contracts["device"]
             from vllm import LLM, SamplingParams
             from vllm.platforms import current_platform
-            if current_platform.device_type != device:
+            expected_platform = "cuda" if device == "ascend" else device
+            if current_platform.device_type != expected_platform:
                 raise PrerequisiteError("vLLM selected platform %s, requested %s" %
                                         (current_platform.device_type, device))
             kwargs = dict(model=info["path"], skip_tokenizer_init=prompt_token_ids is not None,

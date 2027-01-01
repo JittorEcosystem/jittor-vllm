@@ -893,3 +893,221 @@ def test_doctor_rejects_shadowed_framework_packages_on_sys_path(tmp_path, monkey
     assert not stale_report["preflight_ok"]
     assert any("expected package file" in msg and "jittor" in msg for msg in stale_report["issues"])
     assert any("expected package file" in msg and "jittor-compat" in msg for msg in stale_report["issues"])
+
+
+def test_doctor_ascend_requires_ccec_without_requiring_nvcc(model, installed, monkeypatch):
+    for var in ("JT_BUILD_TIKCC_PATH", "tikcc_path", "CCEC", "ASCEND_TOOLKIT_HOME", "ASCEND_HOME_PATH"):
+        monkeypatch.delenv(var, raising=False)
+    monkeypatch.setattr(
+        runtime.shutil, "which",
+        lambda name: None if name == "nvcc" else ("/cann/bin/ccec" if name == "ccec" else "/usr/bin/" + name),
+    )
+    ok_report = runtime.doctor(model, "ascend")
+    assert ok_report["preflight_ok"] is True
+    assert ok_report["requested_device"] == "ascend"
+    assert ok_report["toolchain"]["nvcc"] is None
+    assert ok_report["toolchain"]["ccec"] == "/cann/bin/ccec"
+
+    # Explicit missing JT_BUILD_TIKCC_PATH must not be hidden by PATH or toolkit defaults.
+    monkeypatch.setenv("JT_BUILD_TIKCC_PATH", "/absent/ccec")
+    monkeypatch.setattr(
+        runtime.shutil, "which",
+        lambda name: None if name.startswith("/absent") or name == "nvcc" else "/cann/bin/" + name,
+    )
+    bad_report = runtime.doctor(model, "ascend")
+    assert bad_report["preflight_ok"] is False
+    assert any("ccec" in issue for issue in bad_report["issues"])
+
+    # Toolkit home fallback works when ccec is not on PATH.
+    monkeypatch.delenv("JT_BUILD_TIKCC_PATH")
+    monkeypatch.setenv("ASCEND_TOOLKIT_HOME", "/opt/cann")
+    monkeypatch.setattr(
+        runtime.shutil, "which",
+        lambda name: name if name in ("/opt/cann/bin/ccec", "g++") else ("/usr/bin/g++" if name == "g++" else None),
+    )
+    toolkit_report = runtime.doctor(model, "ascend")
+    assert toolkit_report["preflight_ok"] is True
+    assert toolkit_report["toolchain"]["ccec"] == "/opt/cann/bin/ccec"
+
+
+def test_ascend_environment_sets_acl_backend(monkeypatch):
+    monkeypatch.setenv("JT_BACKEND", "original")
+    with runtime._environment("ascend"):
+        assert os.environ["JT_BACKEND"] == "acl"
+    assert os.environ["JT_BACKEND"] == "original"
+
+
+def test_probe_device_ascend_checks_acl_capability_and_npu_target():
+    class FakeTensor:
+        def __init__(self, vals, device):
+            self._vals = list(vals)
+            self.device = device
+        def __mul__(self, other):
+            return FakeTensor([v * other for v in self._vals], self.device)
+        def __add__(self, other):
+            return FakeTensor([v + other for v in self._vals], self.device)
+        def sync(self):
+            return None
+        def location(self):
+            return "device" if self.device.startswith("npu:") else "cpu"
+        def tolist(self):
+            return list(self._vals)
+
+    set_calls = []
+    torch_api = SimpleNamespace(
+        float32="float32",
+        cuda=SimpleNamespace(
+            is_available=lambda: True,
+            device_count=lambda: 2,
+            set_device=lambda idx: set_calls.append(idx),
+        ),
+        tensor=lambda vals, dtype, device: FakeTensor(vals, device),
+    )
+    acl_jt = SimpleNamespace(
+        capability=SimpleNamespace(
+            accelerator=lambda name: SimpleNamespace(
+                enabled=(name == "acl"), evidence={"build_backend": "acl"}
+            )
+        )
+    )
+    assert runtime._probe_device(acl_jt, torch_api, "ascend", 1) == "npu:1"
+    assert set_calls == [1]
+
+    cuda_jt = SimpleNamespace(
+        capability=SimpleNamespace(
+            accelerator=lambda name: SimpleNamespace(
+                enabled=False, evidence={"build_backend": "cuda"}
+            )
+        )
+    )
+    with pytest.raises(runtime.PrerequisiteError, match="active native ACL backend"):
+        runtime._probe_device(cuda_jt, torch_api, "ascend", 0)
+
+
+def test_dtype_view_contract_npu_uses_slice_copy_and_verifies_write_through():
+    import struct as _struct
+
+    class FakeView:
+        def __init__(self, backing, shape, stride, dtype, device):
+            self._backing = backing
+            self.shape = shape
+            self._stride = stride
+            self.dtype = dtype
+            self.device = device
+        def stride(self):
+            return self._stride
+        def data_ptr(self):
+            return id(self._backing)
+        def storage_offset(self):
+            return 0
+        def is_contiguous(self):
+            return False
+        def view(self, dtype):
+            assert dtype == "float32"
+            return FakeView(
+                self._backing,
+                self.shape[:-1] + (self.shape[-1] // 4,),
+                tuple(s // 4 for s in self._stride[:-1]) + (1,),
+                "float32",
+                self.device,
+            )
+        def __setitem__(self, index, value):
+            raise AssertionError("npu path must not use scalar __setitem__ on float32 view")
+        def __getitem__(self, index):
+            outer = index[:-1]
+            sl = index[-1]
+            assert isinstance(sl, slice), "npu path must slice-index rather than scalar-index"
+            elem_size = 4 if self.dtype == "float32" else 1
+            base_off = sum(i * s for i, s in zip(outer, self._stride[:-1])) * elem_size
+            byte_start = base_off + sl.start * elem_size
+            byte_stop = base_off + sl.stop * elem_size
+            backing = self._backing
+            dtype = self.dtype
+            class SliceProxy:
+                def copy_(self, src):
+                    if dtype == "float32":
+                        raw = b"".join(_struct.pack("=f", v) for v in src)
+                    else:
+                        raw = bytes(src)
+                    backing[byte_start:byte_stop] = raw
+                def cpu(self):
+                    raw = bytes(backing[byte_start:byte_stop])
+                    if dtype == "float32":
+                        vals = list(_struct.unpack("=%df" % (len(raw) // 4), raw))
+                    else:
+                        vals = list(raw)
+                    return SimpleNamespace(tolist=lambda: vals)
+            return SliceProxy()
+
+    class FakeBase:
+        def __init__(self, nbytes, device):
+            self._backing = bytearray(nbytes)
+            self.device = device
+        def data_ptr(self):
+            return id(self._backing)
+        def storage_offset(self):
+            return 0
+        def transpose(self, a, b):
+            return FakeView(self._backing, (3, 2, 16), (16, 48, 1), "uint8", self.device)
+        def reshape(self, *shape):
+            backing, device = self._backing, self.device
+            return SimpleNamespace(
+                permute=lambda *axes: FakeView(backing, (2, 3, 4, 8), (96, 8, 24, 1), "uint8", device)
+            )
+
+    def zeros(shape, dtype, device):
+        n = shape if isinstance(shape, int) else (shape[0] * shape[1] * shape[2])
+        return FakeBase(n, device)
+
+    api = SimpleNamespace(
+        uint8="uint8",
+        float32="float32",
+        zeros=zeros,
+        tensor=lambda vals, dtype, device: list(vals),
+    )
+    record = runtime._dtype_view_contract(api, "npu:0")
+    assert record["status"] == "passed"
+    assert record["device"] == "npu:0"
+    assert len(record["layouts"]) == 2
+
+
+def test_generate_ascend_accepts_cuda_platform_with_npu_worker_evidence(engine, model, monkeypatch):
+    npu_var = engine.jt.Var()
+    npu_var.device = "npu:0"
+    engine.model.parameters = lambda: [npu_var]
+    monkeypatch.setattr(runtime, "_runtime_contracts", lambda *args: {
+        "ok": True, "device": "npu:0", "checks": [
+            {"name": "fixture_only_contracts", "status": "passed"}]})
+    class AscendLLM:
+        def __init__(self, **kwargs):
+            assert os.environ["JT_BACKEND"] == "acl"
+            engine.events.append(("LLM", kwargs))
+        def apply_model(self, callback):
+            engine.events.append(("apply_model", None))
+            return [callback(engine.model)]
+        def generate(self, requests, params, **kwargs):
+            engine.events.append(("generate", requests, vars(params), kwargs))
+            return [SimpleNamespace(prompt_token_ids=[1, 2], outputs=[
+                SimpleNamespace(text="ascend fixture", token_ids=[3, 4], finish_reason="length")])]
+    monkeypatch.setattr(engine.vllm, "LLM", AscendLLM)
+    result = runtime.generate(model, prompt="hello", device="ascend", dtype="bfloat16", experimental=True)
+    assert result["device"] == "npu:0"
+    assert result["worker_after"]["parameter_devices"] == ["npu:0"]
+    assert ("scope", {"use_cuda": 1, "device_id": 0, "backend_fallback": "error"}) in engine.events
+    config = next(item[1] for item in engine.events if item[0] == "LLM")
+    assert config["dtype"] == "bfloat16"
+
+    sys.modules["vllm.platforms"].current_platform.device_type = "cpu"
+    with pytest.raises(runtime.PrerequisiteError, match="selected platform cpu, requested ascend"):
+        runtime.generate(model, prompt="hello", device="ascend", experimental=True)
+
+
+def test_cli_doctor_and_generate_accept_ascend_device(model, installed, monkeypatch, capsys):
+    assert cli.main(["doctor", "--model", str(model), "--device", "ascend"]) == 0
+    doc = json.loads(capsys.readouterr().out)
+    assert doc["requested_device"] == "ascend" and doc["preflight_ok"] is True
+
+    calls = []
+    monkeypatch.setattr(cli, "generate", lambda **kwargs: calls.append(kwargs) or {"command": "generate", "device": "npu:0"})
+    assert cli.main(["generate", "--experimental", "--model", str(model), "--device", "ascend", "--prompt", "hi"]) == 0
+    assert calls[0]["device"] == "ascend"

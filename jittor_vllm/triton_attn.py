@@ -2771,6 +2771,10 @@ _SPLITS = {}
 #: mirror is refreshed from the paged cache after prompt processing.
 _MIRROR = (os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0") and (not _acl_active(jt))
 
+
+def _decode_mirror_enabled():
+    return bool(_MIRROR) and not _acl_active(jt)
+
 #: paged cache id -> [weakref(cache) | cache, mirror, stale, ready].
 #: Weak-referencing the raw cache lets GC reclaim released KV pools and their
 #: contiguous mirrors automatically while preventing stale id() reuse.
@@ -3169,7 +3173,7 @@ def patch_triton_attention_impl(module):
             direct_phys = pending[4]
             direct_bshd = pending[5]
         elif pending is not None:
-            if _MIRROR and _is_decode_step() and eligible:
+            if _decode_mirror_enabled() and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
                 mirror_entry = _mirror_lookup(raw_kv_cache)
                 mirror_var = mirror_entry[1] if mirror_entry is not None else None
@@ -3187,7 +3191,7 @@ def patch_triton_attention_impl(module):
                         mirror_var = pending[1]
                     if eligible:
                         kv_cache = pending[1]
-        elif _MIRROR and _is_decode_step() and eligible:
+        elif _decode_mirror_enabled() and _is_decode_step() and eligible:
             kv_cache = _mirror_ready(kv_cache)
             mirror_entry = _mirror_lookup(raw_kv_cache)
             mirror_var = mirror_entry[1] if mirror_entry is not None else None
@@ -3393,7 +3397,7 @@ def patch_triton_attention_impl(module):
                         key, value, phys_cache, slot_mapping, is_bshd,
                         int(kv_cache.shape[2]), int(kv_cache.shape[1])):
                     return
-            if _MIRROR:
+            if _decode_mirror_enabled():
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
                     if (os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1")

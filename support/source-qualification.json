@@ -2,12 +2,12 @@
   "schema_version": 1,
   "status": "qualified",
   "qualified_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
-  "qualified_adapter_commit": "25361696eece41f20d3c97b539fd83aff95dc62a",
+  "qualified_adapter_commit": "f11983eff47c9693853fe9eff7993c094b41a5d9",
   "previous_base_commit": "b309ba366a0d38d17d857c556f56f4bb2f22d794",
   "previous_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
   "qualified_source_sha256": {
-    "support/scope.json": "eda975e71fa6e24d52762b3145b5ddb3893e2d3364ed2fbb97bd9d3a3cb4d2ec",
-    "support/results.json": "9840cb26bec9e79125de3e987889e1afbea60379b614bc13e6ff8f71bd9353c1",
+    "support/scope.json": "74fd596456d80a45da6f1f63e70eaadad3d5a83853243fe848648ac5ccc1c8eb",
+    "support/results.json": "28f5665d8a7de16bc03e3a9c23f907a78c3b5562215cc604458ad7c5eda21639",
     "support/tasks.json": "48b836bff5128152f2e98834b78fae3051689be62db8d02d341184b698a3e57b",
     "upstream/catalog.json": "91f2bbef4590ccc0c7d5618a90e53b34c9548af068dc654676011af395436032"
   },
@@ -34,7 +34,7 @@
     "bootstrap.py": "32a410d191575d6d059e80412c9f28945074c4e20eb0f90cb43d60558e38e292",
     "buffers.py": "2bb93cd532da9c47ad47e300f3a3ca41340eb8fb513d14eb10b71200ad0bade2",
     "cache_ops.py": "9fa9bd67bcd636b69bf7a42cc349716362bfca4c50268ee0df5fbef3d2605c5b",
-    "cli.py": "ee25c5d9dfb62fac196d2489c2e4ccc826abf8a3e41c9b709e5bb21f7e1d7472",
+    "cli.py": "2cf796cc08f82718375acd6f540b3ee15ad56dfd01807981e048d076c1fdf7b4",
     "cpu_attention.py": "57dfcd03a54a4e995ef9953121752ec88e1867cd3076c3feb01565139d385ab3",
     "cpu_moe.py": "4fe3a6b0f6c17a4fb903e7e07a6d16370fcbd28d17ed7b7536e04c5744a95da6",
     "cpu_pages.py": "aeb5e82fce3ae379d00580e145d86dbef97f0b509561d3583d54852c507a999c",
@@ -121,15 +121,15 @@
     "rag_client.py": "3484416f93299419fbe8c6dfb0f9287e5b7de410bee8b4385dad920a527f16fd",
     "registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
     "runner_policy.py": "f586b76e7993a68939a88376f8790757605bfd07dea4c033e6ea0f1fc20272b7",
-    "runtime.py": "8eb2316b7631285ed36c8f3ed2c64dfc17792eaa9ec33d1a59e8e843a0146870",
-    "serve.py": "a5e12ea494c77ace1c08fb4dbf4396f1c1715ec6ac67fbf65e02895d41c70687",
+    "runtime.py": "44da8230874a5ff47d58abab515ecf9004b6dd911c05da197311346f7127e02f",
+    "serve.py": "b6c72d489a278a6efe3c546e8ee410a4f81763af08602d3a3748796faa033edf",
     "step_trim.py": "5a7154f2e7a059c33a463c1081185e3a5571a87bc5dddc664b5bbe087179f9bc",
     "structured_output.py": "264864497764fad4c6846e975b0ba5604d3860c11a7f73b86ab0d99b6bc696e8",
     "swiglu_oai.py": "b70ad8e05331a1bd34d9f4cafbae36a27ce1a518fcab6490cbc05721e75d1391",
     "time_embedding.py": "e0e8c6b1a9933ba79d871ed2a111d5d01dd48a34b5bd727fcada2e83e10ca5c1",
-    "triton_attn.py": "dee05a4b572d7377a2a19870d552e02b112aeb6cf58f8f27f946ac4959aae571",
+    "triton_attn.py": "d1a8c715a467ac824345fcce88ef64f5f4c5a5df77db31e73dba5c07fc02818f",
     "vocab_embedding.py": "827d53499f5986332eebfb852b9823f5e863dbd5d3b3a748449966fa2d021b02",
     "whisper_inputs.py": "21c25eb3d05fd1917f29f827c55daa91019b95269979c5bd0fc2a1a7a048d9ec",
-    "worker.py": "fb1a5add22b52188bfa29e13fa3bb26fbbf65e6a7bbeaf1065b79076c3c52779"
+    "worker.py": "21ea5e6ddd1d74fb217dc3d4ec5eac3ea315d81ef42d2d4acba32b71e4f4eca0"
   }
 }

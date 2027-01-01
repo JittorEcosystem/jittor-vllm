@@ -58,12 +58,12 @@ def _child_pythonpath(jt):
 
 def _official_args(model, host, port, max_model_len, kv_cache_memory_bytes,
                    gpu_memory_utilization, attention_backend, served_model_name,
-                   skip_tokenizer_init, seed):
+                   skip_tokenizer_init, seed, dtype="float32"):
     from vllm.entrypoints.launchers.cli_args import make_arg_parser, validate_parsed_serve_args
     from vllm.utils.argparse_utils import FlexibleArgumentParser
     parser = make_arg_parser(FlexibleArgumentParser(description="Jittor vLLM experimental server"))
     argv = ["--model", str(model), "--host", host, "--port", str(port),
-            "--dtype", "float32", "--tensor-parallel-size", "1", "--pipeline-parallel-size", "1",
+            "--dtype", dtype, "--tensor-parallel-size", "1", "--pipeline-parallel-size", "1",
             "--data-parallel-size", "1", "--api-server-count", "1", "--enforce-eager",
             "--compilation-config", json.dumps({"mode": 0}), "--max-model-len", str(max_model_len),
             "--max-num-seqs", "1", "--max-num-batched-tokens", str(max_model_len),
@@ -106,19 +106,19 @@ def _validate_workers(reports, session, parent_pid, target="cuda:0"):
                 for value in (baseline, current)) or current != baseline):
             raise runtime.PrerequisiteError("Worker fallback evidence is missing or nonzero")
         checks = report.get("runtime_checks", [])
-        expected = {"device_execution", "accelerator_memory_info", "int32_cumsum",
-                    "noncontiguous_dtype_view", "backend_fallback"}
+        expected = {"device_execution", "core_api_surface", "accelerator_memory_info",
+                    "int32_cumsum", "noncontiguous_dtype_view", "backend_fallback"}
         if (not isinstance(checks, list) or len(checks) != len(expected)
                 or any(not isinstance(check, dict) for check in checks)
                 or {check.get("name") for check in checks} != expected
                 or any(check.get("status") != "passed" for check in checks)):
-            raise runtime.PrerequisiteError("Worker did not pass all required CUDA runtime contracts")
+            raise runtime.PrerequisiteError("Worker did not pass all required runtime contracts")
         if not isinstance(report.get("versions"), dict) or report["versions"].get("vllm") != runtime.ENGINE_API_VERSION:
             raise runtime.PrerequisiteError("Worker vLLM version differs from the inspected engine API")
     return reports
 
 
-async def _serve_verified(args, session, parent_pid, handshake_timeout, evidence_output=None):
+async def _serve_verified(args, session, parent_pid, handshake_timeout, evidence_output=None, target="cuda:0"):
     from vllm.entrypoints.launchers.api_server.entry import build_async_engine_client, build_and_serve
     from vllm.entrypoints.launchers.launcher import setup_server
     listen_address, sock = setup_server(args, reuse_port=False)
@@ -126,7 +126,7 @@ async def _serve_verified(args, session, parent_pid, handshake_timeout, evidence
     try:
         async with build_async_engine_client(args) as client:
             reports = await client.collective_rpc("jittor_runtime_evidence", timeout=handshake_timeout)
-            reports = _validate_workers(reports, session, parent_pid)
+            reports = _validate_workers(reports, session, parent_pid, target=target)
             evidence = {"command": "serve", "phase": "worker_verified", "experimental": True,
                         "api_parent_pid": parent_pid, "listen_address": listen_address, "workers": reports}
             if evidence_output is not None:
@@ -146,10 +146,14 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
           kv_cache_memory_bytes=None, gpu_memory_utilization=0.5,
           attention_backend="TRITON_ATTN", served_model_name=None,
           skip_tokenizer_init=False, seed=0, handshake_timeout=120,
-          evidence_output=None, experimental=False):
+          evidence_output=None, experimental=False, device="cuda", dtype="float32"):
     """Run one official async engine and HTTP frontend; never reload per request."""
     if not experimental:
         raise runtime.PrerequisiteError("HTTP serving is experimental; pass --experimental explicitly")
+    if device not in ("cuda", "ascend"):
+        raise ValueError("device must be cuda or ascend")
+    if dtype not in ("float32", "float16", "bfloat16"):
+        raise ValueError("Unsupported dtype")
     if str(attention_backend).upper() == "FLASH_ATTN":
         raise runtime.PrerequisiteError(
             "FLASH_ATTN is not admitted: vLLM 0.29 uses a 4-D KV cache, "
@@ -158,33 +162,41 @@ def serve(model, host="127.0.0.1", port=8000, max_model_len=128,
         raise ValueError("Invalid host, port, model context length or handshake timeout")
     if not 0 < gpu_memory_utilization < 1 or (kv_cache_memory_bytes is not None and kv_cache_memory_bytes < 1):
         raise ValueError("Invalid GPU memory utilization or KV cache size")
-    checks = runtime.doctor(model=model, device="cuda")
+    checks = runtime.doctor(model=model, device=device)
     if not checks["preflight_ok"]:
         raise runtime.PrerequisiteError("; ".join(checks["issues"]))
     _require_guard_installation()
     runtime._require_fresh_process()
     session, parent_pid = uuid.uuid4().hex, os.getpid()
+    target = runtime._target_device(device, 0)
     # Distinct from synchronous generation: AsyncLLM always uses EngineCore MP.
     values = {"JITTOR_VLLM_SERVE": "1", "JITTOR_VLLM_SERVE_SESSION": session,
               "JITTOR_VLLM_SERVE_PARENT_PID": str(parent_pid),
+              "JITTOR_VLLM_DEVICE": device,
               "VLLM_ENABLE_V1_MULTIPROCESSING": "1", "VLLM_WORKER_MULTIPROC_METHOD": "spawn",
               "VLLM_PLUGINS": GUARD_NAME}
-    with runtime._environment("cuda"), _environ(values):
+    with runtime._environment(device), _environ(values):
         jt, torch = runtime._activate_frontend()
         with jt.runtime.scope(use_cuda=1, device_id=0, backend_fallback="error"):
-            contracts = runtime._runtime_contracts(jt, torch, "cuda", 0)
+            contracts = runtime._runtime_contracts(jt, torch, device, 0)
             if not contracts["ok"]:
                 raise runtime.PrerequisiteError("API parent runtime contracts failed: %r" % contracts["checks"])
             with _environ({"PYTHONPATH": _child_pythonpath(jt)}):
                 args = _official_args(checks["model"]["path"], host, port, max_model_len,
                     kv_cache_memory_bytes, gpu_memory_utilization, attention_backend,
-                    served_model_name, skip_tokenizer_init, seed)
+                    served_model_name, skip_tokenizer_init, seed, dtype)
                 previous_handler = signal.getsignal(signal.SIGTERM)
                 def interrupt_initialization(signum, frame):
                     raise KeyboardInterrupt("serving terminated")
                 signal.signal(signal.SIGTERM, interrupt_initialization)
                 try:
-                    return asyncio.run(_serve_verified(args, session, parent_pid,
-                                                       handshake_timeout, evidence_output))
+                    if target == "cuda:0":
+                        coro = _serve_verified(args, session, parent_pid,
+                                               handshake_timeout, evidence_output)
+                    else:
+                        coro = _serve_verified(args, session, parent_pid,
+                                               handshake_timeout, evidence_output,
+                                               target=target)
+                    return asyncio.run(coro)
                 finally:
                     signal.signal(signal.SIGTERM, previous_handler)
