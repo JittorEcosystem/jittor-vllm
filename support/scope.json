@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4",
+      "adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r287_native_official_generate_fp32_default_on_0841bb44f"
+        "run_id": "r288_native_official_generate_fp32_default_on_0841bb44f"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -96,13 +96,15 @@
         "r286_native_official_generate_fp32_default_on_0841bb44f",
         "r286_jittor_official_generate_fp32_default_on_0841bb44f",
         "r287_native_official_generate_fp32_default_on_0841bb44f",
-        "r287_jittor_official_generate_fp32_default_on_0841bb44f"
+        "r287_jittor_official_generate_fp32_default_on_0841bb44f",
+        "r288_native_official_generate_fp32_default_on_0841bb44f",
+        "r288_jittor_official_generate_fp32_default_on_0841bb44f"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter a3b1d092a with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Jittor maintainers",
@@ -116,7 +118,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r287_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r288_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -131,7 +133,8 @@
           },
           "l2_audit": {
             "status": "descriptive_complete",
-            "scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
+            "scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090.",
+            "reference_run_id": "r288_native_official_generate_fp32_default_on_0841bb44f"
           },
           "previous_baseline": {
             "framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
