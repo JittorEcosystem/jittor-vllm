@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
-  "adapter_code_commit": "80cef11f06626de99b3f187e058ec9b26578a2b9",
+  "adapter_code_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4",
   "installation": {
     "adapter_code_commit": "f0073092b576d0bd90b623c75fb1670290ef2dc1",
     "framework_source_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
@@ -128807,7 +128807,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "80cef11f06626de99b3f187e058ec9b26578a2b9",
+      "source_adapter_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4",
       "source_framework_commit": null,
       "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
@@ -128854,11 +128854,11 @@
         },
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/pair/native/native_result.json",
-      "raw_sha256": "3b78b4f8facbae3f797233ac8ee8ba884c19e9a46105bcc414717de380b32deb",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/pair/native.log",
-      "stdout_sha256": "a75199ba3e0d5e90e86fc6e58a846716bd95168d247d711c76956d8b3e6c1f39",
-      "execution_run_id": "slurm_327027_native_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/pair/native/native_result.json",
+      "raw_sha256": "ca649167e1723a125683f215ba6b1329b9191172ac629161143faac0b08684ac",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/pair/native.log",
+      "stdout_sha256": "8ce3a2fbd03f101c1a991bd04dca06ebaadc1097329be4faa207cadbbfcc7ac0",
+      "execution_run_id": "slurm_327074_native_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -128878,7 +128878,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 33.48061927687377,
+        "seconds": 47.3805465149926,
         "actual_parameter": {
           "shape": [
             151936,
@@ -128893,7 +128893,7 @@
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 80cef11f0 with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter a3b1d092a with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ]
     },
@@ -128905,7 +128905,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "80cef11f06626de99b3f187e058ec9b26578a2b9",
+      "source_adapter_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4",
       "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Fresh isolated pip install of Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with default-enabled adapter fast paths (zero JITTOR_VLLM_* perf env overrides)",
       "vllm_version": "0.29.0",
@@ -128951,11 +128951,11 @@
         },
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/pair/jittor/jittor_result.json",
-      "raw_sha256": "c8acb6d35bb690d0b9b4463bb411bf8a8ea04d3d49167782ad114120f8c55d09",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/pair/jittor.log",
-      "stdout_sha256": "eaa6016ccd70a365374b36ffca58a9afcd7b0f597c779927e2346da1b737b2f9",
-      "execution_run_id": "slurm_327027_jittor_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/pair/jittor/jittor_result.json",
+      "raw_sha256": "9e2089c70e64daf08a3345636decdff92147723d1d171faaac4108fed9edda5a",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/pair/jittor.log",
+      "stdout_sha256": "adbaf71d27cee45679338287496c7492ea304cb505dcc6421266e118b62f37f5",
+      "execution_run_id": "slurm_327074_jittor_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -128975,7 +128975,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 39.967137129977345,
+        "seconds": 82.9640832679579,
         "actual_parameter": {
           "shape": [
             151936,
@@ -128985,19 +128985,19 @@
           "device": "cuda:0"
         },
         "doctor_preflight_ok": true,
-        "doctor_sha256": "d8c826bd819da8ecc19e6c403d112835d657eca251ba0519def1709a64b8374d",
+        "doctor_sha256": "12c2190b623068a93b1334d0419bd5331679d71583dbbbbddcbe4972ee77f717",
         "issue254_lora_metadata_passed": true,
-        "issue254_log_sha256": "0d93934c2a59482ab2bdfa985e8cc4aed1f7e8123ce54f45c0afba4be24d9348",
+        "issue254_log_sha256": "cd688954c576f239a0a1b0148b06383c6bf7d7b3ce85ec8dff546bb4b5e83e75",
         "pip_install_report_sha256": "58f718223110ff3771fdaeb1652a8fb14f075477a01a67413f7bc1718749d632",
         "direct_url_archive_sha256": "3f7dec27200ebb1f051b1f5e9d5ed41a17a4ff6aa8c5ed42b44378ee31525159",
         "raw_scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090.",
-        "doctor_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/doctor.json"
+        "doctor_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/doctor.json"
       },
       "limits": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 80cef11f0 with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter a3b1d092a with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f",
@@ -129005,8 +129005,8 @@
       "fallback_after": 0,
       "l2_audit": {
         "reference_run_id": "r287_native_official_generate_fp32_default_on_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r2/pair/PAIR_VERIFICATION_0841bb44f.json",
-        "raw_sha256": "f75e3ff095e225da473c3cb34513099772cc7d84d455e91c75d456e1fe858a74",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-p11-perf-r3/pair/PAIR_VERIFICATION_0841bb44f.json",
+        "raw_sha256": "50efe699fad07ff81c6e7b8b84c03019d4b951de7770036d37b560ffd5d8fa29",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -129115,7 +129115,7 @@
         "exit_code": 0,
         "scope": "Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits audit plus complete 4x16 token/text discrete comparison on same physical RTX 4090."
       },
-      "adapter_code_commit": "80cef11f06626de99b3f187e058ec9b26578a2b9"
+      "adapter_code_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4"
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -129256,7 +129256,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "80cef11f06626de99b3f187e058ec9b26578a2b9",
+    "current_commit": "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -130047,9 +130047,9 @@
         "content_sha256": "e67fa0ef788c40b044ceb33f4c024936ff67c5fdec6d6fc5c28171e4eac31515",
         "runtime_tree": "be2722129de007ba1acb517a1449963636494199"
       },
-      "80cef11f06626de99b3f187e058ec9b26578a2b9": {
-        "content_sha256": "9eb38476b911f37f170f18a947db2a6081293f8aa75c5dd265467be8850ec99e",
-        "runtime_tree": "889d2ac2668bc8f104919effe9ec23d72080181b"
+      "a3b1d092afd9332ba9c2e2c8ba2d8d1622adddf4": {
+        "content_sha256": "c10f27ef86c9d159eadbec78318f90ad78c33c279997faa9b80117fac0309107",
+        "runtime_tree": "1a1e31c8610361d74cbb7a983953ce406605803d"
       }
     },
     "content_manifests": {
@@ -140054,7 +140054,7 @@
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
       },
-      "9eb38476b911f37f170f18a947db2a6081293f8aa75c5dd265467be8850ec99e": {
+      "c10f27ef86c9d159eadbec78318f90ad78c33c279997faa9b80117fac0309107": {
         "runtime_files": {
           "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
           "jittor_vllm/structured_output.py": "264864497764fad4c6846e975b0ba5604d3860c11a7f73b86ab0d99b6bc696e8",
@@ -140073,7 +140073,7 @@
           "jittor_vllm/cuda_kimi_decode.py": "9cb5baca44d204e08919dc57ca38f78e90056adbe0ca47c4d0dc0b889b51c6a8",
           "jittor_vllm/int8_group_quant.py": "59a75e7f0c9234595a9adc4968d50ea1a048013d495a5647f9084e1d19f72172",
           "jittor_vllm/cuda_mla_cache_gather.py": "7a7c5d9d10d6ad1921aff86e48d9af53a201fac2e5821b7f71f6d831eba4aa20",
-          "jittor_vllm/acl_platform.py": "0d631aaca9536ca33e2f7ed382d64d347cb52aef25c91d831015a35b5ad222ce",
+          "jittor_vllm/acl_platform.py": "4d2d10046f9ff2b732ae2ca6e521c2ef33919cd624d0ece88ae8f09ff2640d0a",
           "jittor_vllm/cuda_moe_unpermute.py": "36b1ed30a571cb5c89c95738969bc2d122b653ca81db7f6e9737f974145216c6",
           "jittor_vllm/qwen35_step.py": "8392188f9f68c0ff0b30707289da9143e1aa11eaff66782778dd8f1533193bce",
           "jittor_vllm/acl_qwen_gdn.py": "2d09ca955e317e8bd4e0b3e9c365bbc98e6f32b3215afe80f6d282e50ba54b93",
@@ -140173,7 +140173,7 @@
           "jittor_vllm/time_embedding.py": "e0e8c6b1a9933ba79d871ed2a111d5d01dd48a34b5bd727fcada2e83e10ca5c1",
           "jittor_vllm/cuda_topk_sigmoid.py": "f106df24f92535b77ac5a47013f7fd3428c5b29699f15351ea927184a8fad9c6",
           "jittor_vllm/moe_permute.py": "25d365ccdaaf33d309fb4a36d8325d7e490c4251b44d0e874f3af6612659d70d",
-          "jittor_vllm/buffers.py": "2da36f37859563bf08c02472a964db5040cd9b1adb9ad44cbca8b46deef400c1"
+          "jittor_vllm/buffers.py": "d6b5e7d9aeb9536a1884cb1b9722e1c280273eb42ba0dbeccaeb85d4ea94368a"
         },
         "pins": {
           "pyproject.toml": "010eeed385c9b826c1cdff36d2cf0f8134dad2916d1d715c3ec7322008f35be5",
