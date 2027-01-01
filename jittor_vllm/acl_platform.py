@@ -767,29 +767,94 @@ def patch_gpu_model_runner_replay(module):
         set_attr(cls, "initialize_kv_cache", acl_initialize_kv_cache)
         set_attr(cls, "_jittor_acl_init_kv_cfg_patched", True)
     # Fast contiguous M-RoPE positions lookup for C++ _try_fast_cuda_step_replay
-    from .buffers import _cached_prefix_view as _cpv
+    from .buffers import (
+        _cached_prefix_view as _cpv,
+        _flush_mrope_contig_to_gpu,
+        _read_storage_version,
+    )
 
     orig_get_pos = getattr(cls, "_get_positions", None)
     if orig_get_pos is not None:
         def acl_get_positions(self, num_tokens):
-            if isinstance(num_tokens, int):
-                if self.uses_mrope:
-                    act = getattr(self, "_acl_mrope_contig_active", None)
-                    if act is not None and act[0] == num_tokens:
-                        return act[1]
-                elif getattr(self, "uses_xdrope_dim", 0) == 0:
-                    return _cpv(self.positions, num_tokens)
+            if self.uses_mrope:
+                act = getattr(self, "_acl_mrope_contig_active", None)
+                if isinstance(act, dict):
+                    mrope_gpu = getattr(getattr(self, "mrope_positions", None), "gpu", None)
+                    cur_ver = _read_storage_version(mrope_gpu)
+                    cur_hgen = int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0)) if mrope_gpu is not None else 0
+                    if (mrope_gpu is not act["mrope_gpu"]
+                            or act["mrope_gpu_ver"] is None
+                            or cur_ver != act["mrope_gpu_ver"]
+                            or cur_hgen != act["mrope_gpu_hgen"]
+                            or getattr(self, "is_multimodal_pruning_enabled", False)):
+                        if (mrope_gpu is act["mrope_gpu"]
+                                and act["mrope_gpu_ver"] is not None
+                                and cur_ver == act["mrope_gpu_ver"]
+                                and cur_hgen == act["mrope_gpu_hgen"]):
+                            _flush_mrope_contig_to_gpu(self, act)
+                        self._acl_mrope_contig_active = None
+                    elif isinstance(num_tokens, int) and act["num_tokens"] == num_tokens:
+                        return act["cbuf"]
+                    else:
+                        _flush_mrope_contig_to_gpu(self, act)
+            elif isinstance(num_tokens, int) and getattr(self, "uses_xdrope_dim", 0) == 0:
+                return _cpv(self.positions, num_tokens)
             return orig_get_pos(self, num_tokens)
         set_attr(cls, "_get_positions", acl_get_positions)
 
     orig_preprocess = getattr(cls, "_preprocess", None)
     if orig_preprocess is not None:
         def acl_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors=None):
+            act = getattr(self, "_acl_mrope_contig_active", None) if self.uses_mrope else None
+            if isinstance(act, dict):
+                mrope_gpu = getattr(getattr(self, "mrope_positions", None), "gpu", None)
+                cur_ver = _read_storage_version(mrope_gpu)
+                cur_hgen = int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0)) if mrope_gpu is not None else 0
+                if (mrope_gpu is not act["mrope_gpu"]
+                        or act["mrope_gpu_ver"] is None
+                        or cur_ver != act["mrope_gpu_ver"]
+                        or cur_hgen != act["mrope_gpu_hgen"]):
+                    self._acl_mrope_contig_active = None
+                    act = None
+                elif (int(num_input_tokens) != act["num_tokens"]
+                        or getattr(self, "is_multimodal_pruning_enabled", False)
+                        or bool(getattr(scheduler_output, "scheduled_encoder_inputs", None))):
+                    _flush_mrope_contig_to_gpu(self, act)
+            ver_before = act["mrope_gpu_ver"] if isinstance(act, dict) else None
+            hgen_before = act["mrope_gpu_hgen"] if isinstance(act, dict) else 0
             res = orig_preprocess(self, scheduler_output, num_input_tokens, intermediate_tensors)
-            if self.uses_mrope:
-                act = getattr(self, "_acl_mrope_contig_active", None)
-                if act is not None and act[0] == int(num_input_tokens):
-                    return (res[0], res[1], act[1], res[3], res[4], res[5])
+            if self.uses_mrope and isinstance(act, dict):
+                mrope_gpu = getattr(getattr(self, "mrope_positions", None), "gpu", None)
+                ver_after = _read_storage_version(mrope_gpu)
+                hgen_after = int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0)) if mrope_gpu is not None else 0
+                mrope_mutated = (
+                    getattr(self, "is_multimodal_pruning_enabled", False)
+                    or mrope_gpu is not act["mrope_gpu"]
+                    or ver_before is None
+                    or ver_after != ver_before
+                    or hgen_after != hgen_before
+                )
+                if mrope_mutated:
+                    self._acl_mrope_contig_active = None
+                    return res
+                if act["num_tokens"] == int(num_input_tokens):
+                    res_pos = res[2] if (isinstance(res, tuple) and len(res) >= 3) else None
+                    res_ver = _read_storage_version(res_pos)
+                    same_storage = (
+                        res_pos is mrope_gpu
+                        or (isinstance(res_ver, tuple) and isinstance(ver_after, tuple)
+                            and len(res_ver) >= 2 and len(ver_after) >= 2
+                            and res_ver[1] == ver_after[1])
+                    )
+                    res_off = res_pos._storage_offset() if callable(getattr(res_pos, "_storage_offset", None)) else 0
+                    base_off = mrope_gpu._storage_offset() if callable(getattr(mrope_gpu, "_storage_offset", None)) else 0
+                    same_shape = (
+                        tuple(int(d) for d in getattr(res_pos, "shape", ()))
+                        == tuple(int(d) for d in act["cbuf"].shape)
+                    )
+                    if same_storage and res_off == base_off and same_shape:
+                        return (res[0], res[1], act["cbuf"], res[3], res[4], res[5])
+                    self._acl_mrope_contig_active = None
             return res
         set_attr(cls, "_preprocess", acl_preprocess)
 
