@@ -5,7 +5,7 @@
   "owner": "Jittor maintainers",
   "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
   "framework_source_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
-  "adapter_code_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+  "adapter_code_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
   "installation": {
     "adapter_code_commit": "f0073092b576d0bd90b623c75fb1670290ef2dc1",
     "framework_source_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
@@ -139899,7 +139899,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": null,
       "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Independent Native PyTorch; no Jittor Core loaded",
@@ -139946,11 +139946,11 @@
         },
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/native/native_result.json",
-      "raw_sha256": "cf4ca4fea0ae962e0f70a3f2dab5d161c076552c54db8cef30804e1261f2fb6e",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/native.log",
-      "stdout_sha256": "291044c611cc1c484023579743c4e2546f8c4557b54838b6c31fc5ce4c8c11f3",
-      "execution_run_id": "slurm_328255_native_official_generate_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/native/native_result.json",
+      "raw_sha256": "c6d187f6854b25de4176855ae3443d218eb9a7d4144f49ec19e8bee41ae2d7e5",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/native.log",
+      "stdout_sha256": "f7c7e87197c4f6b74855ea1dd4a2327a2fa5175fc80759fb911cea5865100cc1",
+      "execution_run_id": "slurm_328277_native_official_generate_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -139963,7 +139963,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 28.53195965848863,
+        "seconds": 28.570506954565644,
         "actual_parameter": {
           "shape": [
             151936,
@@ -139972,10 +139972,10 @@
           "dtype": "torch.float32",
           "device": "cuda:0"
         },
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/native/process_exit.json",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/native/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17"
       },
-      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/basic/offline_inference/generate.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328255): 4 outputs (64 tokens), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log pair/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; ProcessGroupNCCL destroy_process_group exit warning."
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged examples/basic/offline_inference/generate.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328277): 4 outputs (64 tokens), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log pair/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; ProcessGroupNCCL destroy_process_group exit warning."
     },
     "r298_jittor_official_generate_fp32_default_on_0841bb44f": {
       "backend": "jittor",
@@ -139985,8 +139985,8 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
-      "adapter_code_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
+      "adapter_code_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Fresh isolated pip install of Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with default-enabled adapter fast paths (zero JITTOR_VLLM_* perf env overrides)",
       "vllm_version": "0.29.0",
@@ -140035,11 +140035,11 @@
         },
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/jittor/jittor_result.json",
-      "raw_sha256": "76b88f10200027f0074d1e91a711d125ee4ce3355df17e6a7b3dc8f47f05e6cf",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/jittor.log",
-      "stdout_sha256": "77a6656a59644d776e20d0ae253f25698fe40345158a8f6349565433d43ed77c",
-      "execution_run_id": "slurm_328255_jittor_official_generate_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/jittor/jittor_result.json",
+      "raw_sha256": "656bca410b2390cc96b0943057c859690bb8f5ed9f06de67febe271b241cd759",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/jittor.log",
+      "stdout_sha256": "83d1a0d75998961b5743d5a46695edbdeb90b189f04a7c9fc4ccfd0cd24c1a0a",
+      "execution_run_id": "slurm_328277_jittor_official_generate_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -140059,7 +140059,7 @@
       "evidence": {
         "requests": 4,
         "generated_tokens": 64,
-        "seconds": 36.01347573753446,
+        "seconds": 34.70373035501689,
         "actual_parameter": {
           "shape": [
             151936,
@@ -140070,17 +140070,17 @@
         },
         "doctor_preflight_ok": true,
         "doctor_runtime_checks": 7,
-        "doctor_sha256": "4c73de28a9074570ad24d5924f214d55122db0a3d54f26b32092bb6c16352a15",
+        "doctor_sha256": "339cd5e222081bc7e5de7978a237d76f97ee1c7aa3cb343afcbb5a7d825afa66",
         "issue254_lora_metadata_passed": true,
-        "issue254_log_sha256": "c89b73c69e0c0228be7bbc3fcbd8d5eaad5cfd8de5b8099d01dfdd4b8199c959",
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/jittor/process_exit.json",
+        "issue254_log_sha256": "23ba61cd693b8c0524ae4ff0fdfc08c681a78824ad7c7ec41264d71786a0f89c",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/jittor/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
         "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "l2_audit": {
         "reference_run_id": "r298_native_official_generate_fp32_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/pair/PAIR_VERIFICATION_0841bb44f.json",
-        "raw_sha256": "e62f8581387d6bcdd1726e869c4269ae376a268fd76b7e28d01511dc8170e14d",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/pair/PAIR_VERIFICATION_0841bb44f.json",
+        "raw_sha256": "210f709b3e54cc04f9ea90d39034da891deacfb7705674b59ced7e85a9de8d7d",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -140187,9 +140187,9 @@
         },
         "fallback_count": 0,
         "exit_code": 0,
-        "scope": "Full-vocabulary FP32 first-step (4, 151936) and all-16-step (16, 4, 151936) raw logits plus 64/64 exact greedy token and 4/4 text comparison on adapter 2c6b4a94a (Slurm 328255)."
+        "scope": "Full-vocabulary FP32 first-step (4, 151936) and all-16-step (16, 4, 151936) raw logits plus 64/64 exact greedy token and 4/4 text comparison on adapter 37eff2ab6 (Slurm 328277)."
       },
-      "notes": "Direct RTX 4090 qualification of adapter 2c6b4a94a (Slurm 328255): doctor --device cuda --runtime 7/7 passed, Issue #254 passed (delta=0), unchanged examples/basic/offline_inference/generate.py 64/64 exact tokens and 4/4 exact texts, first_raw RMSE 0.003255, all_steps RMSE 0.002592, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log pair/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled)."
+      "notes": "Direct RTX 4090 qualification of adapter 37eff2ab6 (Slurm 328277): doctor --device cuda --runtime 7/7 passed, Issue #254 passed (delta=0), unchanged examples/basic/offline_inference/generate.py 64/64 exact tokens and 4/4 exact texts, first_raw RMSE 0.003255, all_steps RMSE 0.002592, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log pair/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled)."
     },
     "r298_native_sharded_state_fp32_0841bb44f": {
       "backend": "torch",
@@ -140199,7 +140199,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": null,
       "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Independent Native PyTorch save_sharded_state_offline.py + load_sharded_state_offline.py; no Jittor Core loaded",
@@ -140249,11 +140249,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/native/native_receipt.json",
-      "raw_sha256": "98a9f0be964b45b6ef7fa4b0c52fc7c2aa0da13fd887d04080da6e582180bffe",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/native.log",
-      "stdout_sha256": "10416b4805533a47891de27d26df6ae3f0acedd69d3b09937d0c487e48547bfe",
-      "execution_run_id": "slurm_328255_native_sharded_state_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/native/native_receipt.json",
+      "raw_sha256": "2d63ddbfde86a42eadd7fe2c1597728fb6b91abb1f6d66ef0274cecb5ced0760",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/native.log",
+      "stdout_sha256": "8d50b7000d37e7cf5adae25191bc522906fd2ce6ae4ebd923cfe66421ed99419",
+      "execution_run_id": "slurm_328277_native_sharded_state_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -140265,7 +140265,7 @@
         "requests": 1,
         "generated_tokens": 16,
         "shard_tensor_count": 338,
-        "seconds": 25.54644744284451,
+        "seconds": 25.016719661653042,
         "actual_parameter": {
           "shape": [
             151936,
@@ -140274,10 +140274,10 @@
           "dtype": "torch.float32",
           "device": "cuda:0"
         },
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/native/process_exit.json",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/native/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17"
       },
-      "notes": "Independent same-GPU Native PyTorch reference for unchanged sharded_state save+load on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328255): 338 saved shard tensors, 1 reloaded prompt (16 tokens), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log sharded_state/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning; workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
+      "notes": "Independent same-GPU Native PyTorch reference for unchanged sharded_state save+load on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 328277): 338 saved shard tensors, 1 reloaded prompt (16 tokens), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log sharded_state/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning; workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
     },
     "r298_jittor_sharded_state_fp32_0841bb44f": {
       "backend": "jittor",
@@ -140287,8 +140287,8 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
-      "adapter_code_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
+      "adapter_code_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error",
       "vllm_version": "0.29.0",
@@ -140340,11 +140340,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/jittor/jittor_receipt.json",
-      "raw_sha256": "e1a5bd988e918f0a9fabf7004537e1d471ff6c4905d5c50f6270752e3d720f6c",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/jittor.log",
-      "stdout_sha256": "94651d1d43d9c0e8e00ade76d5953fd76ec76742efca8bb5f7586aeb17e070ab",
-      "execution_run_id": "slurm_328255_jittor_sharded_state_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/jittor/jittor_receipt.json",
+      "raw_sha256": "16943963fbc39c4e70eab2f14813512048be9a864b585244cd0f0463d674b8c5",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/jittor.log",
+      "stdout_sha256": "bba1974bd970604365ac7651756279fb7988a41886074456401d104a2f9809ef",
+      "execution_run_id": "slurm_328277_jittor_sharded_state_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -140364,7 +140364,7 @@
         "requests": 1,
         "generated_tokens": 16,
         "shard_tensor_count": 338,
-        "seconds": 50.62099315691739,
+        "seconds": 47.43136473931372,
         "actual_parameter": {
           "shape": [
             151936,
@@ -140373,13 +140373,13 @@
           "dtype": "torch.float32",
           "device": "cuda:0"
         },
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/sharded_state/jittor/process_exit.json",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/sharded_state/jittor/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
         "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "l2_audit": {
         "reference_run_id": "r298_native_sharded_state_fp32_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/PAIR_SHARDED_STATE_0841bb44f.json",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/PAIR_SHARDED_STATE_0841bb44f.json",
         "raw_sha256": "e4ba166830a6875a5fa5433f472e091534742c5bd887831f01804b21c075d356",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
@@ -140481,9 +140481,9 @@
         },
         "fallback_count": 0,
         "exit_code": 0,
-        "scope": "Direct CUDA non-regression of modified jittor_vllm/model_loader.py (patch_sharded_state_loader) on adapter 2c6b4a94a (Slurm 328255): full 338/338 safetensors shard schema parity, 16/16 exact reloaded tokens (1/1 text), and full-vocabulary FP32 first_raw/all_steps logits comparison."
+        "scope": "Direct CUDA non-regression of modified jittor_vllm/model_loader.py (patch_sharded_state_loader) on adapter 37eff2ab6 (Slurm 328277): full 338/338 safetensors shard schema parity, 16/16 exact reloaded tokens (1/1 text), and full-vocabulary FP32 first_raw/all_steps logits comparison."
       },
-      "notes": "Direct RTX 4090 non-regression of unchanged sharded_state save+load on adapter 2c6b4a94a (Slurm 328255): 338/338 shard tensor schemas match Native verbatim (CUDA non-ACL model delegates untouched to upstream save_model), 16/16 exact tokens and 1/1 exact text, first_raw RMSE 0.003083, all_steps RMSE 0.002436, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log sharded_state/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
+      "notes": "Direct RTX 4090 non-regression of unchanged sharded_state save+load on adapter 37eff2ab6 (Slurm 328277): 338/338 shard tensor schemas match Native verbatim (CUDA non-ACL model delegates untouched to upstream save_model), 16/16 exact tokens and 1/1 exact text, first_raw RMSE 0.003083, all_steps RMSE 0.002436, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log sharded_state/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); workspace.py:265 WorkspaceManager reinitialization warning on sequential in-process reload."
     },
     "r298_native_trace_replay_bf16_0841bb44f": {
       "backend": "torch",
@@ -140493,7 +140493,7 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": null,
       "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Independent Native PyTorch V2 Model Runner trace_replay_offline.py; no Jittor Core loaded",
@@ -140538,11 +140538,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/native/native_receipt.json",
-      "raw_sha256": "5a0e39cc8e9d063687ae9e21d60eaf319150dda48ab67e5b64a1426b365ae887",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/native.log",
-      "stdout_sha256": "da0ba9c4888cf8d8928ec3d0fe658e391f5c736882d5e3db27a6dd54822dd5b0",
-      "execution_run_id": "slurm_328255_native_trace_replay_bf16_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/native/native_receipt.json",
+      "raw_sha256": "be1152859bd7a339b2f176f8fa320273e5212412b50299262c3fc8403ca7cada",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/native.log",
+      "stdout_sha256": "6f7061382ab18211226fd05517bc375bde2d12a94349ffd9ddbca6906efeee5d",
+      "execution_run_id": "slurm_328277_native_trace_replay_bf16_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -140553,7 +140553,7 @@
       "evidence": {
         "requests": 2,
         "generated_tokens": 16,
-        "seconds": 21.03028662595898,
+        "seconds": 20.39721096958965,
         "actual_parameter": {
           "shape": [
             151936,
@@ -140562,10 +140562,10 @@
           "dtype": "torch.bfloat16",
           "device": "cuda:0"
         },
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/native/process_exit.json",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/native/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17"
       },
-      "notes": "Independent same-GPU Native PyTorch BF16 reference for unchanged trace_replay_offline.py on Qwen3-0.6B BF16 TP1 eager TRITON_ATTN (Slurm 328255): 16 tokens across 2 passes (baseline+replay), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log trace_replay/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning."
+      "notes": "Independent same-GPU Native PyTorch BF16 reference for unchanged trace_replay_offline.py on Qwen3-0.6B BF16 TP1 eager TRITON_ATTN (Slurm 328277): 16 tokens across 2 passes (baseline+replay), external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log trace_replay/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention); ProcessGroupNCCL destroy_process_group exit warning."
     },
     "r298_jittor_trace_replay_bf16_0841bb44f": {
       "backend": "jittor",
@@ -140575,8 +140575,8 @@
       ],
       "requested_device": "cuda",
       "probe_device": "cuda:0",
-      "source_adapter_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
-      "adapter_code_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+      "source_adapter_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
+      "adapter_code_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
       "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error",
       "vllm_version": "0.29.0",
@@ -140623,11 +140623,11 @@
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
-      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/jittor/jittor_receipt.json",
-      "raw_sha256": "c5854b358fe78e7176233d9e3a963224a723f25c360857e3fdbbfc7012450bf9",
-      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/jittor.log",
-      "stdout_sha256": "26f52478882ebf03e39d4e57902cef693d44394709e581c1ff4bb32a9e2dedad",
-      "execution_run_id": "slurm_328255_jittor_trace_replay_bf16_0841bb44f",
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/jittor/jittor_receipt.json",
+      "raw_sha256": "e904958d8cf8b845d7096140321d97228f94fec6a369e75d7b0f397919f57610",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/jittor.log",
+      "stdout_sha256": "14f39de117d7ba69b6fff10f063c62c796f66f7c55161fcd8a67594264273886",
+      "execution_run_id": "slurm_328277_jittor_trace_replay_bf16_0841bb44f",
       "command": [
         "<isolated-python>",
         "-B",
@@ -140646,7 +140646,7 @@
       "evidence": {
         "requests": 2,
         "generated_tokens": 16,
-        "seconds": 35.58002119511366,
+        "seconds": 36.574802790768445,
         "actual_parameter": {
           "shape": [
             151936,
@@ -140655,13 +140655,13 @@
           "dtype": "torch.bfloat16",
           "device": "cuda:0"
         },
-        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/trace_replay/jittor/process_exit.json",
+        "process_exit_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/trace_replay/jittor/process_exit.json",
         "process_exit_sha256": "e89df0eae5ec7db81135aed16463968955c578bcc4f2ec43172eff351f080c17",
         "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "l2_audit": {
         "reference_run_id": "r298_native_trace_replay_bf16_0841bb44f",
-        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r3/PAIR_TRACE_REPLAY_0841bb44f.json",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r4/PAIR_TRACE_REPLAY_0841bb44f.json",
         "raw_sha256": "5739d48838e347c3149641296f8715e464ac0a8c8291e1e498b41765fbfa5a15",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
@@ -140786,9 +140786,9 @@
         },
         "fallback_count": 0,
         "exit_code": 0,
-        "scope": "Direct BF16 RTX 4090 qualification of unchanged trace_replay_offline.py on adapter 2c6b4a94a (Slurm 328255): 16/16 exact tokens across baseline+replay, 8/8 replay logprobs, and full-vocabulary BF16 first_raw/all_steps logits comparison."
+        "scope": "Direct BF16 RTX 4090 qualification of unchanged trace_replay_offline.py on adapter 37eff2ab6 (Slurm 328277): 16/16 exact tokens across baseline+replay, 8/8 replay logprobs, and full-vocabulary BF16 first_raw/all_steps logits comparison."
       },
-      "notes": "Direct RTX 4090 BF16 qualification of unchanged trace_replay_offline.py on adapter 2c6b4a94a (Slurm 328255): 16/16 exact tokens and 2/2 exact texts across baseline+replay, first_raw RMSE 0.040095, all_steps RMSE 0.043717, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log trace_replay/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); jit_monitor.py:141 Triton kernel JIT compilation during inference (_gumbel_sample_kernel)."
+      "notes": "Direct RTX 4090 BF16 qualification of unchanged trace_replay_offline.py on adapter 37eff2ab6 (Slurm 328277): 16/16 exact tokens and 2/2 exact texts across baseline+replay, first_raw RMSE 0.040095, all_steps RMSE 0.043717, zero non-finite, zero fallback, external process_exit.json exit_code=0. Non-fatal warnings disclosed in retained raw log trace_replay/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; arg_utils.py:2780 disabling chunked prefill warning (may cause crash or incorrect outputs); vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); jit_monitor.py:141 Triton kernel JIT compilation during inference (_gumbel_sample_kernel)."
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
@@ -140929,7 +140929,7 @@
     }
   ],
   "adapter_source_validation": {
-    "current_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+    "current_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
     "sources": {
       "30264bd7ef156333487c84e00f8b792255fc4d82": {
         "content_sha256": "a3e40f82c734cb792167e33e28f75575463bb86cfca1a2b01fc7c7fec0872faf",
@@ -141736,8 +141736,8 @@
         "content_sha256": "fb8ef088e173b8c3a37c70acb86a4f77eac731d58643fef3d2c99345e8187e52",
         "qualified_run_id": "r295_jittor_official_generate_fp32_default_on_0841bb44f"
       },
-      "2c6b4a94ac4828c48a8096904276a9c824606045": {
-        "content_sha256": "359a41452455adc3be62c212c982f7255d40913630551b8d194700db7693d497",
+      "37eff2ab60df62685882b04bce23107a38a98aad": {
+        "content_sha256": "3b0022564562905c068783009a1f2bd75bd882387ced95af5b38cc6935068dbb",
         "qualified_run_id": "r298_jittor_official_generate_fp32_default_on_0841bb44f"
       }
     },
@@ -152251,7 +152251,7 @@
           "upstream/lock.json": "f0a2f8aa4d07eadd302042521e280436786015664a1784f00ed7702c14f24748"
         }
       },
-      "359a41452455adc3be62c212c982f7255d40913630551b8d194700db7693d497": {
+      "3b0022564562905c068783009a1f2bd75bd882387ced95af5b38cc6935068dbb": {
         "runtime_files": {
           "jittor_vllm/registration.py": "ce7948ac696df0a35abde88e79894ded3d10af066a1e3851d1fbece1ee2db192",
           "jittor_vllm/structured_output.py": "0b96c7220aab2ca24f384d6fdc51f3ce511aedbd476f9203941eda7615e16d82",
@@ -152340,8 +152340,8 @@
           "jittor_vllm/qwen35_gdn.py": "568aac98d38c5f6190c5f9918bc7a5194c3e15dbaaa12d605cdc6814fe8388cf",
           "jittor_vllm/cuda_concat_mla_q.py": "e99620f0d4483f3007fbc2bcdf6f60db55bb95a86fc2965f94a0249d2a477b3f",
           "jittor_vllm/cuda_flash_attn_paged.py": "ec547c82b660605233e31ead69a2cc1a0aa992ffdc4b3c9d98439306346eb9ac",
-          "jittor_vllm/model_loader.py": "304015e949214499eefe412b6232be3a1f8350527934f670d395c7123eca5519",
-          "jittor_vllm/acl_fp8.py": "764663b09ee55d5d141b3fd5fed534d5be1fc0ed9642b642f9c93795d65b5369",
+          "jittor_vllm/model_loader.py": "c3187604936718f6dac2fcdf1809ae8c75f8c4ca0ccba3afff49f7cf5e7d4392",
+          "jittor_vllm/acl_fp8.py": "bdbfb26796f031f2a3397510a11960f32340617e5a882e8ef02c68d763ca3ecd",
           "jittor_vllm/cuda_fp32_grouped_topk.py": "c8bb55aa14aba055ec45d61e61bbc0bfa1597c8218238804b21533873f808294",
           "jittor_vllm/cuda_merge_attn_states.py": "292935c39b43d4ff7167a8deaf4fe21535879e3b5b6bc8dced26e21514916b32",
           "jittor_vllm/step_trim.py": "5a7154f2e7a059c33a463c1081185e3a5571a87bc5dddc664b5bbe087179f9bc",
@@ -156391,7 +156391,7 @@
         }
       },
       "568ff4066f4017b981ecaf525d39bb3ccf19dc6c": {
-        "target_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+        "target_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
         "changed_runtime_files": [
           "jittor_vllm/acl_fp8.py",
           "jittor_vllm/model_loader.py",
@@ -156401,7 +156401,7 @@
         "case_reviews": {
           "offline-chat": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156409,7 +156409,7 @@
           },
           "http-chat": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156417,7 +156417,7 @@
           },
           "http-completions": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156425,7 +156425,7 @@
           },
           "example:examples/features/automatic_prefix_caching/automatic_prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156433,7 +156433,7 @@
           },
           "example:examples/features/automatic_prefix_caching/prefix_caching_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156441,7 +156441,7 @@
           },
           "example:examples/generate/batched_chat_completions_online.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156449,7 +156449,7 @@
           },
           "example:examples/features/openai_batch/README.md": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/triton_attn.py only declines uncapturable CUDA prefill graph capture for >128-token FP32 prompts and adds a fail-closed fallback guard; jittor_vllm/structured_output.py adds an Ascend ACL-only BitwiseAnd token bitmask kernel strictly gated by _acl_active() and delegates verbatim to upstream on CUDA and CPU. Verified on 9f2104fc9 by fresh RTX 4090 offline-generation (64/64) and both structured_outputs_offline.py and structured_outputs_client.py non-regression runs. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156457,7 +156457,7 @@
           },
           "official:tests/test_sampling_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156465,7 +156465,7 @@
           },
           "official:tests/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156473,7 +156473,7 @@
           },
           "official:tests/test_logprobs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156481,7 +156481,7 @@
           },
           "official:tests/v1/sample/test_trace_replay_params.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156489,7 +156489,7 @@
           },
           "official:tests/test_request_input_bounds.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156497,7 +156497,7 @@
           },
           "official:tests/test_scalartype.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156505,7 +156505,7 @@
           },
           "official:tests/test_attention_backend_registry.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156513,7 +156513,7 @@
           },
           "official:tests/v1/sample/test_batched_count_greater_than.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156521,7 +156521,7 @@
           },
           "official:tests/v1/test_outputs.py": {
             "scope": "unchanged-api-contract",
-            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "Neither jittor_vllm/triton_attn.py nor the ACL-gated bitmask path in jittor_vllm/structured_output.py modifies any of the selected upstream public API/output/logprobs/sampler/registry unit test contracts. jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156530,7 +156530,7 @@
         }
       },
       "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be": {
-        "target_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+        "target_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
         "changed_runtime_files": [
           "jittor_vllm/acl_fp8.py",
           "jittor_vllm/model_loader.py",
@@ -156539,7 +156539,7 @@
         "case_reviews": {
           "example:examples/tool_calling/openai_chat_completion_client_with_tools.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156547,7 +156547,7 @@
           },
           "example:examples/tool_calling/openai_chat_completion_client_with_tools_required.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156555,7 +156555,7 @@
           },
           "example:examples/tool_calling/openai_responses_client_with_tools.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156563,7 +156563,7 @@
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156571,7 +156571,7 @@
           },
           "example:examples/reasoning/openai_chat_completion_with_reasoning_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156579,7 +156579,7 @@
           },
           "example:examples/reasoning/openai_chat_completion_tool_calls_with_reasoning.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156587,7 +156587,7 @@
           },
           "example:examples/features/reset_kv/reset_kv_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156595,7 +156595,7 @@
           },
           "example:examples/deployment/async_llm_streaming.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156603,7 +156603,7 @@
           },
           "example:examples/deployment/llm_engine_example.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/structured_output.py only activates the ACL-native BitwiseAnd bitmask path when _acl_active() is true on non-CPU tensors and delegates verbatim to upstream xgrammar/vLLM kernels on CUDA and CPU. Direct CUDA non-regression of structured_output.py is freshly verified on 9f2104fc9 by offline-generation (64/64), structured_outputs_offline.py (4/4), and structured_outputs_client.py (752/752 exact post-mask tokens, 10/10 text match, zero fallback). jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156612,7 +156612,7 @@
         }
       },
       "9f2104fc92ee25e20daba0a8ae528e0bf17ca325": {
-        "target_commit": "2c6b4a94ac4828c48a8096904276a9c824606045",
+        "target_commit": "37eff2ab60df62685882b04bce23107a38a98aad",
         "changed_runtime_files": [
           "jittor_vllm/acl_fp8.py",
           "jittor_vllm/model_loader.py"
@@ -156620,7 +156620,7 @@
         "case_reviews": {
           "example:examples/applications/api_server/client.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156628,7 +156628,7 @@
           },
           "example:examples/applications/api_server/server.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156636,7 +156636,7 @@
           },
           "example:examples/features/profiling/run_one_batch_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156644,7 +156644,7 @@
           },
           "example:examples/features/structured_outputs/structured_outputs_client.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156652,7 +156652,7 @@
           },
           "example:examples/features/structured_outputs/structured_outputs_offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
@@ -156660,7 +156660,7 @@
           },
           "example:examples/observability/metrics/offline.py": {
             "scope": "cuda-fp32",
-            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, cross-format/cross-wrapper/subtensor storage-alias restoration, full Torch/Core state_dict argument forwarding, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 2c6b4a94a (Slurm 328255) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
+            "reason": "jittor_vllm/model_loader.py adds patch_sharded_state_loader (which unpacks Ascend ACL FRACTAL_NZ/BF16_ND packed weights with alias-preserving module traversal, unified storage-graph view/slice restoration across live parents/children/reshapes/strided views, full Torch/Core state_dict argument forwarding including stale destination overwrites, and zero-walk delegation on CUDA/CPU) and jittor_vllm/acl_fp8.py adds weakref-backed storage-alias group, source-root tracking, inference-mode version safety, and packed-weight reuse (gated on _acl_active(jt), never active on CUDA/CPU). Direct CUDA non-regression is freshly verified on 37eff2ab6 (Slurm 328277) by offline-generation (64/64), sharded_state save+load (338/338 tensor schemas, 16/16 exact tokens, 1/1 text), and BF16 trace_replay (16/16 exact tokens), zero fallback.",
             "regression_run_ids": [
               "r298_jittor_official_generate_fp32_default_on_0841bb44f",
               "r298_jittor_sharded_state_fp32_0841bb44f"
