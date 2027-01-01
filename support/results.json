@@ -135811,7 +135811,7 @@
         "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-        "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: '9.11 and 9.8, which is greater?', 795 tokens; Round 2 multi-turn follow-up: 'How many Rs are there in the word strawberry?', 494 tokens)",
+        "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: \"9.11 and 9.8, which is greater?\", 795 tokens; Round 2 multi-turn follow-up: \"How many Rs are there in the word 'strawberry'?\", 494 tokens)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -135906,7 +135906,7 @@
         "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-        "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: '9.11 and 9.8, which is greater?', 795 tokens; Round 2 multi-turn follow-up: 'How many Rs are there in the word strawberry?', 494 tokens)",
+        "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: \"9.11 and 9.8, which is greater?\", 795 tokens; Round 2 multi-turn follow-up: \"How many Rs are there in the word 'strawberry'?\", 494 tokens)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -135983,7 +135983,7 @@
           "disable_custom_all_reduce": true,
           "VLLM_USE_FLASHINFER_SAMPLER": 0,
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-          "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: '9.11 and 9.8, which is greater?', 795 tokens; Round 2 multi-turn follow-up: 'How many Rs are there in the word strawberry?', 494 tokens)",
+          "input": "Unchanged official openai_chat_completion_with_reasoning.py against isolated OpenAI-compatible server: 2 non-stream chat completion rounds (Round 1: \"9.11 and 9.8, which is greater?\", 795 tokens; Round 2 multi-turn follow-up: \"How many Rs are there in the word 'strawberry'?\", 494 tokens)",
           "physical_gpu_identity": "same physical CUDA GPU verified privately",
           "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
         },
@@ -136153,7 +136153,7 @@
         "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-        "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call ('9.11 and 9.8, which is greater?', 795 tokens with streamed reasoning and content deltas)",
+        "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call (\"9.11 and 9.8, which is greater?\", 795 tokens, 794 SSE chunks, aggregated streamed reasoning and content)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -136248,7 +136248,7 @@
         "disable_custom_all_reduce": true,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
         "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-        "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call ('9.11 and 9.8, which is greater?', 795 tokens with streamed reasoning and content deltas)",
+        "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call (\"9.11 and 9.8, which is greater?\", 795 tokens, 794 SSE chunks, aggregated streamed reasoning and content)",
         "physical_gpu_identity": "same physical CUDA GPU verified privately",
         "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
@@ -136267,8 +136267,8 @@
       "command_redacted": true,
       "passed_conditions": [
         "unchanged_official_client_exit0",
-        "online_server_qwen3_reasoning_parser_streaming_deltas",
-        "streamed_reasoning_and_content_nonempty_and_equal",
+        "online_server_qwen3_reasoning_parser_streaming",
+        "aggregated_streamed_reasoning_and_content_nonempty_and_equal",
         "worker_post_mask_sampled_tokens_795_of_795_exact",
         "same_gpu_native_first_raw_and_all_steps_logits_audit",
         "real_cuda_zero_fallback_exit0"
@@ -136325,7 +136325,7 @@
           "disable_custom_all_reduce": true,
           "VLLM_USE_FLASHINFER_SAMPLER": 0,
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
-          "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call ('9.11 and 9.8, which is greater?', 795 tokens with streamed reasoning and content deltas)",
+          "input": "Unchanged official openai_chat_completion_with_reasoning_streaming.py against isolated OpenAI-compatible server: 1 streaming chat completion call (\"9.11 and 9.8, which is greater?\", 795 tokens, 794 SSE chunks, aggregated streamed reasoning and content)",
           "physical_gpu_identity": "same physical CUDA GPU verified privately",
           "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
         },
@@ -136419,7 +136419,7 @@
         "exit_code": 0,
         "scope": "Full-vocabulary first-step and all-795-step raw logits plus 795/795 worker-verified post-mask sampled token IDs (aligned by HTTP response.id) and parsed reasoning/tool/output comparison for unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py on Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (Slurm 327938)."
       },
-      "notes": "Direct RTX 4090 verification of unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py on adapter 4d9b5d7c: 795/795 exact sampled tokens (first_token_divergence=null), identical streamed reasoning and content deltas, zero fallback."
+      "notes": "Direct RTX 4090 verification of unchanged examples/reasoning/openai_chat_completion_with_reasoning_streaming.py on adapter 4d9b5d7c: 795/795 exact sampled tokens (first_token_divergence=null), identical aggregated streamed reasoning and content (794 SSE chunks each), zero fallback."
     },
     "r294_native_reasoning_tools_fp32_0841bb44f": {
       "backend": "torch",
