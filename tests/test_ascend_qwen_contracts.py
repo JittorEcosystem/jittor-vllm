@@ -5088,16 +5088,56 @@ def test_acl_mrope_contig_staging_flushes_on_padding_and_yields_on_recompute(mon
     assert r._acl_mrope_contig_active is None
     assert np.all(r._get_positions(127).a == 7)
 
-    # 4. Returning a fresh non-aliased tensor from _preprocess is also never overwritten by cbuf
+    # 4. Returning a fresh non-aliased tensor, clone, or offset slice from _preprocess never loses
+    # current positions or overwrites the returned tensor with cbuf.
     r.recompute_in_place = False
     r.return_fresh_tensor = True
     r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
     sched = _prepare(127)
     assert np.all(r._preprocess(sched, 127)[2].a == 11)
     assert r._acl_mrope_contig_active is None
+    assert np.array_equal(r._get_positions(127).a, expected)
 
-    # 5. Untrackable mrope_positions.gpu (_saved_storage_version() -> None) writes gpu directly
+    # 5. External tail/partial writes, async prefix updates, and declined async writes on
+    # mrope_positions.gpu never revert the active prefix to a previous batch's positions.
     r.return_fresh_tensor = False
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    r.mrope_positions.gpu[:, 127:128].fill_(7)
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, expected)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    r.mrope_positions.gpu[:, :1].fill_(7)
+    partial_exp = expected.copy()
+    partial_exp[:, 0] = 7
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, partial_exp)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert plat.acl_copy_prefix_async(r.mrope_positions.gpu, np.array([7], dtype=np.int64))
+    async_exp = expected.copy()
+    async_exp[0, 0] = 7
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, async_exp)
+
+    r.mrope_positions.np.fill(9)
+    _prepare(513)
+    r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
+    sched = _prepare(127)
+    assert not plat.acl_copy_prefix_async(
+        r.mrope_positions.gpu,
+        np.array([7], dtype=np.int64),
+        dst_byte_off=r.mrope_positions.gpu.a.nbytes,
+    )
+    assert np.array_equal(r._preprocess(sched, 127)[2].a, expected)
+
+    # 6. Untrackable mrope_positions.gpu (_saved_storage_version() -> None) writes gpu directly
     r.mrope_positions.gpu = _FakeVar(np.full((3, 600), 9, dtype=np.int64), track_ver=False)
     r.mrope_positions.np[:] = np.arange(600, dtype=np.int64)
     sched = _prepare(127)

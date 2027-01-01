@@ -289,33 +289,6 @@ def _read_storage_version(var):
     return tuple(raw) if isinstance(raw, (tuple, list)) else raw
 
 
-def _flush_mrope_contig_to_gpu(runner, state):
-    """Materialize a deferred contiguous M-RoPE buffer into runner.mrope_positions.gpu."""
-    if not isinstance(state, dict) or state.get("flushed"):
-        return
-    mrope_gpu = getattr(getattr(runner, "mrope_positions", None), "gpu", None)
-    if mrope_gpu is None:
-        state["flushed"] = True
-        return
-    import jittor as jt
-    import numpy as np
-    from .acl_platform import acl_copy_prefix_async as copy_prefix_async
-
-    mat = state["mat"]
-    mrope_rows = int(mrope_gpu.shape[0])
-    mrope_cols = int(mrope_gpu.shape[1])
-    mrope_dtype = mrope_gpu.dtype
-    mrope_esz = 8 if str(mrope_dtype).removeprefix("torch.") == "int64" else 4
-    for row in range(mrope_rows):
-        row_arr = np.ascontiguousarray(mat[row])
-        if not copy_prefix_async(mrope_gpu, row_arr, dst_byte_off=row * mrope_cols * mrope_esz):
-            mrope_gpu[row, :len(row_arr)].copy_(jt.array(row_arr, dtype=mrope_dtype))
-    state["flushed"] = True
-    state["mrope_gpu"] = mrope_gpu
-    state["mrope_gpu_ver"] = _read_storage_version(mrope_gpu)
-    state["mrope_gpu_hgen"] = int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0))
-
-
 def _cached_prefix_view(buf, n: int):
     """Return buf[:n] reusing a cached view while buf.var_ptr is unchanged."""
     n = int(n)
@@ -2402,13 +2375,33 @@ def patch_model_runner_host_lengths(module):
                 if self.uses_mrope:
                     mrope_gpu = self.mrope_positions.gpu
                     mrope_rows = int(mrope_gpu.shape[0])
+                    mrope_cols = int(mrope_gpu.shape[1])
                     mrope_dtype = mrope_gpu.dtype
+                    mrope_esz = 8 if str(mrope_dtype).removeprefix('torch.') == 'int64' else 4
+                    mat = None
+                    if _acl_mrope_fast_vals is not None:
+                        for row in range(mrope_rows):
+                            if not copy_prefix_async(mrope_gpu, _acl_mrope_fast_vals, dst_byte_off=row * mrope_cols * mrope_esz):
+                                mrope_gpu[row, :len(_acl_mrope_fast_vals)].copy_(jt.array(_acl_mrope_fast_vals, dtype=mrope_dtype))
+                    elif total_num_scheduled_tokens <= 512:
+                        mat = np.array(self.mrope_positions.np[:, :total_num_scheduled_tokens], copy=True, order="C")
+                        for row in range(mrope_rows):
+                            row_arr = mat[row]
+                            if not copy_prefix_async(mrope_gpu, row_arr, dst_byte_off=row * mrope_cols * mrope_esz):
+                                mrope_gpu[row, :len(row_arr)].copy_(jt.array(row_arr, dtype=mrope_dtype))
+                    else:
+                        mrope_np = self.mrope_positions.np
+                        for row in range(mrope_rows):
+                            row_arr = np.ascontiguousarray(mrope_np[row, :total_num_scheduled_tokens])
+                            if not copy_prefix_async(mrope_gpu, row_arr, dst_byte_off=row * mrope_cols * mrope_esz):
+                                mrope_gpu[row, :len(row_arr)].copy_(jt.array(row_arr, dtype=mrope_dtype))
+
                     _mrope_ver = _read_storage_version(mrope_gpu)
-                    # For decode and small prefills (T <= 512, <= 12 KB per bucket), upload into an
-                    # exact contiguous (3, T) buffer: 1 H2D copy instead of 3, zero per-layer contiguous
-                    # copies, and version-tagged host bounds for QK-RoPE validation without D2H syncs.
-                    # Only defer writing mrope_positions.gpu when multimodal pruning is disabled and
-                    # storage-version tracking can detect downstream writes or padded-token flushes.
+                    # Always keep mrope_positions.gpu synchronized above so padded reads, partial
+                    # writes, offset/cloned slices, and external updates see current positions.
+                    # For decode and small prefills (T <= 512, <= 12 KB per bucket), also maintain
+                    # an exact contiguous (3, T) mirror with a stable captured pointer and
+                    # version-tagged host bounds for QK-RoPE validation without D2H syncs.
                     if (total_num_scheduled_tokens <= 512
                             and not getattr(self, "is_multimodal_pruning_enabled", False)
                             and isinstance(_mrope_ver, tuple)
@@ -2426,44 +2419,29 @@ def patch_model_runner_host_lengths(module):
                             cbuf = torch.zeros(ckey, dtype=mrope_dtype, device=self.device)
                             jt.sync([cbuf])
                             cbufs[ckey] = cbuf
-                        if _acl_mrope_fast_vals is not None:
+                        if mat is None:
                             mat = np.array(np.broadcast_to(_acl_mrope_fast_vals, ckey), copy=True, order="C")
-                        else:
-                            mat = np.array(self.mrope_positions.np[:, :total_num_scheduled_tokens], copy=True, order="C")
                         if not (cbuf._storage_is_contiguous() and copy_prefix_async(cbuf, mat)):
                             cbuf.copy_(torch.Tensor(jt.array(mat, dtype=mrope_dtype)))
-                        self._acl_mrope_contig_active = {
-                            "num_tokens": int(total_num_scheduled_tokens),
-                            "cbuf": cbuf,
-                            "mat": mat,
-                            "mrope_gpu": mrope_gpu,
-                            "mrope_gpu_ver": _mrope_ver,
-                            "mrope_gpu_hgen": int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0)),
-                            "flushed": False,
-                        }
+                        _cbuf_ver = _read_storage_version(cbuf)
+                        _cbuf_hgen = int(getattr(cbuf, "_acl_h2d_write_gen", 0))
                         cbuf._acl_qk_rope_pos_bounds = None
-                        if mat.size > 0:
-                            _pv = _read_storage_version(cbuf)
-                            if _pv is not None and _pv != ():
-                                _hgen = int(getattr(cbuf, "_acl_h2d_write_gen", 0))
-                                cbuf._acl_qk_rope_pos_bounds = (
-                                    (id(cbuf), getattr(cbuf, "var_ptr", None), tuple(int(d) for d in cbuf.shape), _pv, _hgen),
-                                    int(mat.min()),
-                                    int(mat.max()),
-                                )
-                    else:
-                        mrope_cols = int(mrope_gpu.shape[1])
-                        mrope_esz = 8 if str(mrope_dtype).removeprefix('torch.') == 'int64' else 4
-                        if _acl_mrope_fast_vals is not None:
-                            for row in range(mrope_rows):
-                                if not copy_prefix_async(mrope_gpu, _acl_mrope_fast_vals, dst_byte_off=row * mrope_cols * mrope_esz):
-                                    mrope_gpu[row, :len(_acl_mrope_fast_vals)].copy_(jt.array(_acl_mrope_fast_vals, dtype=mrope_dtype))
-                        else:
-                            mrope_np = self.mrope_positions.np
-                            for row in range(mrope_rows):
-                                row_arr = np.ascontiguousarray(mrope_np[row, :total_num_scheduled_tokens])
-                                if not copy_prefix_async(mrope_gpu, row_arr, dst_byte_off=row * mrope_cols * mrope_esz):
-                                    mrope_gpu[row, :len(row_arr)].copy_(jt.array(row_arr, dtype=mrope_dtype))
+                        if mat.size > 0 and _cbuf_ver is not None and _cbuf_ver != ():
+                            cbuf._acl_qk_rope_pos_bounds = (
+                                (id(cbuf), getattr(cbuf, "var_ptr", None), tuple(int(d) for d in cbuf.shape), _cbuf_ver, _cbuf_hgen),
+                                int(mat.min()),
+                                int(mat.max()),
+                            )
+                        if isinstance(_cbuf_ver, tuple) and len(_cbuf_ver) >= 3:
+                            self._acl_mrope_contig_active = {
+                                "num_tokens": int(total_num_scheduled_tokens),
+                                "cbuf": cbuf,
+                                "cbuf_ver": _cbuf_ver,
+                                "cbuf_hgen": _cbuf_hgen,
+                                "mrope_gpu": mrope_gpu,
+                                "mrope_gpu_ver": _mrope_ver,
+                                "mrope_gpu_hgen": int(getattr(mrope_gpu, "_acl_h2d_write_gen", 0)),
+                            }
 
                 # logits_indices directly from CPU (cu_num_tokens - 1) without NPU Sub kernel!
                 import torch
