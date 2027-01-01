@@ -129242,7 +129242,7 @@
         "scope": "Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons."
       }
     },
-    "issue263_cuda_fp32_native_324991": {
+    "issue263_cuda_fp32_native_325645": {
       "backend": "torch",
       "hardware_backend": "cuda",
       "hardware": [
@@ -129306,263 +129306,12 @@
         "complete_token_text_comparison",
         "real_cuda_zero_fallback_normal_exit"
       ],
-      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-6391d06/pair/native/native_result.json",
-      "raw_sha256": "ce1c721fa30ab0301053b80d024e77a5bd971fdbc1adf289d09ff74cc1618167",
+      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-855ffe5/pair/native/native_result.json",
+      "raw_sha256": "2cfafebc689332f4fda33b73cec65f8ea018a13b4021027939a3ecbb94546a88",
       "runner_sha256": "56ea51e12387944d306d8591ff3c4b4bee69c1cc12febcdbbb3aeb327d7d2224",
       "placement_scope": "Qwen3-0.6B FP32 TP1 native reference on the same RTX 4090"
     },
-    "issue263_cuda_fp32_jittor_324991": {
-      "backend": "jittor",
-      "hardware_backend": "cuda",
-      "hardware": [
-        "NVIDIA GeForce RTX 4090"
-      ],
-      "requested_device": "cuda",
-      "probe_device": "cuda:0",
-      "source_adapter_commit": "6391d069bb81ce545e11de5ca72476301dcab842",
-      "source_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
-      "framework_usage": "Declared core and compat from a clean checkout. Ascend ACL backend inactive on CUDA.",
-      "vllm_version": "0.29.0",
-      "torch_version": null,
-      "python": "3.11.17",
-      "collected": [],
-      "official_examples": [
-        "examples/basic/offline_inference/generate.py"
-      ],
-      "official_source_sha256": {
-        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
-      },
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0,
-      "exit_code": 0,
-      "fallback_count": 0,
-      "device_execution_verified": true,
-      "config_identity": {
-        "model": "Qwen/Qwen3-0.6B",
-        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-        "dtype": "float32",
-        "tp": 1,
-        "attention_backend": "TRITON_ATTN",
-        "seed": 7,
-        "enforce_eager": true,
-        "runner": "default V2",
-        "max_model_len": 512,
-        "max_num_seqs": 4,
-        "max_num_batched_tokens": 512,
-        "kv_cache_memory_bytes": 268435456,
-        "max_tokens": 16,
-        "temperature": 0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "input": "four unchanged official prompts",
-        "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
-        "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "decode_replay": false,
-        "public_sampler_configuration": {
-          "VLLM_USE_FLASHINFER_SAMPLER": "0",
-          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
-        },
-        "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45",
-        "prompt_serialization": "Compact JSON array of four token arrays in original order"
-      },
-      "parameters_on_cuda": 226,
-      "passed_conditions": [
-        "all_four_original_prompts_complete",
-        "original_cli_sampling_and_prompts_preserved",
-        "same_input_first_step_full_vocabulary_audit",
-        "complete_token_text_comparison",
-        "real_cuda_zero_fallback_normal_exit"
-      ],
-      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-6391d06/pair/jittor/jittor_result.json",
-      "raw_sha256": "2275de3f203f702873ec0f242b622f61da4f56edba83a63b9b98cebd844c6e5a",
-      "runner_sha256": "56ea51e12387944d306d8591ff3c4b4bee69c1cc12febcdbbb3aeb327d7d2224",
-      "placement_scope": "Qwen3-0.6B FP32 TP1 CUDA regression on current PR source",
-      "l2_audit": {
-        "reference_run_id": "issue263_cuda_fp32_native_324991",
-        "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-6391d06/pair/comparison.json",
-        "raw_sha256": "39031864d514a2e1903156350ac5944ac470e44c93e015a34742f3b988c0034e",
-        "config_identity": {
-          "model": "Qwen/Qwen3-0.6B",
-          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "dtype": "float32",
-          "tp": 1,
-          "attention_backend": "TRITON_ATTN",
-          "seed": 7,
-          "enforce_eager": true,
-          "runner": "default V2",
-          "max_model_len": 512,
-          "max_num_seqs": 4,
-          "max_num_batched_tokens": 512,
-          "kv_cache_memory_bytes": 268435456,
-          "max_tokens": 16,
-          "temperature": 0,
-          "top_p": 0.95,
-          "top_k": 20,
-          "input": "four unchanged official prompts",
-          "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
-          "physical_gpu_identity": "same physical CUDA GPU verified privately",
-          "decode_replay": false,
-          "public_sampler_configuration": {
-            "VLLM_USE_FLASHINFER_SAMPLER": "0",
-            "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
-          },
-          "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45",
-          "prompt_serialization": "Compact JSON array of four token arrays in original order"
-        },
-        "outputs": {
-          "first_raw": {
-            "dtype": "float32",
-            "shape": [
-              4,
-              151936
-            ],
-            "elements": 607744,
-            "max_abs": 0.024930953979492188,
-            "mean_abs": 0.0022455756267087787,
-            "p99_abs": 0.011275904178619373,
-            "rmse": 0.0032542551962628234,
-            "nonfinite": {
-              "native": 0,
-              "jittor": 0
-            },
-            "relative_error": {
-              "definition": "abs(J-N)/abs(N), finite Native!=0, no floor",
-              "zero_reference_count": 0,
-              "max": 8213.0,
-              "mean": 0.01878817497798814,
-              "p99": 0.043054266846270256
-            }
-          },
-          "all_steps": {
-            "dtype": "float32",
-            "shape": [
-              16,
-              4,
-              151936
-            ],
-            "elements": 9723904,
-            "max_abs": 0.024930953979492188,
-            "mean_abs": 0.0019935417918757856,
-            "p99_abs": 0.007369518280029297,
-            "rmse": 0.00259244205860546,
-            "nonfinite": {
-              "native": 0,
-              "jittor": 0
-            },
-            "relative_error": {
-              "definition": "abs(J-N)/abs(N), finite Native!=0, no floor",
-              "zero_reference_count": 0,
-              "max": 8213.0,
-              "mean": 0.008064622439942517,
-              "p99": 0.041924531113268965
-            }
-          }
-        },
-        "discrete": {
-          "requests": 4,
-          "generated_tokens": 64,
-          "tokens_and_texts_equal": true,
-          "finish_reasons": [
-            "length",
-            "length",
-            "length",
-            "length"
-          ],
-          "first_divergence_1based": [
-            null,
-            null,
-            null,
-            null
-          ]
-        },
-        "nonfinite": {
-          "first_raw": {
-            "native": 0,
-            "jittor": 0
-          },
-          "all_steps": {
-            "native": 0,
-            "jittor": 0
-          }
-        },
-        "fallback_count": 0,
-        "exit_code": 0,
-        "scope": "Original four prompts. Descriptive FP32 errors at the first compute_logits output and across 16 aligned steps. Exact tokens, text and completion reasons."
-      }
-    },
-    "issue263_cuda_fp32_native_325576": {
-      "backend": "torch",
-      "hardware_backend": "cuda",
-      "hardware": [
-        "NVIDIA GeForce RTX 4090"
-      ],
-      "requested_device": "cuda",
-      "probe_device": "cuda:0",
-      "source_adapter_commit": null,
-      "source_framework_commit": null,
-      "framework_usage": "Independent binary PyTorch-vLLM environment",
-      "vllm_version": "0.29.0",
-      "torch_version": "2.13.0+cu130",
-      "python": "3.11.17",
-      "collected": [],
-      "official_examples": [
-        "examples/basic/offline_inference/generate.py"
-      ],
-      "official_source_sha256": {
-        "examples/basic/offline_inference/generate.py": "2f21848111d7846a7493fa61c03e6fbe68f38786357e72750e360f2d930df2be"
-      },
-      "passed": 1,
-      "failed": 0,
-      "skipped": 0,
-      "exit_code": 0,
-      "fallback_count": null,
-      "device_execution_verified": true,
-      "config_identity": {
-        "model": "Qwen/Qwen3-0.6B",
-        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-        "dtype": "float32",
-        "tp": 1,
-        "attention_backend": "TRITON_ATTN",
-        "seed": 7,
-        "enforce_eager": true,
-        "runner": "default V2",
-        "max_model_len": 512,
-        "max_num_seqs": 4,
-        "max_num_batched_tokens": 512,
-        "kv_cache_memory_bytes": 268435456,
-        "max_tokens": 16,
-        "temperature": 0,
-        "top_p": 0.95,
-        "top_k": 20,
-        "input": "four unchanged official prompts",
-        "prompt_token_ids_sha256": "00c676e4ee4d1533a83d698e85a5c5e16b7adc904a19d29ef02439eeff21a921",
-        "physical_gpu_identity": "same physical CUDA GPU verified privately",
-        "decode_replay": false,
-        "public_sampler_configuration": {
-          "VLLM_USE_FLASHINFER_SAMPLER": "0",
-          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
-        },
-        "framework_pair_pin": "855ffe5c36df7d6063613deb0787871221728b45",
-        "prompt_serialization": "Compact JSON array of four token arrays in original order"
-      },
-      "parameters_on_cuda": 226,
-      "passed_conditions": [
-        "all_four_original_prompts_complete",
-        "original_cli_sampling_and_prompts_preserved",
-        "same_input_first_step_full_vocabulary_audit",
-        "complete_token_text_comparison",
-        "real_cuda_zero_fallback_normal_exit"
-      ],
-      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-r2/pair/native/native_result.json",
-      "raw_sha256": "50308447d258720a2a7005e9914168df92f1814489407bb8df58e11a08e592a1",
-      "runner_sha256": "56ea51e12387944d306d8591ff3c4b4bee69c1cc12febcdbbb3aeb327d7d2224",
-      "placement_scope": "Qwen3-0.6B FP32 TP1 native reference on the same RTX 4090"
-    },
-    "issue263_cuda_fp32_jittor_325576": {
+    "issue263_cuda_fp32_jittor_325645": {
       "backend": "jittor",
       "hardware_backend": "cuda",
       "hardware": [
@@ -129572,7 +129321,7 @@
       "probe_device": "cuda:0",
       "source_adapter_commit": "13abc907039e8380664878b1fcbdf30f370ddeb8",
       "source_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
-      "framework_usage": "Declared core and compat from a clean checkout. Ascend ACL backend inactive on CUDA.",
+      "framework_usage": "Declared Jittor Core + compat installed directly from https://codeload.github.com/Jittor/jittor/tar.gz/855ffe5c36df7d6063613deb0787871221728b45 (archive sha256 682421303eaa19b91681f38e4f3f5c2d81452058553e4430f4152714c46cf75a). Ascend ACL backend inactive on CUDA.",
       "vllm_version": "0.29.0",
       "torch_version": null,
       "python": "3.11.17",
@@ -129626,14 +129375,14 @@
         "complete_token_text_comparison",
         "real_cuda_zero_fallback_normal_exit"
       ],
-      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-r2/pair/jittor/jittor_result.json",
-      "raw_sha256": "95eeefe62440706caaff56b50ba39d1bc76c99544974aca0166545d5686b48ac",
+      "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-855ffe5/pair/jittor/jittor_result.json",
+      "raw_sha256": "85237a2dbea33f3ab2e84ffb1e90194ab835e9d3120786205ea005e248ad60a1",
       "runner_sha256": "56ea51e12387944d306d8591ff3c4b4bee69c1cc12febcdbbb3aeb327d7d2224",
       "placement_scope": "Qwen3-0.6B FP32 TP1 CUDA regression on current PR source",
       "l2_audit": {
-        "reference_run_id": "issue263_cuda_fp32_native_325576",
-        "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-r2/pair/comparison.json",
-        "raw_sha256": "98d1506ba897630d558b573c1d65a37631e075a2866c71dc1a00c5a7d5ce422b",
+        "reference_run_id": "issue263_cuda_fp32_native_325645",
+        "raw_artifact": "private-evidence:acl-jt-vllm-4090/issue263-855ffe5/pair/comparison.json",
+        "raw_sha256": "858f61423f96ce1bc77e413351c485e23655a11b0f5929026143560bdaa82458",
         "config_identity": {
           "model": "Qwen/Qwen3-0.6B",
           "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
@@ -129680,7 +129429,7 @@
               "jittor": 0
             },
             "relative_error": {
-              "definition": "abs(J-N)/abs(N), finite Native!=0, no floor",
+              "definition": "abs(J-N)/abs(N) over finite nonzero reference values with no floor",
               "zero_reference_count": 0,
               "max": 8213.0,
               "mean": 0.01878817497798814,
@@ -129704,7 +129453,7 @@
               "jittor": 0
             },
             "relative_error": {
-              "definition": "abs(J-N)/abs(N), finite Native!=0, no floor",
+              "definition": "abs(J-N)/abs(N) over finite nonzero reference values with no floor",
               "zero_reference_count": 0,
               "max": 8213.0,
               "mean": 0.008064622439942517,
@@ -146518,9 +146267,9 @@
           "offline-generation": {
             "scope": "cuda-fp32",
             "regression_run_ids": [
-              "issue263_cuda_fp32_jittor_325576"
+              "issue263_cuda_fp32_jittor_325645"
             ],
-            "reason": "Ascend ACL-only native BF16 serving, Mistral sliding-window TRITON_ATTN routing, boundary-safe decode sliding-window mask, symmetric 5D KV allocation excluding SlidingWindowMLASpec, mutation-safe paged FIA block-table validation/caching, default block_size=128 with small-window/max_len fallback, proactive decode warmup, compile bypass, multimodal ViT fast paths, opt-in hybrid INT8 FRACTAL_NZ dense linear, FP8/W8A16 quantization, and GDN V3 gated behind _acl_active(); non-ACL CUDA/ROCm/CPU paths unchanged. Verified by host contracts and paired same-GPU RTX 4090 Native vs Jittor CUDA FP32 regression (job 325576, 64/64 exact tokens, 0 fallbacks) on commit 13abc90.",
+            "reason": "Ascend ACL-only native BF16 serving, Mistral sliding-window TRITON_ATTN routing, boundary-safe decode sliding-window mask, symmetric 5D KV allocation excluding SlidingWindowMLASpec, mutation-safe paged FIA block-table validation/caching, default block_size=128 with small-window/max_len fallback, proactive decode warmup, compile bypass, multimodal ViT fast paths, opt-in hybrid INT8 FRACTAL_NZ dense linear, FP8/W8A16 quantization, and GDN V3 gated behind _acl_active(); non-ACL CUDA/ROCm/CPU paths unchanged. Verified by host contracts and paired same-GPU RTX 4090 Native vs Jittor CUDA FP32 regression on clean 855ffe5 (job 325645, 64/64 exact tokens, 0 fallbacks) on commit 13abc90.",
             "target_commit": "13abc907039e8380664878b1fcbdf30f370ddeb8"
           }
         }
