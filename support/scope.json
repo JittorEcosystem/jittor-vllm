@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "e0927c98a0247da5a3f20eabd013d789d3fb9f42",
+      "adapter_commit": "93593325e52b312522cc23b319a83cd66bf95d6d",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,7 +61,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r281_native_official_generate_fp32_default_on_0841bb44f"
+        "run_id": "r284_native_official_generate_fp32_default_on_0841bb44f"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -69,7 +69,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
+        "core_sha256": "959ce20c36a56f595b48892f487fced78662970694fd366219e6b8add180f477"
       },
       "performance": {},
       "evidence": [
@@ -88,17 +88,19 @@
         "r252_native_official_generate_fp32_default_on_35d33f752",
         "r252_jittor_official_generate_fp32_default_on_35d33f752",
         "r281_native_official_generate_fp32_default_on_0841bb44f",
-        "r281_jittor_official_generate_fp32_default_on_0841bb44f"
+        "r281_jittor_official_generate_fp32_default_on_0841bb44f",
+        "r284_native_official_generate_fp32_default_on_0841bb44f",
+        "r284_jittor_official_generate_fp32_default_on_0841bb44f"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter e0927c98a with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 93593325e with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED."
       ],
       "owner": "Jittor maintainers",
-      "reviewed_at": "2026-12-31",
+      "reviewed_at": "2027-01-01",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -108,7 +110,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r281_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r284_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -116,7 +118,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter e0927c98a (default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 93593325e (Ascend 910B3 acceleration mainline port; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
