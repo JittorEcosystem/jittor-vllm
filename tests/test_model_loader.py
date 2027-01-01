@@ -342,3 +342,208 @@ def test_sharded_save_transaction_rollback_and_conflict():
             assert model_loader.patch_sharded_state_loader(mod)
             mod.ShardedStateLoader.save_model = staticmethod(lambda *a, **kw: "FOREIGN")
             owner.rollback()
+
+
+class _StructuredFakeModule:
+    """Minimal nn.Module-like container with a Mapping _modules dict and cycle support."""
+
+    def __init__(self, *, weights=None):
+        self._modules = {}
+        self._weights = dict(weights or {})
+        self.named_modules_calls = 0
+        self.state_dict_calls = []
+
+    def add_child(self, name, child):
+        self._modules[name] = child
+        setattr(self, name, child)
+        return child
+
+    def named_modules(self):
+        self.named_modules_calls += 1
+        seen = set()
+
+        def _walk(prefix, cur):
+            if id(cur) in seen:
+                return
+            seen.add(id(cur))
+            yield prefix, cur
+            for k, v in cur._modules.items():
+                if v is not None:
+                    sub = f"{prefix}.{k}" if prefix else k
+                    yield from _walk(sub, v)
+
+        return list(_walk("", self))
+
+    def state_dict(self, destination=None, prefix="", keep_vars=False):
+        self.state_dict_calls.append((destination, prefix, keep_vars))
+        out = {} if destination is None else destination
+        ancestors = set()
+
+        def _collect(cur_prefix, cur):
+            if id(cur) in ancestors:
+                return
+            ancestors.add(id(cur))
+            for k, v in cur._weights.items():
+                out[f"{cur_prefix}{k}"] = v
+            for k, child in cur._modules.items():
+                if child is not None:
+                    _collect(f"{cur_prefix}{k}.", child)
+            ancestors.remove(id(cur))
+
+        _collect(prefix, self)
+        return out
+
+
+def test_sharded_save_shared_module_alias_and_cycle_and_zero_extra_walks():
+    import numpy as np
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+
+    # Non-ACL model must not invoke named_modules() at all on structured modules.
+    plain = _StructuredFakeModule()
+    plain.add_child("layer", _StructuredFakeModule(weights={"weight": _FakeShardedTensor(np.ones((4, 4), dtype=np.float32))}))
+    assert mod.ShardedStateLoader.save_model(plain, "/tmp/plain") == "SAVED"
+    assert recorded[-1]["model"] is plain
+    assert plain.named_modules_calls == 0
+
+    # Shared module alias (z and a point to the same packed submodule) plus cycle.
+    rng = np.random.default_rng(298)
+    w_orig = rng.standard_normal((16, 16)).astype(np.float16)
+    shared_mod = _StructuredFakeModule()
+    shared_mod._acl_unquant_w_nz = _pack_fractal_nz_np(w_orig)
+    shared_mod._acl_unquant_n = 16
+    shared_mod._acl_unquant_k = 16
+
+    root = _StructuredFakeModule()
+    root.add_child("z", shared_mod)
+    root.add_child("a", shared_mod)
+    root.add_child("self_cycle", root)
+
+    assert mod.ShardedStateLoader.save_model(root, "/tmp/alias") == "SAVED"
+    st = recorded[-1]["state"]
+    assert set(st.keys()) == {"z.weight", "a.weight"}
+    assert st["a.weight"] is st["z.weight"]
+    assert np.array_equal(st["a.weight"].numpy(), w_orig)
+    assert root.named_modules_calls == 0
+
+
+def test_sharded_save_proxy_forwards_destination_prefix_and_keep_vars():
+    import numpy as np
+    mod = types.ModuleType("vllm.model_executor.model_loader.sharded_state_loader")
+
+    class _SpyLoader:
+        @staticmethod
+        def save_model(model, path, pattern=None, max_size=None):
+            return model
+
+    mod.ShardedStateLoader = _SpyLoader
+    assert model_loader.patch_sharded_state_loader(mod)
+
+    w_orig = np.arange(16 * 16, dtype=np.float16).reshape(16, 16)
+    child = _StructuredFakeModule()
+    child._acl_unquant_w_nz = _pack_fractal_nz_np(w_orig)
+    child._acl_unquant_n = 16
+    child._acl_unquant_k = 16
+
+    root = _StructuredFakeModule()
+    root.add_child("proj", child)
+
+    proxy = _SpyLoader.save_model(root, "/tmp/spy")
+    assert root.state_dict_calls == []
+    dest = {}
+    got = proxy.state_dict(destination=dest, prefix="net.", keep_vars=True)
+    assert got is dest
+    assert list(dest.keys()) == ["net.proj.weight"]
+    assert np.array_equal(dest["net.proj.weight"].numpy(), w_orig)
+    assert root.state_dict_calls == [(dest, "net.", True)]
+
+
+def test_acl_fp8_shared_weight_packing_reuses_packed_tensor_and_evicts_cache(monkeypatch):
+    from contextlib import nullcontext
+    import gc
+    import numpy as np
+    from jittor_vllm import acl_fp8
+
+    pack_calls = []
+
+    def _fake_pack(w):
+        pack_calls.append(w.shape)
+        return _pack_fractal_nz_np(w.numpy())
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(acl_fp8.jt, "Var", _FakeShardedTensor, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "no_grad", nullcontext, raising=False)
+    monkeypatch.setattr(acl_fp8, "jtk", types.SimpleNamespace(
+        acl_pack_linear_weight=_fake_pack,
+        acl_packed_linear=lambda *a, **kw: None,
+    ))
+    monkeypatch.setattr(acl_fp8, "_maybe_batched_load_gc", lambda *a, **kw: None)
+    monkeypatch.setenv("JT_ACL_PACK_BF16_LINEAR", "1")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "off")
+
+    class _LinearMethod:
+        def apply(self, *a, **kw):
+            return None
+
+    fake_linear_mod = types.ModuleType("vllm.model_executor.layers.linear")
+    fake_linear_mod.UnquantizedLinearMethod = _LinearMethod
+    assert acl_fp8.patch_unquantized_linear_nz(fake_linear_mod)
+
+    rng = np.random.default_rng(7)
+    w_orig = rng.standard_normal((16, 16)).astype(np.float16)
+    shared_w = _FakeShardedTensor(w_orig)
+
+    lin_z = _StructuredFakeModule()
+    lin_z.weight = shared_w
+    lin_a = _StructuredFakeModule()
+    lin_a.weight = shared_w
+
+    method = _LinearMethod()
+    method.process_weights_after_loading(lin_z)
+    method.process_weights_after_loading(lin_a)
+    assert len(pack_calls) == 1
+    assert lin_a._acl_unquant_w_nz is lin_z._acl_unquant_w_nz
+
+    # Verify weakref cache evicts immediately once shared_w is dropped.
+    shared_id = id(shared_w)
+    del shared_w
+    gc.collect()
+    assert shared_id not in acl_fp8._ACL_PACKED_WEIGHT_CACHE
+
+    # And sharded save produces one shared unpacked tensor object for both keys.
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+    root = _StructuredFakeModule()
+    root.add_child("z", lin_z)
+    root.add_child("a", lin_a)
+    assert mod.ShardedStateLoader.save_model(root, "/tmp/shared_param") == "SAVED"
+    st = recorded[-1]["state"]
+    assert set(st.keys()) == {"z.weight", "a.weight"}
+    assert st["a.weight"] is st["z.weight"]
+    assert np.array_equal(st["a.weight"].numpy(), w_orig)
+
+
+def test_sharded_save_packed_linear_sharing_live_unpacked_weight():
+    import numpy as np
+    import weakref
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+
+    w_orig = np.arange(16 * 16, dtype=np.float16).reshape(16, 16)
+    live_embed_w = _FakeShardedTensor(w_orig)
+
+    embed = _StructuredFakeModule(weights={"weight": live_embed_w})
+    proj = _StructuredFakeModule()
+    proj._acl_unquant_w_nz = _pack_fractal_nz_np(w_orig)
+    proj._acl_unquant_n = 16
+    proj._acl_unquant_k = 16
+    proj._acl_source_weight_ref = weakref.ref(live_embed_w)
+    proj._acl_source_weight_version = None
+
+    root = _StructuredFakeModule()
+    root.add_child("embed", embed)
+    root.add_child("proj", proj)
+    assert mod.ShardedStateLoader.save_model(root, "/tmp/tied_live") == "SAVED"
+    st = recorded[-1]["state"]
+    assert set(st.keys()) == {"embed.weight", "proj.weight"}
+    assert st["proj.weight"] is live_embed_w

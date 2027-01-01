@@ -1,5 +1,6 @@
 """Model-loader boundaries unavailable in eager Jittor execution."""
 
+from collections.abc import Mapping
 from contextlib import nullcontext
 from functools import wraps
 import inspect
@@ -168,87 +169,281 @@ def _unpack_acl_fractal_nz(packed, out_features, in_features):
     return unpacked
 
 
-def _has_acl_packed_modules(model) -> bool:
+_ACL_MOE_SCALE_SUFFIXES = (
+    "w13_weight_scale_inv",
+    "w2_weight_scale_inv",
+    "w13_weight_scale",
+    "w2_weight_scale",
+)
+
+
+def _is_acl_packed_module(mod) -> bool:
+    return (
+        getattr(mod, "_acl_unquant_w_nz", None) is not None
+        or getattr(mod, "_acl_unquant_bf16_w_nd", None) is not None
+        or getattr(mod, "_acl_unquant_i8_w_nz", None) is not None
+        or getattr(mod, "_acl_lm_w_nz", None) is not None
+        or getattr(mod, "_acl_fp8_mode", None) is not None
+        or bool(getattr(mod, "_acl_moe_packed", False))
+    )
+
+
+def _child_modules_mapping(mod):
+    mod_vars = getattr(mod, "__dict__", None)
+    if isinstance(mod_vars, dict):
+        children = mod_vars.get("_modules")
+        if isinstance(children, Mapping):
+            return children
+    return None
+
+
+def _is_structured_module(model) -> bool:
+    return (
+        callable(getattr(model, "_iter_named_modules", None))
+        or _child_modules_mapping(model) is not None
+    )
+
+
+def _iter_all_named_modules(model, *, recurse: bool = True):
+    """Yield ``(prefix, module)`` including sibling aliases while guarding cycles.
+
+    Matches ``torch.nn.Module.state_dict()`` and ``jittor.Module.state_dict()``
+    traversal semantics without invoking ``model.named_modules()`` on standard
+    PyTorch or Jittor modules (avoiding duplicate-module deduplication and extra
+    ``named_modules`` walks on CPU/CUDA).
+    """
+    if not recurse:
+        yield "", model
+        return
+
+    iter_native = getattr(model, "_iter_named_modules", None)
+    if callable(iter_native):
+        yield from iter_native(memo=None)
+        return
+
+    if _child_modules_mapping(model) is not None:
+        todo = [("", model, True)]
+        ancestors = set()
+        while todo:
+            cur_prefix, cur, entering = todo.pop()
+            if entering is None:
+                ancestors.remove(id(cur))
+                continue
+            cid = id(cur)
+            if cid in ancestors:
+                continue
+            yield cur_prefix, cur
+            children = _child_modules_mapping(cur)
+            if children:
+                dot = f"{cur_prefix}." if cur_prefix else ""
+                ancestors.add(cid)
+                todo.append(("", cur, None))
+                for key, child in reversed(list(children.items())):
+                    if child is not None:
+                        todo.append((f"{dot}{key}", child, True))
+        return
+
     named_modules = getattr(model, "named_modules", None)
     if not callable(named_modules):
-        return False
-    for _, mod in named_modules():
-        if (getattr(mod, "_acl_unquant_w_nz", None) is not None
-                or getattr(mod, "_acl_unquant_bf16_w_nd", None) is not None
-                or getattr(mod, "_acl_unquant_i8_w_nz", None) is not None
-                or getattr(mod, "_acl_lm_w_nz", None) is not None
-                or getattr(mod, "_acl_fp8_mode", None) is not None
-                or bool(getattr(mod, "_acl_moe_packed", False))):
+        return
+    try:
+        params = inspect.signature(named_modules).parameters
+        accepts_remove_dup = "remove_duplicate" in params or any(
+            p.kind is inspect.Parameter.VAR_KEYWORD for p in params.values()
+        )
+    except (TypeError, ValueError):
+        accepts_remove_dup = False
+    if accepts_remove_dup:
+        yield from named_modules(remove_duplicate=False)
+    else:
+        yield from named_modules()
+
+
+def _maybe_detach(tensor, keep_vars: bool):
+    if keep_vars or tensor is None:
+        return tensor
+    detach_fn = getattr(tensor, "detach", None)
+    if callable(detach_fn):
+        return detach_fn()
+    stop_grad_fn = getattr(tensor, "stop_grad", None)
+    if callable(stop_grad_fn):
+        return stop_grad_fn()
+    return tensor
+
+
+def _find_live_shared_tensor(raw_state, src_w, expected_shape=None):
+    """If ``src_w`` shares storage with a live entry in ``raw_state``, return it."""
+    if src_w is None or _tensor_numel(src_w) == 0:
+        return None
+    if expected_shape is not None:
+        src_shape = getattr(src_w, "shape", None)
+        if src_shape is None or tuple(int(d) for d in src_shape) != tuple(expected_shape):
+            return None
+    src_ptr_fn = getattr(src_w, "data_ptr", None)
+    src_ptr = None
+    if callable(src_ptr_fn):
+        try:
+            p = int(src_ptr_fn())
+            if p > 0:
+                src_ptr = p
+        except Exception:
+            src_ptr = None
+    src_shape_t = tuple(int(d) for d in getattr(src_w, "shape", ()))
+    src_dt = str(getattr(src_w, "dtype", "")).removeprefix("torch.")
+    src_stride_fn = getattr(src_w, "stride", None)
+    src_stride = tuple(int(s) for s in src_stride_fn()) if callable(src_stride_fn) else None
+    for val in raw_state.values():
+        if val is src_w:
+            return val
+        if src_ptr is not None and val is not None:
+            val_ptr_fn = getattr(val, "data_ptr", None)
+            if callable(val_ptr_fn):
+                try:
+                    val_stride_fn = getattr(val, "stride", None)
+                    val_stride = tuple(int(s) for s in val_stride_fn()) if callable(val_stride_fn) else None
+                    if (
+                        int(val_ptr_fn()) == src_ptr
+                        and tuple(int(d) for d in getattr(val, "shape", ())) == src_shape_t
+                        and str(getattr(val, "dtype", "")).removeprefix("torch.") == src_dt
+                        and (src_stride is None or val_stride is None or val_stride == src_stride)
+                    ):
+                        return val
+                except Exception:
+                    pass
+    return None
+
+
+def _source_weight_if_unchanged(mod):
+    ref = getattr(mod, "_acl_source_weight_ref", None)
+    if not callable(ref):
+        return None
+    src_w = ref()
+    if src_w is None:
+        return None
+    recorded_ver = getattr(mod, "_acl_source_weight_version", None)
+    if recorded_ver is not None and getattr(src_w, "_version", None) != recorded_ver:
+        return None
+    return src_w
+
+
+def _check_acl_module_saveable(mod, mod_prefix: str, key_prefix: str, raw_state=None) -> None:
+    """Fail closed for lossy or released ACL repacking."""
+    w_key = f"{key_prefix}weight"
+    if raw_state is not None:
+        has_live_weight = w_key in raw_state and _tensor_numel(raw_state[w_key]) > 0
+    else:
+        has_live_weight = _tensor_numel(getattr(mod, "weight", None)) > 0
+
+    if bool(getattr(mod, "_acl_moe_packed", False)):
+        missing_moe = []
+        for attr in ("w13_weight", "w2_weight"):
+            m_key = f"{key_prefix}{attr}"
+            if raw_state is not None:
+                ok = m_key in raw_state and _tensor_numel(raw_state[m_key]) > 0
+            else:
+                ok = _tensor_numel(getattr(mod, attr, None)) > 0
+            if not ok:
+                missing_moe.append(m_key)
+        for scale_suffix in _ACL_MOE_SCALE_SUFFIXES:
+            s_key = f"{key_prefix}{scale_suffix}"
+            if raw_state is not None:
+                if s_key in raw_state and _tensor_numel(raw_state[s_key]) == 0:
+                    missing_moe.append(s_key)
+            else:
+                s_val = getattr(mod, scale_suffix, None)
+                if s_val is not None and _tensor_numel(s_val) == 0:
+                    missing_moe.append(s_key)
+        if missing_moe:
+            raise RuntimeError(
+                f"Cannot save sharded_state for ACL-packed MoE module "
+                f"{mod_prefix or '<root>'!r}: raw tensors {tuple(missing_moe)} "
+                f"were released after packing (set "
+                f"JITTOR_ACL_MOE_KEEP_RAW_WEIGHTS=1 before loading to "
+                f"retain raw expert weights)."
+            )
+
+    if not has_live_weight:
+        if getattr(mod, "_acl_unquant_i8_w_nz", None) is not None:
+            raise RuntimeError(
+                f"Cannot save sharded_state for {w_key!r}: ACL INT8 "
+                f"linear repacking is lossy and the original weight was "
+                f"released."
+            )
+        fp8_mode = getattr(mod, "_acl_fp8_mode", None)
+        if fp8_mode is not None:
+            raise RuntimeError(
+                f"Cannot save sharded_state for {w_key!r}: ACL FP8 "
+                f"linear repacking ({fp8_mode}) released the original "
+                f"weight and scale tensors."
+            )
+
+
+def _validate_acl_sharded_save(model) -> bool:
+    """Return True if ``model`` has ACL-packed modules; raise if non-saveable."""
+    has_packed = False
+    structured = _is_structured_module(model)
+    fallback_state = None
+    for mod_prefix, mod in _iter_all_named_modules(model):
+        if not _is_acl_packed_module(mod):
+            continue
+        has_packed = True
+        key_prefix = f"{mod_prefix}." if mod_prefix else ""
+        if not structured and fallback_state is None:
+            state_dict_fn = getattr(model, "state_dict", None)
+            fallback_state = state_dict_fn() if callable(state_dict_fn) else {}
+        _check_acl_module_saveable(mod, mod_prefix, key_prefix, raw_state=fallback_state)
+    return has_packed
+
+
+def _has_acl_packed_modules(model) -> bool:
+    for _, mod in _iter_all_named_modules(model):
+        if _is_acl_packed_module(mod):
             return True
     return False
 
 
-def _materialize_acl_sharded_state_dict(model):
-    """Build a complete state_dict for ``ShardedStateLoader.save_model``.
+def _populate_acl_sharded_state_dict(
+    model,
+    raw_state,
+    *,
+    prefix: str = "",
+    keep_vars: bool = False,
+    recurse: bool = True,
+):
+    """Populate ``raw_state`` in-place with restored ACL FRACTAL_NZ / BF16_ND weights.
 
-    Restores lossless ND weights from ACL FRACTAL_NZ / BF16_ND packed modules
-    whose ``weight`` attribute was released after loading, and fails closed if
-    lossy or non-invertible ACL repacking (INT8, FP8, released MoE experts)
-    would otherwise cause a silently incomplete shard checkpoint.
+    Preserves caller-supplied ``destination`` identity, ``prefix``, ``keep_vars``,
+    and shared-weight / shared-module storage aliasing so upstream
+    ``ShardedStateLoader._filter_subtensors`` produces reload-compatible shards.
     """
-    raw_state = dict(model.state_dict())
     unpacked_cache = {}
-    restored_prefixes = set()
+    restored_key_prefixes = set()
 
-    for prefix, mod in model.named_modules():
-        w_key = f"{prefix}.weight" if prefix else "weight"
-        has_live_weight = (
-            w_key in raw_state and _tensor_numel(raw_state[w_key]) > 0
-        )
+    for mod_prefix, mod in _iter_all_named_modules(model, recurse=recurse):
+        if not _is_acl_packed_module(mod):
+            continue
+        key_prefix = f"{prefix}{mod_prefix}." if mod_prefix else prefix
+        w_key = f"{key_prefix}weight"
+        _check_acl_module_saveable(mod, mod_prefix, key_prefix, raw_state=raw_state)
 
-        if bool(getattr(mod, "_acl_moe_packed", False)):
-            w13_key = f"{prefix}.w13_weight" if prefix else "w13_weight"
-            w2_key = f"{prefix}.w2_weight" if prefix else "w2_weight"
-            missing_moe = []
-            for m_key in (w13_key, w2_key):
-                if m_key not in raw_state or _tensor_numel(raw_state[m_key]) == 0:
-                    missing_moe.append(m_key)
-            for scale_suffix in (
-                "w13_weight_scale_inv", "w2_weight_scale_inv",
-                "w13_weight_scale", "w2_weight_scale",
-            ):
-                s_key = f"{prefix}.{scale_suffix}" if prefix else scale_suffix
-                if s_key in raw_state and _tensor_numel(raw_state[s_key]) == 0:
-                    missing_moe.append(s_key)
-            if missing_moe:
-                raise RuntimeError(
-                    f"Cannot save sharded_state for ACL-packed MoE module "
-                    f"{prefix or '<root>'!r}: raw tensors {tuple(missing_moe)} "
-                    f"were released after packing (set "
-                    f"JITTOR_ACL_MOE_KEEP_RAW_WEIGHTS=1 before loading to "
-                    f"retain raw expert weights)."
-                )
-
+        has_live_weight = w_key in raw_state and _tensor_numel(raw_state[w_key]) > 0
         if not has_live_weight:
-            if getattr(mod, "_acl_unquant_i8_w_nz", None) is not None:
-                raise RuntimeError(
-                    f"Cannot save sharded_state for {w_key!r}: ACL INT8 "
-                    f"linear repacking is lossy and the original weight was "
-                    f"released."
-                )
-            fp8_mode = getattr(mod, "_acl_fp8_mode", None)
-            if fp8_mode is not None:
-                raise RuntimeError(
-                    f"Cannot save sharded_state for {w_key!r}: ACL FP8 "
-                    f"linear repacking ({fp8_mode}) released the original "
-                    f"weight and scale tensors."
-                )
             w_nz = getattr(mod, "_acl_unquant_w_nz", None)
             w_nd = getattr(mod, "_acl_unquant_bf16_w_nd", None)
             lm_nz = getattr(mod, "_acl_lm_w_nz", None)
+            src_w = _source_weight_if_unchanged(mod)
             if w_nz is not None:
                 n = getattr(mod, "_acl_unquant_n", None)
                 k = getattr(mod, "_acl_unquant_k", None)
-                cache_key = (id(w_nz), n, k)
-                if cache_key not in unpacked_cache:
-                    unpacked_cache[cache_key] = _unpack_acl_fractal_nz(w_nz, n, k)
-                raw_state[w_key] = unpacked_cache[cache_key]
-                restored_prefixes.add(prefix)
+                shared = _find_live_shared_tensor(raw_state, src_w, (n, k))
+                if shared is not None:
+                    raw_state[w_key] = shared
+                else:
+                    cache_key = ("nz", id(w_nz), n, k)
+                    if cache_key not in unpacked_cache:
+                        unpacked_cache[cache_key] = _unpack_acl_fractal_nz(w_nz, n, k)
+                    raw_state[w_key] = unpacked_cache[cache_key]
+                restored_key_prefixes.add(key_prefix)
             elif w_nd is not None:
                 shape = getattr(w_nd, "shape", None)
                 if shape is None or len(shape) != 2 or _tensor_numel(w_nd) == 0:
@@ -256,37 +451,65 @@ def _materialize_acl_sharded_state_dict(model):
                         f"Invalid ACL BF16 ND linear weight for {w_key!r}: "
                         f"shape={shape!r}"
                     )
-                raw_state[w_key] = w_nd
-                restored_prefixes.add(prefix)
+                shared = _find_live_shared_tensor(raw_state, src_w, shape)
+                if shared is not None:
+                    raw_state[w_key] = shared
+                else:
+                    cache_key = ("nd", id(w_nd), keep_vars)
+                    if cache_key not in unpacked_cache:
+                        unpacked_cache[cache_key] = _maybe_detach(w_nd, keep_vars)
+                    raw_state[w_key] = unpacked_cache[cache_key]
+                restored_key_prefixes.add(key_prefix)
             elif lm_nz is not None:
                 n = getattr(mod, "_acl_lm_n", None)
                 k = getattr(mod, "_acl_lm_k", None)
-                cache_key = (id(lm_nz), n, k)
-                if cache_key not in unpacked_cache:
-                    unpacked_cache[cache_key] = _unpack_acl_fractal_nz(lm_nz, n, k)
-                raw_state[w_key] = unpacked_cache[cache_key]
-                restored_prefixes.add(prefix)
+                shared = _find_live_shared_tensor(raw_state, src_w, (n, k))
+                if shared is not None:
+                    raw_state[w_key] = shared
+                else:
+                    cache_key = ("nz", id(lm_nz), n, k)
+                    if cache_key not in unpacked_cache:
+                        unpacked_cache[cache_key] = _unpack_acl_fractal_nz(lm_nz, n, k)
+                    raw_state[w_key] = unpacked_cache[cache_key]
+                restored_key_prefixes.add(key_prefix)
 
-    if restored_prefixes:
-        for prefix in restored_prefixes:
+    if restored_key_prefixes:
+        for key_prefix in restored_key_prefixes:
             for attr in _ACL_PACKED_PRIVATE_ATTRS:
-                priv_key = f"{prefix}.{attr}" if prefix else attr
-                raw_state.pop(priv_key, None)
+                raw_state.pop(f"{key_prefix}{attr}", None)
 
     return raw_state
+
+
+def _materialize_acl_sharded_state_dict(model):
+    """Build a complete state_dict for ``ShardedStateLoader.save_model``."""
+    return _populate_acl_sharded_state_dict(model, dict(model.state_dict()))
 
 
 class _StateDictProxy:
     """Expose a materialized state_dict to upstream ``ShardedStateLoader.save_model``."""
 
-    __slots__ = ("_model", "_state_dict")
+    __slots__ = ("_model",)
 
-    def __init__(self, model, state_dict):
+    def __init__(self, model):
         self._model = model
-        self._state_dict = state_dict
 
     def state_dict(self, *args, **kwargs):
-        return self._state_dict
+        raw_state = self._model.state_dict(*args, **kwargs)
+        prefix = kwargs.get("prefix", "")
+        keep_vars = kwargs.get("keep_vars", False)
+        recurse = kwargs.get("recurse", True)
+        if args and "prefix" not in kwargs and len(args) >= 2 and isinstance(args[1], str):
+            prefix = args[1]
+        if args and "keep_vars" not in kwargs and len(args) >= 3 and isinstance(args[2], bool):
+            keep_vars = args[2]
+        return _populate_acl_sharded_state_dict(
+            self._model,
+            raw_state,
+            prefix=prefix,
+            keep_vars=bool(keep_vars),
+            recurse=bool(recurse),
+        )
 
     def __getattr__(self, name):
         return getattr(self._model, name)
@@ -310,10 +533,9 @@ def patch_sharded_state_loader(module):
     orig_desc = cls.__dict__.get("save_model")
 
     def acl_save_model(model, path, pattern=None, max_size=None):
-        if not _has_acl_packed_modules(model):
+        if not _validate_acl_sharded_save(model):
             return orig_save(model, path, pattern=pattern, max_size=max_size)
-        state_dict = _materialize_acl_sharded_state_dict(model)
-        proxy = _StateDictProxy(model, state_dict)
+        proxy = _StateDictProxy(model)
         return orig_save(proxy, path, pattern=pattern, max_size=max_size)
 
     wrapped_desc = (

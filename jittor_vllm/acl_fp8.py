@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import json
 import os
+import weakref
 from ._guards import host_numpy
 import struct
 import numpy as np
@@ -81,6 +82,93 @@ def _acl_bf16_nd_linear(x: jt.Var, w_nd: jt.Var, bias=None) -> jt.Var:
 
 _ACL_LOAD_GC_PENDING_BYTES = [0]
 _ACL_LOAD_GC_THRESHOLD = 512 * 1024 * 1024
+_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, dict[tuple, tuple[bool, object]]]] = {}
+
+
+def _acl_weight_cache_key(w, fmt: str):
+    """Return ``(root_obj, entry_key)`` for lossless sharing of packed ACL weights."""
+    root = getattr(w, "_base", None)
+    off_fn = getattr(w, "storage_offset", None)
+    str_fn = getattr(w, "stride", None)
+    dtype_s = str(getattr(w, "dtype", "")).removeprefix("torch.")
+    shape = tuple(int(d) for d in w.shape)
+    if root is not None and callable(off_fn) and callable(str_fn):
+        try:
+            return root, (
+                fmt,
+                int(off_fn()),
+                shape,
+                tuple(int(s) for s in str_fn()),
+                dtype_s,
+                getattr(root, "_version", None),
+            )
+        except Exception:
+            pass
+    if callable(off_fn) and callable(str_fn):
+        try:
+            return w, (
+                fmt,
+                int(off_fn()),
+                shape,
+                tuple(int(s) for s in str_fn()),
+                dtype_s,
+                getattr(w, "_version", None),
+            )
+        except Exception:
+            pass
+    return w, (fmt, shape, dtype_s, getattr(w, "_version", None))
+
+
+def _pack_or_reuse_acl_weight(w, fmt: str, packer):
+    """Pack ``w`` once per live shared source tensor without retaining ``w``."""
+    root, entry_key = _acl_weight_cache_key(w, fmt)
+    rid = id(root)
+    cached = _ACL_PACKED_WEIGHT_CACHE.get(rid)
+    if cached is not None:
+        root_ref, entries = cached
+        if root_ref() is root:
+            hit = entries.get(entry_key)
+            if hit is not None:
+                is_weak, stored = hit
+                value = stored() if is_weak else stored
+                if value is not None:
+                    return value
+        else:
+            _ACL_PACKED_WEIGHT_CACHE.pop(rid, None)
+            cached = None
+
+    packed = packer(w)
+
+    try:
+        if cached is not None and cached[0]() is root:
+            entries = cached[1]
+        else:
+            def _evict(_dead_ref, key=rid):
+                cur = _ACL_PACKED_WEIGHT_CACHE.get(key)
+                if cur is not None and cur[0] is _dead_ref:
+                    _ACL_PACKED_WEIGHT_CACHE.pop(key, None)
+
+            root_ref = weakref.ref(root, _evict)
+            entries = {}
+            _ACL_PACKED_WEIGHT_CACHE[rid] = (root_ref, entries)
+        try:
+            entries[entry_key] = (True, weakref.ref(packed))
+        except TypeError:
+            entries[entry_key] = (False, packed)
+    except TypeError:
+        pass
+    return packed
+
+
+def _record_acl_source_weight(layer, w) -> None:
+    """Keep only a weak reference to a packed weight's source tensor."""
+    try:
+        layer._acl_source_weight_ref = weakref.ref(w)
+        layer._acl_source_weight_version = getattr(w, "_version", None)
+    except TypeError:
+        for attr in ("_acl_source_weight_ref", "_acl_source_weight_version"):
+            if hasattr(layer, attr):
+                delattr(layer, attr)
 
 
 def _maybe_batched_load_gc(freed_bytes: int, force: bool = False) -> None:
@@ -687,6 +775,10 @@ def patch_unquantized_linear_nz(module):
             for attr in ("_acl_unquant_i8_w_nz", "_acl_unquant_i8_w_sc", "_acl_unquant_i8_mode", "_acl_unquant_i8_max_m"):
                 if hasattr(layer, attr):
                     delattr(layer, attr)
+        else:
+            for attr in ("_acl_source_weight_ref", "_acl_source_weight_version"):
+                if hasattr(layer, attr):
+                    delattr(layer, attr)
         if keep != "bf16_nd" and hasattr(layer, "_acl_unquant_bf16_w_nd"):
             delattr(layer, "_acl_unquant_bf16_w_nd")
         if keep != "bf16_nz" and hasattr(layer, "_acl_unquant_w_nz"):
@@ -722,26 +814,32 @@ def patch_unquantized_linear_nz(module):
                         _maybe_batched_load_gc(N * K * 2)
                         return
                     if w_dt == "bfloat16" and _can_use_bf16_mc2(layer, K, N):
-                        w_nd = (w if (hasattr(w, "_storage_is_contiguous") and w._storage_is_contiguous()) else w.contiguous()).stop_grad()
-                        if type(w_nd) is not jt.Var:
-                            _core_ops = getattr(getattr(jt, "core", None), "ops", None)
-                            _core_reshape = getattr(_core_ops, "reshape", None)
-                            if callable(_core_reshape):
-                                try:
-                                    w_nd = _core_reshape(w_nd, (N, K)).stop_grad()
-                                except Exception:
-                                    pass
-                        jt.sync([w_nd])
+                        def _pack_bf16_nd(src):
+                            nd = (src if (hasattr(src, "_storage_is_contiguous") and src._storage_is_contiguous()) else src.contiguous()).stop_grad()
+                            if type(nd) is not jt.Var:
+                                _core_ops = getattr(getattr(jt, "core", None), "ops", None)
+                                _core_reshape = getattr(_core_ops, "reshape", None)
+                                if callable(_core_reshape):
+                                    try:
+                                        nd = _core_reshape(nd, (N, K)).stop_grad()
+                                    except Exception:
+                                        pass
+                            jt.sync([nd])
+                            return nd
+
+                        w_nd = _pack_or_reuse_acl_weight(w, "bf16_nd", _pack_bf16_nd)
                         layer._acl_unquant_bf16_w_nd = w_nd
+                        _record_acl_source_weight(layer, w)
                         _clear_other_unquant_formats(layer, "bf16_nd")
                         delattr(layer, "weight")
                         del w
                         _maybe_batched_load_gc(N * K * 2)
                     else:
-                        w_nz = jtk.acl_pack_linear_weight(w)
+                        w_nz = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
                         layer._acl_unquant_w_nz = w_nz
                         layer._acl_unquant_k = K
                         layer._acl_unquant_n = N
+                        _record_acl_source_weight(layer, w)
                         _clear_other_unquant_formats(layer, "bf16_nz")
                         delattr(layer, "weight")
                         # Drop the local alias before collecting the original BF16
@@ -928,10 +1026,11 @@ def patch_lm_head_embedding_nz(module):
                 and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16")
                 and int(w.shape[0]) % 16 == 0 and int(w.shape[1]) % 16 == 0):
             with jt.no_grad():
-                w_nz = jtk.acl_pack_linear_weight(w)
+                w_nz = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
             layer._acl_lm_w_nz = w_nz
             layer._acl_lm_k = int(w.shape[1])
             layer._acl_lm_n = int(w.shape[0])
+            _record_acl_source_weight(layer, w)
             try:
                 delattr(layer, "weight")
             except Exception:
