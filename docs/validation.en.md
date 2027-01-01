@@ -242,7 +242,7 @@ Test selection, original source baselines and results: [execution summary](#exec
 
 | Device | Selected scope | Result | Evidence | Not covered |
 |---|---|---|---|---|
-| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Unverified | [Jittor — r146 new framework jittor online chat completion](#execution-r146-new-framework-jittor-online-chat-completion)<br>[Jittor — r146 new framework jittor online completion](#execution-r146-new-framework-jittor-online-completion) | Other nodes, models and devices |
+| NVIDIA / CUDA | 2 configurations; NVIDIA GeForce RTX 4090 | Verified | [Jittor — r289 jittor online chat fp32 0841bb44f](#execution-r289-jittor-online-chat-fp32-0841bb44f)<br>[Jittor — r289 jittor online completions fp32 0841bb44f](#execution-r289-jittor-online-completions-fp32-0841bb44f) | Other nodes, models and devices |
 | AMD / ROCm | No configuration recorded | Unverified | — | Unverified |
 | Ascend | No configuration recorded | Unverified | — | Unverified |
 
@@ -250,13 +250,13 @@ Selected configurations:
 
 | Configuration | Model / input / dtype | Comparison / tolerance | Source baseline | Limits |
 |---|---|---|---|---|
-| `http-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-online-serving-register-b-r145/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "09af6b5d59c789a702b0a6eddeafc4bd8717be22e3431f625aa055e1c2cfdb7a", "identity_timing": "Independent postrun read-only hash verification, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original four-message conversation; both stream modes, original model discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Same model/config/GPU; complete actual RequestOutput Token IDs/text, every returned Completion Logprob, and actual per-request firstRaw row/input/position mapping", "run_id": "r146_new_framework_native_online_chat_completion"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 2e46cfc / 4d92262 | ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."] |
-| `http-completions` | {"models": [{"checkpoint": "Qwen3-0.6B", "file_manifest_artifact": "private-evidence:support-online-serving-register-b-r145/MODEL_POSTRUN_IDENTITY.json", "file_manifest_sha256": "09af6b5d59c789a702b0a6eddeafc4bd8717be22e3431f625aa055e1c2cfdb7a", "identity_timing": "Independent postrun read-only hash verification, not relabeled as runtime instrumentation", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": 1, "VLLM_USE_FLASHINFER_SAMPLER": 0, "attention_backend": "TRITON_ATTN", "dtype": "float32", "enforce_eager": true, "input": "Original prompt,n=2,logprobs=3; both stream modes, original model discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "comparison": "Same model/config/GPU; complete actual RequestOutput Token IDs/text, every returned Completion Logprob, and actual per-request firstRaw row/input/position mapping", "run_id": "r146_new_framework_native_online_completion"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 2e46cfc / 4d92262 | ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."] |
+| `http-chat` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Official client discovers server model via /v1/models; Qwen3-0.6B FP32 verified", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "chunked_prefill": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1", "gpu_memory_utilization": 0.5, "input": "Original four-message conversation; both non-stream and --stream client modes with /v1/models discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prefix_caching": false, "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b", "workflow": "chat_completion_stream_and_nonstream"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r289_native_online_chat_fp32_0841bb44f"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 0841bb4 / 568ff40 | ["FP32 TP1 eager TRITON_ATTN declared configuration on Qwen3-0.6B only; other models, dtypes, compilation modes, and FlashInfer sampler remain unverified.", "Original 16-token server cap intentionally finishes with length; no latency or throughput equivalence claim.", "Numerical scope: unchanged official openai_chat_completion_client.py (non-stream + --stream) first-step (2, 151936) and all-16-step (16, 2, 151936) FP32 compute_logits descriptive L2 audit plus complete text comparison on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."] |
+| `http-completions` | {"models": [{"checkpoint": "Qwen3-0.6B", "revision": "c1899de289a04d12100db370d81485cdf75e47ca", "scope": "Official client discovers server model via /v1/models; Qwen3-0.6B FP32 verified", "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b"}], "parameters": {"async_scheduling": false, "attention_backend": "TRITON_ATTN", "chunked_prefill": false, "dtype": "float32", "enforce_eager": true, "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1", "gpu_memory_utilization": 0.5, "input": "Original prompt ('A robot may not injure a human being'), n=2, logprobs=3; both non-stream and --stream client modes with /v1/models discovery", "kv_cache_memory_bytes": 536870912, "max_model_len": 1024, "max_num_seqs": 2, "max_tokens": 16, "model": "Qwen/Qwen3-0.6B", "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca", "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs", "physical_gpu_identity": "same physical CUDA GPU verified privately", "prefix_caching": false, "public_sampler_configuration": {"TVM_FFI_DISABLE_TORCH_C_DLPACK": "1", "VLLM_USE_FLASHINFER_SAMPLER": "0"}, "seed": 7, "server_generation_override": {"max_new_tokens": 16, "temperature": 0.8}, "tp": 1, "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b", "workflow": "completion_stream_and_nonstream"}} | {"backend": "Independent Native PyTorch-vLLM0.29.0", "run_id": "r289_native_online_completions_fp32_0841bb44f"}; {"policy": "Existing descriptiveL2; no new numerical threshold, bitwise or fullToken-equality gate"} | 98dff2a / 0841bb4 / 568ff40 | ["FP32 TP1 eager TRITON_ATTN declared configuration on Qwen3-0.6B only; other models, dtypes, compilation modes, and FlashInfer sampler remain unverified.", "Original 16-token server cap intentionally finishes with length; no latency or throughput equivalence claim.", "Numerical scope: unchanged official openai_completion_client.py (n=2, logprobs=3, non-stream + --stream) first-step (2, 2, 151936) and all-16-step (16, 2, 2, 151936) FP32 compute_logits plus all 64 selected and 194 top HTTP logprobs on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."] |
 
 | Configuration / device | Selection and commands | State / limitation |
 |---|---|---|
-| `http-chat` / cuda | — | Unverified (previous baseline: Verified); ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
-| `http-completions` / cuda | — | Unverified (previous baseline: Verified); ["Declared Qwen3-0.6B FP32/TP1/eager/TRITON configuration only; othermodels/dtypes/defaultcompile/FlashInfer sampler notclaimed.", "Raw covers the first prefill position for each actual HTTP choice only; laterRaw/Processed/KV NOT_COLLECTED.", "Read-only observation copies tensors toCPU and may affect timing; no latency or throughput equivalence claim.", "Native01 original four-client run completed successfully but its first observer missed actualTokenIDs/Raw. Jittor01 stopped before official requests during observer preparation; neither is relabeled as the final v3 pair.", "Shared host8000 service remains untouched; identical localhost URLs execute in private networknamespace.", "Native02 output_handler logged EngineDeadError only after explicit drain/resource teardown; all original requests were already terminal and independently observed client/server/Core exits are0. Raw log retained; no shutdown-race fix or broader lifecycle guarantee claimed."]; Historical result at the preceding dependency pin; this device/configuration needs a new run. |
+| `http-chat` / cuda | reason: Both non-stream and --stream modes of the unchanged official online serving client verified against paired Native PyTorch on the same RTX 4090; target_level: L2; command: unshare -r -n python &lt;private-online-serving-observer> jittor online_chat; reference_command: unshare -r -n python &lt;private-online-serving-observer> native online_chat | Verified (previous baseline: Verified); ["FP32 TP1 eager TRITON_ATTN declared configuration on Qwen3-0.6B only; other models, dtypes, compilation modes, and FlashInfer sampler remain unverified.", "Original 16-token server cap intentionally finishes with length; no latency or throughput equivalence claim.", "Numerical scope: unchanged official openai_chat_completion_client.py (non-stream + --stream) first-step (2, 151936) and all-16-step (16, 2, 151936) FP32 compute_logits descriptive L2 audit plus complete text comparison on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."]; Qwen3-0.6B FP32 TP1 eager TRITON_ATTN online serving (non-stream + --stream) on pinned Core 0841bb44f |
+| `http-completions` / cuda | reason: Both non-stream and --stream modes of the unchanged official online serving client verified against paired Native PyTorch on the same RTX 4090; target_level: L2; command: unshare -r -n python &lt;private-online-serving-observer> jittor online_completions; reference_command: unshare -r -n python &lt;private-online-serving-observer> native online_completions | Verified (previous baseline: Verified); ["FP32 TP1 eager TRITON_ATTN declared configuration on Qwen3-0.6B only; other models, dtypes, compilation modes, and FlashInfer sampler remain unverified.", "Original 16-token server cap intentionally finishes with length; no latency or throughput equivalence claim.", "Numerical scope: unchanged official openai_completion_client.py (n=2, logprobs=3, non-stream + --stream) first-step (2, 2, 151936) and all-16-step (16, 2, 2, 151936) FP32 compute_logits plus all 64 selected and 194 top HTTP logprobs on the same RTX 4090.", "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."]; Qwen3-0.6B FP32 TP1 eager TRITON_ATTN online serving (non-stream + --stream) on pinned Core 0841bb44f |
 
 Test selection, original source baselines and results: [execution summary](#execution-results). Reproduction: [testing](testing.en.md).
 
@@ -22493,6 +22493,84 @@ Official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151
 
 Discrete: {"finish_reasons": ["length", "length", "length", "length"], "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "requests": 4, "tokens_and_texts_equal": true}
 Nonfinite: {"all_steps": {"jittor": 0, "native": 0}, "first_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r289-native-online-chat-fp32-0841bb44f"></a>
+
+### PyTorch — r289 native online chat fp32 0841bb44f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r289-jittor-online-chat-fp32-0841bb44f"></a>
+
+### Jittor — r289 jittor online chat fp32 0841bb44f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Unchanged official openai_chat_completion_client.py (non-stream + --stream) full-vocabulary first-step (2, 151936) and all-16-step (16, 2, 151936) FP32 compute_logits plus complete output text comparison on the same RTX 4090.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.028023838996887207 | 0.0049494010609713495 | 0.01596663832664489 | 0.006165012348827563 | 0.034135178185916326 |
+| all_steps (float32) | 0.03276646137237549 | 0.0031766711782753036 | 0.012861429452896145 | 0.00422817584170157 | 0.046314483170836425 |
+
+Discrete: {"choice_indices": {"jittor": [[0], [0]], "native": [[0], [0]]}, "complete_text_equal": true, "finish_reasons": {"jittor": ["length", "length"], "native": ["length", "length"]}, "generated_tokens": 32, "nonstream_text_equal": true, "outputs": 2, "requests": 2, "steps_captured": [16, 16], "stream_text_equal": true, "texts": {"jittor": ["&lt;think>\nOkay, the user just asked where the 2020 World", "&lt;think>\nOkay, the user first asked who won the World Series in 2"], "native": ["&lt;think>\nOkay, the user just asked where the 2020 World", "&lt;think>\nOkay, the user first asked who won the World Series in 2"]}}
+Nonfinite: {"all_steps": {"jittor": 0, "native": 0}, "first_raw": {"jittor": 0, "native": 0}}
+
+
+<a id="execution-r289-native-online-completions-fp32-0841bb44f"></a>
+
+### PyTorch — r289 native online completions fp32 0841bb44f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, PyTorch 2.13.0+cu130.
+
+
+<a id="execution-r289-jittor-online-completions-fp32-0841bb44f"></a>
+
+### Jittor — r289 jittor online completions fp32 0841bb44f
+
+| Passed | Failed | Skipped | Exit code |
+|---|---|---|---|
+| 2 | 0 | 0 | 0 |
+
+Device record: NVIDIA GeForce RTX 4090; cuda.
+
+Recorded versions: vLLM 0.29.0, torch API Not recorded.
+
+Descriptive L2 audit (no numerical PASS threshold)
+
+Unchanged official openai_completion_client.py (n=2, logprobs=3, non-stream + --stream) full-vocabulary first-step (2, 2, 151936) and all-16-step (16, 2, 2, 151936) FP32 compute_logits plus all 64 selected and 194 top HTTP logprobs on the same RTX 4090.
+
+| Output | Max Abs | Mean Abs | P99 Abs | RMSE | Relative P99 |
+|---|---:|---:|---:|---:|---:|
+| first_raw (float32) | 0.02180790901184082 | 0.003698354926973518 | 0.012006077766418433 | 0.004642300438478857 | 0.07091384544247394 |
+| all_steps (float32) | 0.050506591796875 | 0.005080767003777576 | 0.01919078826904297 | 0.00663438574942912 | 0.06570592827032597 |
+| completion_selected_logprobs (float32) | 0.012338757514953613 | 0.0020137226701990585 | 0.011988557577133177 | 0.0034595469600137933 | 0.01120349597011875 |
+| completion_top_logprobs (float32) | 0.016208648681640625 | 0.003826500291962503 | 0.014172995090484614 | 0.0052424335129353196 | 0.011183908629283638 |
+
+Discrete: {"choice_indices": {"jittor": [[0, 1], [0, 1]], "native": [[0, 1], [0, 1]]}, "complete_actual_token_sequences_equal": true, "complete_text_equal": true, "finish_reasons": {"jittor": ["length", "length", "length", "length"], "native": ["length", "length", "length", "length"]}, "first_divergence_1based": [null, null, null, null], "generated_tokens": 64, "matched_selected_logprobs": 64, "matched_top_logprobs": 194, "outputs": 4, "requests": 2, "texts": {"jittor": [[", but if it does, it may cause a serious injury. This is the", ", but the human may injure the robot. This is an example of a"], [", but it can cause a human being to be injured, and such a machine", ", but it can cause harm to a human being. This statement best supports which"]], "native": [[", but if it does, it may cause a serious injury. This is the", ", but the human may injure the robot. This is an example of a"], [", but it can cause a human being to be injured, and such a machine", ", but it can cause harm to a human being. This statement best supports which"]]}}
+Nonfinite: {"all_steps": {"jittor": 0, "native": 0}, "completion_selected_logprobs": {"jittor": 0, "native": 0}, "completion_top_logprobs": {"jittor": 0, "native": 0}, "first_raw": {"jittor": 0, "native": 0}}
 
 
 Reproduction commands and acceptance criteria: [testing](testing.en.md). Machine records, file digests and external raw-log locations are for maintainers: [record format](../support/README.en.md).
