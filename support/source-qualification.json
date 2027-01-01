@@ -2,12 +2,12 @@
   "schema_version": 1,
   "status": "qualified",
   "qualified_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
-  "qualified_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+  "qualified_adapter_commit": "4d9b5d7ce8c0b5c68b69f0d47bd56ce79d1599be",
   "previous_base_commit": "b309ba366a0d38d17d857c556f56f4bb2f22d794",
   "previous_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
   "qualified_source_sha256": {
-    "support/scope.json": "19a091c454569cf817343af3ef447bd45eb3e4dffdc5cca5a7826a8e6126de52",
-    "support/results.json": "d1a1ff907abb11cc0e234630a60db85c6c71e49605bbf2055b16ff8a4a2999a3",
+    "support/scope.json": "eb41d0a5055c9c1402927dc2eba791b3009b8ec6d38876f66fb45d3f786dcfd5",
+    "support/results.json": "c196700ded9d97fbeb7e5fe157ae8b75b3f7cbead0d8374cedcbdae517fee739",
     "support/tasks.json": "48b836bff5128152f2e98834b78fae3051689be62db8d02d341184b698a3e57b",
     "upstream/catalog.json": "91f2bbef4590ccc0c7d5618a90e53b34c9548af068dc654676011af395436032"
   },
@@ -127,7 +127,7 @@
     "structured_output.py": "264864497764fad4c6846e975b0ba5604d3860c11a7f73b86ab0d99b6bc696e8",
     "swiglu_oai.py": "b70ad8e05331a1bd34d9f4cafbae36a27ce1a518fcab6490cbc05721e75d1391",
     "time_embedding.py": "e0e8c6b1a9933ba79d871ed2a111d5d01dd48a34b5bd727fcada2e83e10ca5c1",
-    "triton_attn.py": "d1a8c715a467ac824345fcce88ef64f5f4c5a5df77db31e73dba5c07fc02818f",
+    "triton_attn.py": "78a7534f9a232c15e778e936d9ee5307dc2dc55b41746230910cc308c24b6f72",
     "vocab_embedding.py": "827d53499f5986332eebfb852b9823f5e863dbd5d3b3a748449966fa2d021b02",
     "whisper_inputs.py": "21c25eb3d05fd1917f29f827c55daa91019b95269979c5bd0fc2a1a7a048d9ec",
     "worker.py": "21ea5e6ddd1d74fb217dc3d4ec5eac3ea315d81ef42d2d4acba32b71e4f4eca0"

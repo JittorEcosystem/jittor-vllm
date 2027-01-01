@@ -951,8 +951,67 @@ prefill_bf16_tiled<<<dim3(in0_shape0, __H__), 128>>>(@ARGS);
 """
 
 
+class _UncapturablePrefillError(Exception):
+    """Raised if CUDA prefill step capture would fall through to external attention."""
+
+
 _MAX_NATIVE_PREFILL_QUERY = 128
 _PREFILL_REPLAY_DTYPES = ("float32", "torch.float32", "bfloat16", "torch.bfloat16")
+_CUDNN_PREFILL_DTYPES = ("bfloat16", "float16")
+
+
+def _cuda_prefill_replay_layer_eligible(impl, meta, cache, tokens, num_reqs,
+                                        use_cudnn_prefill, max_cudnn_q):
+    """Return whether a CUDA prefill layer is handled by a capturable Jittor kernel.
+
+    Prevents ``_ReplayModel._prefill_call`` from capturing steps that would
+    fall through to upstream Triton ``unified_attention`` (which is not part of
+    Jittor's captured graph and would be omitted on replay).
+    """
+    max_q = int(getattr(meta, "max_query_len", 0))
+    max_s = int(getattr(meta, "max_seq_len", 0))
+    if max_q <= 1 or max_s != max_q or tokens <= 0 or num_reqs <= 0:
+        return False
+    width = int(cache.shape[-1])
+    impl_head = getattr(impl, "head_size", None)
+    if isinstance(impl_head, int) and not isinstance(impl_head, bool) and impl_head > 0:
+        head_dim = impl_head
+    elif width > 0 and (width % 2) == 0:
+        head_dim = width // 2
+    else:
+        return False
+    if head_dim <= 0 or width < 2 * head_dim:
+        return False
+    num_heads = getattr(impl, "num_heads", None)
+    num_kv_heads = getattr(impl, "num_kv_heads", None)
+    if (isinstance(num_heads, int) and not isinstance(num_heads, bool)
+            and isinstance(num_kv_heads, int) and not isinstance(num_kv_heads, bool)):
+        if num_kv_heads <= 0 or num_heads <= 0 or (num_heads % num_kv_heads) != 0:
+            return False
+    dtype_s = str(cache.dtype).split(".")[-1]
+    cudnn_ok = (
+        use_cudnn_prefill
+        and dtype_s in _CUDNN_PREFILL_DTYPES
+        and max_q <= max_cudnn_q
+        and 32 <= head_dim <= 256
+        and (head_dim % 8) == 0
+        and (
+            tokens == num_reqs * max_q
+            or (
+                os.environ.get("JITTOR_VLLM_CUDNN_VARLEN_PREFILL", "1") != "0"
+                and callable(getattr(getattr(jt, "nn", None),
+                                     "varlen_scaled_dot_product_attention", None))
+            )
+        )
+    )
+    native_limit = min(_MAX_NATIVE_PREFILL_QUERY, max_cudnn_q)
+    native_ok = (
+        max_q <= native_limit
+        and tokens <= 4096
+        and head_dim <= 256
+        and (head_dim & (head_dim - 1)) == 0
+    )
+    return cudnn_ok or native_ok
 
 
 def _prefill_shapes(attn_metadata, query, kv_cache):
@@ -3343,6 +3402,12 @@ def patch_triton_attention_impl(module):
                         self.scale)
                     if attended is not None:
                         return _publish_attention_output(attended, tokens)
+        if (not _acl_active(jt)
+                and _PURE_NEW_PREFILL_STEP
+                and getattr(getattr(jt, "flags", None), "keep_graph", 0) == 2):
+            raise _UncapturablePrefillError(
+                "CUDA prefill capture fell through to external attention kernel"
+            )
         _sync_mirror_to_raw()
         _flush_deferred(to_raw=True)
         return original(self, layer, query, key, value,
@@ -5221,9 +5286,13 @@ class _ReplayModel:
             os.environ.get("JITTOR_VLLM_CUDNN_PREFILL_ATTENTION", "1") != "0"
             and os.environ.get("VLLM_BATCH_INVARIANT") != "1"
         )
-        max_replay_q = (
-            int(os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_MAX_QUERY", "2048"))
-            if use_cudnn_prefill else _MAX_NATIVE_PREFILL_QUERY
+        max_replay_q = int(
+            os.environ.get("JITTOR_VLLM_PREFILL_REPLAY_MAX_QUERY", "2048")
+        )
+        max_cudnn_q = (
+            max_replay_q
+            if use_cudnn_prefill
+            else min(_MAX_NATIVE_PREFILL_QUERY, max_replay_q)
         )
         caches = []
         if tokens <= 0:
@@ -5234,14 +5303,15 @@ class _ReplayModel:
             slot_mapping = getattr(meta, "slot_mapping", None)
             block_table = getattr(meta, "block_table", None)
             qsl = getattr(meta, "query_start_loc", None)
-            if (not 1 < int(getattr(meta, "max_query_len", 0)) <= max_replay_q
+            num_reqs = int(seq_lens.numel()) if seq_lens is not None else 0
+            if (int(getattr(meta, "max_query_len", 0)) <= 1
                     or int(getattr(meta, "max_seq_len", 0)) != int(meta.max_query_len)
                     or actual is None or int(actual) != tokens
-                    or seq_lens is None or int(seq_lens.numel()) <= 0
+                    or num_reqs <= 0
                     or slot_mapping is None or int(slot_mapping.numel()) != tokens
                     or block_table is None or getattr(block_table, "ndim", 0) != 2
-                    or int(block_table.shape[0]) != int(seq_lens.numel())
-                    or qsl is None or int(qsl.numel()) != int(seq_lens.numel()) + 1):
+                    or int(block_table.shape[0]) != num_reqs
+                    or qsl is None or int(qsl.numel()) != num_reqs + 1):
                 return None
             layer = context.no_compile_layers.get(name)
             impl = getattr(layer, "impl", None)
@@ -5251,6 +5321,10 @@ class _ReplayModel:
             if (not isinstance(cache, jt.Var) or cache.ndim != 4
                     or str(cache.dtype) not in _PREFILL_REPLAY_DTYPES
                     or cache.device.type != "cuda"):
+                return None
+            if not _cuda_prefill_replay_layer_eligible(
+                    impl, meta, cache, tokens, num_reqs,
+                    use_cudnn_prefill, max_cudnn_q):
                 return None
             caches.append(cache)
         values = _metadata_tensors(metadata)
@@ -5287,6 +5361,13 @@ class _ReplayModel:
                 _flush_mirror_to_raw(cache)
                 _kv_cache_physical(cache, allow_mirrored=True)
             result = self._invoke_step(steps[key], ids, positions, *values)
+        except _UncapturablePrefillError:
+            bad = steps.pop(key, None)
+            owners.pop(key, None)
+            if bad is not None:
+                object.__getattribute__(self, "_captured_arities").pop(id(bad), None)
+                bad.invalidate()
+            return None
         finally:
             _PURE_NEW_PREFILL_STEP = prev_pure
             object.__setattr__(self, "_template", previous)
