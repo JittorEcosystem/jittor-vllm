@@ -114,3 +114,231 @@ def test_stage_rollback_reports_external_class_replacement(monkeypatch):
             module.StageMissingLayer = replacement
             owner.rollback()
     assert module.StageMissingLayer is replacement
+
+
+class _FakeShardedTensor:
+    """Minimal NumPy-backed tensor implementing permute/reshape/slice/contiguous."""
+
+    def __init__(self, array, *, storage_id=None):
+        import numpy as np
+        self._arr = np.ascontiguousarray(array)
+        self._storage_id = id(self._arr) if storage_id is None else storage_id
+        self.shape = self._arr.shape
+        self.ndim = self._arr.ndim
+        self.dtype = str(self._arr.dtype)
+
+    def numel(self):
+        return int(self._arr.size)
+
+    def permute(self, *dims):
+        import numpy as np
+        return _FakeShardedTensor(np.transpose(self._arr, dims))
+
+    def reshape(self, shape):
+        return _FakeShardedTensor(self._arr.reshape(shape))
+
+    def __getitem__(self, item):
+        return _FakeShardedTensor(self._arr[item])
+
+    def contiguous(self):
+        import numpy as np
+        return _FakeShardedTensor(np.ascontiguousarray(self._arr))
+
+    def stop_grad(self):
+        return self
+
+    def sync(self, wait=False):
+        del wait
+        return self
+
+    def numpy(self):
+        return self._arr
+
+
+def _pack_fractal_nz_np(weight):
+    import numpy as np
+    n, k = weight.shape
+    n_blocks = (n + 15) // 16
+    k_blocks = (k + 15) // 16
+    padded = np.zeros((n_blocks * 16, k_blocks * 16), dtype=weight.dtype)
+    padded[:n, :k] = weight
+    blocked = padded.reshape(n_blocks, 16, k_blocks, 16)
+    packed = np.ascontiguousarray(np.transpose(blocked, (2, 0, 1, 3)))
+    return _FakeShardedTensor(packed)
+
+
+class _FakeShardedModel:
+    def __init__(self, state_dict, modules):
+        self._state = dict(state_dict)
+        self._modules = list(modules)
+
+    def state_dict(self):
+        return dict(self._state)
+
+    def named_modules(self):
+        return list(self._modules)
+
+
+def _fake_sharded_loader_module():
+    mod = types.ModuleType("vllm.model_executor.model_loader.sharded_state_loader")
+    recorded = []
+
+    class ShardedStateLoader:
+        @staticmethod
+        def save_model(model, path, pattern=None, max_size=None):
+            recorded.append({
+                "model": model,
+                "state": dict(model.state_dict()),
+                "path": path,
+                "pattern": pattern,
+                "max_size": max_size,
+            })
+            return "SAVED"
+
+    mod.ShardedStateLoader = ShardedStateLoader
+    return mod, recorded
+
+
+def test_unpack_acl_fractal_nz_exact_aligned_and_unaligned():
+    import numpy as np
+    for dtype in (np.float16, np.float32):
+        for n, k in ((16, 16), (32, 48), (19, 35), (64, 17), (1, 1)):
+            rng = np.random.default_rng(n * 1000 + k)
+            orig = rng.standard_normal((n, k)).astype(dtype)
+            packed = _pack_fractal_nz_np(orig)
+            unpacked = model_loader._unpack_acl_fractal_nz(packed, n, k)
+            assert tuple(unpacked.shape) == (n, k)
+            assert np.array_equal(unpacked.numpy(), orig)
+
+
+def test_unpack_acl_fractal_nz_rejects_invalid_shapes():
+    import numpy as np
+    packed = _pack_fractal_nz_np(np.zeros((32, 32), dtype=np.float16))
+    for bad_n, bad_k in ((0, 32), (True, 32), (48, 32), (32, -1)):
+        with pytest.raises(ValueError):
+            model_loader._unpack_acl_fractal_nz(packed, bad_n, bad_k)
+    with pytest.raises(ValueError):
+        model_loader._unpack_acl_fractal_nz(_FakeShardedTensor(np.zeros((32, 32))), 32, 32)
+
+
+def test_sharded_save_non_packed_model_delegates_verbatim():
+    import numpy as np
+    from types import SimpleNamespace
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+    w = _FakeShardedTensor(np.ones((4, 4), dtype=np.float32))
+    model = _FakeShardedModel({"layer.weight": w}, [("", object()), ("layer", SimpleNamespace(weight=w))])
+
+    assert mod.ShardedStateLoader.save_model(model, "/tmp/out", pattern="p-{rank}", max_size=123) == "SAVED"
+    assert len(recorded) == 1
+    assert recorded[0]["model"] is model
+    assert recorded[0]["pattern"] == "p-{rank}"
+    assert recorded[0]["max_size"] == 123
+
+    assert mod.ShardedStateLoader().save_model(model, "/tmp/out2") == "SAVED"
+    assert recorded[1]["model"] is model
+
+
+def test_sharded_save_restores_fractal_nz_bf16_nd_and_lm_head_weights():
+    import numpy as np
+    from types import SimpleNamespace
+    mod, recorded = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+
+    rng = np.random.default_rng(42)
+    w_nz_orig = rng.standard_normal((19, 35)).astype(np.float16)
+    w_nd_orig = rng.standard_normal((32, 16)).astype(np.float16)
+    w_lm_orig = rng.standard_normal((48, 32)).astype(np.float16)
+    w_norm = _FakeShardedTensor(np.ones((32,), dtype=np.float16))
+
+    shared_nz = _pack_fractal_nz_np(w_nz_orig)
+    lin_nz = SimpleNamespace(_acl_unquant_w_nz=shared_nz, _acl_unquant_n=19, _acl_unquant_k=35)
+    lin_nz_alias = SimpleNamespace(_acl_unquant_w_nz=shared_nz, _acl_unquant_n=19, _acl_unquant_k=35)
+    lin_nd = SimpleNamespace(_acl_unquant_bf16_w_nd=_FakeShardedTensor(w_nd_orig))
+    lm_head = SimpleNamespace(_acl_lm_w_nz=_pack_fractal_nz_np(w_lm_orig), _acl_lm_n=48, _acl_lm_k=32)
+
+    model = _FakeShardedModel(
+        {
+            "model.norm.weight": w_norm,
+            "model.layers.0.qkv._acl_unquant_w_nz": shared_nz,
+        },
+        [
+            ("", object()),
+            ("model.layers.0.qkv", lin_nz),
+            ("model.layers.0.qkv_alias", lin_nz_alias),
+            ("model.layers.0.o_proj", lin_nd),
+            ("lm_head", lm_head),
+        ],
+    )
+
+    mod.ShardedStateLoader.save_model(model, "/tmp/shards")
+    assert len(recorded) == 1
+    st = recorded[0]["state"]
+    assert set(st.keys()) == {
+        "model.norm.weight",
+        "model.layers.0.qkv.weight",
+        "model.layers.0.qkv_alias.weight",
+        "model.layers.0.o_proj.weight",
+        "lm_head.weight",
+    }
+    assert st["model.layers.0.qkv.weight"] is st["model.layers.0.qkv_alias.weight"]
+    assert np.array_equal(st["model.layers.0.qkv.weight"].numpy(), w_nz_orig)
+    assert np.array_equal(st["model.layers.0.o_proj.weight"].numpy(), w_nd_orig)
+    assert np.array_equal(st["lm_head.weight"].numpy(), w_lm_orig)
+
+
+def test_sharded_save_fails_closed_for_lossy_or_released_acl_weights():
+    import numpy as np
+    from types import SimpleNamespace
+    mod, _ = _fake_sharded_loader_module()
+    assert model_loader.patch_sharded_state_loader(mod)
+
+    m_i8 = _FakeShardedModel({}, [("lin", SimpleNamespace(_acl_unquant_i8_w_nz=object()))])
+    with pytest.raises(RuntimeError, match="ACL INT8"):
+        mod.ShardedStateLoader.save_model(m_i8, "/tmp/shards")
+
+    m_fp8 = _FakeShardedModel({}, [("lin", SimpleNamespace(_acl_fp8_mode="w8a16_nz"))])
+    with pytest.raises(RuntimeError, match="ACL FP8"):
+        mod.ShardedStateLoader.save_model(m_fp8, "/tmp/shards")
+
+    empty = _FakeShardedTensor(np.zeros((0,), dtype=np.uint8))
+    m_moe = _FakeShardedModel(
+        {"moe.w13_weight": empty, "moe.w2_weight": empty},
+        [("moe", SimpleNamespace(_acl_moe_packed=True))],
+    )
+    with pytest.raises(RuntimeError, match="JITTOR_ACL_MOE_KEEP_RAW_WEIGHTS=1"):
+        mod.ShardedStateLoader.save_model(m_moe, "/tmp/shards")
+
+    w13 = _FakeShardedTensor(np.ones((2, 4, 4), dtype=np.float16))
+    w2 = _FakeShardedTensor(np.ones((2, 4, 4), dtype=np.float16))
+    m_moe_kept = _FakeShardedModel(
+        {"moe.w13_weight": w13, "moe.w2_weight": w2},
+        [("moe", SimpleNamespace(_acl_moe_packed=True))],
+    )
+    assert mod.ShardedStateLoader.save_model(m_moe_kept, "/tmp/shards") == "SAVED"
+
+
+def test_sharded_save_transaction_rollback_and_conflict():
+    from uuid import uuid4
+    from jittor.compat.transaction import runtime_hook, TransactionConflict
+    mod, recorded = _fake_sharded_loader_module()
+    orig_desc = mod.ShardedStateLoader.__dict__["save_model"]
+    assert isinstance(orig_desc, staticmethod)
+
+    for _ in range(4):
+        with runtime_hook(("sharded-save-test", uuid4().hex)) as owner:
+            assert model_loader.patch_sharded_state_loader(mod)
+            assert not model_loader.patch_sharded_state_loader(mod)
+            assert isinstance(mod.ShardedStateLoader.__dict__["save_model"], staticmethod)
+            assert mod.ShardedStateLoader.__dict__["save_model"] is not orig_desc
+            owner.rollback()
+        assert mod.ShardedStateLoader.__dict__["save_model"] is orig_desc
+        assert not getattr(mod.ShardedStateLoader, model_loader._SHARDED_SAVE_MARKER, False)
+        assert mod.ShardedStateLoader().save_model(_FakeShardedModel({}, []), "/tmp/x") == "SAVED"
+    assert len(recorded) == 4
+
+    with pytest.raises(TransactionConflict):
+        with runtime_hook(("sharded-save-conflict", uuid4().hex)) as owner:
+            assert model_loader.patch_sharded_state_loader(mod)
+            mod.ShardedStateLoader.save_model = staticmethod(lambda *a, **kw: "FOREIGN")
+            owner.rollback()
