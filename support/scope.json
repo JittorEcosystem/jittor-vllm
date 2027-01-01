@@ -262,22 +262,22 @@
       "catalog_refs": [
         "example:examples/basic/offline_inference/chat.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "GPU": "NVIDIA GeForce RTX4090",
-        "execution": "Independent Native/Jittor environments, same physical shared GPU, serial paired execution"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Fresh isolated Native/Jittor offline engines on the same physical RTX 4090 with per-step V2 req_ids capture"
       },
       "models": [
         {
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "scope": "Original CLI permits model override; default Llama not claimed"
+          "scope": "Representative checkpoint for byte-preserved official offline chat.py on single RTX 4090 FP32"
         }
       ],
       "parameters": {
@@ -307,7 +307,7 @@
           "VLLM_USE_FLASHINFER_SAMPLER": "0",
           "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
         },
-        "framework_pair_pin": "2e46cfc373953940817450afa7354f696419bef2"
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
@@ -315,7 +315,7 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r142_native_official_chat_fp32_public_2e46"
+        "run_id": "r291_native_offline_chat_fp32_0841bb44f"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -323,7 +323,7 @@
       "device_execution": {
         "probe_device": "cuda:0",
         "fallback_count": 0,
-        "core_sha256": "f99887a2b251202ed03d59e896ec310b804be8d43b6513a4a292fc08f38eb870"
+        "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f"
       },
       "performance": {},
       "evidence": [
@@ -336,18 +336,17 @@
         "private-evidence:r122/CHAT_INDEPENDENT_PAIR_AUDIT.json",
         "private-evidence:r122-b2/PR99_OPT_AND_METADATA_INDEPENDENT_ACCEPTANCE.json",
         "r142_native_official_chat_fp32_public_2e46",
-        "r142_jittor_official_chat_fp32_public_2e46"
+        "r142_jittor_official_chat_fp32_public_2e46",
+        "r291_native_offline_chat_fp32_0841bb44f",
+        "r291_jittor_offline_chat_fp32_0841bb44f"
       ],
       "limitations": [
-        "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other dtypes/backends remain unverified.",
-        "Original16Token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
-        "Numerical scope: Basic strict first2compute_logits boundaries with actual input/position/request mapping; Generate firstRaw4; Chat firstRaw21 + genuine Sampler.sample returnedProcessed21, no fulltrajectory claim",
-        "Model runs actually executed at b40; PR108 private RMSNorm2D delta separately reviewed and minimally regressed, not called new HEAD full runs.",
-        "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.",
-        "Explicit template is supplied through original CLI option; its immutable hash and all21outputs are retained."
+        "FP32 TP1 eager TRITON_ATTN declared configuration on Qwen3-0.6B only; other models, dtypes, compilation modes, and FlashInfer sampler remain unverified.",
+        "Numerical scope: unchanged official examples/basic/offline_inference/chat.py (single + batch10 + explicit-template batch10 = 21 requests) first-step (21, 151936) and all-16-step (16, 21, 151936) FP32 compute_logits descriptive L2 audit plus exact 336/336 token and 21/21 text match on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-19",
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -356,9 +355,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r291_jittor_offline_chat_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "reference_run_id": "r291_native_offline_chat_fp32_0841bb44f",
+            "scope": "First-step (21, 151936) and all-16-step (16, 21, 151936) FP32 compute_logits plus exact 336/336 token and 21/21 text match across single, batch10, and explicit-template batch10 on same RTX 4090"
+          },
+          "selection": {
+            "reason": "Byte-preserved official offline chat.py covering single, batch10, and explicit checkpoint chat template verified against paired Native PyTorch on the same RTX 4090",
+            "target_level": "L2",
+            "command": "python <private-offline-chat-observer> jittor",
+            "reference_command": "python <private-offline-chat-observer> native"
+          },
+          "scope": "Qwen3-0.6B FP32 TP1 eager TRITON_ATTN offline chat (single + batch10 + explicit template) on pinned Core 0841bb44f",
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "b40ba99bdb342cc451c5b5e6f4ad73b069d88221",
@@ -390,11 +404,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r142_jittor_official_chat_fp32_public_2e46"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -9606,38 +9616,50 @@
       "catalog_refs": [
         "example:examples/generate/batched_chat_completions_online.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090",
-        "execution": "Independent Native frozen reference and current Jittor same-GPU service; normal own server/Core exits; private network namespace retains originallocalhost URLs"
+        "GPU": "NVIDIA GeForce RTX 4090",
+        "execution": "Fresh isolated Native/Jittor services, same physical RTX 4090, serial paired execution in isolated unshare -r -n localhost:8000 with live per-step V2 req_ids capture"
       },
       "models": [
         {
           "checkpoint": "Qwen3-0.6B",
           "revision": "c1899de289a04d12100db370d81485cdf75e47ca",
           "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-          "file_manifest_artifact": "private-evidence:support-batched-chat-register-b-r148/MODEL_POSTRUN_IDENTITY.json",
-          "file_manifest_sha256": "db0951ff8afab5fa64fd8874710dfb039d4bdbf6006033e0402e1bd408271c24",
-          "identity_timing": "Read-only postrun hashes, not relabeled as runtime instrumentation"
+          "scope": "Representative checkpoint for byte-preserved official batched_chat_completions_online.py on single RTX 4090 FP32"
         }
       ],
       "parameters": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
         "dtype": "float32",
-        "input": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+        "tp": 1,
         "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
         "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
         "server_max_new_tokens": 512,
         "temperature": 0.0,
-        "seed": 7,
         "original_client_read_timeout_seconds": 60,
+        "input": "All five original requests: single1, plainbatch2, regex2, personJSON2, bookJSON2; original prompts/schemas/order",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
         "VLLM_USE_FLASHINFER_SAMPLER": 0,
-        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
@@ -9645,23 +9667,15 @@
       ],
       "oracle": {
         "backend": "Independent Native PyTorch-vLLM0.29.0",
-        "run_id": "r147_new_framework_native_batched_chat",
-        "comparison": "Actual request IDs/conversation indices preserve batch order, all813 complete Tokens/text, original constraints and structurednumeric outputs; independently audited nine earlier same-input first-prefill Raw rows"
+        "run_id": "r291_native_batched_chat_fp32_0841bb44f"
       },
       "tolerances": {
         "policy": "Existing descriptiveL2; no additional numerical threshold or bitwise equality requirement"
       },
       "device_execution": {
-        "parameter_devices": [
-          "cuda:0"
-        ],
-        "dtype": "float32",
-        "actual_jittor_model_variables": true,
+        "probe_device": "cuda:0",
         "fallback_count": 0,
-        "actual_Core_profile": null,
-        "actual_Core_trace": null,
-        "actual_Core_observer_modules_loaded": false,
-        "physical_gpu_identity": "Verified privately; UUID not published"
+        "core_sha256": "959ce20c36a56f595b48892f487fced78662970694fd366219e6b8add180f477"
       },
       "performance": {},
       "evidence": [
@@ -9676,19 +9690,18 @@
         "r147_new_framework_native_batched_chat",
         "r147_new_framework_jittor_batched_chat_profiled_timeout",
         "r148_new_framework_jittor_batched_chat_low_profile",
-        "private-evidence:support-batched-chat-register-b-r148/PRIMARY_B_BATCH_VERIFICATION.json"
+        "private-evidence:support-batched-chat-register-b-r148/PRIMARY_B_BATCH_VERIFICATION.json",
+        "r291_native_batched_chat_fp32_0841bb44f",
+        "r291_jittor_batched_chat_fp32_0841bb44f"
       ],
       "limitations": [
-        "Declared Qwen3-0.6B FP32/TP1/eager/TRITON/512-cap configuration only; other models/dtypes/default compilation unverified.",
-        "Streaming, tools and beam search are excluded by the original batch endpoint limitations.",
-        "R147 Jittor original client genuinely failed Book request60s timeout under Core-global profiling. This failed run and its original SHA remain unchanged; no timeout or cap was extended.",
-        "Fresh R148 functional run has complete actual TokenIDs and JSON scalar comparison but Raw NOT_COLLECTED. Earlier R147 first-prefill arrays are a separately identified numerical dimension; producer client exit1 is explicit, not relabeled as R148.",
-        "Later Raw/Processed/Logprobs/KV NOT_COLLECTED. Original requests do not request Logprobs.",
-        "Removing Core-global profiling coincided with successful original60s workflow. No sole performance root cause, numerical bitwise requirement or performance equivalence is claimed.",
-        "An early R147 combined-Host-probe repeated frontend activation and an early R148 probe retained an old private worktree path; both stopped before official requests/model workflow and are preserved as harness preparation errors."
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN 512-cap configuration only; other models, dtypes, and compilation modes remain unverified.",
+        "Streaming, tools, and beam search are excluded by the original /v1/chat/completions/batch endpoint limitations.",
+        "Numerical scope: unchanged official examples/generate/batched_chat_completions_online.py (5 HTTP requests, 9 conversations, 813/813 completion tokens) live first-step (9, 151936) and all_steps (813, 151936) FP32 compute_logits descriptive L2 audit plus regex/JSON-schema/integer-field verification on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."
       ],
-      "owner": "Agent B",
-      "reviewed_at": "2026-11-19",
+      "owner": "Jittor maintainers",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -9697,9 +9710,24 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r291_jittor_batched_chat_fp32_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "reference_run_id": "r291_native_batched_chat_fp32_0841bb44f",
+            "scope": "Live first-step (9, 151936) and all_steps (813, 151936) FP32 compute_logits plus all 5 HTTP requests, 9 stop-finished outputs, regex, JSON schema, and structured integer fields on same RTX 4090"
+          },
+          "selection": {
+            "reason": "Byte-preserved official batched_chat_completions_online.py covering single, plain batch, regex, and two JSON-schema batches verified with live logits and XGrammar/DLPack probes against paired Native PyTorch on the same RTX 4090",
+            "target_level": "L2",
+            "command": "unshare -r -n python <private-batched-chat-observer> jittor",
+            "reference_command": "unshare -r -n python <private-batched-chat-observer> native"
+          },
+          "scope": "Qwen3-0.6B FP32 TP1 eager TRITON_ATTN batched chat completions (5 HTTP requests, 9 outputs) on pinned Core 0841bb44f",
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "4d92262f63eb17d8acbbfca75921ef5607fe3908",
@@ -9731,11 +9759,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "r148_new_framework_jittor_batched_chat_low_profile"
+          }
         },
         "rocm": {
           "status": "unverified"
