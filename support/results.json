@@ -132299,6 +132299,1376 @@
         },
         "scope": "Unchanged official examples/generate/batched_chat_completions_online.py (5 HTTP requests, 9 outputs, 813/813 post-mask sampled completion tokens verified via V2 GPUModelRunner.sample return value aligned by (call_index, choice_index)) live full-vocabulary first-step (9, 151936) and all_steps (813, 151936) FP32 compute_logits plus regex/JSON-schema/integer-field comparison on the same RTX 4090."
       }
+    },
+    "r292_native_openai_batch_fp32_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch-vLLM 0.29.0; no Jittor execution",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147",
+        "examples/features/openai_batch/openai_example_batch.jsonl": "66fdb813bb35544f6fc18042c692dfa1b863e04066ffe9910e7a64139dff1006"
+      },
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "shutdown_timeout": 30,
+        "request_max_completion_tokens": 16,
+        "temperature": 0.0,
+        "modes": [
+          "local",
+          "remote",
+          "put_memory",
+          "put_file"
+        ],
+        "input_sha256": "8aacbd398b0221bdc17e7db21e8d08c99ba69c2cd392fb388c5473743dc48646",
+        "input": "Original two Chat message arrays from openai_example_batch.jsonl (greedy nonthinking cap 16, logprobs + top2 + return_token_ids) plus intentional unsupported /v1/completions endpoint expecting HTTP 400 across all 4 transport modes",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/native_receipt.json",
+      "raw_sha256": "fa36b7356bbf1c0dc25d1110289bd3219c060983c509fe9ebc22eb533967e6af",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native_driver.log",
+      "stdout_sha256": "3b2d2172befafe9efef80bc27dc37fed88c81956a2cf83370a863e56bb9a7635",
+      "execution_run_id": "slurm_327631_native_openai_batch_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-openai-batch-driver>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "modes_completed": 4,
+        "http_get_count": 3,
+        "input_sha256": "8aacbd398b0221bdc17e7db21e8d08c99ba69c2cd392fb388c5473743dc48646",
+        "mode_artifacts": {
+          "local": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/local_output.jsonl",
+            "output_sha256": "f25a570046bb1ebb69331163caae396d31b4f0ce131b75f32727d2602fc5b25a",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/mode_local/worker_evidence.json",
+            "worker_sha256": "e7cfe3974070a96b2604aa72647a50c30f00e4f08ef5e0a0d227513e00d2fb0f",
+            "fallback_count": null,
+            "exit_code": 0
+          },
+          "remote": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/remote_output.jsonl",
+            "output_sha256": "cfde27ab7a25a822a92111e224d24b5d7ecb54224fd9877172daac74d4df039f",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/mode_remote/worker_evidence.json",
+            "worker_sha256": "a149ecd5cf4b74b4ac4175f483018676eb75734ce21be414a0a9ae6aa247e3d8",
+            "fallback_count": null,
+            "exit_code": 0
+          },
+          "put_memory": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/uploaded_put_memory_out.jsonl",
+            "output_sha256": "007fcad064157f18b033d43407901002e6720802d51fa6191117536dfe6c356e",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/mode_put_memory/worker_evidence.json",
+            "worker_sha256": "f1eb54709cb9e9e53ed2786195543e04bed8a1d4d4b17e72f9c6a3ff9273553c",
+            "fallback_count": null,
+            "exit_code": 0
+          },
+          "put_file": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/uploaded_put_file_out.jsonl",
+            "output_sha256": "632bb5dc5c7822e0451ebe7b82bdb9ba66cde325e230d6af4392aab637a34289",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/native/mode_put_file/worker_evidence.json",
+            "worker_sha256": "713878c83bbb57570ad377a49e37c266601f5487546cff4a987fa86413e7af7c",
+            "fallback_count": null,
+            "exit_code": 0
+          }
+        },
+        "seconds": 124.7288606800139,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file chunked upload); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
+        "Numerical scope: unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (2 valid /v1/chat/completions HTTP 200 + 1 intentional unsupported /v1/completions HTTP 400 per mode); local-mode first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits plus all 4 modes returned selected_logprobs (32,) and top2_logprobs (64,) descriptive L2 audit, exact 32/32 token & top-2 order match, and API-vs-worker sampled token cross-check on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
+      ]
+    },
+    "r292_jittor_openai_batch_fp32_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "adapter_code_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error in spawned EngineCore worker",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/openai_batch/README.md"
+      ],
+      "official_source_sha256": {
+        "examples/features/openai_batch/README.md": "cb9f893f2a7f1f7658ee8a709d26049d009bcfb8b3d76d708e0753050e478147",
+        "examples/features/openai_batch/openai_example_batch.jsonl": "66fdb813bb35544f6fc18042c692dfa1b863e04066ffe9910e7a64139dff1006"
+      },
+      "passed": 4,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 1024,
+        "max_num_seqs": 2,
+        "max_num_batched_tokens": 1024,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "shutdown_timeout": 30,
+        "request_max_completion_tokens": 16,
+        "temperature": 0.0,
+        "modes": [
+          "local",
+          "remote",
+          "put_memory",
+          "put_file"
+        ],
+        "input_sha256": "8aacbd398b0221bdc17e7db21e8d08c99ba69c2cd392fb388c5473743dc48646",
+        "input": "Original two Chat message arrays from openai_example_batch.jsonl (greedy nonthinking cap 16, logprobs + top2 + return_token_ids) plus intentional unsupported /v1/completions endpoint expecting HTTP 400 across all 4 transport modes",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "original_documented_run_batch_workflow_and_original_module",
+        "same_model_weights_tokenizer_dtype_seed_input_and_sameGPU_pair_permode",
+        "all4_declared_local_GET_PUTmemory_PUTfile_configurations",
+        "both_valid_customIDs_HTTP200_and_expected_unsupported_endpoint400",
+        "input_and_uploaded_output_payloadhashes_verified",
+        "all_returned_sampled_andTop2_Logprobs_at_equal_histories_audited",
+        "all_Token_text_finish_and_nonfinite_results_retained",
+        "real_CUDA_parameters_and_Jittor_fallback_zero",
+        "actual_parent_and_EngineCore_OS_exit_zero",
+        "public_shutdown_timeout30_no_assertion_changes"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/jittor_receipt.json",
+      "raw_sha256": "619ff601033f170dcffb6deae357e0ac0296fcd6af486d8e0cc1f90a3726e109",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor_driver.log",
+      "stdout_sha256": "c9b06fe5c5ddf268ef70e582fccedb329148bbbf100c5662793754eada1ad460",
+      "execution_run_id": "slurm_327631_jittor_openai_batch_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-openai-batch-driver>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "modes_completed": 4,
+        "http_get_count": 3,
+        "input_sha256": "8aacbd398b0221bdc17e7db21e8d08c99ba69c2cd392fb388c5473743dc48646",
+        "mode_artifacts": {
+          "local": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/local_output.jsonl",
+            "output_sha256": "4df7abbfd364de481a3789ee86b0d83edb93631257a1eb67b711ba9d649ee845",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/mode_local/worker_evidence.json",
+            "worker_sha256": "222a7086a9b19119e6ca2a5ef8b95662b6e5a40edb67c7eef052777275b11793",
+            "fallback_count": 0,
+            "exit_code": 0
+          },
+          "remote": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/remote_output.jsonl",
+            "output_sha256": "d7e4f221f51041af605b03e0267e60361cfa31971dd80402aa7de9902b744935",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/mode_remote/worker_evidence.json",
+            "worker_sha256": "9f55f12e97cc336ffc99876fd18b53f250870364e5c6f4c30dba3086699d0da6",
+            "fallback_count": 0,
+            "exit_code": 0
+          },
+          "put_memory": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/uploaded_put_memory_out.jsonl",
+            "output_sha256": "9c0c52914776b9b38acc6d0e843fe9b1abf99ee490cea9e559027dcadaf04603",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/mode_put_memory/worker_evidence.json",
+            "worker_sha256": "acce260e5aecfda097077690f3e64588a56549964df97a980fecb23447ad8a13",
+            "fallback_count": 0,
+            "exit_code": 0
+          },
+          "put_file": {
+            "output_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/uploaded_put_file_out.jsonl",
+            "output_sha256": "a2ae3049ab6cf27a2418cb8858f908cb06325a4b018a5019ffd77878f2682671",
+            "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/jittor/mode_put_file/worker_evidence.json",
+            "worker_sha256": "4aa5ff5fbddd8fd30fcba16979870ed4328890240b2c6e9ebbe5e7942b6940c1",
+            "fallback_count": 0,
+            "exit_code": 0
+          }
+        },
+        "seconds": 172.01445352844894,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true,
+        "all_jittor_vars": true,
+        "backend_fallback_policy": "error"
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration across all 4 OpenAI Batch file transport modes (local, HTTP GET remote, HTTP PUT memory, HTTP PUT temp-file chunked upload); embeddings/score/audio endpoints and other models/dtypes remain unverified.",
+        "Numerical scope: unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (2 valid /v1/chat/completions HTTP 200 + 1 intentional unsupported /v1/completions HTTP 400 per mode); local-mode first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits plus all 4 modes returned selected_logprobs (32,) and top2_logprobs (64,) descriptive L2 audit, exact 32/32 token & top-2 order match, and API-vs-worker sampled token cross-check on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
+      ],
+      "l2_audit": {
+        "reference_run_id": "r292_native_openai_batch_fp32_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-openai-batch-r1/PAIR_OPENAI_BATCH_0841bb44f.json",
+        "raw_sha256": "fc8a103df15d7a573060b8053a61c326626804a75d65d5fcc3634c9f37f082d4",
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              2,
+              151936
+            ],
+            "elements": 303872,
+            "max_abs": 0.022359132766723633,
+            "mean_abs": 0.003343413678425213,
+            "p99_abs": 0.011103291511535635,
+            "rmse": 0.004220032720050862,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 214.56993736951983,
+              "mean": 0.007652775375410023,
+              "p99": 0.04802125610574826
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_steps": {
+            "dtype": "float32",
+            "shape": [
+              4,
+              2,
+              151936
+            ],
+            "elements": 1215488,
+            "max_abs": 0.02478206157684326,
+            "mean_abs": 0.0036596708163941704,
+            "p99_abs": 0.011652531623840279,
+            "rmse": 0.004556869119674376,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 1425.162162162162,
+              "mean": 0.010873023374624887,
+              "p99": 0.056144285051955296
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "selected_logprobs_all4modes": {
+            "dtype": "float32",
+            "shape": [
+              32
+            ],
+            "elements": 32,
+            "max_abs": 0.004717409610748291,
+            "mean_abs": 0.001503662741924927,
+            "p99_abs": 0.004717409610748291,
+            "rmse": 0.002268126578892285,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.01827231162781722,
+              "mean": 0.0054320596512053235,
+              "p99": 0.01827231162781722
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "top2_logprobs_all4modes": {
+            "dtype": "float32",
+            "shape": [
+              64
+            ],
+            "elements": 64,
+            "max_abs": 0.01783585548400879,
+            "mean_abs": 0.0034192137304671633,
+            "p99_abs": 0.01783585548400879,
+            "rmse": 0.005623703371122391,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 0.01827231162781722,
+              "mean": 0.0037111702979202715,
+              "p99": 0.01827231162781722
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "modes": [
+            "local",
+            "remote",
+            "put_memory",
+            "put_file"
+          ],
+          "valid_requests_per_mode": 2,
+          "unsupported_requests_per_mode": 1,
+          "all_unsupported_http_400": true,
+          "all_worker_sampled_tokens_match_api": true,
+          "tokens_matched": 32,
+          "tokens_total": 32,
+          "all_tokens_equal": true,
+          "first_token_divergence": null,
+          "all_top2_token_order_equal": true,
+          "per_mode": {
+            "local": {
+              "unsupported_status_native": 400,
+              "unsupported_status_jittor": 400,
+              "output_sha256_native": "f25a570046bb1ebb69331163caae396d31b4f0ce131b75f32727d2602fc5b25a",
+              "output_sha256_jittor": "4df7abbfd364de481a3789ee86b0d83edb93631257a1eb67b711ba9d649ee845",
+              "tokens_matched": 8,
+              "tokens_total": 8,
+              "requests": {
+                "request-1": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                },
+                "request-2": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                }
+              }
+            },
+            "remote": {
+              "unsupported_status_native": 400,
+              "unsupported_status_jittor": 400,
+              "output_sha256_native": "cfde27ab7a25a822a92111e224d24b5d7ecb54224fd9877172daac74d4df039f",
+              "output_sha256_jittor": "d7e4f221f51041af605b03e0267e60361cfa31971dd80402aa7de9902b744935",
+              "tokens_matched": 8,
+              "tokens_total": 8,
+              "requests": {
+                "request-1": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                },
+                "request-2": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                }
+              }
+            },
+            "put_memory": {
+              "unsupported_status_native": 400,
+              "unsupported_status_jittor": 400,
+              "output_sha256_native": "007fcad064157f18b033d43407901002e6720802d51fa6191117536dfe6c356e",
+              "output_sha256_jittor": "9c0c52914776b9b38acc6d0e843fe9b1abf99ee490cea9e559027dcadaf04603",
+              "tokens_matched": 8,
+              "tokens_total": 8,
+              "requests": {
+                "request-1": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                },
+                "request-2": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                }
+              }
+            },
+            "put_file": {
+              "unsupported_status_native": 400,
+              "unsupported_status_jittor": 400,
+              "output_sha256_native": "632bb5dc5c7822e0451ebe7b82bdb9ba66cde325e230d6af4392aab637a34289",
+              "output_sha256_jittor": "a2ae3049ab6cf27a2418cb8858f908cb06325a4b018a5019ffd77878f2682671",
+              "tokens_matched": 8,
+              "tokens_total": 8,
+              "requests": {
+                "request-1": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                },
+                "request-2": {
+                  "token_count_native": 4,
+                  "token_count_jittor": 4,
+                  "tokens_equal": true,
+                  "text_equal": true,
+                  "native_finish": "stop",
+                  "jittor_finish": "stop",
+                  "top2_tokens_equal": true
+                }
+              }
+            }
+          }
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "all_steps": {
+            "native": 0,
+            "jittor": 0
+          },
+          "selected_logprobs_all4modes": {
+            "native": 0,
+            "jittor": 0
+          },
+          "top2_logprobs_all4modes": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 1024,
+          "max_num_seqs": 2,
+          "max_num_batched_tokens": 1024,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "shutdown_timeout": 30,
+          "request_max_completion_tokens": 16,
+          "temperature": 0.0,
+          "modes": [
+            "local",
+            "remote",
+            "put_memory",
+            "put_file"
+          ],
+          "input_sha256": "8aacbd398b0221bdc17e7db21e8d08c99ba69c2cd392fb388c5473743dc48646",
+          "input": "Original two Chat message arrays from openai_example_batch.jsonl (greedy nonthinking cap 16, logprobs + top2 + return_token_ids) plus intentional unsupported /v1/completions endpoint expecting HTTP 400 across all 4 transport modes",
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "network": "Isolated private network namespace (unshare -r -n) with loopback HTTP GET/PUT server supporting Content-Length and Transfer-Encoding: chunked",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "scope": "Unmodified vllm.entrypoints.launchers.run_batch across all 4 transport modes (local, remote HTTP GET, put_memory HTTP PUT, put_file chunked HTTP PUT): local first_raw (2, 151936) and all_steps (4, 2, 151936) FP32 compute_logits, all-4-modes selected_logprobs (32,) and top2_logprobs (64,), 32/32 exact token & top-2 order match, 4/4 HTTP 400 unsupported-endpoint handling, on the same RTX 4090."
+      }
+    },
+    "r292_native_structured_offline_fp32_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch-vLLM 0.29.0; no Jittor execution",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_offline.py": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": "Original SamplingParams unchanged",
+        "sampling_temperature": 1.0,
+        "sampling_seed": null,
+        "input": "Four unchanged official structured_outputs_offline.py prompts/SamplingParams/order/max_model_len=100 (choice, regex, CarDescription JSON, SQL grammar)",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "unchanged_original_structured_outputs_offline_prompts_and_sampling_params",
+        "all4_constraints_valid_choice_regex_json_grammar",
+        "same_history_first_next_token_full_vocab_audit",
+        "worker_post_mask_sampled_tokens_cross_checked_with_api",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/native/native_receipt.json",
+      "raw_sha256": "2bcfbfb182888586efd5720ba46154bf117df272e074c965274861f4193b1802",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/native_so_offline.log",
+      "stdout_sha256": "fd6a14266723078a3e52780411617d06bc1b6a2bb0ce4d0db050abac0e8f925e",
+      "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/native/worker_evidence.json",
+      "worker_sha256": "bb42405f128249c40c83090c524be36b235c8367db036feaea0cdf5501aae728",
+      "execution_run_id": "slurm_327644_native_structured_offline_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-structured-offline-observer>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "requests": 4,
+        "constraints": {
+          "choice_ok": true,
+          "regex_ok": true,
+          "json_ok": true,
+          "grammar_ok": true
+        },
+        "seconds": 44.7752862945199,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN max_model_len=100 configuration only; other models, dtypes, and compilation modes remain unverified.",
+        "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_offline.py (choice, regex, CarDescription JSON, SQL grammar) keeps original stochastic SamplingParams (temperature=1.0, seed=None); pre-sampling first_raw (4, 151936) FP32 compute_logits descriptive L2 audit at equal prefill histories plus all 4 constraint validations on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
+      ]
+    },
+    "r292_jittor_structured_offline_fp32_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "adapter_code_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error in spawned EngineCore worker",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_offline.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_offline.py": "b7966d5c10af26546d0f0ea03b40b1df5b2b86fe0f8840b2479d518c1d6bfe28"
+      },
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 100,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "max_tokens": "Original SamplingParams unchanged",
+        "sampling_temperature": 1.0,
+        "sampling_seed": null,
+        "input": "Four unchanged official structured_outputs_offline.py prompts/SamplingParams/order/max_model_len=100 (choice, regex, CarDescription JSON, SQL grammar)",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "unchanged_original_structured_outputs_offline_prompts_and_sampling_params",
+        "all4_constraints_valid_choice_regex_json_grammar",
+        "same_history_first_next_token_full_vocab_audit",
+        "worker_post_mask_sampled_tokens_cross_checked_with_api",
+        "real_cuda_zero_fallback_normal_exit"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/jittor/jittor_receipt.json",
+      "raw_sha256": "791ad791ab49ef3d2ef726240a6b887d766a5ac4e96028661433ef77e9193805",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/jittor_so_offline.log",
+      "stdout_sha256": "74dc29dfb288480898120b77507c270f3553000e3692837ce22100fd3fe01bae",
+      "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_offline/jittor/worker_evidence.json",
+      "worker_sha256": "1f059faa4d49050f1fd35244942c060d848301c7fcc836f8db99baca673fba99",
+      "execution_run_id": "slurm_327644_jittor_structured_offline_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-structured-offline-observer>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "requests": 4,
+        "constraints": {
+          "choice_ok": true,
+          "regex_ok": true,
+          "json_ok": true,
+          "grammar_ok": true
+        },
+        "seconds": 43.550768171437085,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true,
+        "all_jittor_vars": true,
+        "backend_fallback_policy": "error"
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN max_model_len=100 configuration only; other models, dtypes, and compilation modes remain unverified.",
+        "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_offline.py (choice, regex, CarDescription JSON, SQL grammar) keeps original stochastic SamplingParams (temperature=1.0, seed=None); pre-sampling first_raw (4, 151936) FP32 compute_logits descriptive L2 audit at equal prefill histories plus all 4 constraint validations on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay."
+      ],
+      "l2_audit": {
+        "reference_run_id": "r292_native_structured_offline_fp32_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/PAIR_STRUCTURED_OFFLINE_0841bb44f.json",
+        "raw_sha256": "6f8faa7b810928176ebcb195b7cc42747a333da681b7f08d312c9784cbe08911",
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              4,
+              151936
+            ],
+            "elements": 607744,
+            "max_abs": 0.01979982852935791,
+            "mean_abs": 0.002258394899920743,
+            "p99_abs": 0.008164132833480817,
+            "rmse": 0.0028914634448922076,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 536.2396694214876,
+              "mean": 0.00908142038276013,
+              "p99": 0.062317822451877
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 4,
+          "native_constraints": {
+            "choice_ok": true,
+            "regex_ok": true,
+            "json_ok": true,
+            "grammar_ok": true
+          },
+          "jittor_constraints": {
+            "choice_ok": true,
+            "regex_ok": true,
+            "json_ok": true,
+            "grammar_ok": true
+          },
+          "all_constraints_valid": true,
+          "worker_sampled_tokens_match_api_output": true,
+          "per_call": [
+            {
+              "call_index": 0,
+              "native_tokens": 2,
+              "jittor_tokens": 2,
+              "tokens_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "text_equal": true
+            },
+            {
+              "call_index": 1,
+              "native_tokens": 11,
+              "jittor_tokens": 10,
+              "tokens_equal": false,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "text_equal": false
+            },
+            {
+              "call_index": 2,
+              "native_tokens": 28,
+              "jittor_tokens": 28,
+              "tokens_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "text_equal": true
+            },
+            {
+              "call_index": 3,
+              "native_tokens": 22,
+              "jittor_tokens": 22,
+              "tokens_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop",
+              "text_equal": true
+            }
+          ]
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 100,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "max_tokens": "Original SamplingParams unchanged",
+          "sampling_temperature": 1.0,
+          "sampling_seed": null,
+          "input": "Four unchanged official structured_outputs_offline.py prompts/SamplingParams/order/max_model_len=100 (choice, regex, CarDescription JSON, SQL grammar)",
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "scope": "Unchanged official examples/features/structured_outputs/structured_outputs_offline.py (choice, regex, CarDescription JSON, SQL grammar) pre-sampling first_raw (4, 151936) FP32 compute_logits descriptive L2 audit plus 4/4 constraint validations on the same RTX 4090."
+      }
+    },
+    "r292_native_structured_client_fp32_0841bb44f": {
+      "backend": "torch",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": null,
+      "comparison_dependency_framework": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Independent Native PyTorch-vLLM 0.29.0; no Jittor execution",
+      "vllm_version": "0.29.0",
+      "torch_version": "2.13.0+cu130",
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_client.py": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_count": null,
+      "device_execution_verified": true,
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 5,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "client_max_tokens_cap": 1024,
+        "sampling_temperature": 0.0,
+        "input": "Unchanged official structured_outputs_client.py across both non-stream and --stream transports (5 concurrent constraints each: choice, regex, JSON, SQL grammar, structural_tag = 10 requests)",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "unchanged_original_structured_outputs_client_nonstream_and_stream_exit0",
+        "all10_requests_5constraints_x_2transports_valid",
+        "all752_post_mask_sampled_token_ids_aligned_by_response_id_and_cross_checked_with_tokenizer",
+        "live_first_raw_and_all_steps_full_vocab_audit",
+        "real_cuda_zero_fallback_clean_drain_shutdown"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/native/native_receipt.json",
+      "raw_sha256": "dbcb7a25b354a8dbb4de560f6a60f1743d9a4c647dcdb9821ccc61166468a016",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/native_server.log",
+      "stdout_sha256": "386d05281feb5cc466a21fac08675214f1fc80933b7d630afc1bdc487a60e223",
+      "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/native/worker_evidence.json",
+      "worker_sha256": "23a4c39d248775d6a278fd04af5a8519656a686959641631a45fb44cb7d9b110",
+      "client_artifacts": {
+        "nonstream_json": {
+          "artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/native/client_so_client_nonstream.json",
+          "sha256": "665a988708f90859f5548fe81cda93598875b83c23e64179b1cd7cb16e272ec7"
+        },
+        "stream_json": {
+          "artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/native/client_so_client_stream.json",
+          "sha256": "6ed932de3c65b71c5102441883d38631b7a502ad09d34c3812aa8841cf54165d"
+        }
+      },
+      "execution_run_id": "slurm_327644_native_structured_client_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-structured-client-observer>",
+        "native"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "transports": [
+          "nonstream",
+          "stream"
+        ],
+        "requests": 10,
+        "sampled_tokens_total": 752,
+        "seconds": 45.1431766487658,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server-default temperature=0.0 configuration only; other models, dtypes, and compilation modes remain unverified.",
+        "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_client.py (both non-stream and --stream transports, 5 constraints each = 10 requests: choice, regex, JSON, SQL grammar, structural_tag) live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits descriptive L2 audit plus exact 752/752 worker-captured post-mask sampled token IDs and 10/10 text match on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."
+      ]
+    },
+    "r292_jittor_structured_client_fp32_0841bb44f": {
+      "backend": "jittor",
+      "hardware_backend": "cuda",
+      "hardware": [
+        "NVIDIA GeForce RTX 4090"
+      ],
+      "source_adapter_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "adapter_code_commit": "568ff4066f4017b981ecaf525d39bb3ccf19dc6c",
+      "source_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
+      "framework_usage": "Freshly installed Jittor Core + compat torch shim at master commit 0841bb44f (commit-bound 2.0.0) with fail-closed backend_fallback=error in spawned EngineCore worker",
+      "vllm_version": "0.29.0",
+      "torch_version": null,
+      "requested_device": "cuda",
+      "probe_device": "cuda:0",
+      "collected": [],
+      "official_examples": [
+        "examples/features/structured_outputs/structured_outputs_client.py"
+      ],
+      "official_source_sha256": {
+        "examples/features/structured_outputs/structured_outputs_client.py": "ec45c6ce1b9daf9f103a79b45062c45d57969ffebce3d7716ba056fb027f33d5"
+      },
+      "passed": 2,
+      "failed": 0,
+      "skipped": 0,
+      "exit_code": 0,
+      "fallback_before": 0,
+      "fallback_after": 0,
+      "fallback_count": 0,
+      "device_execution_verified": true,
+      "core_sha256": "8295f7acc38f7a6e531ae8b1b1c530506d99cc23e61fc6d2a8a2911805b9bd1f",
+      "config_identity": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+        "dtype": "float32",
+        "tp": 1,
+        "tensor_parallel_size": 1,
+        "attention_backend": "TRITON_ATTN",
+        "enforce_eager": true,
+        "seed": 7,
+        "max_model_len": 2048,
+        "max_num_seqs": 5,
+        "max_num_batched_tokens": 2048,
+        "kv_cache_memory_bytes": 536870912,
+        "gpu_memory_utilization": 0.5,
+        "client_max_tokens_cap": 1024,
+        "sampling_temperature": 0.0,
+        "input": "Unchanged official structured_outputs_client.py across both non-stream and --stream transports (5 concurrent constraints each: choice, regex, JSON, SQL grammar, structural_tag = 10 requests)",
+        "prefix_caching": false,
+        "chunked_prefill": false,
+        "async_scheduling": false,
+        "VLLM_USE_FLASHINFER_SAMPLER": 0,
+        "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+        "physical_gpu_identity": "same physical CUDA GPU verified privately",
+        "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs",
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+      },
+      "passed_conditions": [
+        "unchanged_original_structured_outputs_client_nonstream_and_stream_exit0",
+        "all10_requests_5constraints_x_2transports_valid",
+        "all752_post_mask_sampled_token_ids_aligned_by_response_id_and_cross_checked_with_tokenizer",
+        "live_first_raw_and_all_steps_full_vocab_audit",
+        "real_cuda_zero_fallback_clean_drain_shutdown"
+      ],
+      "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/jittor/jittor_receipt.json",
+      "raw_sha256": "d7b6be86a31a7df4ffd33f59d587fb5e244e84fe2c3338b93e1225f834ab4fb3",
+      "stdout_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/jittor_server.log",
+      "stdout_sha256": "d0989957d300f6058f9f29a27d9dbf765deae2fb793924a1a71657fbd2019870",
+      "worker_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/jittor/worker_evidence.json",
+      "worker_sha256": "3cb520641e93769cc80ee85ddb27ac87ea3fd36485dec10ae2f268d07c0351bf",
+      "client_artifacts": {
+        "nonstream_json": {
+          "artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/jittor/client_so_client_nonstream.json",
+          "sha256": "e68c95d259b0d7fa0c50928ba5c38480eb241c3a633b2ac542053eb830b7e20d"
+        },
+        "stream_json": {
+          "artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/so_client/jittor/client_so_client_stream.json",
+          "sha256": "6043baf4ddabc22dabe2b4d673c624f6b8cc613a02e621ac365a0dd17740a31f"
+        }
+      },
+      "execution_run_id": "slurm_327644_jittor_structured_client_0841bb44f",
+      "command": [
+        "<isolated-python>",
+        "-B",
+        "<private-structured-client-observer>",
+        "jittor"
+      ],
+      "command_redacted": true,
+      "evidence": {
+        "transports": [
+          "nonstream",
+          "stream"
+        ],
+        "requests": 10,
+        "sampled_tokens_total": 752,
+        "seconds": 48.18515972606838,
+        "actual_parameter": {
+          "shape": [
+            151936,
+            1024
+          ],
+          "dtype": "torch.float32",
+          "device": "cuda:0"
+        },
+        "parameter_count": 226,
+        "spawned_distinct_pid": true,
+        "all_jittor_vars": true,
+        "backend_fallback_policy": "error"
+      },
+      "limits": [
+        "Declared Qwen3-0.6B FP32 TP1 eager TRITON_ATTN server-default temperature=0.0 configuration only; other models, dtypes, and compilation modes remain unverified.",
+        "Numerical scope: unchanged official examples/features/structured_outputs/structured_outputs_client.py (both non-stream and --stream transports, 5 constraints each = 10 requests: choice, regex, JSON, SQL grammar, structural_tag) live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits descriptive L2 audit plus exact 752/752 worker-captured post-mask sampled token IDs and 10/10 text match on the same RTX 4090.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 568ff4066 with zero source overlay inside isolated netns localhost:8000."
+      ],
+      "l2_audit": {
+        "reference_run_id": "r292_native_structured_client_fp32_0841bb44f",
+        "raw_artifact": "private-evidence:pin-upgrade-0841bb44f/evidence-structured-r4/PAIR_STRUCTURED_CLIENT_0841bb44f.json",
+        "raw_sha256": "387956b32d9e06342859e4e5bd9c0a18275d0c41db280b66bbe443d03832bc47",
+        "outputs": {
+          "first_raw": {
+            "dtype": "float32",
+            "shape": [
+              10,
+              151936
+            ],
+            "elements": 1519360,
+            "max_abs": 0.04153221845626831,
+            "mean_abs": 0.003752881497320842,
+            "p99_abs": 0.01819753646850586,
+            "rmse": 0.005341356877220096,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 96.99374021909233,
+              "mean": 0.003753129012061079,
+              "p99": 0.025637518766607588
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          },
+          "all_steps": {
+            "dtype": "float32",
+            "shape": [
+              752,
+              151936
+            ],
+            "elements": 114255872,
+            "max_abs": 0.06458759307861328,
+            "mean_abs": 0.0030666363862243296,
+            "p99_abs": 0.011447587311267604,
+            "rmse": 0.00399383066288009,
+            "relative_error": {
+              "definition": "abs(J-N)/abs(N), Native!=0, no floor",
+              "zero_reference_count": 0,
+              "max": 50427.4,
+              "mean": 0.007665100836807032,
+              "p99": 0.03822317362495862
+            },
+            "nonfinite": {
+              "native": 0,
+              "jittor": 0
+            }
+          }
+        },
+        "discrete": {
+          "requests": 10,
+          "all_lengths_equal": true,
+          "all_text_equal": true,
+          "texts_equal_count": 10,
+          "sampled_tokens_matched": 752,
+          "sampled_tokens_total": 752,
+          "all_sampled_token_ids_equal": true,
+          "first_token_divergence": null,
+          "all_tokenizer_decode_matches_http": true,
+          "all_constraints_valid": true,
+          "per_item": [
+            {
+              "phase": "so_client_nonstream",
+              "constraint": "choice",
+              "native_req_id": "chatcmpl-abcbaeac1b05b9e6-939505f4",
+              "jittor_req_id": "chatcmpl-b1bf390695888594-a3d356f4",
+              "native_steps": 2,
+              "jittor_steps": 2,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_nonstream",
+              "constraint": "regex",
+              "native_req_id": "chatcmpl-abb0fa2b0a98de1c-a0dcca26",
+              "jittor_req_id": "chatcmpl-b480631e0f823d3e-b7ddd46d",
+              "native_steps": 9,
+              "jittor_steps": 9,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_nonstream",
+              "constraint": "json",
+              "native_req_id": "chatcmpl-83a9d5f593de410f-b764a0e9",
+              "jittor_req_id": "chatcmpl-979b3ac41fc4485c-98437cf0",
+              "native_steps": 30,
+              "jittor_steps": 30,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_nonstream",
+              "constraint": "grammar",
+              "native_req_id": "chatcmpl-addbbe300e044f93-965fc4a4",
+              "jittor_req_id": "chatcmpl-a03f21d75f18c0fb-a231060f",
+              "native_steps": 26,
+              "jittor_steps": 26,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_nonstream",
+              "constraint": "structural_tag",
+              "native_req_id": "chatcmpl-b2b4b536595df95d-832b4837",
+              "jittor_req_id": "chatcmpl-91120b88a63503af-89b9e687",
+              "native_steps": 309,
+              "jittor_steps": 309,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_stream",
+              "constraint": "choice",
+              "native_req_id": "chatcmpl-97a7b1329754c5fd-bac8c3e7",
+              "jittor_req_id": "chatcmpl-916ffb1b41840c57-a00eaf8d",
+              "native_steps": 2,
+              "jittor_steps": 2,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_stream",
+              "constraint": "regex",
+              "native_req_id": "chatcmpl-b0cdc3322ae4590c-9302a1e6",
+              "jittor_req_id": "chatcmpl-bf86f7f4793188f5-adb6f19b",
+              "native_steps": 9,
+              "jittor_steps": 9,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_stream",
+              "constraint": "json",
+              "native_req_id": "chatcmpl-bc759345e49ca268-96dd4dc0",
+              "jittor_req_id": "chatcmpl-a7ed562c83295612-8b198172",
+              "native_steps": 30,
+              "jittor_steps": 30,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_stream",
+              "constraint": "grammar",
+              "native_req_id": "chatcmpl-af3636278c5052e4-979d058b",
+              "jittor_req_id": "chatcmpl-9b528e20c9528461-b2fcb4c6",
+              "native_steps": 26,
+              "jittor_steps": 26,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            },
+            {
+              "phase": "so_client_stream",
+              "constraint": "structural_tag",
+              "native_req_id": "chatcmpl-9f953ffa071584fa-8a1dfa1e",
+              "jittor_req_id": "chatcmpl-a9c7070f567cc6b1-a0e6d12b",
+              "native_steps": 309,
+              "jittor_steps": 309,
+              "tokens_equal": true,
+              "first_token_divergence": null,
+              "tokenizer_decode_matches_http": true,
+              "text_equal": true,
+              "native_finish": "stop",
+              "jittor_finish": "stop"
+            }
+          ]
+        },
+        "nonfinite": {
+          "first_raw": {
+            "native": 0,
+            "jittor": 0
+          },
+          "all_steps": {
+            "native": 0,
+            "jittor": 0
+          }
+        },
+        "fallback_count": 0,
+        "exit_code": 0,
+        "config_identity": {
+          "model": "Qwen/Qwen3-0.6B",
+          "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+          "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
+          "dtype": "float32",
+          "tp": 1,
+          "tensor_parallel_size": 1,
+          "attention_backend": "TRITON_ATTN",
+          "enforce_eager": true,
+          "seed": 7,
+          "max_model_len": 2048,
+          "max_num_seqs": 5,
+          "max_num_batched_tokens": 2048,
+          "kv_cache_memory_bytes": 536870912,
+          "gpu_memory_utilization": 0.5,
+          "client_max_tokens_cap": 1024,
+          "sampling_temperature": 0.0,
+          "input": "Unchanged official structured_outputs_client.py across both non-stream and --stream transports (5 concurrent constraints each: choice, regex, JSON, SQL grammar, structural_tag = 10 requests)",
+          "prefix_caching": false,
+          "chunked_prefill": false,
+          "async_scheduling": false,
+          "VLLM_USE_FLASHINFER_SAMPLER": 0,
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": 1,
+          "physical_gpu_identity": "same physical CUDA GPU verified privately",
+          "network": "Isolated private network namespace (unshare -r -n); unchanged localhost:8000 URLs",
+          "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
+        },
+        "scope": "Unchanged official examples/features/structured_outputs/structured_outputs_client.py (both non-stream and --stream transports, 5 constraints each = 10 requests) live first_raw (10, 151936) and all_steps (752, 151936) FP32 compute_logits plus exact 752/752 post-mask sampled token IDs aligned by response.id and 10/10 text match on the same RTX 4090."
+      }
     }
   },
   "raw_artifact_root": "$JITTOR_LAB_ROOT/_state/vllm-official-tests/20261102 (unversioned)",
