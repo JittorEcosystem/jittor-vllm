@@ -871,7 +871,7 @@ def test_acl_fp8_repack_after_inplace_mutation_never_reuses_stale_packed_weight(
     assert np.array_equal(st["proj.weight"].numpy(), np.ones((32, 32), dtype=np.float16))
 
 
-def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_separate():
+def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_fail_closed():
     import numpy as np
 
     class _DescStridedTensor(_FakeShardedTensor):
@@ -982,7 +982,9 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_
     assert st_aba["b.weight"] is b_live
     assert st_aba["a.weight"]._storage_id != st_aba["b.weight"]._storage_id
 
-    # If live child's values genuinely diverged after packing big, do NOT overwrite it!
+    # If live child's values genuinely diverged after packing big, fail closed
+    # before writing shards rather than silently overwriting or emitting an
+    # unreloadable duplicate key.
     flat_div = flat.copy()
     big_mod_div = _StructuredFakeModule()
     big_mod_div._acl_unquant_w_nz = _pack_desc(flat_div.reshape(64, 32))
@@ -996,10 +998,8 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_
     root_div = _StructuredFakeModule()
     root_div.add_child("big", big_mod_div)
     root_div.add_child("sub", _StructuredFakeModule(weights={"weight": sub_div}))
-    st_div = model_loader._StateDictProxy(root_div).state_dict()
-    assert st_div["sub.weight"] is sub_div
-    assert np.array_equal(st_div["sub.weight"].numpy(), np.full((32, 32), 99.0, dtype=np.float16))
-    assert np.array_equal(st_div["big.weight"].numpy(), flat.reshape(64, 32))
+    with pytest.raises(RuntimeError, match="diverged after ACL weight packing"):
+        model_loader._StateDictProxy(root_div).state_dict()
 
 
 def test_acl_fp8_tier3_rebind_and_aba_do_not_alias_independent_storages(monkeypatch):

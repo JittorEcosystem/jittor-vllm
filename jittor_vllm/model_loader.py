@@ -1004,8 +1004,15 @@ def _populate_acl_sharded_state_dict(
             candidates.sort(key=lambda item: item[0])
             own_t = _materialize_node(idx)
             _, c_shape, c_stride, c_dt = node["layout"]
+            saw_diverged = False
             for _, p_idx in candidates:
                 if p_idx == idx:
+                    if saw_diverged:
+                        raise RuntimeError(
+                            f"Cannot save sharded_state for {node['key']!r}: "
+                            f"shared storage diverged after ACL weight packing "
+                            f"(live and packed copies no longer match bit-for-bit)."
+                        )
                     resolved_tensors[idx] = own_t
                     break
                 if node["is_live"] and nodes[p_idx]["is_live"]:
@@ -1023,14 +1030,24 @@ def _populate_acl_sharded_state_dict(
                         c_stride,
                         c_dt,
                     )
-                if view_t is not None and _tensors_bit_equal(view_t, own_t):
-                    resolved_tensors[idx] = view_t
-                    break
+                if view_t is not None:
+                    if _tensors_bit_equal(view_t, own_t):
+                        resolved_tensors[idx] = view_t
+                        break
+                    saw_diverged = True
+            else:
+                if saw_diverged:
+                    raise RuntimeError(
+                        f"Cannot save sharded_state for {node['key']!r}: "
+                        f"shared storage diverged after ACL weight packing "
+                        f"(live and packed copies no longer match bit-for-bit)."
+                    )
             if idx not in resolved_tensors and not contig_i:
                 resolved_tensors[idx] = own_t
 
         # 2) Fallback for test/mock tensors without offset/stride metadata:
-        #    share one materialized tensor per exact (shape, dtype) when bit-equal.
+        #    share one materialized tensor per exact (shape, dtype) when bit-equal,
+        #    and fail closed if shared storage values diverged after packing.
         no_span_by_shape = {}
         for idx in member_idxs:
             if idx in resolved_tensors or nodes[idx]["span"] is not None:
@@ -1048,19 +1065,19 @@ def _populate_acl_sharded_state_dict(
                     nodes[i]["key"],
                 ),
             )
-            chosen_anchors = []
-            for idx in ordered:
+            anchor_idx = ordered[0]
+            anchor_t = _materialize_node(anchor_idx)
+            resolved_tensors[anchor_idx] = anchor_t
+            for idx in ordered[1:]:
                 own_t = _materialize_node(idx)
-                matched = None
-                for a_t in chosen_anchors:
-                    if _tensors_bit_equal(a_t, own_t):
-                        matched = a_t
-                        break
-                if matched is not None:
-                    resolved_tensors[idx] = matched
+                if _tensors_bit_equal(anchor_t, own_t):
+                    resolved_tensors[idx] = anchor_t
                 else:
-                    chosen_anchors.append(own_t)
-                    resolved_tensors[idx] = own_t
+                    raise RuntimeError(
+                        f"Cannot save sharded_state for {nodes[idx]['key']!r}: "
+                        f"shared storage diverged after ACL weight packing "
+                        f"(live and packed copies no longer match bit-for-bit)."
+                    )
 
     # Write all restored packed weights AND any re-anchored live child views.
     restored_key_prefixes = set()
