@@ -84,18 +84,32 @@ def _acl_bf16_nd_linear(x: jt.Var, w_nd: jt.Var, bias=None) -> jt.Var:
 
 _ACL_LOAD_GC_PENDING_BYTES = [0]
 _ACL_LOAD_GC_THRESHOLD = 512 * 1024 * 1024
-_ACL_ALIAS_GROUP_SEQ = itertools.count(1)
 _ACL_STORAGE_GROUP_SEQ = itertools.count(1)
-# Track B (Jittor jt.Var / general Python tensors): root id -> (weakref(root), storage_gid, {view_sig: [group_id, {fmt: (is_weak, ref)}]})
-_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, int, dict[tuple, list]]] = {}
+# Track B (fallback Python tensors without Jittor storage IDs or Torch weak storage refs):
+# root id -> (weakref(root), storage_gid)
+_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, int]] = {}
 # Track A (PyTorch UntypedStorage C++ weak ref): storage _cdata -> _TorchStorageAliasEntry
 _ACL_TORCH_STORAGE_CACHE: dict[int, "_TorchStorageAliasEntry"] = {}
+# Track J (Jittor Core physical-alias descriptor cache for share_version=false aliases like .data):
+# storage_desc -> weakref(_JittorAliasDescToken)
+_ACL_JT_ALIAS_CACHE: dict[tuple, object] = {}
+
+
+class _JittorAliasDescToken:
+    """Tracks live Jittor Core aliases (including ``.data`` with ``share_version=false``)."""
+
+    __slots__ = ("desc", "storage_group_id", "alive", "__weakref__")
+
+    def __init__(self, desc: tuple):
+        self.desc = desc
+        self.storage_group_id = next(_ACL_STORAGE_GROUP_SEQ)
+        self.alive = True
 
 
 class _TorchStorageAliasEntry:
     """Weak lifetime tracker for a PyTorch ``StorageImpl`` across tensor wrappers."""
 
-    __slots__ = ("cdata", "storage_group_id", "wptr", "free_fn", "use_count_fn", "views")
+    __slots__ = ("cdata", "storage_group_id", "wptr", "free_fn", "use_count_fn")
 
     def __init__(self, cdata: int, wptr: int, free_fn, use_count_fn):
         self.cdata = cdata
@@ -103,7 +117,6 @@ class _TorchStorageAliasEntry:
         self.wptr = wptr
         self.free_fn = free_fn
         self.use_count_fn = use_count_fn
-        self.views: dict[tuple, list] = {}
 
     def is_alive(self) -> bool:
         wptr = self.wptr
@@ -121,7 +134,6 @@ class _TorchStorageAliasEntry:
         wptr = self.wptr
         if wptr is not None:
             self.wptr = None
-            self.views.clear()
             try:
                 self.free_fn(wptr)
             except Exception:
@@ -139,6 +151,25 @@ def _prune_dead_torch_storage_entries() -> None:
         entry = _ACL_TORCH_STORAGE_CACHE.pop(k, None)
         if entry is not None:
             entry.release()
+
+
+def _jittor_storage_id(w):
+    """Return Jittor Core's monotonic 64-bit physical storage identity, or None."""
+    fn = getattr(w, "_saved_storage_version", None)
+    if not callable(fn):
+        return None
+    try:
+        info = fn()
+    except Exception:
+        return None
+    if isinstance(info, (tuple, list)) and len(info) >= 2:
+        try:
+            sid = int(info[1])
+            if sid > 0:
+                return sid
+        except Exception:
+            pass
+    return None
 
 
 def _torch_storage_weak_info(w):
@@ -161,6 +192,43 @@ def _torch_storage_weak_info(w):
     if not callable(use_count_fn):
         return None
     return cdata, storage, free_fn, use_count_fn
+
+
+def _fallback_storage_desc(w):
+    """Return ``(device_str, storage_data_ptr, nbytes, cdata)`` for weak-token-free runtimes."""
+    dev_s = str(getattr(w, "device", ""))
+    untyped_fn = getattr(w, "untyped_storage", None)
+    if callable(untyped_fn):
+        try:
+            st = untyped_fn()
+            sptr_fn = getattr(st, "data_ptr", None)
+            sptr = int(sptr_fn()) if callable(sptr_fn) else 0
+            nbytes_fn = getattr(st, "nbytes", None)
+            nbytes = int(nbytes_fn()) if callable(nbytes_fn) else None
+            cdata = getattr(st, "_cdata", None)
+            cdata = cdata if (isinstance(cdata, int) and cdata > 0) else None
+            if sptr > 0 or cdata is not None:
+                return (dev_s, sptr if sptr > 0 else None, nbytes, cdata)
+        except Exception:
+            pass
+    ptr_fn = getattr(w, "data_ptr", None)
+    if callable(ptr_fn):
+        try:
+            p = int(ptr_fn())
+            if p > 0:
+                off_fn = getattr(w, "storage_offset", None)
+                es_fn = getattr(w, "element_size", None)
+                if callable(off_fn):
+                    off = int(off_fn())
+                    if off == 0:
+                        return (dev_s, p, None, None)
+                    if callable(es_fn):
+                        return (dev_s, p - off * int(es_fn()), None, None)
+                else:
+                    return (dev_s, p, None, None)
+        except Exception:
+            pass
+    return None
 
 
 def _acl_storage_root(w):
@@ -208,7 +276,7 @@ def _safe_tensor_version(tensor):
 
 
 def _acl_weight_view_sig(w, root):
-    """Return a layout/dtype/version signature distinguishing slices of the same storage."""
+    """Return a layout/dtype/version signature describing ``w`` within its storage."""
     off_fn = getattr(w, "storage_offset", None)
     str_fn = getattr(w, "stride", None)
     dtype_s = str(getattr(w, "dtype", "")).removeprefix("torch.")
@@ -228,20 +296,53 @@ def _acl_weight_view_sig(w, root):
     return (shape, dtype_s, ver)
 
 
-def _pack_or_reuse_acl_weight(w, fmt: str, packer):
-    """Pack ``w`` once per live shared storage slice without retaining ``w``.
+def _pack_acl_weight_with_storage_meta(w, packer):
+    """Pack ``w`` freshly and record weak storage-identity metadata without retaining ``w``.
 
-    Returns ``(packed, alias_group_id, storage_group_id, storage_token)`` where
-    ``alias_group_id`` unifies all formats (FRACTAL_NZ, BF16_ND, LM_HEAD) for
-    the same storage slice, ``storage_group_id`` identifies the owning root
-    storage for subtensor-view preservation, and ``storage_token`` (if any)
-    weakly tracks the underlying C++ storage across distinct wrappers.
+    Always invokes ``packer(w)`` so in-place weight mutations (including
+    ``torch.inference_mode()``, ``.data`` writes, ``set_()`` aliases, and
+    Jittor tensors without version counters) can never serve or save stale
+    cached packed weights.
+
+    Returns ``(packed, storage_group_id, storage_token, jt_sid, storage_desc)``.
     """
     _prune_dead_torch_storage_entries()
+    packed = packer(w)
+
+    jt_sid = _jittor_storage_id(w)
+    if jt_sid is not None:
+        has_aliases_fn = getattr(w, "_has_storage_aliases", None)
+        has_aliases = None
+        if callable(has_aliases_fn):
+            try:
+                has_aliases = bool(has_aliases_fn())
+            except Exception:
+                has_aliases = None
+        desc = _fallback_storage_desc(w)
+        if desc is not None and (has_aliases is True or (has_aliases is None) or desc in _ACL_JT_ALIAS_CACHE):
+            if has_aliases is False:
+                tok_ref = _ACL_JT_ALIAS_CACHE.pop(desc, None)
+                tok = tok_ref() if callable(tok_ref) else None
+                if tok is not None:
+                    tok.alive = False
+                    return packed, tok.storage_group_id, tok, jt_sid, None
+            else:
+                tok_ref = _ACL_JT_ALIAS_CACHE.get(desc)
+                tok = tok_ref() if callable(tok_ref) else None
+                if tok is None or not tok.alive:
+                    tok = _JittorAliasDescToken(desc)
+
+                    def _evict_jt(_dead_ref, key=desc):
+                        if _ACL_JT_ALIAS_CACHE.get(key) is _dead_ref:
+                            _ACL_JT_ALIAS_CACHE.pop(key, None)
+
+                    _ACL_JT_ALIAS_CACHE[desc] = weakref.ref(tok, _evict_jt)
+                return packed, tok.storage_group_id, tok, jt_sid, None
+        return packed, None, None, jt_sid, None
+
     torch_info = _torch_storage_weak_info(w)
     if torch_info is not None:
         cdata, storage, free_fn, use_count_fn = torch_info
-        view_sig = _acl_weight_view_sig(w, w)
         entry = _ACL_TORCH_STORAGE_CACHE.get(cdata)
         if entry is not None and not entry.is_alive():
             _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
@@ -250,107 +351,77 @@ def _pack_or_reuse_acl_weight(w, fmt: str, packer):
             wptr = storage._weak_ref()
             entry = _TorchStorageAliasEntry(cdata, wptr, free_fn, use_count_fn)
             _ACL_TORCH_STORAGE_CACHE[cdata] = entry
-        view_slot = entry.views.get(view_sig)
-        if view_slot is not None:
-            group_id, formats = view_slot
-            hit = formats.get(fmt)
-            if hit is not None:
-                is_weak, stored = hit
-                value = stored() if is_weak else stored
-                if value is not None:
-                    return value, group_id, entry.storage_group_id, entry
-        else:
-            group_id = next(_ACL_ALIAS_GROUP_SEQ)
-            formats = {}
-            entry.views[view_sig] = [group_id, formats]
-
-        packed = packer(w)
-        try:
-            formats[fmt] = (True, weakref.ref(packed))
-        except TypeError:
-            formats[fmt] = (False, packed)
-        return packed, group_id, entry.storage_group_id, entry
+        return packed, entry.storage_group_id, entry, None, None
 
     root = _acl_storage_root(w)
-    view_sig = _acl_weight_view_sig(w, root)
     rid = id(root)
     cached = _ACL_PACKED_WEIGHT_CACHE.get(rid)
-    view_slot = None
     storage_gid = None
     if cached is not None:
-        root_ref, storage_gid, views = cached
+        root_ref, cached_gid = cached
         if root_ref() is root:
-            view_slot = views.get(view_sig)
-            if view_slot is not None:
-                group_id, formats = view_slot
-                hit = formats.get(fmt)
-                if hit is not None:
-                    is_weak, stored = hit
-                    value = stored() if is_weak else stored
-                    if value is not None:
-                        return value, group_id, storage_gid, None
+            storage_gid = cached_gid
         else:
             _ACL_PACKED_WEIGHT_CACHE.pop(rid, None)
             cached = None
-            storage_gid = None
-
-    packed = packer(w)
-    group_id = view_slot[0] if view_slot is not None else next(_ACL_ALIAS_GROUP_SEQ)
     if storage_gid is None:
         storage_gid = next(_ACL_STORAGE_GROUP_SEQ)
-
-    try:
-        if cached is not None and cached[0]() is root:
-            storage_gid = cached[1]
-            views = cached[2]
-        else:
+        try:
             def _evict(_dead_ref, key=rid):
                 cur = _ACL_PACKED_WEIGHT_CACHE.get(key)
                 if cur is not None and cur[0] is _dead_ref:
                     _ACL_PACKED_WEIGHT_CACHE.pop(key, None)
 
-            root_ref = weakref.ref(root, _evict)
-            views = {}
-            _ACL_PACKED_WEIGHT_CACHE[rid] = (root_ref, storage_gid, views)
-        slot = views.get(view_sig)
-        if slot is None:
-            formats = {}
-            views[view_sig] = [group_id, formats]
-        else:
-            group_id, formats = slot
-        try:
-            formats[fmt] = (True, weakref.ref(packed))
+            _ACL_PACKED_WEIGHT_CACHE[rid] = (weakref.ref(root, _evict), storage_gid)
         except TypeError:
-            formats[fmt] = (False, packed)
-    except TypeError:
-        pass
-    return packed, group_id, storage_gid, None
+            pass
+    return packed, storage_gid, None, None, _fallback_storage_desc(w)
 
 
-def _record_acl_source_weight(layer, w, alias_group_id: int, storage_group_id: int, storage_token=None) -> None:
+def _record_acl_source_weight(
+    layer,
+    w,
+    storage_group_id,
+    storage_token=None,
+    jt_sid=None,
+    storage_desc=None,
+) -> None:
     """Keep only weak/group metadata for a packed weight's source storage."""
     root = _acl_storage_root(w)
-    layer._acl_weight_alias_group = alias_group_id
-    layer._acl_weight_storage_group = storage_group_id
-    layer._acl_source_view_sig = _acl_weight_view_sig(w, w if storage_token is not None else root)
+    if storage_group_id is not None:
+        layer._acl_weight_storage_group = storage_group_id
+    elif hasattr(layer, "_acl_weight_storage_group"):
+        delattr(layer, "_acl_weight_storage_group")
+    if hasattr(layer, "_acl_weight_alias_group"):
+        delattr(layer, "_acl_weight_alias_group")
+    layer._acl_source_view_sig = _acl_weight_view_sig(
+        w, w if (storage_token is not None or jt_sid is not None) else root
+    )
     if storage_token is not None:
         layer._acl_source_storage_token = storage_token
     elif hasattr(layer, "_acl_source_storage_token"):
         delattr(layer, "_acl_source_storage_token")
+    if jt_sid is not None:
+        layer._acl_source_jt_sid = jt_sid
+    elif hasattr(layer, "_acl_source_jt_sid"):
+        delattr(layer, "_acl_source_jt_sid")
+    if storage_desc is not None:
+        layer._acl_source_storage_desc = storage_desc
+    elif hasattr(layer, "_acl_source_storage_desc"):
+        delattr(layer, "_acl_source_storage_desc")
     try:
         layer._acl_source_weight_ref = weakref.ref(w)
-        layer._acl_source_weight_version = _safe_tensor_version(w)
     except TypeError:
-        for attr in ("_acl_source_weight_ref", "_acl_source_weight_version"):
-            if hasattr(layer, attr):
-                delattr(layer, attr)
+        if hasattr(layer, "_acl_source_weight_ref"):
+            delattr(layer, "_acl_source_weight_ref")
     try:
         layer._acl_source_root_ref = weakref.ref(root)
-        layer._acl_source_root_version = _safe_tensor_version(root)
     except TypeError:
-        for attr in ("_acl_source_root_ref", "_acl_source_root_version"):
-            if hasattr(layer, attr):
-                delattr(layer, attr)
+        if hasattr(layer, "_acl_source_root_ref"):
+            delattr(layer, "_acl_source_root_ref")
+    for stale_attr in ("_acl_source_weight_version", "_acl_source_root_version"):
+        if hasattr(layer, stale_attr):
+            delattr(layer, stale_attr)
 
 
 def _maybe_batched_load_gc(freed_bytes: int, force: bool = False) -> None:
@@ -964,6 +1035,8 @@ def patch_unquantized_linear_nz(module):
                 "_acl_source_root_ref",
                 "_acl_source_root_version",
                 "_acl_source_storage_token",
+                "_acl_source_jt_sid",
+                "_acl_source_storage_desc",
                 "_acl_source_view_sig",
                 "_acl_weight_alias_group",
                 "_acl_weight_storage_group",
@@ -1018,19 +1091,27 @@ def patch_unquantized_linear_nz(module):
                             jt.sync([nd])
                             return nd
 
-                        w_nd, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "bf16_nd", _pack_bf16_nd)
+                        w_nd, storage_gid, storage_tok, jt_sid, storage_desc = (
+                            _pack_acl_weight_with_storage_meta(w, _pack_bf16_nd)
+                        )
                         layer._acl_unquant_bf16_w_nd = w_nd
-                        _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
+                        _record_acl_source_weight(
+                            layer, w, storage_gid, storage_tok, jt_sid, storage_desc
+                        )
                         _clear_other_unquant_formats(layer, "bf16_nd")
                         delattr(layer, "weight")
                         del w
                         _maybe_batched_load_gc(N * K * 2)
                     else:
-                        w_nz, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
+                        w_nz, storage_gid, storage_tok, jt_sid, storage_desc = (
+                            _pack_acl_weight_with_storage_meta(w, jtk.acl_pack_linear_weight)
+                        )
                         layer._acl_unquant_w_nz = w_nz
                         layer._acl_unquant_k = K
                         layer._acl_unquant_n = N
-                        _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
+                        _record_acl_source_weight(
+                            layer, w, storage_gid, storage_tok, jt_sid, storage_desc
+                        )
                         _clear_other_unquant_formats(layer, "bf16_nz")
                         delattr(layer, "weight")
                         # Drop the local alias before collecting the original BF16
@@ -1217,11 +1298,15 @@ def patch_lm_head_embedding_nz(module):
                 and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16")
                 and int(w.shape[0]) % 16 == 0 and int(w.shape[1]) % 16 == 0):
             with jt.no_grad():
-                w_nz, alias_gid, storage_gid, storage_tok = _pack_or_reuse_acl_weight(w, "fractal_nz", jtk.acl_pack_linear_weight)
+                w_nz, storage_gid, storage_tok, jt_sid, storage_desc = (
+                    _pack_acl_weight_with_storage_meta(w, jtk.acl_pack_linear_weight)
+                )
             layer._acl_lm_w_nz = w_nz
             layer._acl_lm_k = int(w.shape[1])
             layer._acl_lm_n = int(w.shape[0])
-            _record_acl_source_weight(layer, w, alias_gid, storage_gid, storage_tok)
+            _record_acl_source_weight(
+                layer, w, storage_gid, storage_tok, jt_sid, storage_desc
+            )
             try:
                 delattr(layer, "weight")
             except Exception:

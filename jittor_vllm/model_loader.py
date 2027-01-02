@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from contextlib import nullcontext
 from functools import wraps
 import inspect
+import sys
 
 import jittor as jt
 from jittor.compat.transaction import (
@@ -392,14 +393,122 @@ def _as_strided_view(parent, parent_off: int, child_off: int, child_shape, child
     return None
 
 
+def _jittor_storage_id(tensor):
+    """Return Jittor Core's monotonic 64-bit physical storage identity, or None."""
+    fn = getattr(tensor, "_saved_storage_version", None)
+    if not callable(fn):
+        return None
+    try:
+        info = fn()
+    except Exception:
+        return None
+    if isinstance(info, (tuple, list)) and len(info) >= 2:
+        try:
+            sid = int(info[1])
+            if sid > 0:
+                return sid
+        except Exception:
+            pass
+    return None
+
+
+def _fallback_storage_desc(tensor):
+    """Return ``(device_str, storage_data_ptr, nbytes, cdata)`` for fallback storage matching."""
+    dev_s = str(getattr(tensor, "device", ""))
+    untyped_fn = getattr(tensor, "untyped_storage", None)
+    if callable(untyped_fn):
+        try:
+            st = untyped_fn()
+            sptr_fn = getattr(st, "data_ptr", None)
+            sptr = int(sptr_fn()) if callable(sptr_fn) else 0
+            nbytes_fn = getattr(st, "nbytes", None)
+            nbytes = int(nbytes_fn()) if callable(nbytes_fn) else None
+            cdata = getattr(st, "_cdata", None)
+            cdata = cdata if (isinstance(cdata, int) and cdata > 0) else None
+            if sptr > 0 or cdata is not None:
+                return (dev_s, sptr if sptr > 0 else None, nbytes, cdata)
+        except Exception:
+            pass
+    ptr_fn = getattr(tensor, "data_ptr", None)
+    if callable(ptr_fn):
+        try:
+            p = int(ptr_fn())
+            if p > 0:
+                off_fn = getattr(tensor, "storage_offset", None)
+                es_fn = getattr(tensor, "element_size", None)
+                if callable(off_fn):
+                    off = int(off_fn())
+                    if off == 0:
+                        return (dev_s, p, None, None)
+                    if callable(es_fn):
+                        return (dev_s, p - off * int(es_fn()), None, None)
+                else:
+                    return (dev_s, p, None, None)
+        except Exception:
+            pass
+    return None
+
+
+def _tensors_bit_equal(a, b) -> bool:
+    """Return True iff ``a`` and ``b`` have identical shape, dtype, device, and element bits."""
+    if a is b:
+        return True
+    if a is None or b is None:
+        return False
+    shape_a = tuple(int(d) for d in getattr(a, "shape", ()))
+    shape_b = tuple(int(d) for d in getattr(b, "shape", ()))
+    if shape_a != shape_b:
+        return False
+    dt_a = str(getattr(a, "dtype", "")).removeprefix("torch.")
+    dt_b = str(getattr(b, "dtype", "")).removeprefix("torch.")
+    if dt_a != dt_b:
+        return False
+    if str(getattr(a, "device", "")) != str(getattr(b, "device", "")):
+        return False
+    if _tensor_numel(a) == 0:
+        return True
+
+    torch_mod = sys.modules.get("torch")
+    uint8_dt = getattr(torch_mod, "uint8", None) if torch_mod is not None else None
+    eq_fn = getattr(torch_mod, "equal", None) if torch_mod is not None else None
+    if uint8_dt is not None and callable(eq_fn):
+        try:
+            a_det = _maybe_detach(a, False)
+            b_det = _maybe_detach(b, False)
+            a_c = a_det.contiguous() if callable(getattr(a_det, "contiguous", None)) else a_det
+            b_c = b_det.contiguous() if callable(getattr(b_det, "contiguous", None)) else b_det
+            a_u8 = a_c.reshape(-1).view(uint8_dt)
+            b_u8 = b_c.reshape(-1).view(uint8_dt)
+            if getattr(a_u8, "dtype", None) == uint8_dt and getattr(b_u8, "dtype", None) == uint8_dt:
+                return bool(eq_fn(a_u8, b_u8))
+        except Exception:
+            pass
+
+    np_a_fn = getattr(a, "numpy", None)
+    np_b_fn = getattr(b, "numpy", None)
+    if callable(np_a_fn) and callable(np_b_fn):
+        try:
+            import numpy as np
+            arr_a = np.ascontiguousarray(np_a_fn())
+            arr_b = np.ascontiguousarray(np_b_fn())
+            if arr_a.shape != arr_b.shape or arr_a.dtype != arr_b.dtype:
+                return False
+            return bool(np.array_equal(arr_a.view(np.uint8), arr_b.view(np.uint8)))
+        except Exception:
+            pass
+    return False
+
+
 def _tensor_storage_keys_and_layout(tensor):
-    """Extract live storage-identity keys and ``(off, shape, stride, dt, ver)`` for ``tensor``."""
+    """Extract live storage-identity keys and ``(off, shape, stride, dt)`` for ``tensor``."""
     keys = []
     if tensor is None or _tensor_numel(tensor) == 0:
         return keys, None
     root = _storage_root(tensor)
     keys.append(("root", id(root)))
-    dev_s = str(getattr(tensor, "device", ""))
+    jt_sid = _jittor_storage_id(tensor)
+    if jt_sid is not None:
+        keys.append(("jt_sid", jt_sid))
     untyped_fn = getattr(tensor, "untyped_storage", None)
     if callable(untyped_fn):
         try:
@@ -407,61 +516,37 @@ def _tensor_storage_keys_and_layout(tensor):
             cdata = getattr(st, "_cdata", None)
             if isinstance(cdata, int) and cdata > 0:
                 keys.append(("cdata", cdata))
-            sptr_fn = getattr(st, "data_ptr", None)
-            if callable(sptr_fn):
-                sptr = int(sptr_fn())
-                if sptr > 0:
-                    keys.append(("live_ptr", dev_s, sptr))
         except Exception:
             pass
-    else:
-        ptr_fn = getattr(tensor, "data_ptr", None)
-        if callable(ptr_fn):
-            try:
-                p = int(ptr_fn())
-                if p > 0:
-                    keys.append(("live_ptr", dev_s, p))
-            except Exception:
-                pass
+    desc = _fallback_storage_desc(tensor)
+    if desc is not None:
+        keys.append(("fallback_storage", *desc))
     shape = tuple(int(d) for d in getattr(tensor, "shape", ()))
     dt = str(getattr(tensor, "dtype", "")).removeprefix("torch.")
-    ver = _safe_tensor_version(tensor)
     off_fn = getattr(tensor, "storage_offset", None)
     str_fn = getattr(tensor, "stride", None)
     if callable(off_fn) and callable(str_fn):
         try:
-            layout = (int(off_fn()), shape, tuple(int(s) for s in str_fn()), dt, ver)
+            layout = (int(off_fn()), shape, tuple(int(s) for s in str_fn()), dt)
         except Exception:
-            layout = (None, shape, None, dt, ver)
+            layout = (None, shape, None, dt)
     else:
-        layout = (None, shape, None, dt, ver)
+        layout = (None, shape, None, dt)
     return keys, layout
 
 
-def _source_weight_if_unchanged(mod):
-    ref = getattr(mod, "_acl_source_weight_ref", None)
+def _live_source_if_same_storage(mod, ref_attr: str, expected_desc):
+    ref = getattr(mod, ref_attr, None)
     if not callable(ref):
         return None
-    src_w = ref()
-    if src_w is None:
+    src = ref()
+    if src is None or _tensor_numel(src) == 0:
         return None
-    recorded_ver = getattr(mod, "_acl_source_weight_version", None)
-    if recorded_ver is not None and _safe_tensor_version(src_w) != recorded_ver:
-        return None
-    return src_w
-
-
-def _source_root_if_unchanged(mod):
-    ref = getattr(mod, "_acl_source_root_ref", None)
-    if not callable(ref):
-        return None
-    root = ref()
-    if root is None:
-        return None
-    recorded_ver = getattr(mod, "_acl_source_root_version", None)
-    if recorded_ver is not None and _safe_tensor_version(root) != recorded_ver:
-        return None
-    return root
+    if expected_desc is not None:
+        cur_desc = _fallback_storage_desc(src)
+        if cur_desc is not None and cur_desc != expected_desc:
+            return None
+    return src
 
 
 def _check_acl_module_saveable(mod, mod_prefix: str, key_prefix: str, raw_state=None) -> None:
@@ -541,7 +626,7 @@ def _has_acl_packed_modules(model) -> bool:
 
 
 def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
-    """Extract storage-identity keys and ``(off, shape, stride, dt, ver)`` for a packed module."""
+    """Extract storage-identity keys and ``(off, shape, stride, dt)`` for a packed module."""
     keys = []
     sgid = getattr(mod, "_acl_weight_storage_group", None)
     if sgid is not None:
@@ -550,32 +635,45 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
     if agid is not None:
         keys.append(("ag", agid))
 
+    jt_sid = getattr(mod, "_acl_source_jt_sid", None)
     storage_tok = getattr(mod, "_acl_source_storage_token", None)
-    if (storage_tok is not None
-            and callable(getattr(storage_tok, "is_alive", None))
-            and storage_tok.is_alive()):
-        cdata = getattr(storage_tok, "cdata", None)
-        if isinstance(cdata, int) and cdata > 0:
-            keys.append(("cdata", cdata))
-
-    src_w = _source_weight_if_unchanged(mod)
-    if src_w is not None and _tensor_numel(src_w) > 0:
-        w_keys, _ = _tensor_storage_keys_and_layout(src_w)
-        keys.extend(w_keys)
-    src_root = _source_root_if_unchanged(mod)
-    if src_root is not None and _tensor_numel(src_root) > 0:
-        r_keys, _ = _tensor_storage_keys_and_layout(src_root)
-        keys.extend(r_keys)
+    if isinstance(jt_sid, int) and jt_sid > 0:
+        # Tier 1: Jittor Core monotonic storage identity (ABA-free), plus live
+        # physical-alias descriptor if another alias (e.g. .data) was live at pack time.
+        keys.append(("jt_sid", jt_sid))
+        if (storage_tok is not None
+                and getattr(storage_tok, "alive", False)
+                and getattr(storage_tok, "desc", None) is not None):
+            keys.append(("fallback_storage", *storage_tok.desc))
+    elif storage_tok is not None:
+        # Tier 2: PyTorch weak StorageImpl token (ABA-free; never fall back to raw ptrs).
+        if (callable(getattr(storage_tok, "is_alive", None))
+                and storage_tok.is_alive()):
+            cdata = getattr(storage_tok, "cdata", None)
+            if isinstance(cdata, int) and cdata > 0:
+                keys.append(("cdata", cdata))
+    else:
+        # Tier 3: Weak-token-free fallback (guarded downstream by bitwise value equality).
+        desc = getattr(mod, "_acl_source_storage_desc", None)
+        src_w = _live_source_if_same_storage(mod, "_acl_source_weight_ref", desc)
+        if src_w is not None:
+            w_keys, _ = _tensor_storage_keys_and_layout(src_w)
+            keys.extend(w_keys)
+        src_root = _live_source_if_same_storage(mod, "_acl_source_root_ref", desc)
+        if src_root is not None:
+            r_keys, _ = _tensor_storage_keys_and_layout(src_root)
+            keys.extend(r_keys)
+        if desc is not None:
+            keys.append(("fallback_storage", *desc))
 
     vsig = getattr(mod, "_acl_source_view_sig", None)
-    if isinstance(vsig, tuple) and len(vsig) == 5:
-        layout = vsig
-    elif isinstance(vsig, tuple) and len(vsig) == 3:
-        shape, dt, ver = vsig
-        layout = (None, shape, None, dt, ver)
+    if isinstance(vsig, tuple) and len(vsig) >= 4:
+        layout = (vsig[0], vsig[1], vsig[2], vsig[3])
+    elif isinstance(vsig, tuple) and len(vsig) in (2, 3):
+        layout = (None, vsig[0], None, vsig[1])
     else:
         dt = str(getattr(packed_obj, "dtype", "")).removeprefix("torch.")
-        layout = (None, tuple(shape_nk), None, dt, None)
+        layout = (None, tuple(shape_nk), None, dt)
     return keys, layout
 
 
@@ -706,8 +804,7 @@ def _populate_acl_sharded_state_dict(
     for idx, node in enumerate(nodes):
         layout = node["layout"]
         dt = layout[3] if layout is not None else ""
-        ver = layout[4] if layout is not None else None
-        components.setdefault((_uf_find(idx), dt, ver), []).append(idx)
+        components.setdefault((_uf_find(idx), dt), []).append(idx)
 
     materialized = {}
     unpacked_cache = {}
@@ -734,10 +831,14 @@ def _populate_acl_sharded_state_dict(
         materialized[idx] = tensor
         return tensor
 
-    # Within each same-(storage, dtype, version) component, re-anchor covered
-    # tensors (exact, reshaped, subtensor, or strided) onto one canonical
-    # contiguous covering anchor so upstream _filter_subtensors matches unpacked
-    # deduplication semantics verbatim.
+    # Within each same-(storage, dtype) component, re-anchor covered tensors
+    # (exact, reshaped, subtensor, or strided) onto the highest-ranked
+    # contiguous covering anchor whose slice is bit-identical to the node's own
+    # materialized tensor. Using bitwise content verification instead of
+    # version splitting handles independent set_() version counters, identical
+    # copy_() writes, and inference_mode() tensors while refusing to overwrite
+    # weights that genuinely diverged after packing.
+    no_grad_fn = getattr(jt, "no_grad", None)
     resolved_tensors = {}
     for member_idxs in components.values():
         if len(member_idxs) < 2:
@@ -766,34 +867,40 @@ def _populate_acl_sharded_state_dict(
                     # Prefer strictly larger covering span; among equal spans
                     # prefer live > BF16_ND > FRACTAL_NZ, then smallest key.
                     p_node = nodes[p_idx]
-                    rank = (
-                        b_p - a_p,
-                        1 if p_node["is_live"] else 0,
-                        1 if p_node["kind"] == "nd" else 0,
+                    sort_key = (
+                        -(b_p - a_p),
+                        0 if p_node["is_live"] else 1,
+                        0 if p_node["kind"] == "nd" else 1,
+                        p_node["key"],
                     )
-                    candidates.append((rank, p_node["key"], p_idx))
+                    candidates.append((sort_key, p_idx))
             if not candidates:
                 continue
-            # Pick max rank; tie-break by smallest key (reverse on key).
-            best_rank = max(c[0] for c in candidates)
-            best_p = min(
-                (c[1], c[2]) for c in candidates if c[0] == best_rank
-            )[1]
-            if best_p == idx:
-                resolved_tensors[idx] = _materialize_node(idx)
-                continue
-            anchor_t = _materialize_node(best_p)
-            p_off = nodes[best_p]["layout"][0]
-            c_off, c_shape, c_stride, _, _ = node["layout"]
-            view_t = _as_strided_view(anchor_t, p_off, c_off, c_shape, c_stride)
-            if view_t is not None:
-                resolved_tensors[idx] = view_t
-            elif not contig_i:
-                # Never alias a non-contiguous slice onto a mismatched layout.
-                resolved_tensors[idx] = _materialize_node(idx)
+            candidates.sort(key=lambda item: item[0])
+            own_t = _materialize_node(idx)
+            c_off, c_shape, c_stride, _ = node["layout"]
+            for _, p_idx in candidates:
+                if p_idx == idx:
+                    resolved_tensors[idx] = own_t
+                    break
+                # Two live nodes already share their original storage; no need
+                # to rewrite raw_state unless a larger packed anchor matched first.
+                if node["is_live"] and nodes[p_idx]["is_live"]:
+                    resolved_tensors[idx] = own_t
+                    break
+                anchor_t = _materialize_node(p_idx)
+                p_off = nodes[p_idx]["layout"][0]
+                ctx = no_grad_fn() if callable(no_grad_fn) else nullcontext()
+                with ctx:
+                    view_t = _as_strided_view(anchor_t, p_off, c_off, c_shape, c_stride)
+                if view_t is not None and _tensors_bit_equal(view_t, own_t):
+                    resolved_tensors[idx] = view_t
+                    break
+            if idx not in resolved_tensors and not contig_i:
+                resolved_tensors[idx] = own_t
 
         # 2) Fallback for test/mock tensors without offset/stride metadata:
-        #    share one materialized tensor per exact shape within the component.
+        #    share one materialized tensor per exact shape when bit-equal.
         no_span_by_shape = {}
         for idx in member_idxs:
             if idx in resolved_tensors or nodes[idx]["span"] is not None:
@@ -803,16 +910,26 @@ def _populate_acl_sharded_state_dict(
         for group_idxs in no_span_by_shape.values():
             if len(group_idxs) < 2:
                 continue
-            anchor = min(
+            ordered = sorted(
                 group_idxs,
                 key=lambda i: (
                     0 if nodes[i]["is_live"] else (1 if nodes[i]["kind"] == "nd" else 2),
                     nodes[i]["key"],
                 ),
             )
-            anchor_t = _materialize_node(anchor)
-            for idx in group_idxs:
-                resolved_tensors[idx] = anchor_t
+            chosen_anchors = []
+            for idx in ordered:
+                own_t = _materialize_node(idx)
+                matched = None
+                for a_t in chosen_anchors:
+                    if _tensors_bit_equal(a_t, own_t):
+                        matched = a_t
+                        break
+                if matched is not None:
+                    resolved_tensors[idx] = matched
+                else:
+                    chosen_anchors.append(own_t)
+                    resolved_tensors[idx] = own_t
 
     # Write all restored packed weights AND any re-anchored live child views.
     restored_key_prefixes = set()
