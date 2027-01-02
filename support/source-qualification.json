@@ -2,12 +2,12 @@
   "schema_version": 1,
   "status": "qualified",
   "qualified_framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
-  "qualified_adapter_commit": "5b81639aa611b6b6462cb38401ed42b24338c944",
+  "qualified_adapter_commit": "9f5114e929c4f261fb49db843d0262d9e345204c",
   "previous_base_commit": "b309ba366a0d38d17d857c556f56f4bb2f22d794",
   "previous_framework_commit": "855ffe5c36df7d6063613deb0787871221728b45",
   "qualified_source_sha256": {
-    "support/scope.json": "dbb9bc1422895dd818d9a41a390a1199b80dfb38aa219c51e01116ebb3ab7944",
-    "support/results.json": "4c2c4982e4c66dedf233c86c3ec3815fd018e892f5b8f26b2f220dd11d01fe4b",
+    "support/scope.json": "65ec56434e070a33771e1be96b5aa71144e9237abdc2fb431ad85cb3bdaa9a06",
+    "support/results.json": "1ea54476d75d81027ea9848c8f26221f73bca4c7a499a67069f2befc1cfd4a92",
     "support/tasks.json": "48b836bff5128152f2e98834b78fae3051689be62db8d02d341184b698a3e57b",
     "upstream/catalog.json": "91f2bbef4590ccc0c7d5618a90e53b34c9548af068dc654676011af395436032"
   },
@@ -102,7 +102,7 @@
     "moe_router.py": "b639d552d7fd61f0d093795157b2bb52ef2e3a29aa65d1485346a62ba90e5501",
     "moe_sigmoid.py": "3ed80ac6ebd8aecc1c06e7f96e60deda61728da783cec544ebf733f0038c2971",
     "multimodal.py": "5375201762d17779eec061ea8b9aba75e010c681b691a1b2d11d6ffc939aa7da",
-    "optional_imports.py": "8f9b9c7608541e8bf5800c94fd1c6fec5417663db27e8d86a9000b2f90549620",
+    "optional_imports.py": "a78f1336b1ab1dd6ae6c983e890443b0a4c1b5d3fd320f1a39c9a3ee680168b6",
     "packed_clamp.py": "a31b0c9ece7fd2223596c24a85191dd5b5cbb2b59fc28fb2cca2d9ed265b021b",
     "perses_dashboard.py": "dfe83caad2c655b91454c223f0ad8f899baddd1afb3539bc6d36f87b371f8347",
     "persistent_topk.py": "2d27d636c7cc47c74c9d9819c203a7a7e91eac4cf4fd3d7642a36b96bf040837",
@@ -127,7 +127,7 @@
     "structured_output.py": "0b96c7220aab2ca24f384d6fdc51f3ce511aedbd476f9203941eda7615e16d82",
     "swiglu_oai.py": "b70ad8e05331a1bd34d9f4cafbae36a27ce1a518fcab6490cbc05721e75d1391",
     "time_embedding.py": "e0e8c6b1a9933ba79d871ed2a111d5d01dd48a34b5bd727fcada2e83e10ca5c1",
-    "triton_attn.py": "c21eac517ed0db3a30cf2629a6bbcb821d2321a3a0900f44821586e579e5abdd",
+    "triton_attn.py": "2e1a01fb91d5b457494592044c0f583c0568b00a9981c9abf6080cac6fad3bd5",
     "vocab_embedding.py": "827d53499f5986332eebfb852b9823f5e863dbd5d3b3a748449966fa2d021b02",
     "whisper_inputs.py": "21c25eb3d05fd1917f29f827c55daa91019b95269979c5bd0fc2a1a7a048d9ec",
     "worker.py": "21ea5e6ddd1d74fb217dc3d4ec5eac3ea315d81ef42d2d4acba32b71e4f4eca0"
