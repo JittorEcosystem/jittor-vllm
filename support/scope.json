@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "c30e79e9ceabd74eb62e2ed82283c52a96014b9c",
+      "adapter_commit": "7fb6421dc4c541ee139b88f84c7e6f37f46fcf50",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -61,8 +61,8 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r298_native_official_generate_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328934)"
+        "run_id": "r299_native_official_generate_fp32_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328978)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -105,7 +105,10 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/pair/PAIR_VERIFICATION_0841bb44f.json",
         "r298_native_official_generate_fp32_0841bb44f",
         "r298_jittor_official_generate_fp32_default_on_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r16/pair/PAIR_VERIFICATION_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r16/pair/PAIR_VERIFICATION_0841bb44f.json",
+        "r299_native_official_generate_fp32_0841bb44f",
+        "r299_jittor_official_generate_fp32_default_on_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr299-r1/pair/PAIR_VERIFICATION_0841bb44f.json"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
@@ -127,7 +130,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r298_jittor_official_generate_fp32_default_on_0841bb44f",
+          "run_id": "r299_jittor_official_generate_fp32_default_on_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -135,7 +138,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on reused pinned Jittor master 0841bb44f (commit-bound 2.0.0, core_sha256 e9c0ba3c497f) with reinstalled adapter wheel c30e79e9c (Ascend ACL sharded-state FRACTAL_NZ save & shared-weight preservation; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on Jittor master 0841bb44f (commit-bound 2.0.0, core_sha256 e9c0ba3c497f) with reinstalled adapter wheel 7fb6421dc (CUDA large-KV-cache BSHD zero-copy decode & mirror budget admission; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
@@ -6422,14 +6425,15 @@
       "catalog_refs": [
         "example:examples/features/context_extension/context_extension_offline.py"
       ],
-      "status": "unverified",
+      "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
-      "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
+      "adapter_commit": "7fb6421dc4c541ee139b88f84c7e6f37f46fcf50",
+      "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
         "vllm": "0.29.0",
-        "gpu": "NVIDIA GeForce RTX 4090"
+        "gpu": "NVIDIA GeForce RTX 4090",
+        "execution": "Isolated Native/Jittor environments (reused pinned 0841bb44f Core venv with reinstalled PR adapter wheel), same physical GPU, serial paired execution"
       },
       "models": [
         {
@@ -6439,49 +6443,64 @@
         }
       ],
       "parameters": {
+        "model": "Qwen/Qwen3-0.6B",
+        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
+        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
         "dtype": "float16",
-        "max_model_len": 131072,
-        "seed": 7,
         "tp": 1,
-        "enforce_eager": true,
+        "tensor_parallel_size": 1,
         "attention_backend": "TRITON_ATTN",
+        "seed": 7,
+        "enforce_eager": true,
+        "max_model_len": 131072,
+        "block_size": 16,
+        "num_gpu_blocks": 9362,
+        "kv_cache_tokens_capacity": 149792,
+        "kv_cache_memory_bytes": 17179869184,
+        "async_scheduling": false,
         "rope_parameters": {
           "rope_theta": 1000000,
           "rope_type": "yarn",
           "factor": 4.0,
           "original_max_position_embeddings": 32768
         },
-        "block_size": 16,
-        "num_gpu_blocks": 9362,
-        "kv_cache_memory_bytes": 17179869184,
-        "async_scheduling": false,
-        "model": "Qwen/Qwen3-0.6B",
-        "model_revision": "c1899de289a04d12100db370d81485cdf75e47ca",
-        "weight_sha256": "f47f71177f32bcd101b7573ec9171e6a57f4f4d31148d38e382306f42996874b",
-        "tensor_parallel_size": 1,
-        "input": "Unmodified original37Token three-messagechat,temp0.8/top_p0.95/max128; no new long-input probe."
+        "max_tokens_cap": 128,
+        "temperature": 0.8,
+        "top_p": 0.95,
+        "input": "Unmodified original 37-token three-message chat with official SamplingParams(temperature=0.8, top_p=0.95, max_tokens=128).",
+        "prompt_token_ids_sha256": "8b4f2bca74c0851077fa1676a7424beac51c222a17969313be53dd6d324c5859",
+        "jittor_default_fast_paths": true,
+        "public_sampler_configuration": {
+          "VLLM_USE_FLASHINFER_SAMPLER": "0",
+          "TVM_FFI_DISABLE_TORCH_C_DLPACK": "1"
+        },
+        "framework_pair_pin": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1"
       },
       "test_nodes": [],
       "official_examples": [
         "examples/features/context_extension/context_extension_offline.py"
       ],
       "oracle": {
-        "backend": "Native PyTorch-vLLM",
-        "run_id": "b_r159_native_context_original",
-        "comparison": "Same checkpoint, actualFP16/TP1/eager/TRITON/YaRN/sampling, prompt37 and physicalGPU; matched fullfirstRaw."
+        "backend": "torch",
+        "run_id": "r299_native_context_extension_fp16_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/context_extension/context_extension_offline.py (Slurm 328978)"
       },
       "tolerances": {
-        "l2": "Descriptive Raw FP16 first generated position audit only;no bitwise or universal numerical threshold."
+        "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
       },
       "device_execution": {
+        "probe_device": "cuda:0",
         "parameter_devices": [
           "cuda:0"
         ],
         "parameter_dtypes": [
           "torch.float16"
         ],
+        "dtype": "float16",
+        "parameter_count": 226,
         "same_physical_GPU_verified_privately": true,
-        "fallback_count": 0
+        "fallback_count": 0,
+        "core_sha256": "e9c0ba3c497fe5f74964667265bc08a4955c98738e484259a37c7304a1955aef"
       },
       "performance": {},
       "evidence": [
@@ -6494,18 +6513,21 @@
         {
           "artifact": "private-evidence:support-context-new-pin-b2-r159/FROZEN_EVIDENCE_MANIFEST.json",
           "sha256": "f11bd605e34842c2b8f7f6161237a35663f3abe3428bb38dabfd1254559445a1"
-        }
+        },
+        "r299_native_context_extension_fp16_0841bb44f",
+        "r299_jittor_context_extension_fp16_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr299-r1/PAIR_CONTEXT_EXT_0841bb44f.json"
       ],
       "limitations": [
-        "ActualoriginalQwen3-0.6B FP16TP1 eagerTRITON_ATTN seed7, original37tokenChat/temp0.8/top_p0.95/max128; no added131Krequirement or input truncation.",
-        "Configurationmaxlen131072 and actualKVcapacity149792 verified; short37token generation is not full131K or beyondcheckpoint input evidence. Old32769/40961 probes remain historical and separate, not currentruns.",
-        "Full151936vocabRaw atfirstgeneratedposition only, actualFP16storedfloat32. LaterRaw/ProcessedLogits/Logprobs/Attentionintermediates/elementwiseKV NOT_COLLECTED.",
-        "Exactmatchedoriginalinput/row/position/stage/dtype; completeactualToken IDs/finish retained. No universalbitwise/tolerance/quality/performance claim.",
-        "WholeContextExtension remainsPARTIAL: mandatoryqwen_1m source lacks required7B1Mcheckpoint; oldseparateGloo evidence not relabeled as new2e source-specific failure.",
-        "No Framework/product/formalcontract edit, globalCoreprofile/trace, longprobe or modeldownload."
+        "Only the declared RTX 4090 Qwen3-0.6B FP16 TP1 eager TRITON_ATTN YaRN (factor=4.0, max_model_len=131072, kv_cache_memory_bytes=16 GiB, 149,792 KV token capacity) configuration is verified; default compilation, other models, and other dtypes remain unverified.",
+        "Original 37-token three-message chat with SamplingParams(temperature=0.8, top_p=0.95, max_tokens=128) finishes naturally with stop; short-chat generation verifies 131K YaRN configuration and 149,792-token KV allocation under default env (zero decode mirrors) but is not a full-131K prompt input proof.",
+        "Descriptive L2 scope covers full-vocabulary FP16 first_raw (1, 151936) and all_steps (12, 1, 151936) raw logits plus complete token/text/finish comparison on the same RTX 4090; no throughput claim.",
+        "Whole Context Extension feature group remains partial because the separate qwen_1m example requires a 7B-1M checkpoint not verified here.",
+        "Non-fatal warnings disclosed in retained raw log context_extension/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:2355 casting torch.bfloat16 checkpoint weights to torch.float16 warning; jit_monitor.py:141 Triton kernel JIT compilation during inference (kernel_unified_attention).",
+        "Non-fatal warnings disclosed in retained raw log context_extension/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:2355 casting torch.bfloat16 checkpoint weights to torch.float16 warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled); parallel_state.py:2305 torch.accelerator.empty_host_cache() warning during shutdown."
       ],
       "owner": "Agent B",
-      "reviewed_at": "2026-11-23",
+      "reviewed_at": "2027-01-02",
       "review_when": [
         "upstream, framework, adapter, model, device or test conditions change"
       ],
@@ -6514,9 +6536,25 @@
           "status": "unverified"
         },
         "cuda": {
-          "status": "unverified",
-          "coverage_complete": false,
-          "scope": "Historical result at the preceding dependency pin; this device/configuration needs a new run.",
+          "status": "supported",
+          "run_id": "r299_jittor_context_extension_fp16_0841bb44f",
+          "hardware": [
+            "NVIDIA GeForce RTX 4090"
+          ],
+          "coverage_complete": true,
+          "l1_status": "PASS_ALL7_EXISTING_ORIGINAL_SHORT_CHAT_CONDITIONS",
+          "core_usable": true,
+          "scope": "Original context_extension_offline.py 131K YaRN FP16 workflow complete under default env (zero decode mirrors); separate qwen_1m example remains unverified.",
+          "selection": {
+            "reason": "Unchanged official examples/features/context_extension/context_extension_offline.py (131,072 YaRN max_model_len, 16 GiB FP16 KV pool, 149,792 token capacity) verified on Jittor master 0841bb44f (core_sha256 e9c0ba3c497f) with reinstalled adapter wheel 7fb6421dc under default env (zero JITTOR_VLLM_* overrides, decode_mirror_count=0 via zero-copy BSHD decode kernel) against independent Native PyTorch on the same RTX 4090.",
+            "target_level": "L2",
+            "command": "python -B <private-original-workflow-observer> jittor context_extension float16",
+            "reference_command": "python -B <private-original-workflow-observer> native context_extension float16"
+          },
+          "l2_audit": {
+            "status": "descriptive_complete",
+            "summary": "12/12 matched tokens (exact_token_match=True, exact_text_match=True, finish=stop); first_raw RMSE 0.017177, all_steps (12, 1, 151936) RMSE 0.013301, zero non-finite, zero fallback, decode_mirror_count=0."
+          },
           "previous_baseline": {
             "framework_commit": "2e46cfc373953940817450afa7354f696419bef2",
             "adapter_commit": "cd26b8a55433205c4353cdc9df24afb21a0eb72d",
@@ -6548,11 +6586,7 @@
                 ]
               }
             }
-          },
-          "hardware": [
-            "NVIDIA GeForce RTX 4090"
-          ],
-          "run_id": "b_r159_jittor_context_original"
+          }
         },
         "rocm": {
           "status": "unverified"
@@ -11003,7 +11037,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "c30e79e9ceabd74eb62e2ed82283c52a96014b9c",
+      "adapter_commit": "7fb6421dc4c541ee139b88f84c7e6f37f46fcf50",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -11051,8 +11085,8 @@
       ],
       "oracle": {
         "backend": "torch",
-        "run_id": "r298_native_trace_replay_bf16_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328934)"
+        "run_id": "r299_native_trace_replay_bf16_0841bb44f",
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328978)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -11082,7 +11116,10 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_TRACE_REPLAY_0841bb44f.json",
         "r298_native_trace_replay_bf16_0841bb44f",
         "r298_jittor_trace_replay_bf16_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r16/PAIR_TRACE_REPLAY_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r16/PAIR_TRACE_REPLAY_0841bb44f.json",
+        "r299_native_trace_replay_bf16_0841bb44f",
+        "r299_jittor_trace_replay_bf16_0841bb44f",
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr299-r1/PAIR_TRACE_REPLAY_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B BF16 TP1 eager TRITON_ATTN configuration is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
@@ -11101,7 +11138,7 @@
         },
         "cuda": {
           "status": "supported",
-          "run_id": "r298_jittor_trace_replay_bf16_0841bb44f",
+          "run_id": "r299_jittor_trace_replay_bf16_0841bb44f",
           "hardware": [
             "NVIDIA GeForce RTX 4090"
           ],
@@ -11110,7 +11147,7 @@
           "core_usable": true,
           "scope": "Complete declared RTX 4090 BF16 workflow for trace_replay_offline.py.",
           "selection": {
-            "reason": "Unchanged official trace_replay_offline.py (normal greedy + trace-replay + top-5 logprobs) verified in BF16 on Jittor master 0841bb44f + adapter c30e79e9c against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Unchanged official trace_replay_offline.py (normal greedy + trace-replay + top-5 logprobs) verified in BF16 on Jittor master 0841bb44f + adapter 7fb6421dc against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "Isolated Jittor Qwen3-0.6B BF16 TP1 eager TRITON_ATTN running unchanged examples/generate/trace_replay_offline.py (--tensor-parallel-size 1 --enforce-eager --max-model-len 512 --max-num-seqs 4 --gpu-memory-utilization 0.5) with observer-pinned deterministic LLM kwargs (seed=7, kv_cache_memory_bytes=268435456, attention_config={'backend':'TRITON_ATTN'}, enable_prefix_caching=False, enable_chunked_prefill=False, async_scheduling=False, disable_custom_all_reduce=True)",
             "reference_command": "Independent Native PyTorch with identical CLI flags and observer-pinned LLM kwargs running unchanged examples/generate/trace_replay_offline.py on the same RTX 4090"
