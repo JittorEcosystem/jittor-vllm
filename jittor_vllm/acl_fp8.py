@@ -192,7 +192,7 @@ class _TorchStorageAliasEntry:
 
     __slots__ = (
         "cdata", "dev_s", "sptr", "storage_group_id",
-        "wptr", "free_fn", "use_count_fn", "upgrade_fn",
+        "wptr", "free_fn", "use_count_fn", "upgrade_fn", "is_resizable",
     )
 
     def __init__(
@@ -205,6 +205,7 @@ class _TorchStorageAliasEntry:
         use_count_fn,
         upgrade_fn=None,
         storage_group_id=None,
+        is_resizable: bool = True,
     ):
         self.cdata = cdata
         self.dev_s = dev_s
@@ -214,6 +215,7 @@ class _TorchStorageAliasEntry:
         self.free_fn = free_fn
         self.use_count_fn = use_count_fn
         self.upgrade_fn = upgrade_fn
+        self.is_resizable = bool(is_resizable)
 
     def is_alive(self) -> bool:
         """Return True iff the tracked C++ ``StorageImpl`` still has strong owners."""
@@ -527,28 +529,37 @@ def _pack_acl_weight_with_storage_meta(w, packer):
             _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
             entry = None
 
-        inherited_gid = entry.storage_group_id if entry is not None else None
-        ptr_cache_hit = False
-        if inherited_gid is None and sptr > 0:
+        live_ptr_entries = []
+        if sptr > 0:
             ptr_entries = _ACL_TORCH_STORAGE_PTR_CACHE.get((dev_s, sptr))
             if ptr_entries:
                 for existing in ptr_entries:
                     if existing.live_data_ptr() == sptr:
-                        inherited_gid = existing.storage_group_id
-                        ptr_cache_hit = True
-                        break
+                        live_ptr_entries.append(existing)
+
+        inherited_gid = entry.storage_group_id if entry is not None else None
+        if inherited_gid is None and live_ptr_entries:
+            inherited_gid = live_ptr_entries[0].storage_group_id
+
+        # A live tracked resizable owner at (dev_s, sptr) covers both the owning
+        # StorageImpl ("cdata") and any sibling borrowed views ("live_dev_ptr"),
+        # even when gc.freeze() is active or two borrowed layers share _cdata.
+        has_live_owner_ptr = any(
+            existing.cdata != cdata and existing.is_resizable
+            for existing in live_ptr_entries
+        )
 
         # For external/borrowed storages (e.g. DLPack / NumPy), discover live
         # owning/sibling storages sharing (dev_s, sptr) under distinct _cdata
         # via gc.get_objects() when GC is unfrozen. When gc.freeze() hides
-        # arbitrary frozen owners and no tracked owner matched ptr_cache, fail
-        # closed during sharded_state export rather than mutating GC/frames or
-        # silently saving unlinked shards.
+        # arbitrary frozen owners and no live resizable owner matched ptr_cache,
+        # fail closed during sharded_state export rather than mutating GC/frames
+        # or silently saving unlinked shards.
         get_freeze = getattr(gc, "get_freeze_count", None)
         frozen_borrowed = bool(
             not is_resizable
             and sptr > 0
-            and not ptr_cache_hit
+            and not has_live_owner_ptr
             and callable(get_freeze)
             and int(get_freeze()) > 0
         )
@@ -577,13 +588,20 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                 cdata, dev_s, sptr, wptr, free_fn, use_count_fn,
                 upgrade_fn=upgrade_fn,
                 storage_group_id=inherited_gid,
+                is_resizable=is_resizable,
             )
             _ACL_TORCH_STORAGE_CACHE[cdata] = entry
             if sptr > 0 and not frozen_borrowed:
                 _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(entry)
 
-        peer_tokens = []
+        peer_by_cdata = {}
+        if not is_resizable and not frozen_borrowed:
+            for existing in live_ptr_entries:
+                if existing.cdata != cdata and existing.cdata not in peer_by_cdata:
+                    peer_by_cdata[existing.cdata] = existing
         for peer_cdata, peer_st in peer_storages:
+            if peer_cdata in peer_by_cdata:
+                continue
             pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
             if pe is not None and (not pe.is_alive() or pe.live_data_ptr() != sptr):
                 pe = None
@@ -591,6 +609,11 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                 p_weak_fn = getattr(peer_st, "_weak_ref", None)
                 p_free_fn = getattr(type(peer_st), "_free_weak_ref", None) or getattr(peer_st, "_free_weak_ref", None)
                 p_upgrade_fn = getattr(type(peer_st), "_new_with_weak_ptr", None)
+                p_res_fn = getattr(peer_st, "resizable", None)
+                try:
+                    p_is_resizable = bool(p_res_fn()) if callable(p_res_fn) else True
+                except Exception:
+                    p_is_resizable = True
                 if callable(p_weak_fn) and callable(p_free_fn):
                     try:
                         p_wptr = p_weak_fn()
@@ -598,6 +621,7 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                             peer_cdata, dev_s, sptr, p_wptr, p_free_fn, use_count_fn,
                             upgrade_fn=p_upgrade_fn,
                             storage_group_id=inherited_gid,
+                            is_resizable=p_is_resizable,
                         )
                         if peer_cdata not in _ACL_TORCH_STORAGE_CACHE:
                             _ACL_TORCH_STORAGE_CACHE[peer_cdata] = pe
@@ -605,7 +629,8 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                     except Exception:
                         pe = None
             if pe is not None:
-                peer_tokens.append(pe)
+                peer_by_cdata[peer_cdata] = pe
+        peer_tokens = list(peer_by_cdata.values())
         del peer_storages
         return packed, entry.storage_group_id, entry, tuple(peer_tokens), None, None, frozen_borrowed
 

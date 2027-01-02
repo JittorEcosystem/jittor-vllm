@@ -1312,6 +1312,60 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     with pytest.raises(RuntimeError, match="gc.freeze"):
         model_loader._StateDictProxy(frozen_root).state_dict()
 
+    # Owner-first ptr_cache hit under gc.freeze() propagates the owner's weak
+    # peer token even when multiple borrowed layers share the same _cdata.
+    import gc as _gc
+
+    class _FakeWeakStorage:
+        def __init__(self, cdata, ptr, resizable):
+            self._cdata = cdata
+            self._ptr = ptr
+            self._resizable = resizable
+
+        def data_ptr(self):
+            return self._ptr
+
+        def resizable(self):
+            return self._resizable
+
+        def _weak_ref(self):
+            return self._cdata
+
+        @classmethod
+        def _free_weak_ref(cls, wptr):
+            pass
+
+        @classmethod
+        def _new_with_weak_ptr(cls, wptr):
+            return cls(wptr, shared_ptr, wptr == 7001)
+
+    class _FakeWeakTensor:
+        def __init__(self, st):
+            self._st = st
+            self.device = "cpu"
+            self.shape = (32, 32)
+            self.dtype = "bfloat16"
+
+        def untyped_storage(self):
+            return self._st
+
+    owner_st = _FakeWeakStorage(7001, shared_ptr, True)
+    child_st = _FakeWeakStorage(7002, shared_ptr, False)
+    fake_c = types.SimpleNamespace(_storage_Use_Count=lambda wp: 2)
+    monkeypatch.setitem(acl_fp8.sys.modules, "torch", types.SimpleNamespace(_C=fake_c))
+    monkeypatch.setattr(_gc, "get_freeze_count", lambda: 1, raising=False)
+    try:
+        _, g0, t0, p0, _, _, fb0 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(owner_st), lambda x: x)
+        _, g1, t1, p1, _, _, fb1 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
+        _, g2, t2, p2, _, _, fb2 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
+        assert (fb0, fb1, fb2) == (False, False, False)
+        assert g0 == g1 == g2
+        assert p1 == (t0,) and p2 == (t0,)
+    finally:
+        acl_fp8._ACL_TORCH_STORAGE_CACHE.pop(7001, None)
+        acl_fp8._ACL_TORCH_STORAGE_CACHE.pop(7002, None)
+        acl_fp8._ACL_TORCH_STORAGE_PTR_CACHE.pop(("cpu", shared_ptr), None)
+
     # _find_live_torch_peer_storages tolerates unrelated unhashable-metaclass instances.
     class _UnhashableMeta(type):
         __hash__ = None
