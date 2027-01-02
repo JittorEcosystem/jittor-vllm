@@ -86,24 +86,10 @@ _ACL_LOAD_GC_PENDING_BYTES = [0]
 _ACL_LOAD_GC_THRESHOLD = 512 * 1024 * 1024
 _ACL_STORAGE_GROUP_SEQ = itertools.count(1)
 # Track B (fallback Python tensors without Jittor storage IDs or Torch weak storage refs):
-# root id -> (weakref(root), storage_gid)
-_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, int]] = {}
+# root id -> (weakref(root), storage_desc, storage_gid)
+_ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, object, int]] = {}
 # Track A (PyTorch UntypedStorage C++ weak ref): storage _cdata -> _TorchStorageAliasEntry
 _ACL_TORCH_STORAGE_CACHE: dict[int, "_TorchStorageAliasEntry"] = {}
-# Track J (Jittor Core physical-alias descriptor cache for share_version=false aliases like .data):
-# storage_desc -> weakref(_JittorAliasDescToken)
-_ACL_JT_ALIAS_CACHE: dict[tuple, object] = {}
-
-
-class _JittorAliasDescToken:
-    """Tracks live Jittor Core aliases (including ``.data`` with ``share_version=false``)."""
-
-    __slots__ = ("desc", "storage_group_id", "alive", "__weakref__")
-
-    def __init__(self, desc: tuple):
-        self.desc = desc
-        self.storage_group_id = next(_ACL_STORAGE_GROUP_SEQ)
-        self.alive = True
 
 
 class _TorchStorageAliasEntry:
@@ -311,37 +297,12 @@ def _pack_acl_weight_with_storage_meta(w, packer):
 
     jt_sid = _jittor_storage_id(w)
     if jt_sid is not None:
-        has_aliases_fn = getattr(w, "_has_storage_aliases", None)
-        has_aliases = None
-        if callable(has_aliases_fn):
-            try:
-                has_aliases = bool(has_aliases_fn())
-            except Exception:
-                has_aliases = None
-        desc = _fallback_storage_desc(w)
-        if desc is not None and (has_aliases is True or (has_aliases is None) or desc in _ACL_JT_ALIAS_CACHE):
-            if has_aliases is False:
-                tok_ref = _ACL_JT_ALIAS_CACHE.pop(desc, None)
-                tok = tok_ref() if callable(tok_ref) else None
-                if tok is not None:
-                    tok.alive = False
-                    return packed, tok.storage_group_id, tok, jt_sid, None
-            else:
-                tok_ref = _ACL_JT_ALIAS_CACHE.get(desc)
-                tok = tok_ref() if callable(tok_ref) else None
-                if tok is None or not tok.alive:
-                    tok = _JittorAliasDescToken(desc)
-
-                    def _evict_jt(_dead_ref, key=desc):
-                        if _ACL_JT_ALIAS_CACHE.get(key) is _dead_ref:
-                            _ACL_JT_ALIAS_CACHE.pop(key, None)
-
-                    _ACL_JT_ALIAS_CACHE[desc] = weakref.ref(tok, _evict_jt)
-                return packed, tok.storage_group_id, tok, jt_sid, None
-        return packed, None, None, jt_sid, None
+        # Tier 1: Jittor Core monotonic 64-bit storage identity (ABA-free).
+        return packed, ("jt_sid", jt_sid), None, jt_sid, None
 
     torch_info = _torch_storage_weak_info(w)
     if torch_info is not None:
+        # Tier 2: PyTorch weak C++ StorageImpl tracker (ABA-free).
         cdata, storage, free_fn, use_count_fn = torch_info
         entry = _ACL_TORCH_STORAGE_CACHE.get(cdata)
         if entry is not None and not entry.is_alive():
@@ -353,13 +314,17 @@ def _pack_acl_weight_with_storage_meta(w, packer):
             _ACL_TORCH_STORAGE_CACHE[cdata] = entry
         return packed, entry.storage_group_id, entry, None, None
 
+    # Tier 3: Weak-token-free fallback (keyed by live root identity + current
+    # storage descriptor so set_() rebinding a live wrapper never aliases two
+    # independent storages; never matched by freed raw pointers after death).
     root = _acl_storage_root(w)
+    desc = _fallback_storage_desc(w)
     rid = id(root)
     cached = _ACL_PACKED_WEIGHT_CACHE.get(rid)
     storage_gid = None
     if cached is not None:
-        root_ref, cached_gid = cached
-        if root_ref() is root:
+        root_ref, cached_desc, cached_gid = cached
+        if root_ref() is root and cached_desc == desc:
             storage_gid = cached_gid
         else:
             _ACL_PACKED_WEIGHT_CACHE.pop(rid, None)
@@ -372,10 +337,10 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                 if cur is not None and cur[0] is _dead_ref:
                     _ACL_PACKED_WEIGHT_CACHE.pop(key, None)
 
-            _ACL_PACKED_WEIGHT_CACHE[rid] = (weakref.ref(root, _evict), storage_gid)
+            _ACL_PACKED_WEIGHT_CACHE[rid] = (weakref.ref(root, _evict), desc, storage_gid)
         except TypeError:
             pass
-    return packed, storage_gid, None, None, _fallback_storage_desc(w)
+    return packed, storage_gid, None, None, desc
 
 
 def _record_acl_source_weight(

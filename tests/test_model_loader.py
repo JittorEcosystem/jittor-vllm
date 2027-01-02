@@ -937,15 +937,15 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_
 
     rng = np.random.default_rng(2985)
     flat = np.ascontiguousarray(rng.standard_normal(64 * 32).astype(np.float16))
-    big_t = _DescStridedTensor(flat, (64, 32), (32, 1), 0, version=0)
-    # Different _version (1 vs 0), NO base pointer, matched via fallback storage_desc!
-    sub_t = _DescStridedTensor(flat, (32, 32), (32, 1), 16 * 32, version=1)
+    big_t = _DescStridedTensor(flat, (64, 32), (32, 1), 0, version=0, jt_sid=777000)
+    # Different _version (1 vs 0), NO base pointer, matched via ABA-free Tier 1 jt_sid!
+    sub_t = _DescStridedTensor(flat, (32, 32), (32, 1), 16 * 32, version=1, jt_sid=777000)
 
     big_mod = _StructuredFakeModule()
     big_mod._acl_unquant_w_nz = _pack_desc(big_t.numpy())
     big_mod._acl_unquant_n = 64
     big_mod._acl_unquant_k = 32
-    big_mod._acl_source_storage_desc = ("cpu", int(flat.ctypes.data), None, None)
+    big_mod._acl_source_jt_sid = 777000
     big_mod._acl_source_view_sig = (0, (64, 32), (32, 1), "float16", 0)
 
     sub_live = _StructuredFakeModule(weights={"weight": sub_t})
@@ -955,6 +955,32 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_
     st = model_loader._StateDictProxy(root).state_dict()
     assert st["sub.weight"]._storage_id == st["big.weight"]._storage_id
     assert np.array_equal(st["sub.weight"].numpy(), sub_t.numpy())
+
+    # 0-D scalar view (shape=(), stride=()) sharing storage via Tier 1 jt_sid is also re-anchored!
+    scalar_t = _DescStridedTensor(flat, (), (), 9, version=0, jt_sid=777000)
+    root_sc = _StructuredFakeModule()
+    root_sc.add_child("big", big_mod)
+    root_sc.add_child("aux_mod", _StructuredFakeModule(weights={"weight": scalar_t}))
+    st_sc = model_loader._StateDictProxy(root_sc).state_dict()
+    assert st_sc["aux_mod.weight"]._storage_id == st_sc["big.weight"]._storage_id
+    assert st_sc["aux_mod.weight"].shape == ()
+    assert np.array_equal(st_sc["aux_mod.weight"].numpy(), scalar_t.numpy())
+
+    # Distinct Tier 1 jt_sid with identical bytes & same raw address MUST NOT merge (ABA-free)!
+    zero_flat = np.zeros(32 * 32, dtype=np.float16)
+    a_mod = _StructuredFakeModule()
+    a_mod._acl_unquant_w_nz = _pack_desc(zero_flat.reshape(32, 32))
+    a_mod._acl_unquant_n = 32
+    a_mod._acl_unquant_k = 32
+    a_mod._acl_source_jt_sid = 777010
+    a_mod._acl_source_view_sig = (0, (32, 32), (32, 1), "float16", 0)
+    b_live = _DescStridedTensor(zero_flat, (32, 32), (32, 1), 0, version=0, jt_sid=777011)
+    root_aba = _StructuredFakeModule()
+    root_aba.add_child("a", a_mod)
+    root_aba.add_child("b", _StructuredFakeModule(weights={"weight": b_live}))
+    st_aba = model_loader._StateDictProxy(root_aba).state_dict()
+    assert st_aba["b.weight"] is b_live
+    assert st_aba["a.weight"]._storage_id != st_aba["b.weight"]._storage_id
 
     # If live child's values genuinely diverged after packing big, do NOT overwrite it!
     flat_div = flat.copy()
@@ -974,3 +1000,58 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_stay_
     assert st_div["sub.weight"] is sub_div
     assert np.array_equal(st_div["sub.weight"].numpy(), np.full((32, 32), 99.0, dtype=np.float16))
     assert np.array_equal(st_div["big.weight"].numpy(), flat.reshape(64, 32))
+
+
+def test_acl_fp8_tier3_rebind_and_aba_do_not_alias_independent_storages(monkeypatch):
+    from contextlib import nullcontext
+    import numpy as np
+    from jittor_vllm import acl_fp8
+
+    class _RebindableFakeTensor(_FakeShardedTensor):
+        def __init__(self, array, ptr):
+            super().__init__(array)
+            self._ptr = int(ptr)
+            self.device = "cpu"
+
+        def data_ptr(self):
+            return self._ptr
+
+    monkeypatch.setattr(acl_fp8, "_acl_active", lambda _jt: True)
+    monkeypatch.setattr(acl_fp8.jt, "Var", _RebindableFakeTensor, raising=False)
+    monkeypatch.setattr(acl_fp8.jt, "no_grad", nullcontext, raising=False)
+    monkeypatch.setattr(acl_fp8, "jtk", types.SimpleNamespace(
+        acl_pack_linear_weight=lambda w: _pack_fractal_nz_np(w.numpy()),
+        acl_packed_linear=lambda *a, **kw: None,
+    ))
+    monkeypatch.setattr(acl_fp8, "_maybe_batched_load_gc", lambda *a, **kw: None)
+    monkeypatch.setenv("JT_ACL_PACK_BF16_LINEAR", "1")
+    monkeypatch.setenv("JITTOR_ACL_LINEAR_MODE", "off")
+
+    class _LinearMethod:
+        def apply(self, *a, **kw):
+            return None
+
+    fake_linear_mod = types.ModuleType("vllm.model_executor.layers.linear")
+    fake_linear_mod.UnquantizedLinearMethod = _LinearMethod
+    assert acl_fp8.patch_unquantized_linear_nz(fake_linear_mod)
+
+    zeros = np.zeros((32, 32), dtype=np.float16)
+    w = _RebindableFakeTensor(zeros, ptr=0x10000)
+    lin_a = _StructuredFakeModule()
+    lin_a.weight = w
+    lin_b = _StructuredFakeModule()
+
+    method = _LinearMethod()
+    method.process_weights_after_loading(lin_a)
+    # Rebind the exact same wrapper object to a different storage address (simulates w.set_(other)).
+    w._ptr = 0x20000
+    lin_b.weight = w
+    method.process_weights_after_loading(lin_b)
+    assert lin_a._acl_weight_storage_group != lin_b._acl_weight_storage_group
+
+    root = _StructuredFakeModule()
+    root.add_child("a", lin_a)
+    root.add_child("b", lin_b)
+    st = model_loader._StateDictProxy(root).state_dict()
+    assert st["a.weight"] is not st["b.weight"]
+    assert st["a.weight"]._storage_id != st["b.weight"]._storage_id
