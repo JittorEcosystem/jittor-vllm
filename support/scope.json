@@ -11,7 +11,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "668bd4f37cf90864ce35b98d2cced6e8fba09dec",
+      "adapter_commit": "3e986776b7a4d43fe1f9bbedaa2ddadde21777f0",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -62,7 +62,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r298_native_official_generate_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328327)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference (Slurm 328361)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -105,13 +105,13 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-pr295-so-r2/pair/PAIR_VERIFICATION_0841bb44f.json",
         "r298_native_official_generate_fp32_0841bb44f",
         "r298_jittor_official_generate_fp32_default_on_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r5/pair/PAIR_VERIFICATION_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r6/pair/PAIR_VERIFICATION_0841bb44f.json"
       ],
       "limitations": [
         "FP32 TP1 eager TRITON_ATTN declared configuration only; default compilation and other models, dtypes, and backends remain unverified.",
         "Original 16-token caps intentionally finish with length; no answer-quality or performance acceptance claim.",
         "Numerical scope: official generate.py 4-prompt first-step (4, 151936) and all-16-step (16, 4, 151936) FP32 compute_logits descriptive L2 audit plus complete 4x16 token/text comparison on the same RTX 4090.",
-        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 668bd4f37 with zero source overlay.",
+        "Current-pin execution ran directly on freshly installed Jittor master 0841bb44f and adapter 3e986776b with zero source overlay.",
         "Official CLI allows checkpoint override: selected Qwen3-0.6B substitutes gated default Llama; original default model NOT_VERIFIED.",
         "Non-fatal warnings disclosed in retained raw log pair/native.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; ProcessGroupNCCL destroy_process_group exit warning.",
         "Non-fatal warnings disclosed in retained raw log pair/jittor.log: arg_utils.py:1801 global seed warning with VLLM_ENABLE_V1_MULTIPROCESSING=0; vllm.py:1371 enforce_eager disabling torch.compile/CUDAGraphs warning; vllm.py:1406 inductor compilation disabled warning; torch_utils.py:265 OMP_NUM_THREADS=8 serving threads warning; model.py:1759 generation_config.json default sampling override warning; import_utils.py:408 optional vllm.third_party.deep_gemm import failure (libtorch.so absent; unused on TRITON_ATTN); tvm_ffi torch-c-dlpack-ext JIT UserWarning (EnvTensorAllocator will not be enabled)."
@@ -135,7 +135,7 @@
           "l1_status": "PASS_ALL_DECLARED_ORIGINAL_CONDITIONS",
           "core_usable": true,
           "selection": {
-            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 668bd4f37 (Ascend ACL sharded-state FRACTAL_NZ save & shared-weight preservation; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Official generate.py 4-prompt workflow verified on freshly installed Jittor master 0841bb44f (commit-bound 2.0.0) + adapter 3e986776b (Ascend ACL sharded-state FRACTAL_NZ save & shared-weight preservation; default-enabled fast paths, zero JITTOR_VLLM_* perf overrides) against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "python -B <private-original-workflow-observer> jittor generate float32",
             "reference_command": "python -B <private-original-workflow-observer> native generate float32"
@@ -8582,7 +8582,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "668bd4f37cf90864ce35b98d2cced6e8fba09dec",
+      "adapter_commit": "3e986776b7a4d43fe1f9bbedaa2ddadde21777f0",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -8634,7 +8634,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r298_native_sharded_state_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/load_sharded_state_offline.py (Slurm 328327)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/load_sharded_state_offline.py (Slurm 328361)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -8658,7 +8658,7 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json",
         "r298_native_sharded_state_fp32_0841bb44f",
         "r298_jittor_sharded_state_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r5/PAIR_SHARDED_STATE_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r6/PAIR_SHARDED_STATE_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; multi-GPU TP>1 sharding, default compilation, other models, and dtypes remain unverified.",
@@ -8686,7 +8686,7 @@
           "core_usable": true,
           "scope": "Complete declared RTX 4090 FP32 TP1 round-trip workflow for load_sharded_state_offline.py (both save and load scripts verified; TP>1 sharding remains unverified).",
           "selection": {
-            "reason": "Unchanged official load_sharded_state_offline.py verified in round-trip sharded checkpoint save/load on Jittor master 0841bb44f + adapter 668bd4f37 against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Unchanged official load_sharded_state_offline.py verified in round-trip sharded checkpoint save/load on Jittor master 0841bb44f + adapter 3e986776b against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') running unchanged examples/features/sharded_state/save_sharded_state_offline.py then examples/features/sharded_state/load_sharded_state_offline.py (--load-format sharded_state)",
             "reference_command": "Independent Native PyTorch with identical flags running unchanged examples/features/sharded_state/save_sharded_state_offline.py then examples/features/sharded_state/load_sharded_state_offline.py on the same RTX 4090"
@@ -8744,7 +8744,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "668bd4f37cf90864ce35b98d2cced6e8fba09dec",
+      "adapter_commit": "3e986776b7a4d43fe1f9bbedaa2ddadde21777f0",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -8796,7 +8796,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r298_native_sharded_state_fp32_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/save_sharded_state_offline.py (Slurm 328327)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/features/sharded_state/save_sharded_state_offline.py (Slurm 328361)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -8820,7 +8820,7 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_SHARDED_STATE_0841bb44f.json",
         "r298_native_sharded_state_fp32_0841bb44f",
         "r298_jittor_sharded_state_fp32_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r5/PAIR_SHARDED_STATE_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r6/PAIR_SHARDED_STATE_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B FP32 TP1 eager TRITON_ATTN configuration is verified; multi-GPU TP>1 sharding, default compilation, other models, and dtypes remain unverified.",
@@ -8848,7 +8848,7 @@
           "core_usable": true,
           "scope": "Complete declared RTX 4090 FP32 TP1 round-trip workflow for save_sharded_state_offline.py (both save and load scripts verified; TP>1 sharding remains unverified).",
           "selection": {
-            "reason": "Unchanged official save_sharded_state_offline.py verified in round-trip sharded checkpoint save/load on Jittor master 0841bb44f + adapter 668bd4f37 against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Unchanged official save_sharded_state_offline.py verified in round-trip sharded checkpoint save/load on Jittor master 0841bb44f + adapter 3e986776b against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "Isolated Jittor Qwen3-0.6B FP32 TP1 eager TRITON_ATTN (--attention-config '{\"backend\":\"TRITON_ATTN\"}') running unchanged examples/features/sharded_state/save_sharded_state_offline.py then examples/features/sharded_state/load_sharded_state_offline.py (--load-format sharded_state)",
             "reference_command": "Independent Native PyTorch with identical flags running unchanged examples/features/sharded_state/save_sharded_state_offline.py then examples/features/sharded_state/load_sharded_state_offline.py on the same RTX 4090"
@@ -11003,7 +11003,7 @@
       ],
       "status": "supported",
       "upstream_commit": "98dff2a81d747d1dba01a47f939f48c3526d4206",
-      "adapter_commit": "668bd4f37cf90864ce35b98d2cced6e8fba09dec",
+      "adapter_commit": "3e986776b7a4d43fe1f9bbedaa2ddadde21777f0",
       "framework_commit": "0841bb44fa4858f9dbba182fdc9c2192d2c79ef1",
       "environment": {
         "python": "3.11.17",
@@ -11052,7 +11052,7 @@
       "oracle": {
         "backend": "torch",
         "run_id": "r298_native_trace_replay_bf16_0841bb44f",
-        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328327)"
+        "description": "Independent same-GPU Native PyTorch vLLM 0.29.0 reference for unchanged examples/generate/trace_replay_offline.py (Slurm 328361)"
       },
       "tolerances": {
         "policy": "Approved descriptive L2; no new error threshold and no bitwise acceptance requirement"
@@ -11082,7 +11082,7 @@
         "private-evidence:pin-upgrade-0841bb44f/evidence-extra3-r1/PAIR_TRACE_REPLAY_0841bb44f.json",
         "r298_native_trace_replay_bf16_0841bb44f",
         "r298_jittor_trace_replay_bf16_0841bb44f",
-        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r5/PAIR_TRACE_REPLAY_0841bb44f.json"
+        "private-evidence:pin-upgrade-0841bb44f/evidence-pr298-r6/PAIR_TRACE_REPLAY_0841bb44f.json"
       ],
       "limitations": [
         "Only the declared RTX 4090 Qwen3-0.6B BF16 TP1 eager TRITON_ATTN configuration is verified; default compilation, other models, dtypes, parallel layouts, and performance remain unverified.",
@@ -11110,7 +11110,7 @@
           "core_usable": true,
           "scope": "Complete declared RTX 4090 BF16 workflow for trace_replay_offline.py.",
           "selection": {
-            "reason": "Unchanged official trace_replay_offline.py (normal greedy + trace-replay + top-5 logprobs) verified in BF16 on Jittor master 0841bb44f + adapter 668bd4f37 against independent Native PyTorch on the same RTX 4090.",
+            "reason": "Unchanged official trace_replay_offline.py (normal greedy + trace-replay + top-5 logprobs) verified in BF16 on Jittor master 0841bb44f + adapter 3e986776b against independent Native PyTorch on the same RTX 4090.",
             "target_level": "L2",
             "command": "Isolated Jittor Qwen3-0.6B BF16 TP1 eager TRITON_ATTN running unchanged examples/generate/trace_replay_offline.py (--tensor-parallel-size 1 --enforce-eager --max-model-len 512 --max-num-seqs 4 --gpu-memory-utilization 0.5) with observer-pinned deterministic LLM kwargs (seed=7, kv_cache_memory_bytes=268435456, attention_config={'backend':'TRITON_ATTN'}, enable_prefix_caching=False, enable_chunked_prefill=False, async_scheduling=False, disable_custom_all_reduce=True)",
             "reference_command": "Independent Native PyTorch with identical CLI flags and observer-pinned LLM kwargs running unchanged examples/generate/trace_replay_offline.py on the same RTX 4090"
