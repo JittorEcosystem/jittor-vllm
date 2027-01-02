@@ -367,3 +367,302 @@ def test_forward_refuses_external_triton_fallback_during_cuda_prefill_capture():
             ta._PURE_NEW_PREFILL_STEP = prev_pure
     hook.rollback()
     assert not original_called
+
+
+def test_element_size_and_tensor_nbytes_cover_int8_pools():
+    assert ta._element_size("int8") == 1
+    assert ta._element_size("torch.uint8") == 1
+    assert ta._element_size("bool") == 1
+    assert ta._element_size("float8_e4m3fn") == 1
+    assert ta._element_size("float16") == 2
+    assert ta._element_size("bfloat16") == 2
+    assert ta._element_size("float32") == 4
+    assert ta._element_size("float64") == 8
+
+    class FakePool:
+        def __init__(self, numel, dtype, nbytes=None):
+            self._n = numel
+            self.dtype = dtype
+            if nbytes is not None:
+                self.nbytes = nbytes
+
+        def numel(self):
+            return self._n
+
+    assert ta._tensor_nbytes(FakePool(16 << 30, "int8")) == (16 << 30)
+    assert ta._tensor_nbytes(FakePool(100, "float32", nbytes=1234)) == 1234
+    assert ta._tensor_nbytes(FakePool(100, "float16", nbytes=True)) == 200
+
+
+def test_fused_decode_bshd_template_and_capture_dep_token():
+    class FakeVar:
+        def __init__(self, shape, dtype="float16", contig=True):
+            self.shape = shape
+            self.ndim = len(shape)
+            self.dtype = dtype
+            self._contig = contig
+
+        def is_contiguous(self):
+            return self._contig
+
+    calls = []
+
+    def fake_code(out_shape, out_dtype, inputs, cuda_src=None):
+        calls.append((out_shape, out_dtype, list(inputs), cuda_src))
+        return FakeVar(out_shape, out_dtype)
+
+    fake_jt = ModuleType("jittor")
+    fake_jt.flags = SimpleNamespace(use_cuda=1, use_acl=0, keep_graph=0)
+    fake_jt.compiler = SimpleNamespace(has_cuda=1, has_acl=0)
+    fake_jt.Var = FakeVar
+    fake_jt.float16 = "float16"
+    fake_jt.bfloat16 = "bfloat16"
+    fake_jt.float32 = "float32"
+    fake_jt.code = fake_code
+
+    q = FakeVar((2, 16, 128), "float16")
+    bshd_phys = FakeVar((8, 16, 8, 256), "float16", contig=True)
+    bshd_noncontig = FakeVar((8, 16, 8, 256), "float16", contig=False)
+    bhsd_cache = FakeVar((8, 8, 16, 256), "float16", contig=True)
+    seq_lens = FakeVar((2,), "int32")
+    block_table = FakeVar((2, 8), "int32")
+    tok = FakeVar((1,), "int32")
+
+    with patch.object(ta, "jt", fake_jt), \
+         patch.object(ta, "_tensor_is_contiguous", side_effect=lambda t: t._contig):
+        assert ta._decode_attention_fused(
+            q, bshd_noncontig, seq_lens, block_table, 0.125, is_bshd=True
+        ) is None
+        out = ta._decode_attention_fused(
+            q, bshd_phys, seq_lens, block_table, 0.125, is_bshd=True
+        )
+        assert out is not None
+        assert len(calls[-1][2]) == 4
+        assert "decode_attn_bshd" in calls[-1][3]
+        assert "int S = in1_shape1;\n    int KH = in1_shape2;" in calls[-1][3]
+        assert "@in1(blk, off, kh, d)" in calls[-1][3]
+        assert "@in1(blk, off, kh, D + d)" in calls[-1][3]
+        assert "@in4(0)" not in calls[-1][3]
+
+        fake_jt.flags.keep_graph = 2
+        with patch.object(ta, "_CAPTURED_SCATTER_TOKENS", {id(bshd_phys): (bshd_phys, tok)}):
+            out2 = ta._decode_attention_fused(
+                q, bshd_phys, seq_lens, block_table, 0.125, is_bshd=True
+            )
+            assert out2 is not None
+            assert len(calls[-1][2]) == 5
+            assert calls[-1][2][4] is tok
+            assert "if (@in4(0) == 0x7fffffff) return;" in calls[-1][3]
+
+            out3 = ta._decode_attention_fused(
+                q, bhsd_cache, seq_lens, block_table, 0.125, is_bshd=False
+            )
+            assert out3 is not None
+            assert len(calls[-1][2]) == 4
+            assert "decode_attn(" in calls[-1][3]
+            assert "@in1(blk, kh, off, d)" in calls[-1][3]
+            assert "@in4(0)" not in calls[-1][3]
+
+        # _prefill_attention must decline non-contiguous caches when direct
+        # physical resolution is unavailable instead of copying the full cache.
+        cu = FakeVar((3,), "int32")
+        with patch.object(ta, "_kv_cache_physical", return_value=None):
+            assert ta._prefill_attention(
+                q, bshd_noncontig, block_table, seq_lens, cu, 0.125
+            ) is None
+
+
+def test_decode_mirror_admitted_vram_budget_and_caching():
+    class FakeTensor:
+        def __init__(self, numel, dtype, base=None, device="cuda:0"):
+            self._n = numel
+            self.dtype = dtype
+            self._base = base
+            self.device = device
+
+        def numel(self):
+            return self._n
+
+    fake_jt = SimpleNamespace(
+        flags=SimpleNamespace(use_cuda=1, use_acl=0, keep_graph=0),
+        compiler=SimpleNamespace(has_cuda=1, has_acl=0),
+        Var=FakeTensor,
+    )
+
+    big_pool = FakeTensor(16 << 30, "int8")
+    layer0 = FakeTensor(256 << 20, "float16", base=big_pool)
+    layer1 = FakeTensor(256 << 20, "float16", base=big_pool)
+    small_pool = FakeTensor(4 << 30, "int8")
+    small_layer = FakeTensor(128 << 20, "float16", base=small_pool)
+    standalone_big = FakeTensor(256 << 20, "float32")
+
+    ta._MIRROR_BUDGET_DECISIONS.clear()
+    try:
+        with patch.object(ta, "jt", fake_jt), patch.object(ta, "_MIRROR", True):
+            with patch.object(ta, "_cuda_free_memory_bytes", return_value=6 << 30) as mock_free:
+                assert ta._decode_mirror_admitted(layer0) is False
+                assert ta._decode_mirror_admitted(layer1) is False
+                assert mock_free.call_count == 1
+
+            with patch.object(ta, "_cuda_free_memory_bytes", return_value=16 << 30) as mock_free:
+                assert ta._decode_mirror_admitted(small_layer) is True
+                assert mock_free.call_count == 1
+
+            with patch.object(ta, "_cuda_free_memory_bytes", return_value=2 << 30):
+                assert ta._decode_mirror_admitted(standalone_big) is False
+
+            ta.release_runtime_caches(kv_caches=[layer0])
+            assert id(big_pool) not in ta._MIRROR_BUDGET_DECISIONS
+            assert id(small_pool) in ta._MIRROR_BUDGET_DECISIONS
+            ta.release_runtime_caches(clear_all_mirrors=True)
+            assert len(ta._MIRROR_BUDGET_DECISIONS) == 0
+
+            fake_jt.flags.keep_graph = 2
+            with patch.object(
+                ta, "_cuda_free_memory_bytes",
+                side_effect=AssertionError("must not query in capture"),
+            ):
+                assert ta._decode_mirror_admitted(layer0) is False
+                tiny_pool = FakeTensor(64 << 20, "int8")
+                tiny_layer = FakeTensor(16 << 20, "float16", base=tiny_pool)
+                assert ta._decode_mirror_admitted(tiny_layer) is True
+
+            # Real vLLM 0.29.0 / Jittor scenario: 28 per-layer 586 MiB FP16
+            # caches with _base=None inside forward_context.no_compile_layers
+            # (16.4 GiB total) on 24 GiB GPU with 6 GiB free -> MUST deny ALL
+            # 28 layers on Layer 0 with a single mem_get_info query!
+            fake_jt.flags.keep_graph = 0
+            ta._MIRROR_BUDGET_DECISIONS.clear()
+            per_layer = [FakeTensor(293 << 20, "float16", base=None) for _ in range(28)]
+            fc_ctx = SimpleNamespace(
+                no_compile_layers={
+                    f"layer_{i}": SimpleNamespace(kv_cache=[t])
+                    for i, t in enumerate(per_layer)
+                }
+            )
+            fc_mod = SimpleNamespace(get_forward_context=lambda: fc_ctx)
+            with patch.dict(sys.modules, {"vllm.forward_context": fc_mod}), \
+                 patch.object(ta, "_cuda_free_memory_bytes", return_value=6 << 30) as mock_free:
+                for t in per_layer:
+                    assert ta._decode_mirror_admitted(t) is False
+                assert mock_free.call_count == 1
+
+            # Resizing a cached tensor in place must invalidate its cached decision.
+            ta._MIRROR_BUDGET_DECISIONS.clear()
+            resizable = FakeTensor(64 << 20, "float16")
+            with patch.object(ta, "_cuda_free_memory_bytes", return_value=4 << 30) as mock_free:
+                assert ta._decode_mirror_admitted(resizable) is True
+                assert ta._decode_mirror_admitted(resizable) is True
+                assert mock_free.call_count == 1
+                resizable._n = 2 << 30  # resized to 4 GiB -> must re-evaluate and deny
+                assert ta._decode_mirror_admitted(resizable) is False
+                assert mock_free.call_count == 2
+    finally:
+        ta._MIRROR_BUDGET_DECISIONS.clear()
+
+
+@pytest.mark.parametrize(
+    "dtype_name,direct_ok,safe_ok,fused_ok,expect_orig_upd,expect_orig_fwd",
+    [
+        ("float16", True, False, True, False, False),
+        ("float32", False, True, True, False, False),
+        ("float16", False, False, False, True, True),
+    ],
+)
+def test_unmirrored_bshd_decode_never_copies_or_creates_mirror(
+    dtype_name, direct_ok, safe_ok, fused_ok, expect_orig_upd, expect_orig_fwd
+):
+    class FakeVar:
+        def __init__(self, shape, dtype="float16", contig=True):
+            self.shape = shape
+            self.ndim = len(shape)
+            self.dtype = dtype
+            self._contig = contig
+
+        def numel(self):
+            n = 1
+            for s in self.shape:
+                n *= s
+            return n
+
+        def swap(self, other):
+            self._swapped = other
+
+        def __getitem__(self, _idx):
+            return self
+
+    fake_jt = SimpleNamespace(
+        flags=SimpleNamespace(use_cuda=1, use_acl=0, keep_graph=0, auto_graph_replay=0),
+        compiler=SimpleNamespace(has_cuda=1, has_acl=0),
+        Var=FakeVar,
+    )
+
+    events = []
+
+    class TritonAttentionImpl:
+        attn_type = "decoder"
+        scale = 0.125
+
+        def forward(self, *args, **kwargs):
+            events.append("orig_fwd")
+            return "orig_fwd"
+
+        def do_kv_cache_update(self, *args, **kwargs):
+            events.append("orig_upd")
+            return "orig_upd"
+
+    mod = SimpleNamespace(TritonAttentionImpl=TritonAttentionImpl)
+    q = FakeVar((1, 16, 128), dtype_name, contig=True)
+    k = FakeVar((1, 8, 128), dtype_name, contig=True)
+    v = FakeVar((1, 8, 128), dtype_name, contig=True)
+    raw_kv = FakeVar((8, 8, 16, 256), dtype_name, contig=False)
+    phys_kv = FakeVar((8, 16, 8, 256), dtype_name, contig=True)
+    slots = FakeVar((1,), "int64", contig=True)
+    out = FakeVar((1, 16, 128), dtype_name, contig=True)
+    meta = SimpleNamespace(
+        causal=True,
+        max_query_len=1,
+        num_actual_tokens=1,
+        seq_lens=FakeVar((1,), "int32"),
+        block_table=FakeVar((1, 8), "int32"),
+    )
+
+    fused_calls = []
+
+    def fake_fused(query, cache, sl, bt, sc, *, is_bshd=False):
+        fused_calls.append((cache, is_bshd))
+        if not fused_ok:
+            return None
+        return FakeVar(query.shape, query.dtype, contig=True)
+
+    ta._PENDING[0] = None
+    try:
+        with tx.runtime_hook("bshd-unmirrored-" + uuid.uuid4().hex) as hook:
+            with patch.object(ta, "jt", fake_jt), \
+                 patch.object(ta, "_install_decode_replay", return_value=False), \
+                 patch.object(ta, "_is_decode_step", return_value=True), \
+                 patch.object(ta, "_decode_mirror_admitted", return_value=False), \
+                 patch.object(ta, "_mirror_ready", side_effect=AssertionError("must not mirror")), \
+                 patch.object(ta, "_scatter_kv", side_effect=AssertionError("must not copy-scatter")), \
+                 patch.object(ta, "_decode_attention", side_effect=AssertionError("must not BHSD fallback")), \
+                 patch.object(ta, "_tensor_is_contiguous", side_effect=lambda t: t._contig), \
+                 patch.object(ta, "_kv_cache_physical", return_value=(phys_kv, True)), \
+                 patch.object(ta, "_scatter_kv_direct", return_value=direct_ok) as m_direct, \
+                 patch.object(ta, "_scatter_kv_cuda_safe", return_value=safe_ok) as m_safe, \
+                 patch.object(ta, "_decode_attention_fused", side_effect=fake_fused):
+                assert ta.patch_triton_attention_impl(mod) is True
+                impl = TritonAttentionImpl()
+                impl.do_kv_cache_update(None, k, v, raw_kv, slots)
+                res = impl.forward(None, q, k, v, raw_kv, meta, out)
+                assert m_direct.call_count == 1
+                assert m_safe.call_count == (0 if direct_ok else 1)
+                assert len(fused_calls) == 1
+                assert fused_calls[0][0] is phys_kv
+                assert fused_calls[0][1] is True
+                assert ("orig_upd" in events) is expect_orig_upd
+                assert ("orig_fwd" in events) is expect_orig_fwd
+                if not expect_orig_fwd:
+                    assert res is out
+        hook.rollback()
+    finally:
+        ta._PENDING[0] = None

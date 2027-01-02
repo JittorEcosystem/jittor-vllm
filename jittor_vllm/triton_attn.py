@@ -1056,6 +1056,8 @@ def _prefill_attention(query, kv_cache, block_table, seq_lens,
         cache_var, is_bshd = phys_info
     else:
         cache_var, is_bshd = kv_cache, False
+    if not _tensor_is_contiguous(cache_var):
+        return None
     tokens, heads, head_dim = (int(s) for s in query.shape)
     if is_bshd:
         _, block_size, kv_heads, width = (int(s) for s in cache_var.shape)
@@ -2719,6 +2721,7 @@ def _fused_attn_copy(query, key, value, cache, block_table, seq_lens,
 _FUSED_ATTN_SRC = """
 __global__ static void decode_attn(@ARGS_DEF) {
     @PRECALC
+    __PREV_DEP__
     extern __shared__ float sh[];
     int H = in0_shape1;
     int D = in0_shape2;
@@ -2765,28 +2768,67 @@ __global__ static void decode_attn(@ARGS_DEF) {
 decode_attn<<<in0_shape0 * in0_shape1, in0_shape2, 3 * in0_shape2 * sizeof(float)>>>(@ARGS);
 """
 
+_FUSED_ATTN_BSHD_SRC = (
+    _FUSED_ATTN_SRC
+    .replace("decode_attn", "decode_attn_bshd")
+    .replace("int KH = in1_shape1;\n    int S = in1_shape2;",
+             "int S = in1_shape1;\n    int KH = in1_shape2;")
+    .replace("@in1(blk, kh, off, d)", "@in1(blk, off, kh, d)")
+    .replace("@in1(blk, kh, off, D + d)", "@in1(blk, off, kh, D + d)")
+)
 
-def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale):
+
+def _decode_attention_fused(query, kv_cache, seq_lens, block_table, scale,
+                            *, is_bshd=False):
     """The whole single-token attention as one kernel, or None.
 
     One launch replaces the paged gather, its layout changes, the masked
     softmax and both matmuls -- about a dozen operators per decoder layer,
     which the step spent more time building than the GPU spent running.
+    Supports both BHSD ``[B, KH, S, 2*D]`` and contiguous BSHD
+    ``[B, S, KH, 2*D]`` physical caches without allocating a full-cache copy.
     """
     if os.environ.get("JITTOR_VLLM_FUSED_ATTN", "1") == "0":
         return None
     if not _native_cuda_ready():
         return None
+    if getattr(query, "ndim", None) != 3 or getattr(kv_cache, "ndim", None) != 4:
+        return None
+    if is_bshd and not _tensor_is_contiguous(kv_cache):
+        return None
     requests, heads, head_dim = (int(size) for size in query.shape)
-    kv_heads = int(kv_cache.shape[1])
-    if not _is_float_dtype(query.dtype):
+    num_blocks = int(kv_cache.shape[0])
+    block_size = int(kv_cache.shape[1] if is_bshd else kv_cache.shape[2])
+    kv_heads = int(kv_cache.shape[2] if is_bshd else kv_cache.shape[1])
+    if not _is_float_dtype(query.dtype) or not _is_float_dtype(kv_cache.dtype):
         return None
-    if head_dim > 256 or (head_dim & (head_dim - 1)) or heads % kv_heads:
+    if (requests <= 0 or num_blocks <= 0 or block_size <= 0
+            or head_dim <= 0 or kv_heads <= 0
+            or head_dim > 256 or (head_dim & (head_dim - 1))
+            or heads % kv_heads):
         return None
-    source = _FUSED_ATTN_SRC.replace("__SCALE__", repr(float(scale)))
+    if int(kv_cache.shape[-1]) != 2 * head_dim:
+        return None
+    prev_dep = None
+    if (getattr(getattr(jt, "flags", None), "keep_graph", 0) == 2
+            and _CAPTURED_SCATTER_TOKENS is not None):
+        prev_entry = _CAPTURED_SCATTER_TOKENS.get(id(kv_cache))
+        if prev_entry is not None and prev_entry[0] is kv_cache:
+            prev_dep = prev_entry[1]
+    prev_guard = (
+        "if (@in4(0) == 0x7fffffff) return;" if prev_dep is not None else ""
+    )
+    template = _FUSED_ATTN_BSHD_SRC if is_bshd else _FUSED_ATTN_SRC
+    source = (
+        template
+        .replace("__PREV_DEP__", prev_guard)
+        .replace("__SCALE__", repr(float(scale)))
+    )
+    inputs = [query, kv_cache, block_table, seq_lens]
+    if prev_dep is not None:
+        inputs.append(prev_dep)
     return jt.code(tuple(query.shape), _out_dtype(query.dtype),
-                   [query, kv_cache, block_table, seq_lens],
-                   cuda_src=source)
+                   inputs, cuda_src=source)
 
 
 def _decode_shapes(attn_metadata, query, kv_cache):
@@ -2817,8 +2859,33 @@ def _out_dtype(dtype):
 
 
 def _element_size(dtype):
-    name = str(dtype)
-    return 2 if ("float16" in name or "bfloat16" in name) else 4
+    name = str(dtype).lower().split(".")[-1]
+    if name in ("int8", "uint8", "bool", "float8_e4m3fn", "float8_e5m2",
+                "float8_e4m3fnuz", "float8_e5m2fnuz"):
+        return 1
+    if name in ("float16", "bfloat16", "int16", "uint16", "half"):
+        return 2
+    if name in ("float64", "int64", "uint64", "double", "complex64"):
+        return 8
+    if name == "complex128":
+        return 16
+    return 4
+
+
+def _tensor_nbytes(tensor):
+    """Best-effort byte footprint for ``tensor`` without synchronizing."""
+    nbytes = getattr(tensor, "nbytes", None)
+    if isinstance(nbytes, int) and not isinstance(nbytes, bool) and nbytes >= 0:
+        return nbytes
+    elem_sz = getattr(tensor, "element_size", None)
+    if callable(elem_sz):
+        try:
+            es = elem_sz()
+            if isinstance(es, int) and not isinstance(es, bool) and es > 0:
+                return int(tensor.numel()) * es
+        except Exception:
+            pass
+    return int(tensor.numel()) * _element_size(tensor.dtype)
 
 
 _SPLITS = {}
@@ -2833,6 +2900,175 @@ _MIRROR = (os.environ.get("JITTOR_VLLM_DECODE_MIRROR", "1") != "0") and (not _ac
 
 def _decode_mirror_enabled():
     return bool(_MIRROR) and not _acl_active(jt)
+
+
+#: KV-pool root id -> (weakref(root) | root, admitted_bool).
+_MIRROR_BUDGET_DECISIONS = {}
+
+
+def _cuda_free_memory_bytes(device=None):
+    """Return currently free CUDA device memory in bytes, or None if unavailable."""
+    try:
+        import torch as _torch
+        cuda = getattr(_torch, "cuda", None)
+        mem_info = getattr(cuda, "mem_get_info", None)
+        if callable(mem_info):
+            try:
+                free_bytes, _ = mem_info(device) if device is not None else mem_info()
+            except TypeError:
+                free_bytes, _ = mem_info()
+            if isinstance(free_bytes, int) and not isinstance(free_bytes, bool) and free_bytes >= 0:
+                return free_bytes
+    except Exception:
+        pass
+    return None
+
+
+def _kv_pool_root(kv_cache):
+    root = kv_cache
+    for _ in range(8):
+        base = getattr(root, "_base", None)
+        if base is None or base is root:
+            break
+        root = base
+    return root
+
+
+def _context_kv_caches(kv_cache):
+    """Return unique KV caches bound to active forward-context layers when
+    ``kv_cache`` belongs to them, else ``()``."""
+    import sys as _sys
+    forward_context = _sys.modules.get("vllm.forward_context")
+    if forward_context is None:
+        return ()
+    try:
+        ctx = forward_context.get_forward_context()
+        no_compile_layers = getattr(ctx, "no_compile_layers", None)
+    except Exception:
+        return ()
+    if not isinstance(no_compile_layers, dict):
+        return ()
+    caches = []
+    seen = set()
+    found = False
+    for layer in no_compile_layers.values():
+        c = getattr(layer, "kv_cache", None)
+        items = c if isinstance(c, (list, tuple)) else (c,)
+        for item in items:
+            if item is None or not hasattr(item, "numel"):
+                continue
+            item_id = id(item)
+            if item_id not in seen:
+                seen.add(item_id)
+                caches.append(item)
+            if item is kv_cache:
+                found = True
+    return tuple(caches) if found else ()
+
+
+def _cache_mirror_budget_decision(owner, admitted):
+    key = id(owner)
+    try:
+        nbytes = _tensor_nbytes(owner)
+    except Exception:
+        nbytes = None
+    try:
+        def _evict(ref, k=key):
+            cur = _MIRROR_BUDGET_DECISIONS.get(k)
+            if cur is not None and cur[0] is ref:
+                _MIRROR_BUDGET_DECISIONS.pop(k, None)
+        _MIRROR_BUDGET_DECISIONS[key] = (weakref.ref(owner, _evict), admitted, nbytes)
+    except TypeError:
+        pass
+
+
+def _lookup_mirror_budget_decision(owner):
+    key = id(owner)
+    cached = _MIRROR_BUDGET_DECISIONS.get(key)
+    if cached is None:
+        return None
+    live = cached[0]() if isinstance(cached[0], weakref.ref) else cached[0]
+    if live is owner:
+        cached_nbytes = cached[2] if len(cached) >= 3 else None
+        if cached_nbytes is not None:
+            try:
+                if _tensor_nbytes(owner) != cached_nbytes:
+                    _MIRROR_BUDGET_DECISIONS.pop(key, None)
+                    return None
+            except Exception:
+                _MIRROR_BUDGET_DECISIONS.pop(key, None)
+                return None
+        return cached[1]
+    _MIRROR_BUDGET_DECISIONS.pop(key, None)
+    return None
+
+
+def _decode_mirror_admitted(kv_cache):
+    """Whether creating or reusing a decode mirror for ``kv_cache`` fits in VRAM.
+
+    Duplicating a large multi-layer KV pool (e.g. 16 GiB FP16 131K YaRN on a
+    24 GiB GPU) exhausts device memory, whether layers share one backing
+    allocation or materialize per-layer tensors. Check the combined KV
+    footprint across all active layers (and any shared backing buffer) against
+    free CUDA memory once outside graph capture, and skip mirroring when the
+    mirrors plus one working copy would exceed 75% of free VRAM.
+    """
+    if not _decode_mirror_enabled():
+        return False
+    if kv_cache is None or not hasattr(kv_cache, "numel"):
+        return True
+    if _mirror_lookup(kv_cache) is not None:
+        return True
+    cached = _lookup_mirror_budget_decision(kv_cache)
+    if cached is not None:
+        return cached
+    root = _kv_pool_root(kv_cache)
+    if root is not kv_cache:
+        cached = _lookup_mirror_budget_decision(root)
+        if cached is not None:
+            return cached
+    try:
+        layer_bytes = _tensor_nbytes(kv_cache)
+        root_bytes = _tensor_nbytes(root)
+    except Exception:
+        return True
+    ctx_caches = _context_kv_caches(kv_cache)
+    ctx_bytes = 0
+    if ctx_caches:
+        try:
+            ctx_bytes = sum(_tensor_nbytes(c) for c in ctx_caches)
+        except Exception:
+            ctx_bytes = 0
+    pool_bytes = max(root_bytes, ctx_bytes)
+    is_full_pool = (root is not kv_cache) or len(ctx_caches) > 1
+    flags = getattr(jt, "flags", None)
+    if flags is not None and getattr(flags, "keep_graph", 0) == 2:
+        # Never call CUDA memory-info APIs inside graph capture.
+        return pool_bytes < (2 << 30)
+    free_bytes = _cuda_free_memory_bytes(getattr(kv_cache, "device", None))
+    if free_bytes is None:
+        return True
+    if is_full_pool:
+        # Account for all layer mirrors plus one working layer copy (e.g.
+        # _fused_attn_copy) fitting within 75% of free VRAM.
+        needed = pool_bytes + layer_bytes
+        admitted = needed * 4 <= free_bytes * 3
+    else:
+        # Standalone per-layer tensor without forward-context visibility: deny
+        # when a single layer already consumes >25% of remaining free VRAM
+        # (or leaves <1 GiB for >=256 MiB).
+        admitted = (
+            layer_bytes * 4 <= free_bytes
+            and (layer_bytes < (256 << 20) or free_bytes >= layer_bytes + (1 << 30))
+        )
+    if root is not kv_cache:
+        _cache_mirror_budget_decision(root, admitted)
+    if ctx_caches:
+        for c in ctx_caches:
+            _cache_mirror_budget_decision(c, admitted)
+    else:
+        _cache_mirror_budget_decision(kv_cache, admitted)
+    return admitted
 
 #: paged cache id -> [weakref(cache) | cache, mirror, stale, ready].
 #: Weak-referencing the raw cache lets GC reclaim released KV pools and their
@@ -3019,23 +3255,25 @@ def _finish_external_kv_mutation():
     _EXTERNAL_KV_EPOCH += 1
 
 
-def _collect_cache_ids(obj, out):
+def _collect_cache_ids(obj, out, root_out=None):
     if obj is None:
         return
     if isinstance(obj, jt.Var):
         out.add(id(obj))
+        if root_out is not None:
+            root_out.add(id(_kv_pool_root(obj)))
         return
     if isinstance(obj, dict):
         for val in obj.values():
-            _collect_cache_ids(val, out)
+            _collect_cache_ids(val, out, root_out)
         return
     if isinstance(obj, (list, tuple, set)):
         for item in obj:
-            _collect_cache_ids(item, out)
+            _collect_cache_ids(item, out, root_out)
         return
     kv = getattr(obj, "kv_cache", None)
     if kv is not None:
-        _collect_cache_ids(kv, out)
+        _collect_cache_ids(kv, out, root_out)
 
 
 def release_runtime_caches(model=None, kv_caches=None, *,
@@ -3053,7 +3291,8 @@ def release_runtime_caches(model=None, kv_caches=None, *,
         model._drop_all()
 
     target_ids = set()
-    _collect_cache_ids(kv_caches, target_ids)
+    target_root_ids = set()
+    _collect_cache_ids(kv_caches, target_ids, target_root_ids)
 
     removed_mirror_ids = set()
     for key, entry in list(_MIRRORS.items()):
@@ -3061,6 +3300,12 @@ def release_runtime_caches(model=None, kv_caches=None, *,
         if clear_all_mirrors or raw is None or key in target_ids:
             if _evict_mirror_if_current(key, entry) and entry[1] is not None:
                 removed_mirror_ids.add(id(entry[1]))
+
+    for key, entry in list(_MIRROR_BUDGET_DECISIONS.items()):
+        owner = entry[0]() if isinstance(entry[0], weakref.ref) else entry[0]
+        if clear_all_mirrors or owner is None or key in target_ids or key in target_root_ids:
+            if _MIRROR_BUDGET_DECISIONS.get(key) is entry:
+                _MIRROR_BUDGET_DECISIONS.pop(key, None)
 
     removed_phys_ids = set()
     for key, pair in list(_PHYS_CACHES.items()):
@@ -3232,7 +3477,7 @@ def patch_triton_attention_impl(module):
             direct_phys = pending[4]
             direct_bshd = pending[5]
         elif pending is not None:
-            if _decode_mirror_enabled() and _is_decode_step() and eligible:
+            if _decode_mirror_admitted(raw_kv_cache) and _is_decode_step() and eligible:
                 kv_cache = _mirror_ready(kv_cache)
                 mirror_entry = _mirror_lookup(raw_kv_cache)
                 mirror_var = mirror_entry[1] if mirror_entry is not None else None
@@ -3250,7 +3495,7 @@ def patch_triton_attention_impl(module):
                         mirror_var = pending[1]
                     if eligible:
                         kv_cache = pending[1]
-        elif _decode_mirror_enabled() and _is_decode_step() and eligible:
+        elif _decode_mirror_admitted(raw_kv_cache) and _is_decode_step() and eligible:
             kv_cache = _mirror_ready(kv_cache)
             mirror_entry = _mirror_lookup(raw_kv_cache)
             mirror_var = mirror_entry[1] if mirror_entry is not None else None
@@ -3271,6 +3516,8 @@ def patch_triton_attention_impl(module):
                 if _scatter_kv_direct(
                         d_key, d_val, direct_phys, d_slot, direct_bshd,
                         int(raw_kv_cache.shape[2]), int(raw_kv_cache.shape[1])):
+                    return
+                if _scatter_kv_cuda_safe(d_key, d_val, raw_kv_cache, d_slot):
                     return
                 original_update(self, layer, d_key, d_val, raw_kv_cache, d_slot)
                 return
@@ -3337,12 +3584,30 @@ def patch_triton_attention_impl(module):
                     else:
                         _scatter_kv(deferred[0], deferred[1], kv_cache,
                                     deferred[2])
-                if attended is None and direct_phys is not None and direct_bshd:
-                    # Non-contiguous BSHD cache without fused vec kernel: let upstream
-                    # unified_attention handle it directly without a full BHSD copy.
-                    return original(self, layer, query, key, value,
-                                    raw_kv_cache, attn_metadata, output,
-                                    output_scale, output_block_scale)
+                if attended is None and not _acl_active(jt):
+                    bshd_phys = (
+                        direct_phys
+                        if (direct_phys is not None and direct_bshd)
+                        else None
+                    )
+                    if bshd_phys is None and not _tensor_is_contiguous(kv_cache):
+                        _pi = _kv_cache_physical(raw_kv_cache)
+                        if _pi is not None and _pi[1]:
+                            bshd_phys = _pi[0]
+                    if bshd_phys is not None:
+                        attended = _decode_attention_fused(
+                            query[:tokens], bshd_phys, attn_metadata.seq_lens,
+                            attn_metadata.block_table, self.scale, is_bshd=True)
+                    if attended is None and not _tensor_is_contiguous(kv_cache):
+                        # Non-contiguous cache without a contiguous mirror or
+                        # zero-copy BSHD fused kernel: let upstream
+                        # unified_attention read it directly instead of
+                        # triggering a full-cache contiguous copy in jt.code.
+                        _sync_mirror_to_raw()
+                        _flush_deferred(to_raw=True)
+                        return original(self, layer, query, key, value,
+                                        raw_kv_cache, attn_metadata, output,
+                                        output_scale, output_block_scale)
                 if attended is None:
                     attended = _decode_attention_fused(
                         query[:tokens], kv_cache, attn_metadata.seq_lens,
@@ -3458,11 +3723,16 @@ def patch_triton_attention_impl(module):
                         _PENDING[0] = [kv_cache, key, value, slot_mapping,
                                        phys_cache, is_bshd]
                         return
+                    if not _decode_mirror_admitted(kv_cache):
+                        if _scatter_kv_direct(
+                                key, value, phys_cache, slot_mapping, is_bshd,
+                                int(kv_cache.shape[2]), int(kv_cache.shape[1])):
+                            return
                 elif _scatter_kv_direct(
                         key, value, phys_cache, slot_mapping, is_bshd,
                         int(kv_cache.shape[2]), int(kv_cache.shape[1])):
                     return
-            if _decode_mirror_enabled():
+            if _decode_mirror_admitted(kv_cache):
                 if _is_decode_step():
                     kv_cache = _mirror_ready(kv_cache)
                     if (os.environ.get("JITTOR_VLLM_INPLACE_UPDATE", "1")
@@ -3486,7 +3756,9 @@ def patch_triton_attention_impl(module):
                     if entry is not None:
                         entry[2] = True
             if not _scatter_kv_cuda_safe(key, value, kv_cache, slot_mapping):
-                if jt.flags.keep_graph == 2 and not _acl_active(jt):
+                if not _acl_active(jt) and (
+                        jt.flags.keep_graph == 2
+                        or not _tensor_is_contiguous(kv_cache)):
                     return original_update(self, layer, key, value, kv_cache,
                                            slot_mapping)
                 _scatter_kv(key, value, kv_cache, slot_mapping)
