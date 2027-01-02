@@ -4,7 +4,6 @@ from collections.abc import Mapping
 from contextlib import nullcontext
 from functools import wraps
 import inspect
-import math
 import sys
 
 import jittor as jt
@@ -317,50 +316,17 @@ def _storage_root(tensor):
     return cur
 
 
-_DTYPE_ITEMSIZE_MAP = {
-    "bool": 1,
-    "uint8": 1,
-    "int8": 1,
-    "float8_e4m3fn": 1,
-    "float8_e4m3fnuz": 1,
-    "float8_e5m2": 1,
-    "float8_e5m2fnuz": 1,
-    "float16": 2,
-    "half": 2,
-    "bfloat16": 2,
-    "int16": 2,
-    "short": 2,
-    "uint16": 2,
-    "float32": 4,
-    "float": 4,
-    "int32": 4,
-    "int": 4,
-    "uint32": 4,
-    "float64": 8,
-    "double": 8,
-    "int64": 8,
-    "long": 8,
-    "uint64": 8,
-    "complex64": 8,
-    "complex128": 16,
-}
-
-
-def _dtype_element_size(tensor=None, dtype_str: str = ""):
-    """Return byte size per element for ``tensor`` or ``dtype_str``, or None."""
-    if tensor is not None:
-        es_fn = getattr(tensor, "element_size", None)
-        if callable(es_fn):
-            try:
-                es = int(es_fn())
-                if es > 0:
-                    return es
-            except Exception:
-                pass
-        if not dtype_str:
-            dtype_str = str(getattr(tensor, "dtype", ""))
-    norm = str(dtype_str).removeprefix("torch.").strip().lower()
-    return _DTYPE_ITEMSIZE_MAP.get(norm)
+def _has_unsupported_view_flags(tensor) -> bool:
+    """Return True iff ``tensor`` carries PyTorch deferred ``is_conj`` / ``is_neg`` view bits."""
+    is_conj_fn = getattr(tensor, "is_conj", None)
+    is_neg_fn = getattr(tensor, "is_neg", None)
+    try:
+        return bool(
+            (callable(is_conj_fn) and is_conj_fn())
+            or (callable(is_neg_fn) and is_neg_fn())
+        )
+    except Exception:
+        return False
 
 
 def _is_contiguous_stride(shape, stride) -> bool:
@@ -376,18 +342,15 @@ def _is_contiguous_stride(shape, stride) -> bool:
     return True
 
 
-def _layout_span_bytes(off, shape, stride, elem_size):
-    """Return ``(start_byte, end_byte_excl, is_contiguous)`` or ``None`` if unsupported."""
-    if (off is None or shape is None or stride is None
-            or len(shape) != len(stride)
-            or not isinstance(elem_size, int) or elem_size <= 0):
+def _layout_span_elems(off, shape, stride):
+    """Return ``(start_elem, end_elem_excl, is_contiguous)`` or ``None`` if unsupported."""
+    if off is None or shape is None or stride is None or len(shape) != len(stride):
         return None
     start_elem = int(off)
     if start_elem < 0:
         return None
     if len(shape) == 0:
-        start_byte = start_elem * elem_size
-        return start_byte, start_byte + elem_size, True
+        return start_elem, start_elem + 1, True
     max_delta = 0
     for dim, st in zip(shape, stride):
         dim_i = int(dim)
@@ -396,50 +359,18 @@ def _layout_span_bytes(off, shape, stride, elem_size):
             return None
         if dim_i > 1:
             max_delta += (dim_i - 1) * st_i
-    start_byte = start_elem * elem_size
-    end_byte = (start_elem + max_delta + 1) * elem_size
-    return start_byte, end_byte, _is_contiguous_stride(shape, stride)
+    return start_elem, start_elem + max_delta + 1, _is_contiguous_stride(shape, stride)
 
 
-def _realign_contiguous_tensor(tensor, pad_elems: int):
-    """Re-home contiguous ``tensor`` at ``storage_offset == pad_elems`` out-of-place.
-
-    Preserves cross-dtype alignment (e.g. a BF16 weight unpacked from offset 1
-    covering a 4-byte-aligned FP32 scalar at byte 16) without in-place ops so
-    it works both inside and outside ``torch.inference_mode()``.
-    """
-    if pad_elems <= 0:
-        return tensor
-    torch_mod = sys.modules.get("torch")
-    cat_fn = getattr(torch_mod, "cat", None) if torch_mod is not None else None
-    zeros_fn = getattr(torch_mod, "zeros", None) if torch_mod is not None else None
-    if callable(cat_fn) and callable(zeros_fn):
-        try:
-            flat = _maybe_detach(tensor, False).contiguous().reshape(-1)
-            pad = zeros_fn((pad_elems,), dtype=flat.dtype, device=flat.device)
-            buf = cat_fn([pad, flat], dim=0)
-            shape_t = tuple(int(d) for d in tensor.shape)
-            if len(shape_t) == 0:
-                return buf[pad_elems:][0]
-            return buf[pad_elems:].view(*shape_t)
-        except Exception:
-            pass
-    return None
-
-
-def _flat_uint8_view(tensor, uint8_dt, *, allow_copy: bool = False):
-    """Return a 1-D ``uint8`` view of ``tensor``'s raw element bytes.
+def _flat_uint8_view(tensor, uint8_dt):
+    """Return a contiguous 1-D ``uint8`` view of ``tensor`` for bitwise comparison.
 
     Normalizes contiguous tensors whose size-1 dimensions carry non-unit
     strides (e.g. ``w[:1, 0]`` with shape ``(1,)`` and stride ``(32,)``) to
-    1-D unit stride via ``as_strided`` before ``view(torch.uint8)`` so PyTorch's
-    last-dim stride-1 invariant always holds.
+    1-D unit stride via ``as_strided`` before ``view(torch.uint8)``.
     """
-    t = tensor
-    if allow_copy:
-        contig_fn = getattr(t, "contiguous", None)
-        if callable(contig_fn):
-            t = contig_fn()
+    contig_fn = getattr(tensor, "contiguous", None)
+    t = contig_fn() if callable(contig_fn) else tensor
     n = _tensor_numel(t)
     if n == 0:
         reshape_fn = getattr(t, "reshape", None)
@@ -454,124 +385,78 @@ def _flat_uint8_view(tensor, uint8_dt, *, allow_copy: bool = False):
     off_fn = getattr(t, "storage_offset", None)
     if is_contig and callable(as_strided_fn) and callable(off_fn):
         try:
-            flat = as_strided_fn((n,), (1,), int(off_fn()))
-            return flat.view(uint8_dt)
+            return as_strided_fn((n,), (1,), int(off_fn())).view(uint8_dt)
         except Exception:
             pass
 
-    if allow_copy:
-        reshape_fn = getattr(t, "reshape", None)
-        if callable(reshape_fn):
-            return reshape_fn(-1).view(uint8_dt)
+    reshape_fn = getattr(t, "reshape", None)
+    if callable(reshape_fn):
+        return reshape_fn(-1).view(uint8_dt)
     view_fn = getattr(t, "view", None)
     if callable(view_fn):
         return view_fn(-1).view(uint8_dt)
     return None
 
 
-def _as_strided_byte_view(
+def _as_strided_same_dtype_view(
     parent,
-    p_start_byte: int,
-    p_elem_size: int,
-    c_start_byte: int,
+    p_start_elem: int,
+    c_start_elem: int,
     c_shape,
     c_stride,
     c_dtype_str: str,
-    c_dtype_obj,
-    c_elem_size: int,
 ):
-    """Construct a zero-copy view of ``parent`` (same-dtype, 0-D scalar, or cross-dtype)."""
-    rel_bytes = int(c_start_byte) - int(p_start_byte)
-    if rel_bytes < 0 or p_elem_size <= 0 or c_elem_size <= 0:
+    """Construct a same-dtype zero-copy view of ``parent`` (exact, 0-D, reshape, or strided)."""
+    rel_off = int(c_start_elem) - int(p_start_elem)
+    if rel_off < 0:
         return None
-    c_shape_t = tuple(int(d) for d in c_shape)
-    c_stride_t = tuple(int(s) for s in c_stride)
     p_dtype_str = str(getattr(parent, "dtype", "")).removeprefix("torch.")
     c_dtype_norm = str(c_dtype_str).removeprefix("torch.")
+    if p_dtype_str != c_dtype_norm:
+        return None
 
-    # Same-dtype path (including 0-D scalars, reshapes, subtensors, and strided views).
-    if p_dtype_str == c_dtype_norm:
-        if rel_bytes % c_elem_size != 0:
-            return None
-        rel_off = rel_bytes // c_elem_size
-        p_shape_t = tuple(int(d) for d in getattr(parent, "shape", ()))
-        p_str_fn = getattr(parent, "stride", None)
-        p_stride_t = (
-            tuple(int(s) for s in p_str_fn()) if callable(p_str_fn) else None
-        )
-        if rel_off == 0 and p_shape_t == c_shape_t and (
-            p_stride_t is None or p_stride_t == c_stride_t
-        ):
-            return parent
+    c_shape_t = tuple(int(d) for d in c_shape)
+    c_stride_t = tuple(int(s) for s in c_stride)
+    p_shape_t = tuple(int(d) for d in getattr(parent, "shape", ()))
+    p_str_fn = getattr(parent, "stride", None)
+    p_stride_t = tuple(int(s) for s in p_str_fn()) if callable(p_str_fn) else None
+    if rel_off == 0 and p_shape_t == c_shape_t and (
+        p_stride_t is None or p_stride_t == c_stride_t
+    ):
+        return parent
 
-        c_numel = 1
-        for dim in c_shape_t:
-            c_numel *= dim
-        p_numel = _tensor_numel(parent)
-        c_contig = _is_contiguous_stride(c_shape_t, c_stride_t)
-        if rel_off == 0 and c_contig and p_numel == c_numel and len(c_shape_t) > 0:
-            view_fn = getattr(parent, "view", None)
-            if callable(view_fn):
-                try:
-                    return view_fn(*c_shape_t)
-                except Exception:
-                    pass
-
-        as_strided_fn = getattr(parent, "as_strided", None)
-        if callable(as_strided_fn):
-            p_off_fn = getattr(parent, "storage_offset", None)
+    c_numel = 1
+    for dim in c_shape_t:
+        c_numel *= dim
+    p_numel = _tensor_numel(parent)
+    c_contig = _is_contiguous_stride(c_shape_t, c_stride_t)
+    if rel_off == 0 and c_contig and p_numel == c_numel and len(c_shape_t) > 0:
+        view_fn = getattr(parent, "view", None)
+        if callable(view_fn):
             try:
-                actual_p_off = int(p_off_fn()) if callable(p_off_fn) else 0
-                return as_strided_fn(c_shape_t, c_stride_t, actual_p_off + rel_off)
+                return view_fn(*c_shape_t)
             except Exception:
                 pass
 
-        if c_contig and rel_off + c_numel <= p_numel:
-            view_fn = getattr(parent, "view", None)
-            if callable(view_fn):
-                try:
-                    flat = view_fn(-1)
-                    if len(c_shape_t) == 0:
-                        return flat[rel_off]
-                    return flat[rel_off:rel_off + c_numel].view(*c_shape_t)
-                except Exception:
-                    pass
-        return None
+    as_strided_fn = getattr(parent, "as_strided", None)
+    if callable(as_strided_fn):
+        p_off_fn = getattr(parent, "storage_offset", None)
+        try:
+            actual_p_off = int(p_off_fn()) if callable(p_off_fn) else 0
+            return as_strided_fn(c_shape_t, c_stride_t, actual_p_off + rel_off)
+        except Exception:
+            pass
 
-    # Cross-dtype path: reinterpret contiguous parent bytes via uint8 zero-copy view.
-    torch_mod = sys.modules.get("torch")
-    uint8_dt = getattr(torch_mod, "uint8", None) if torch_mod is not None else None
-    target_dt = c_dtype_obj
-    if target_dt is None and torch_mod is not None and c_dtype_norm:
-        target_dt = getattr(torch_mod, c_dtype_norm, None)
-    if uint8_dt is None or target_dt is None:
-        return None
-    try:
-        flat_u8 = _flat_uint8_view(parent, uint8_dt, allow_copy=False)
-        if flat_u8 is None or getattr(flat_u8, "dtype", None) != uint8_dt:
-            return None
-        avail_bytes = int(_tensor_numel(flat_u8)) - rel_bytes
-        aligned_bytes = (avail_bytes // c_elem_size) * c_elem_size
-        if aligned_bytes < c_elem_size:
-            return None
-        sub_u8 = flat_u8[rel_bytes:rel_bytes + aligned_bytes]
-        reinterp = sub_u8 if target_dt == uint8_dt else sub_u8.view(target_dt)
-        if getattr(reinterp, "dtype", None) != target_dt:
-            return None
-        as_strided_fn = getattr(reinterp, "as_strided", None)
-        if callable(as_strided_fn):
-            r_off_fn = getattr(reinterp, "storage_offset", None)
-            r_off = int(r_off_fn()) if callable(r_off_fn) else 0
-            return as_strided_fn(c_shape_t, c_stride_t, r_off)
-        c_numel = 1
-        for dim in c_shape_t:
-            c_numel *= dim
-        if _is_contiguous_stride(c_shape_t, c_stride_t) and c_numel <= _tensor_numel(reinterp):
-            if len(c_shape_t) == 0:
-                return reinterp[0]
-            return reinterp[:c_numel].view(*c_shape_t)
-    except Exception:
-        return None
+    if c_contig and rel_off + c_numel <= p_numel:
+        view_fn = getattr(parent, "view", None)
+        if callable(view_fn):
+            try:
+                flat = view_fn(-1)
+                if len(c_shape_t) == 0:
+                    return flat[rel_off]
+                return flat[rel_off:rel_off + c_numel].view(*c_shape_t)
+            except Exception:
+                pass
     return None
 
 
@@ -657,8 +542,8 @@ def _tensors_bit_equal(a, b) -> bool:
         try:
             a_det = _maybe_detach(a, False)
             b_det = _maybe_detach(b, False)
-            a_u8 = _flat_uint8_view(a_det, uint8_dt, allow_copy=True)
-            b_u8 = _flat_uint8_view(b_det, uint8_dt, allow_copy=True)
+            a_u8 = _flat_uint8_view(a_det, uint8_dt)
+            b_u8 = _flat_uint8_view(b_det, uint8_dt)
             if (a_u8 is not None and b_u8 is not None
                     and getattr(a_u8, "dtype", None) == uint8_dt
                     and getattr(b_u8, "dtype", None) == uint8_dt):
@@ -682,7 +567,7 @@ def _tensors_bit_equal(a, b) -> bool:
 
 
 def _tensor_storage_keys_and_layout(tensor):
-    """Extract live storage-identity keys and ``(off, shape, stride, dt, dtype_obj, elem_size)``."""
+    """Extract live storage-identity keys and ``(off, shape, stride, dt)``."""
     keys = []
     if tensor is None or _tensor_numel(tensor) == 0:
         return keys, None
@@ -711,16 +596,15 @@ def _tensor_storage_keys_and_layout(tensor):
     shape = tuple(int(d) for d in getattr(tensor, "shape", ()))
     dtype_obj = getattr(tensor, "dtype", None)
     dt = str(dtype_obj if dtype_obj is not None else "").removeprefix("torch.")
-    elem_size = _dtype_element_size(tensor, dt)
     off_fn = getattr(tensor, "storage_offset", None)
     str_fn = getattr(tensor, "stride", None)
     if callable(off_fn) and callable(str_fn):
         try:
-            layout = (int(off_fn()), shape, tuple(int(s) for s in str_fn()), dt, dtype_obj, elem_size)
+            layout = (int(off_fn()), shape, tuple(int(s) for s in str_fn()), dt)
         except Exception:
-            layout = (None, shape, None, dt, dtype_obj, elem_size)
+            layout = (None, shape, None, dt)
     else:
-        layout = (None, shape, None, dt, dtype_obj, elem_size)
+        layout = (None, shape, None, dt)
     return keys, layout
 
 
@@ -788,13 +672,18 @@ def _check_acl_module_saveable(mod, mod_prefix: str, key_prefix: str, raw_state=
                 f"linear repacking ({fp8_mode}) released the original "
                 f"weight and scale tensors."
             )
-        if getattr(mod, "_acl_source_frozen_borrowed", False):
+        if getattr(mod, "_acl_source_untracked_borrowed", False):
             raise RuntimeError(
-                f"Cannot save sharded_state for {w_key!r}: borrowed/non-resizable "
-                f"source weight was packed while gc.freeze() hid potential "
-                f"owning storages from peer discovery. Pack weights before "
-                f"gc.freeze(), unfreeze GC before packing, or pack the owning "
-                f"weight first."
+                f"Cannot save sharded_state for {w_key!r}: non-resizable/external "
+                f"source storage (e.g. DLPack/NumPy/mmap) was packed without an "
+                f"already-tracked owning PyTorch storage. Pack the owning resizable "
+                f"weight first or copy into standard model parameters before packing."
+            )
+        unsupported_view = getattr(mod, "_acl_source_unsupported_view", None)
+        if unsupported_view:
+            raise RuntimeError(
+                f"Cannot save sharded_state for {w_key!r}: ACL-packed weight "
+                f"originated from an unsupported {unsupported_view}."
             )
 
 
@@ -880,16 +769,13 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
     vsig = getattr(mod, "_acl_source_view_sig", None)
     if isinstance(vsig, tuple) and len(vsig) >= 4:
         dt = str(vsig[3]).removeprefix("torch.")
-        elem_size = _dtype_element_size(packed_obj, dt)
-        layout = (vsig[0], vsig[1], vsig[2], dt, dtype_obj, elem_size)
+        layout = (vsig[0], vsig[1], vsig[2], dt)
     elif isinstance(vsig, tuple) and len(vsig) in (2, 3):
         dt = str(vsig[1]).removeprefix("torch.")
-        elem_size = _dtype_element_size(packed_obj, dt)
-        layout = (None, vsig[0], None, dt, dtype_obj, elem_size)
+        layout = (None, vsig[0], None, dt)
     else:
         dt = str(dtype_obj if dtype_obj is not None else "").removeprefix("torch.")
-        elem_size = _dtype_element_size(packed_obj, dt)
-        layout = (None, tuple(shape_nk), None, dt, dtype_obj, elem_size)
+        layout = (None, tuple(shape_nk), None, dt)
     return keys, layout
 
 
@@ -905,10 +791,12 @@ def _populate_acl_sharded_state_dict(
 
     Preserves caller-supplied ``destination`` identity (overwriting stale
     pre-filled keys just like native ``state_dict``), ``prefix``, ``keep_vars``,
-    ``recurse``, and general storage-aliasing relationships (identical,
-    cross-format FRACTAL_NZ/BF16_ND, distinct wrappers, reshaped views,
-    strided views, live parent, and live child) so upstream
+    ``recurse``, and same-dtype storage-aliasing relationships (identical,
+    cross-format FRACTAL_NZ/BF16_ND, distinct wrappers, 0-D scalars, reshaped
+    views, strided views, live parent, and live child) so upstream
     ``ShardedStateLoader._filter_subtensors`` emits reload-compatible shards.
+    Fails closed on deferred ``is_conj`` / ``is_neg`` views or cross-dtype
+    storage aliasing involving an ACL-packed weight.
     """
     structured = _is_structured_module(model)
     pending = []
@@ -971,7 +859,7 @@ def _populate_acl_sharded_state_dict(
             "shape_nk": shape_nk,
             "skeys": skeys,
             "layout": layout,
-            "span": _layout_span_bytes(layout[0], layout[1], layout[2], layout[5]) if layout else None,
+            "span": _layout_span_elems(layout[0], layout[1], layout[2]) if layout else None,
         })
     # Remaining nodes: live entries already in raw_state (excluding keys about to be overwritten)
     for lkey, lval in list(raw_state.items()):
@@ -990,7 +878,7 @@ def _populate_acl_sharded_state_dict(
             "shape_nk": layout[1],
             "skeys": lkeys,
             "layout": layout,
-            "span": _layout_span_bytes(layout[0], layout[1], layout[2], layout[5]),
+            "span": _layout_span_elems(layout[0], layout[1], layout[2]),
         })
 
     # Union-Find across all shared storage identity keys
@@ -1047,10 +935,10 @@ def _populate_acl_sharded_state_dict(
         materialized[idx] = tensor
         return tensor
 
-    # Within each storage component, re-anchor covered tensors (exact, 0-D
-    # scalar, reshaped, subtensor, strided, or cross-dtype byte views) onto the
-    # highest-ranked contiguous covering anchor whose slice is bit-identical to
-    # the node's own materialized tensor.
+    # Within each storage component, re-anchor covered same-dtype tensors onto
+    # the highest-ranked contiguous covering anchor whose slice is bit-identical
+    # to the node's own materialized tensor. Fail closed on deferred conj/neg
+    # view flags or cross-dtype aliasing involving any ACL-packed weight.
     no_grad_fn = getattr(jt, "no_grad", None)
     resolved_tensors = {}
     for member_idxs in components.values():
@@ -1060,56 +948,35 @@ def _populate_acl_sharded_state_dict(
         if not any(not nodes[i]["is_live"] for i in member_idxs):
             continue
 
-        # 1) Byte-span-aware covering anchors (handles exact, 0-D scalar,
-        #    reshaped, subtensor, strided, cross-dtype, live-parent, and
-        #    live-child views uniformly).
+        flagged_keys = [
+            nodes[i]["key"] for i in member_idxs
+            if nodes[i]["is_live"] and _has_unsupported_view_flags(nodes[i]["packed_obj"])
+        ]
+        if flagged_keys:
+            raise RuntimeError(
+                f"Cannot save sharded_state for ACL-packed storage component "
+                f"containing conjugate/negative view(s) {tuple(sorted(flagged_keys))}: "
+                f"deferred conj/neg views aliasing ACL-packed weights are unsupported."
+            )
+        comp_dtypes = {
+            nodes[i]["layout"][3]
+            for i in member_idxs
+            if nodes[i]["layout"] is not None and nodes[i]["layout"][3]
+        }
+        if len(comp_dtypes) > 1:
+            comp_keys = tuple(sorted(nodes[i]["key"] for i in member_idxs))
+            raise RuntimeError(
+                f"Cannot save sharded_state for ACL-packed storage component "
+                f"{comp_keys} with mixed dtypes {tuple(sorted(comp_dtypes))}: "
+                f"cross-dtype storage aliasing with ACL-packed weights is unsupported."
+            )
+
+        # 1) Element-span-aware covering anchors (handles exact, 0-D scalar,
+        #    reshaped, subtensor, strided, live-parent, and live-child views).
         contiguous_anchors = [
             i for i in member_idxs
             if nodes[i]["span"] is not None and nodes[i]["span"][2]
         ]
-
-        # Pre-align any packed contiguous anchor whose unpacked storage_offset
-        # (typically 0) would misalign a covered cross-dtype child view (e.g. a
-        # BF16 weight unpacked from offset 1 covering an FP32 scalar at byte 16).
-        for p_idx in contiguous_anchors:
-            p_node = nodes[p_idx]
-            if p_node["is_live"]:
-                continue
-            a_p, b_p, _ = p_node["span"]
-            p_es = p_node["layout"][5]
-            if not isinstance(p_es, int) or p_es <= 0:
-                continue
-            anchor_t = _materialize_node(p_idx)
-            p_off_fn = getattr(anchor_t, "storage_offset", None)
-            try:
-                actual_p_byte = (int(p_off_fn()) if callable(p_off_fn) else 0) * p_es
-            except Exception:
-                actual_p_byte = 0
-            needed_align = p_es
-            needs_realign = False
-            for c_idx in member_idxs:
-                if c_idx == p_idx:
-                    continue
-                c_span = nodes[c_idx]["span"]
-                if c_span is None:
-                    continue
-                a_c, b_c, _ = c_span
-                if not (a_p <= a_c and b_c <= b_p):
-                    continue
-                c_es = nodes[c_idx]["layout"][5]
-                if not isinstance(c_es, int) or c_es <= 1:
-                    continue
-                needed_align = math.lcm(needed_align, c_es)
-                if (actual_p_byte + (a_c - a_p)) % c_es != 0:
-                    needs_realign = True
-            if needs_realign:
-                pad_bytes = a_p % needed_align
-                if pad_bytes > 0 and pad_bytes % p_es == 0:
-                    ctx = no_grad_fn() if callable(no_grad_fn) else nullcontext()
-                    with ctx:
-                        realigned = _realign_contiguous_tensor(anchor_t, pad_bytes // p_es)
-                    if realigned is not None:
-                        materialized[p_idx] = realigned
 
         for idx in member_idxs:
             node = nodes[idx]
@@ -1122,7 +989,7 @@ def _populate_acl_sharded_state_dict(
                 p_span = nodes[p_idx]["span"]
                 a_p, b_p, _ = p_span
                 if a_p <= a_i and b_i <= b_p:
-                    # Prefer strictly larger byte span; among equal spans
+                    # Prefer strictly larger element span; among equal spans
                     # prefer live > BF16_ND > FRACTAL_NZ, then smallest key.
                     p_node = nodes[p_idx]
                     sort_key = (
@@ -1136,7 +1003,7 @@ def _populate_acl_sharded_state_dict(
                 continue
             candidates.sort(key=lambda item: item[0])
             own_t = _materialize_node(idx)
-            _, c_shape, c_stride, c_dt, c_dt_obj, c_es = node["layout"]
+            _, c_shape, c_stride, c_dt = node["layout"]
             for _, p_idx in candidates:
                 if p_idx == idx:
                     resolved_tensors[idx] = own_t
@@ -1145,20 +1012,16 @@ def _populate_acl_sharded_state_dict(
                     resolved_tensors[idx] = own_t
                     break
                 anchor_t = _materialize_node(p_idx)
-                p_start_byte = nodes[p_idx]["span"][0]
-                p_es = nodes[p_idx]["layout"][5]
+                p_start_elem = nodes[p_idx]["span"][0]
                 ctx = no_grad_fn() if callable(no_grad_fn) else nullcontext()
                 with ctx:
-                    view_t = _as_strided_byte_view(
+                    view_t = _as_strided_same_dtype_view(
                         anchor_t,
-                        p_start_byte,
-                        p_es,
+                        p_start_elem,
                         a_i,
                         c_shape,
                         c_stride,
                         c_dt,
-                        c_dt_obj,
-                        c_es,
                     )
                 if view_t is not None and _tensors_bit_equal(view_t, own_t):
                     resolved_tensors[idx] = view_t

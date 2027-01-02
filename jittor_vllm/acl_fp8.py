@@ -5,7 +5,6 @@ Matmul+AllReduce kernels to Jittor core (:mod:`jittor.kernels`).
 """
 from __future__ import annotations
 
-import gc
 import itertools
 import json
 import os
@@ -328,64 +327,6 @@ def _torch_storage_weak_info(w):
     return cdata, storage, free_fn, use_count_fn
 
 
-def _find_live_torch_peer_storages(dev_s: str, sptr: int, exclude_cdata: int):
-    """Find live PyTorch storages sharing ``(dev_s, sptr)`` under a distinct ``_cdata``.
-
-    Invoked only when packing a non-resizable (external/borrowed, e.g. DLPack or
-    NumPy) storage while ``gc.get_freeze_count() == 0`` so packing a borrowing
-    child wrapper before its owning parent can attach weak tokens to the owning
-    ``StorageImpl`` via a read-only ``gc.get_objects()`` scan (keyed by
-    ``id(type(obj))``, immune to unhashable metaclasses and throwing
-    ``__class__`` descriptors, and never accessing caller frames).
-    """
-    if sptr <= 0:
-        return []
-    torch_mod = sys.modules.get("torch")
-    tensor_cls = getattr(torch_mod, "Tensor", None) if torch_mod is not None else None
-    c_mod = getattr(torch_mod, "_C", None) if torch_mod is not None else None
-    has_storage_fn = getattr(c_mod, "_has_storage", None) if c_mod is not None else None
-    if tensor_cls is None or not callable(has_storage_fn):
-        return []
-    param_cls = getattr(getattr(torch_mod, "nn", None), "Parameter", None)
-    seen_ok = {id(tensor_cls)}
-    if param_cls is not None:
-        seen_ok.add(id(param_cls))
-    seen_no = set()
-    peers = {}
-
-    for obj in gc.get_objects():
-        cls = type(obj)
-        cid = id(cls)
-        if cid in seen_no:
-            continue
-        if cid not in seen_ok:
-            try:
-                if issubclass(cls, tensor_cls):
-                    seen_ok.add(cid)
-                else:
-                    seen_no.add(cid)
-                    continue
-            except Exception:
-                seen_no.add(cid)
-                continue
-        try:
-            if not has_storage_fn(obj):
-                continue
-            if str(getattr(obj, "device", "")) != dev_s:
-                continue
-            st = obj.untyped_storage()
-            cdata = getattr(st, "_cdata", None)
-            if not (isinstance(cdata, int) and cdata > 0 and cdata != exclude_cdata):
-                continue
-            if int(st.data_ptr()) != sptr:
-                continue
-            if cdata not in peers:
-                peers[cdata] = st
-        except Exception:
-            pass
-    return list(peers.items())
-
-
 def _fallback_storage_desc(w):
     """Return ``(device_str, storage_data_ptr, nbytes, cdata)`` for weak-token-free runtimes."""
     dev_s = str(getattr(w, "device", ""))
@@ -546,8 +487,10 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                         _ACL_TORCH_STORAGE_PTR_CACHE.pop((dev_s, sptr), None)
 
         # A live tracked resizable owner at (dev_s, sptr) covers both the owning
-        # StorageImpl ("cdata") and any sibling borrowed views ("live_dev_ptr"),
-        # even when gc.freeze() is active or two borrowed layers share _cdata.
+        # StorageImpl ("cdata") and any sibling borrowed views ("live_dev_ptr")
+        # in O(1) without heap scanning. Non-resizable/external storages (e.g.
+        # DLPack/NumPy/mmap) packed without an already-tracked resizable owner
+        # fail closed during sharded_state export instead of scanning gc objects.
         live_owner_entries = [
             existing for existing in live_ptr_entries
             if existing.cdata != cdata and existing.is_resizable
@@ -560,41 +503,20 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         if inherited_gid is None and live_ptr_entries:
             inherited_gid = live_ptr_entries[0].storage_group_id
 
-        # For external/borrowed storages (e.g. DLPack / NumPy), discover live
-        # owning/sibling storages sharing (dev_s, sptr) under distinct _cdata
-        # via gc.get_objects() when GC is unfrozen. When gc.freeze() hides
-        # arbitrary frozen owners and no live resizable owner matched ptr_cache,
-        # fail closed during sharded_state export rather than mutating GC/frames
-        # or silently saving unlinked shards.
-        get_freeze = getattr(gc, "get_freeze_count", None)
-        frozen_borrowed = bool(
+        untracked_borrowed = bool(
             not is_resizable
             and sptr > 0
             and not has_live_owner_ptr
-            and callable(get_freeze)
-            and int(get_freeze()) > 0
         )
-        peer_storages = (
-            _find_live_torch_peer_storages(dev_s, sptr, cdata)
-            if (not is_resizable and sptr > 0 and not frozen_borrowed)
-            else []
-        )
-
-        if inherited_gid is None:
-            for peer_cdata, _ in peer_storages:
-                pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
-                if pe is not None and pe.is_alive():
-                    inherited_gid = pe.storage_group_id
-                    break
         if inherited_gid is None:
             inherited_gid = next(_ACL_STORAGE_GROUP_SEQ)
 
         # If this StorageImpl is already tracked under an older sptr (moved via
         # resize_/share_memory_), create a new entry tracking the current sptr
         # under the same storage_group_id while keeping any earlier entry's old
-        # sptr invalidated against ABA. Never cache unlinked frozen_borrowed
-        # entries into the global caches so a discarded frozen pack cannot
-        # poison a subsequent owner-first pack of the same StorageImpl.
+        # sptr invalidated against ABA. Never cache unlinked untracked_borrowed
+        # entries into global caches so a discarded pack cannot poison a
+        # subsequent owner-first pack of the same StorageImpl.
         if entry is None or entry.sptr != sptr:
             wptr = storage._weak_ref()
             entry = _TorchStorageAliasEntry(
@@ -603,51 +525,18 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                 storage_group_id=inherited_gid,
                 is_resizable=is_resizable,
             )
-            if not frozen_borrowed:
+            if not untracked_borrowed:
                 _ACL_TORCH_STORAGE_CACHE[cdata] = entry
                 if sptr > 0:
                     _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(entry)
 
         peer_by_cdata = {}
-        if not frozen_borrowed:
+        if not untracked_borrowed:
             for existing in live_ptr_entries:
                 if existing.cdata != cdata and existing.cdata not in peer_by_cdata:
                     peer_by_cdata[existing.cdata] = existing
-        for peer_cdata, peer_st in peer_storages:
-            if peer_cdata in peer_by_cdata:
-                continue
-            pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
-            if pe is not None and (not pe.is_alive() or pe.live_data_ptr() != sptr):
-                pe = None
-            if pe is None:
-                p_weak_fn = getattr(peer_st, "_weak_ref", None)
-                p_free_fn = getattr(type(peer_st), "_free_weak_ref", None) or getattr(peer_st, "_free_weak_ref", None)
-                p_upgrade_fn = getattr(type(peer_st), "_new_with_weak_ptr", None)
-                p_res_fn = getattr(peer_st, "resizable", None)
-                try:
-                    p_is_resizable = bool(p_res_fn()) if callable(p_res_fn) else True
-                except Exception:
-                    p_is_resizable = True
-                if callable(p_weak_fn) and callable(p_free_fn):
-                    try:
-                        p_wptr = p_weak_fn()
-                        pe = _TorchStorageAliasEntry(
-                            peer_cdata, dev_s, sptr, p_wptr, p_free_fn, use_count_fn,
-                            upgrade_fn=p_upgrade_fn,
-                            storage_group_id=inherited_gid,
-                            is_resizable=p_is_resizable,
-                        )
-                        existing_pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
-                        if existing_pe is None or not existing_pe.is_alive():
-                            _ACL_TORCH_STORAGE_CACHE[peer_cdata] = pe
-                        _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(pe)
-                    except Exception:
-                        pe = None
-            if pe is not None:
-                peer_by_cdata[peer_cdata] = pe
         peer_tokens = list(peer_by_cdata.values())
-        del peer_storages
-        return packed, entry.storage_group_id, entry, tuple(peer_tokens), None, None, frozen_borrowed
+        return packed, entry.storage_group_id, entry, tuple(peer_tokens), None, None, untracked_borrowed
 
     # Tier 3: Weak-token-free fallback (keyed by live root identity + current
     # storage descriptor so set_() rebinding a live wrapper never aliases two
@@ -686,7 +575,7 @@ def _record_acl_source_weight(
     peer_tokens=(),
     jt_sid=None,
     storage_desc=None,
-    frozen_borrowed: bool = False,
+    untracked_borrowed: bool = False,
 ) -> None:
     """Keep only weak/group metadata for a packed weight's source storage."""
     root = _acl_storage_root(w)
@@ -696,10 +585,23 @@ def _record_acl_source_weight(
         delattr(layer, "_acl_weight_storage_group")
     if hasattr(layer, "_acl_weight_alias_group"):
         delattr(layer, "_acl_weight_alias_group")
-    if frozen_borrowed:
-        layer._acl_source_frozen_borrowed = True
-    elif hasattr(layer, "_acl_source_frozen_borrowed"):
-        delattr(layer, "_acl_source_frozen_borrowed")
+    if untracked_borrowed:
+        layer._acl_source_untracked_borrowed = True
+    elif hasattr(layer, "_acl_source_untracked_borrowed"):
+        delattr(layer, "_acl_source_untracked_borrowed")
+    is_conj_fn = getattr(w, "is_conj", None)
+    is_neg_fn = getattr(w, "is_neg", None)
+    try:
+        unsupported_view = bool(
+            (callable(is_conj_fn) and is_conj_fn())
+            or (callable(is_neg_fn) and is_neg_fn())
+        )
+    except Exception:
+        unsupported_view = False
+    if unsupported_view:
+        layer._acl_source_unsupported_view = "conjugate/negative view"
+    elif hasattr(layer, "_acl_source_unsupported_view"):
+        delattr(layer, "_acl_source_unsupported_view")
     layer._acl_source_view_sig = _acl_weight_view_sig(
         w, w if (storage_token is not None or jt_sid is not None) else root
     )
@@ -1346,7 +1248,8 @@ def patch_unquantized_linear_nz(module):
                 "_acl_source_root_version",
                 "_acl_source_storage_token",
                 "_acl_source_peer_tokens",
-                "_acl_source_frozen_borrowed",
+                "_acl_source_untracked_borrowed",
+                "_acl_source_unsupported_view",
                 "_acl_source_jt_sid",
                 "_acl_source_storage_desc",
                 "_acl_source_view_sig",
@@ -1403,20 +1306,20 @@ def patch_unquantized_linear_nz(module):
                             jt.sync([nd])
                             return nd
 
-                        w_nd, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, frozen_borrowed = (
+                        w_nd, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, untracked_borrowed = (
                             _pack_acl_weight_with_storage_meta(w, _pack_bf16_nd)
                         )
                         layer._acl_unquant_bf16_w_nd = w_nd
                         _record_acl_source_weight(
                             layer, w, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc,
-                            frozen_borrowed=frozen_borrowed,
+                            untracked_borrowed=untracked_borrowed,
                         )
                         _clear_other_unquant_formats(layer, "bf16_nd")
                         delattr(layer, "weight")
                         del w
                         _maybe_batched_load_gc(N * K * 2)
                     else:
-                        w_nz, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, frozen_borrowed = (
+                        w_nz, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, untracked_borrowed = (
                             _pack_acl_weight_with_storage_meta(w, jtk.acl_pack_linear_weight)
                         )
                         layer._acl_unquant_w_nz = w_nz
@@ -1424,7 +1327,7 @@ def patch_unquantized_linear_nz(module):
                         layer._acl_unquant_n = N
                         _record_acl_source_weight(
                             layer, w, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc,
-                            frozen_borrowed=frozen_borrowed,
+                            untracked_borrowed=untracked_borrowed,
                         )
                         _clear_other_unquant_formats(layer, "bf16_nz")
                         delattr(layer, "weight")
@@ -1612,7 +1515,7 @@ def patch_lm_head_embedding_nz(module):
                 and str(w.dtype).removeprefix("torch.") in ("bfloat16", "float16")
                 and int(w.shape[0]) % 16 == 0 and int(w.shape[1]) % 16 == 0):
             with jt.no_grad():
-                w_nz, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, frozen_borrowed = (
+                w_nz, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc, untracked_borrowed = (
                     _pack_acl_weight_with_storage_meta(w, jtk.acl_pack_linear_weight)
                 )
             layer._acl_lm_w_nz = w_nz
@@ -1620,7 +1523,7 @@ def patch_lm_head_embedding_nz(module):
             layer._acl_lm_n = int(w.shape[0])
             _record_acl_source_weight(
                 layer, w, storage_gid, storage_tok, peer_toks, jt_sid, storage_desc,
-                frozen_borrowed=frozen_borrowed,
+                untracked_borrowed=untracked_borrowed,
             )
             try:
                 delattr(layer, "weight")

@@ -1057,7 +1057,7 @@ def test_acl_fp8_tier3_rebind_and_aba_do_not_alias_independent_storages(monkeypa
     assert st["a.weight"]._storage_id != st["b.weight"]._storage_id
 
 
-def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
+def test_sharded_save_tier2_live_dev_ptr_and_fail_closed_boundaries(monkeypatch):
     import numpy as np
 
     # 1) Tier 2 live token with distinct _cdata (e.g. DLPack wrapper) links via live_dev_ptr.
@@ -1299,23 +1299,35 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     with pytest.raises(TypeError, match="ACL-packed modules"):
         _pickle.dumps(dref)
 
-    # Borrowed/non-resizable weight packed under gc.freeze() fails closed on save.
-    frozen_mod = _StructuredFakeModule()
-    frozen_mod._acl_unquant_w_nz = big_mod._acl_unquant_w_nz
-    frozen_mod._acl_unquant_n = 32
-    frozen_mod._acl_unquant_k = 32
-    frozen_mod._acl_source_frozen_borrowed = True
-    frozen_root = _StructuredFakeModule()
-    frozen_root.add_child("sub", frozen_mod)
-    with pytest.raises(RuntimeError, match="gc.freeze"):
-        model_loader._validate_acl_sharded_save(frozen_root)
-    with pytest.raises(RuntimeError, match="gc.freeze"):
-        model_loader._StateDictProxy(frozen_root).state_dict()
+    # Non-resizable/external weight packed without an already-tracked owner fails closed.
+    borrowed_mod = _StructuredFakeModule()
+    borrowed_mod._acl_unquant_w_nz = big_mod._acl_unquant_w_nz
+    borrowed_mod._acl_unquant_n = 32
+    borrowed_mod._acl_unquant_k = 32
+    borrowed_mod._acl_source_untracked_borrowed = True
+    borrowed_root = _StructuredFakeModule()
+    borrowed_root.add_child("sub", borrowed_mod)
+    with pytest.raises(RuntimeError, match="non-resizable/external"):
+        model_loader._validate_acl_sharded_save(borrowed_root)
+    with pytest.raises(RuntimeError, match="non-resizable/external"):
+        model_loader._StateDictProxy(borrowed_root).state_dict()
 
-    # Owner-first ptr_cache hit under gc.freeze() propagates the owner's weak
-    # peer token even when multiple borrowed layers share the same _cdata.
-    import gc as _gc
+    # Packed source weight carrying deferred conj/neg view flags fails closed.
+    neg_src_mod = _StructuredFakeModule()
+    neg_src_mod._acl_unquant_w_nz = big_mod._acl_unquant_w_nz
+    neg_src_mod._acl_unquant_n = 32
+    neg_src_mod._acl_unquant_k = 32
+    neg_src_mod._acl_source_unsupported_view = "conjugate/negative view"
+    neg_src_root = _StructuredFakeModule()
+    neg_src_root.add_child("proj", neg_src_mod)
+    with pytest.raises(RuntimeError, match="conjugate/negative"):
+        model_loader._validate_acl_sharded_save(neg_src_root)
+    with pytest.raises(RuntimeError, match="conjugate/negative"):
+        model_loader._StateDictProxy(neg_src_root).state_dict()
 
+    # Owner-first O(1) ptr_cache lookup propagates the owner's weak peer token
+    # across shared borrowed _cdata layers without gc.get_objects() scanning,
+    # while an earlier discarded untracked_borrowed pack never poisons caches.
     class _FakeWeakStorage:
         def __init__(self, cdata, ptr, resizable):
             self._cdata = cdata
@@ -1353,9 +1365,8 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     child_st = _FakeWeakStorage(7002, shared_ptr, False)
     fake_c = types.SimpleNamespace(_storage_Use_Count=lambda wp: 2)
     monkeypatch.setitem(acl_fp8.sys.modules, "torch", types.SimpleNamespace(_C=fake_c))
-    monkeypatch.setattr(_gc, "get_freeze_count", lambda: 1, raising=False)
     try:
-        # Discarded frozen_borrowed pack must not poison _ACL_TORCH_STORAGE_CACHE
+        # Discarded untracked_borrowed pack must not poison _ACL_TORCH_STORAGE_CACHE
         # for a subsequent owner-first pack of the same borrowed _cdata.
         _, g_fb, t_fb, p_fb, _, _, fb_only = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
         assert fb_only is True
@@ -1448,63 +1459,28 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     monkeypatch.setitem(model_loader.sys.modules, "torch", fake_u8_torch)
     assert model_loader._tensors_bit_equal(s_a, s_b) is True
     assert model_loader._tensors_bit_equal(s_a, s_diff) is False
-    u8_view = model_loader._flat_uint8_view(s_a, "uint8", allow_copy=False)
+    u8_view = model_loader._flat_uint8_view(s_a, "uint8")
     assert u8_view is not None and u8_view.dtype == "uint8"
     assert np.array_equal(u8_view._buf, raw_u16[5:6].view(np.uint8))
 
-    # _find_live_torch_peer_storages tolerates unrelated unhashable-metaclass instances.
-    class _UnhashableMeta(type):
-        __hash__ = None
+    # Live conjugate/negative view or cross-dtype buffer aliasing an ACL-packed
+    # weight must fail closed with an explicit RuntimeError rather than silently
+    # emitting an unlinked shard or relying on private PyTorch view ops.
+    class _NegLiveView(_DlpackFakeTensor):
+        def is_neg(self):
+            return True
 
-    class _UnhashableInstance(metaclass=_UnhashableMeta):
-        pass
+    neg_live = _NegLiveView(flat, (16, 32), (32, 1), 0, cdata=1111, ptr=shared_ptr)
+    root_neg = _StructuredFakeModule()
+    root_neg.add_child("big", big_mod)
+    root_neg.add_child("neg_view", _StructuredFakeModule(weights={"weight": neg_live}))
+    with pytest.raises(RuntimeError, match="conjugate/negative"):
+        model_loader._StateDictProxy(root_neg).state_dict()
 
-    unrelated_obj = _UnhashableInstance()
-    fake_peer_torch = types.SimpleNamespace(
-        Tensor=_FakeShardedTensor,
-        _C=types.SimpleNamespace(_has_storage=lambda o: False),
-        nn=types.SimpleNamespace(Parameter=_FakeShardedTensor),
-    )
-    monkeypatch.setitem(acl_fp8.sys.modules, "torch", fake_peer_torch)
-    assert acl_fp8._find_live_torch_peer_storages("cpu", 0x1234000, 999) == []
-    assert unrelated_obj is not None
-
-    # 2) _realign_contiguous_tensor shifts storage_offset by pad_elems cleanly via torch.cat.
-    class _PadFakeTensor(_FakeShardedTensor):
-        def __init__(self, buf, shape, offset=0):
-            self._buf = buf
-            self._off = int(offset)
-            self._arr = buf[self._off:self._off + int(np.prod(shape))].reshape(shape)
-            self.shape = tuple(shape)
-            self.ndim = len(shape)
-            self.dtype = str(buf.dtype)
-            self.device = "cpu"
-
-        def storage_offset(self):
-            return self._off
-
-        def contiguous(self):
-            return self
-
-        def reshape(self, shape):
-            arr = self._arr.reshape(shape)
-            return _PadFakeTensor(arr.reshape(-1), arr.shape, offset=0)
-
-        def __getitem__(self, item):
-            assert isinstance(item, slice) and item.stop is None
-            return _PadFakeTensor(self._buf, (self._buf.size - item.start,), offset=item.start)
-
-        def view(self, *shape):
-            return _PadFakeTensor(self._buf, shape, offset=self._off)
-
-    fake_torch = types.SimpleNamespace(
-        zeros=lambda shape, dtype=None, device=None: _PadFakeTensor(np.zeros(shape, dtype=dtype), shape),
-        cat=lambda seq, dim=0: _PadFakeTensor(np.concatenate([x._arr for x in seq], axis=dim), (sum(x._arr.size for x in seq),)),
-    )
-    monkeypatch.setitem(model_loader.sys.modules, "torch", fake_torch)
-    orig = _PadFakeTensor(flat, (32, 32), offset=0)
-    realigned = model_loader._realign_contiguous_tensor(orig, 1)
-    assert realigned is not None
-    assert realigned.storage_offset() == 1
-    assert realigned.shape == (32, 32)
-    assert np.array_equal(realigned.numpy(), flat.reshape(32, 32))
+    f32_flat = np.ascontiguousarray(flat.view(np.float32))
+    cross_dt = _DlpackFakeTensor(f32_flat, (8, 32), (32, 1), 0, cdata=1111, ptr=shared_ptr)
+    root_xdt = _StructuredFakeModule()
+    root_xdt.add_child("big", big_mod)
+    root_xdt.add_child("aux", _StructuredFakeModule(weights={"weight": cross_dt}))
+    with pytest.raises(RuntimeError, match="mixed dtypes"):
+        model_loader._StateDictProxy(root_xdt).state_dict()
