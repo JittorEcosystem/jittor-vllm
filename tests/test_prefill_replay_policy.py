@@ -308,6 +308,160 @@ def test_prefill_max_query_env_also_caps_native_prefill(setup_prefill, env_overr
     assert out is None and not captures
 
 
+def test_batch_invariant_bypasses_replay_wrapping_and_capture(setup_prefill):
+    model, context, meta, cache, captures = setup_prefill
+    # Direct prefill replay declines under VLLM_BATCH_INVARIANT=1 because batch-invariant
+    # linear/norm kernels dispatch external Triton launches outside Jittor step capture.
+    with patch.dict(os.environ, {'VLLM_BATCH_INVARIANT': '1'}):
+        assert call(model) is None and not captures
+
+    # Direct decode replay bypasses _ReplayModel capture and delegates straight to the inner model.
+    inner_calls = []
+    inner = lambda *a, **k: (inner_calls.append((a, k)), "eager_out")[1]
+    wrapped = ta._ReplayModel(inner, prefill_scope=True, decode_scope=True)
+    with patch.dict(os.environ, {'VLLM_BATCH_INVARIANT': '1'}), \
+         patch.object(ta, '_acl_active', return_value=False), \
+         patch.object(ta, '_decode_metadata_now', side_effect=AssertionError("must not enter decode replay")):
+        res = wrapped(input_ids=Tensor((4,)), positions=Tensor((4,)))
+    assert res == "eager_out" and len(inner_calls) == 1
+
+    # _install_decode_replay does not wrap runner.model when VLLM_BATCH_INVARIANT=1.
+    raw_model = SimpleNamespace(_jittor_qwen35_mode=None)
+    cfg = SimpleNamespace(
+        parallel_config=SimpleNamespace(
+            tensor_parallel_size=1,
+            pipeline_parallel_size=1,
+            data_parallel_size=1,
+            enable_dbo=False,
+        ),
+        speculative_config=None,
+        lora_config=None,
+        model_config=SimpleNamespace(is_encoder_decoder=False, quantization=None, dtype="float16"),
+        cache_config=SimpleNamespace(enable_prefix_caching=False),
+        scheduler_config=SimpleNamespace(enable_chunked_prefill=False),
+    )
+
+    class Runner:
+        def __init__(self):
+            self.model = raw_model
+            self.vllm_config = cfg
+
+        def execute_model(self, scheduled):
+            return self.model
+
+    import jittor_vllm.buffers as jv_buffers
+    module = SimpleNamespace(GPUModelRunner=Runner)
+    with tx.runtime_hook('bi-no-replay-' + uuid.uuid4().hex) as hook:
+        with patch.dict(os.environ, {'JITTOR_VLLM_DECODE_REPLAY': '1', 'VLLM_BATCH_INVARIANT': '1'}), \
+             patch.object(jv_buffers, '_native_cuda_active', return_value=True), \
+             patch('importlib.import_module', return_value=module):
+            assert ta._install_decode_replay()
+            runner = Runner()
+            out_model = runner.execute_model(SimpleNamespace(scheduled_new_reqs=[], num_scheduled_tokens={}))
+            assert out_model is raw_model
+            assert not isinstance(runner.model, ta._ReplayModel)
+    hook.rollback()
+
+
+def test_kv_connector_factory_keeps_mirrors_and_lazy_kv_writes_coherent():
+    events = []
+    flushed_raws = []
+    synced_batches = []
+
+    class FakeKV(jt.Var):
+        def __init__(self, is_finished=False):
+            self.is_finished = is_finished
+
+    class FakeConnector:
+        def __init__(self, role):
+            self.role = role
+
+        def start_load_kv(self, forward_context, **kwargs):
+            events.append(("start_load_kv", forward_context))
+            for layer in forward_context.no_compile_layers.values():
+                layer.kv_cache.is_finished = False
+
+        def save_kv_layer(self, layer_name, kv_layer, attn_metadata, **kwargs):
+            events.append(("save_kv_layer", layer_name, kv_layer))
+
+    class FakeFactory:
+        @classmethod
+        def create_connector(cls, config, role, kv_cache_config):
+            return FakeConnector(role)
+
+    factory_mod = SimpleNamespace(KVConnectorFactory=FakeFactory)
+    orig_create = FakeFactory.create_connector
+    kv_layer = FakeKV(is_finished=True)
+    mirror_entry = [kv_layer, object(), False, False]
+    fc = SimpleNamespace(no_compile_layers={"l0": SimpleNamespace(kv_cache=kv_layer)})
+
+    def fake_flush(raw):
+        flushed_raws.append(raw)
+        events.append(("flush_mirror", raw))
+
+    def fake_sync(vars_list, blocking):
+        synced_batches.append((list(vars_list), blocking))
+        for v in vars_list:
+            v.is_finished = True
+
+    with tx.runtime_hook("kv-conn-coherence-" + uuid.uuid4().hex) as hook:
+        assert ta.patch_kv_connector_factory(factory_mod) is True
+        assert ta.patch_kv_connector_factory(factory_mod) is False
+        with patch.dict(ta._MIRRORS, {id(kv_layer): mirror_entry}, clear=True), \
+             patch.object(ta, "_flush_mirror_to_raw", side_effect=fake_flush), \
+             patch.object(ta.jt, "sync", side_effect=fake_sync, create=True):
+            # Scheduler role is returned untouched.
+            sched_conn = FakeFactory.create_connector(None, SimpleNamespace(name="SCHEDULER"), None)
+            assert not getattr(sched_conn, ta._WORKER_KV_UTILS_PATCHED, False)
+
+            # Worker role wraps start_load_kv and save_kv_layer.
+            worker_conn = FakeFactory.create_connector(config=None, role=SimpleNamespace(name="WORKER"), kv_cache_config=None)
+            assert getattr(worker_conn, ta._WORKER_KV_UTILS_PATCHED, False) is True
+
+            epoch_before = ta._EXTERNAL_KV_EPOCH
+            worker_conn.start_load_kv(forward_context=fc)
+            assert events[0] == ("flush_mirror", kv_layer)
+            assert events[1] == ("start_load_kv", fc)
+            assert synced_batches == [([kv_layer], False)]
+            assert kv_layer.is_finished is True
+            assert mirror_entry[2] is True
+            assert ta._EXTERNAL_KV_EPOCH == epoch_before + 1
+
+            # When mirror is clean again, save_kv_layer flushes before saving.
+            mirror_entry[2] = False
+            events.clear()
+            cached_start_load = worker_conn.start_load_kv
+            cached_save_layer = worker_conn.save_kv_layer
+            worker_conn.save_kv_layer("l0", kv_layer, {})
+            assert events == [("flush_mirror", kv_layer), ("save_kv_layer", "l0", kv_layer)]
+        hook.rollback()
+    assert FakeFactory.create_connector == orig_create
+    # Rollback also restores previously created worker instances cleanly.
+    assert not (vars(worker_conn).keys() & {"start_load_kv", "save_kv_layer", ta._WORKER_KV_UTILS_PATCHED})
+    events.clear()
+    synced_batches.clear()
+    with patch.dict(ta._MIRRORS, {id(kv_layer): mirror_entry}, clear=True), \
+         patch.object(ta, "_flush_mirror_to_raw", side_effect=fake_flush), \
+         patch.object(ta.jt, "sync", side_effect=fake_sync, create=True):
+        mirror_entry[2] = False
+        epoch_after = ta._EXTERNAL_KV_EPOCH
+        worker_conn.start_load_kv(forward_context=fc)
+        worker_conn.save_kv_layer("l0", kv_layer, {})
+        cached_start_load(forward_context=fc)
+        cached_save_layer("l0", kv_layer, {})
+    assert synced_batches == []
+    assert ta._EXTERNAL_KV_EPOCH == epoch_after
+    assert [e[0] for e in events] == ["start_load_kv", "save_kv_layer", "start_load_kv", "save_kv_layer"]
+
+    # Re-install after uninstall works cleanly as well.
+    with tx.runtime_hook("kv-conn-reinstall-" + uuid.uuid4().hex) as hook2:
+        assert ta.patch_kv_connector_factory(factory_mod) is True
+        worker2 = FakeFactory.create_connector(None, SimpleNamespace(name="WORKER"), None)
+        assert getattr(worker2, ta._WORKER_KV_UTILS_PATCHED, False) is True
+        hook2.rollback()
+    assert not (vars(worker2).keys() & {"start_load_kv", "save_kv_layer", ta._WORKER_KV_UTILS_PATCHED})
+
+
 def test_prefill_native_cap_stays_bounded_when_cudnn_disabled(setup_prefill):
     model, context, meta, cache, captures = setup_prefill
     cache.dtype = 'float32'
