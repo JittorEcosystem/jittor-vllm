@@ -6032,6 +6032,9 @@ def _install_decode_replay():
                     and not getattr(parallel, "enable_dbo", False)
                     and config.speculative_config is None
                     and config.lora_config is None
+                    and getattr(config.model_config, "runner_type", None) != "pooling"
+                    and not getattr(self, "is_pooling_model", False)
+                    and not getattr(model, "is_pooling_model", False)
                     and not config.model_config.is_encoder_decoder
                 )
                 decode_scope = base_scope
