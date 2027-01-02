@@ -789,23 +789,43 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
         # Tier 1: Jittor Core monotonic 64-bit storage identity (ABA-free).
         keys.append(("jt_sid", jt_sid))
     elif storage_tok is not None:
-        # Tier 2: PyTorch weak StorageImpl token (ABA-free; only emit live keys
-        # while the underlying StorageImpl use_count > 0 AND its current
-        # data_ptr() still matches the recorded sptr). Also inspect weak peer
-        # tokens captured for borrowed/external storages (e.g. DLPack/NumPy) so
-        # packing a child wrapper before its owning parent stays linked.
+        # Tier 2: PyTorch weak StorageImpl token (ABA-free).
+        # - For the module's own StorageImpl: ``("cdata", cdata)`` remains valid
+        #   whenever ``is_alive()`` is True (even if share_memory_/resize_ moved
+        #   the buffer), while ``("live_dev_ptr", dev_s, ptr)`` is emitted ONLY
+        #   when ``live_data_ptr()`` confirms the allocation has NOT moved.
+        # - For peer tokens discovered via shared data_ptr (borrowed DLPack/NumPy):
+        #   emit keys ONLY while ``live_data_ptr()`` confirms the peer still owns
+        #   the exact same buffer address.
+        if (callable(getattr(storage_tok, "is_alive", None))
+                and storage_tok.is_alive()):
+            cdata = getattr(storage_tok, "cdata", None)
+            if isinstance(cdata, int) and cdata > 0:
+                keys.append(("cdata", cdata))
+            live_ptr_fn = getattr(storage_tok, "live_data_ptr", None)
+            sptr = int(live_ptr_fn()) if callable(live_ptr_fn) else getattr(storage_tok, "sptr", 0)
+            dev_s = getattr(storage_tok, "dev_s", "")
+            if isinstance(sptr, int) and sptr > 0:
+                keys.append(("live_dev_ptr", dev_s, sptr))
         peer_toks = getattr(mod, "_acl_source_peer_tokens", ()) or ()
-        for tok in (storage_tok, *peer_toks):
-            if (tok is not None
-                    and callable(getattr(tok, "is_alive", None))
-                    and tok.is_alive()):
-                cdata = getattr(tok, "cdata", None)
-                if isinstance(cdata, int) and cdata > 0:
-                    keys.append(("cdata", cdata))
+        for tok in peer_toks:
+            if tok is None or not callable(getattr(tok, "is_alive", None)):
+                continue
+            live_ptr_fn = getattr(tok, "live_data_ptr", None)
+            if callable(live_ptr_fn):
+                sptr = int(live_ptr_fn())
+                if sptr <= 0:
+                    continue
+            else:
+                if not tok.is_alive():
+                    continue
                 sptr = getattr(tok, "sptr", 0)
-                dev_s = getattr(tok, "dev_s", "")
-                if isinstance(sptr, int) and sptr > 0:
-                    keys.append(("live_dev_ptr", dev_s, sptr))
+            cdata = getattr(tok, "cdata", None)
+            if isinstance(cdata, int) and cdata > 0:
+                keys.append(("cdata", cdata))
+            dev_s = getattr(tok, "dev_s", "")
+            if isinstance(sptr, int) and sptr > 0:
+                keys.append(("live_dev_ptr", dev_s, sptr))
     else:
         # Tier 3: Weak-token-free fallback using ONLY still-alive source/root
         # weakrefs validated against the original storage descriptor (never

@@ -1173,9 +1173,12 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     assert st_peer_dead["sub.weight"] is sub_dl
     assert st_peer_dead["sub.weight"]._storage_id != st_peer_dead["big.weight"]._storage_id
 
-    # _TorchStorageAliasEntry.is_alive() invalidates when StorageImpl.data_ptr() moves (resize_).
+    # _TorchStorageAliasEntry separates StorageImpl liveness (is_alive -> cdata
+    # stays valid across share_memory_/resize_) from allocation pointer validity
+    # (live_data_ptr -> returns 0 once data_ptr moves, preventing stale-ptr ABA).
     from jittor_vllm import acl_fp8
     cur_ptr = [0x1000]
+    use_cnt = [2]
     freed = []
     entry = acl_fp8._TorchStorageAliasEntry(
         cdata=5555,
@@ -1183,13 +1186,86 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
         sptr=0x1000,
         wptr=77,
         free_fn=lambda p: freed.append(p),
-        use_count_fn=lambda p: 2,
+        use_count_fn=lambda p: use_cnt[0],
         upgrade_fn=lambda p: types.SimpleNamespace(data_ptr=lambda: cur_ptr[0]),
     )
     assert entry.is_alive() is True
-    cur_ptr[0] = 0x2000  # simulates storage.resize_() moving allocation
+    assert entry.live_data_ptr() == 0x1000
+    cur_ptr[0] = 0x2000  # simulates storage.resize_() / share_memory_() moving allocation
+    assert entry.is_alive() is True
+    assert entry.live_data_ptr() == 0
+    assert freed == []
+    use_cnt[0] = 0  # StorageImpl finally released
     assert entry.is_alive() is False
+    assert entry.live_data_ptr() == 0
     assert freed == [77]
+
+    # Same StorageImpl whose data_ptr moved keeps ("cdata", cdata) alive on the
+    # module's own token, while dropping stale ("live_dev_ptr", ...) so an
+    # unrelated tensor reusing the old address cannot collide. Meanwhile a
+    # peer token stops emitting keys once the peer's data_ptr moves away.
+    class _MovedToken:
+        def __init__(self, cdata, dev_s, sptr, alive=True, live_ptr=None):
+            self.cdata = cdata
+            self.dev_s = dev_s
+            self.sptr = sptr
+            self._alive = alive
+            self._live_ptr = sptr if live_ptr is None else live_ptr
+
+        def is_alive(self):
+            return self._alive
+
+        def live_data_ptr(self):
+            return self._live_ptr if self._alive else 0
+
+    big_mod._acl_source_storage_token = _MovedToken(
+        cdata=1111, dev_s="cpu", sptr=shared_ptr, alive=True, live_ptr=0
+    )
+    big_mod._acl_source_peer_tokens = ()
+    # Same cdata=1111 at moved ptr=0x99990000 -> must STILL unify via ("cdata", 1111).
+    sub_moved_same = _DlpackFakeTensor(flat, (16, 32), (32, 1), 0, cdata=1111, ptr=0x99990000)
+    root_moved_same = _StructuredFakeModule()
+    root_moved_same.add_child("big", big_mod)
+    root_moved_same.add_child("sub", _StructuredFakeModule(weights={"weight": sub_moved_same}))
+    st_moved_same = model_loader._StateDictProxy(root_moved_same).state_dict()
+    assert st_moved_same["sub.weight"]._storage_id == st_moved_same["big.weight"]._storage_id
+
+    # Distinct cdata=3333 reusing old shared_ptr -> must NOT collide (no ABA).
+    sub_recycled = _DlpackFakeTensor(flat, (16, 32), (32, 1), 0, cdata=3333, ptr=shared_ptr)
+    root_recycled = _StructuredFakeModule()
+    root_recycled.add_child("big", big_mod)
+    root_recycled.add_child("sub", _StructuredFakeModule(weights={"weight": sub_recycled}))
+    st_recycled = model_loader._StateDictProxy(root_recycled).state_dict()
+    assert st_recycled["sub.weight"] is sub_recycled
+    assert st_recycled["sub.weight"]._storage_id != st_recycled["big.weight"]._storage_id
+
+    # Peer token whose data_ptr moved away (live_ptr=0) must NOT link to peer's cdata.
+    big_mod._acl_source_storage_token = _MovedToken(
+        cdata=9999, dev_s="cpu", sptr=shared_ptr, alive=False, live_ptr=0
+    )
+    big_mod._acl_source_peer_tokens = (
+        _MovedToken(cdata=1111, dev_s="cpu", sptr=shared_ptr, alive=True, live_ptr=0),
+    )
+    st_peer_moved = model_loader._StateDictProxy(root_moved_same).state_dict()
+    assert st_peer_moved["sub.weight"] is sub_moved_same
+    assert st_peer_moved["sub.weight"]._storage_id != st_peer_moved["big.weight"]._storage_id
+
+    # _find_live_torch_peer_storages tolerates unrelated unhashable-metaclass instances.
+    class _UnhashableMeta(type):
+        __hash__ = None
+
+    class _UnhashableInstance(metaclass=_UnhashableMeta):
+        pass
+
+    unrelated_obj = _UnhashableInstance()
+    fake_peer_torch = types.SimpleNamespace(
+        Tensor=_FakeShardedTensor,
+        _C=types.SimpleNamespace(_has_storage=lambda o: False),
+        nn=types.SimpleNamespace(Parameter=_FakeShardedTensor),
+    )
+    monkeypatch.setitem(acl_fp8.sys.modules, "torch", fake_peer_torch)
+    assert acl_fp8._find_live_torch_peer_storages("cpu", 0x1234000, 999) == []
+    assert unrelated_obj is not None
 
     # 2) _realign_contiguous_tensor shifts storage_offset by pad_elems cleanly via torch.cat.
     class _PadFakeTensor(_FakeShardedTensor):
