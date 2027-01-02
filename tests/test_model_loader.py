@@ -1001,6 +1001,32 @@ def test_sharded_save_version_mismatch_same_bits_unifies_and_diverged_bits_fail_
     with pytest.raises(RuntimeError, match="diverged after ACL weight packing"):
         model_loader._StateDictProxy(root_div).state_dict()
 
+    # Partially overlapping contiguous slices (e.g. table[:48] live + table[16:64] packed):
+    # editing private non-overlapping rows succeeds, while editing shared rows fails closed.
+    flat_ov = flat.copy()
+    head_ov = _StructuredFakeModule()
+    head_ov._acl_unquant_w_nz = _pack_desc(flat_ov[16 * 32:].reshape(48, 32))
+    head_ov._acl_unquant_n = 48
+    head_ov._acl_unquant_k = 32
+    head_ov._acl_source_jt_sid = 777002
+    head_ov._acl_source_view_sig = (16 * 32, (48, 32), (32, 1), "float16", 0)
+
+    flat_ov[:16 * 32] = np.float16(7.0)  # private rows only
+    emb_priv = _DescStridedTensor(flat_ov, (48, 32), (32, 1), 0, version=1, jt_sid=777002)
+    root_priv = _StructuredFakeModule()
+    root_priv.add_child("emb", _StructuredFakeModule(weights={"weight": emb_priv}))
+    root_priv.add_child("head", head_ov)
+    st_priv = model_loader._StateDictProxy(root_priv).state_dict()
+    assert np.array_equal(st_priv["emb.weight"].numpy()[16:], st_priv["head.weight"].numpy()[:32])
+
+    flat_ov[16 * 32:48 * 32] = np.float16(88.0)  # shared overlapping rows diverged
+    emb_shared_div = _DescStridedTensor(flat_ov, (48, 32), (32, 1), 0, version=2, jt_sid=777002)
+    root_ov_div = _StructuredFakeModule()
+    root_ov_div.add_child("emb", _StructuredFakeModule(weights={"weight": emb_shared_div}))
+    root_ov_div.add_child("head", head_ov)
+    with pytest.raises(RuntimeError, match="overlapping shared storage diverged"):
+        model_loader._StateDictProxy(root_ov_div).state_dict()
+
 
 def test_acl_fp8_tier3_rebind_and_aba_do_not_alias_independent_storages(monkeypatch):
     from contextlib import nullcontext

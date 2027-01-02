@@ -978,6 +978,58 @@ def _populate_acl_sharded_state_dict(
             if nodes[i]["span"] is not None and nodes[i]["span"][2]
         ]
 
+        # Fail closed before writing shards if any two overlapping views in a
+        # packed storage component disagree on their shared elements (including
+        # partially overlapping contiguous slices such as table[:64] & table[16:]).
+        for pos_a, idx_a in enumerate(member_idxs):
+            span_a = nodes[idx_a]["span"]
+            if span_a is None:
+                continue
+            a0, a1, contig_a = span_a
+            for idx_b in member_idxs[pos_a + 1:]:
+                if nodes[idx_a]["is_live"] and nodes[idx_b]["is_live"]:
+                    continue
+                span_b = nodes[idx_b]["span"]
+                if span_b is None:
+                    continue
+                b0, b1, contig_b = span_b
+                ov_start = max(a0, b0)
+                ov_end = min(a1, b1)
+                if ov_start >= ov_end:
+                    continue
+                if contig_a and contig_b:
+                    ov_len = ov_end - ov_start
+                    ta = _materialize_node(idx_a)
+                    tb = _materialize_node(idx_b)
+                    dt_a = nodes[idx_a]["layout"][3]
+                    dt_b = nodes[idx_b]["layout"][3]
+                    ctx = no_grad_fn() if callable(no_grad_fn) else nullcontext()
+                    with ctx:
+                        ov_a = _as_strided_same_dtype_view(ta, a0, ov_start, (ov_len,), (1,), dt_a)
+                        ov_b = _as_strided_same_dtype_view(tb, b0, ov_start, (ov_len,), (1,), dt_b)
+                    if ov_a is None or ov_b is None or not _tensors_bit_equal(ov_a, ov_b):
+                        raise RuntimeError(
+                            f"Cannot save sharded_state for {nodes[idx_a]['key']!r} and "
+                            f"{nodes[idx_b]['key']!r}: overlapping shared storage diverged "
+                            f"after ACL weight packing (live and packed copies no longer "
+                            f"match bit-for-bit)."
+                        )
+                else:
+                    covered_a = any(
+                        nodes[p]["span"][0] <= a0 and a1 <= nodes[p]["span"][1]
+                        for p in contiguous_anchors
+                    )
+                    covered_b = any(
+                        nodes[p]["span"][0] <= b0 and b1 <= nodes[p]["span"][1]
+                        for p in contiguous_anchors
+                    )
+                    if not (covered_a and covered_b):
+                        raise RuntimeError(
+                            f"Cannot save sharded_state for {nodes[idx_a]['key']!r} and "
+                            f"{nodes[idx_b]['key']!r}: uncovered non-contiguous view "
+                            f"overlapping an ACL-packed weight is unsupported."
+                        )
+
         for idx in member_idxs:
             node = nodes[idx]
             span = node["span"]
