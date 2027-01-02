@@ -4,6 +4,7 @@ from collections.abc import Mapping
 from contextlib import nullcontext
 from functools import wraps
 import inspect
+import math
 import sys
 
 import jittor as jt
@@ -400,6 +401,30 @@ def _layout_span_bytes(off, shape, stride, elem_size):
     return start_byte, end_byte, _is_contiguous_stride(shape, stride)
 
 
+def _realign_contiguous_tensor(tensor, pad_elems: int):
+    """Re-home contiguous ``tensor`` at ``storage_offset == pad_elems`` out-of-place.
+
+    Preserves cross-dtype alignment (e.g. a BF16 weight unpacked from offset 1
+    covering a 4-byte-aligned FP32 scalar at byte 16) without in-place ops so
+    it works both inside and outside ``torch.inference_mode()``.
+    """
+    if pad_elems <= 0:
+        return tensor
+    torch_mod = sys.modules.get("torch")
+    cat_fn = getattr(torch_mod, "cat", None) if torch_mod is not None else None
+    zeros_fn = getattr(torch_mod, "zeros", None) if torch_mod is not None else None
+    if callable(cat_fn) and callable(zeros_fn):
+        try:
+            flat = _maybe_detach(tensor, False).contiguous().reshape(-1)
+            pad = zeros_fn((pad_elems,), dtype=flat.dtype, device=flat.device)
+            buf = cat_fn([pad, flat], dim=0)
+            shape_t = tuple(int(d) for d in tensor.shape)
+            return buf[pad_elems:].view(*shape_t)
+        except Exception:
+            pass
+    return None
+
+
 def _as_strided_byte_view(
     parent,
     p_start_byte: int,
@@ -632,6 +657,11 @@ def _tensor_storage_keys_and_layout(tensor):
             cdata = getattr(st, "_cdata", None)
             if isinstance(cdata, int) and cdata > 0:
                 keys.append(("cdata", cdata))
+            sptr_fn = getattr(st, "data_ptr", None)
+            if callable(sptr_fn):
+                sptr = int(sptr_fn())
+                if sptr > 0:
+                    keys.append(("live_dev_ptr", str(getattr(tensor, "device", "")), sptr))
         except Exception:
             pass
     desc = _fallback_storage_desc(tensor)
@@ -759,12 +789,19 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
         # Tier 1: Jittor Core monotonic 64-bit storage identity (ABA-free).
         keys.append(("jt_sid", jt_sid))
     elif storage_tok is not None:
-        # Tier 2: PyTorch weak StorageImpl token (ABA-free; never fall back to raw ptrs).
+        # Tier 2: PyTorch weak StorageImpl token (ABA-free; only emit live keys
+        # while the underlying StorageImpl use_count > 0). Emitting live
+        # (device, storage_data_ptr) while alive also links DLPack / external
+        # wrappers sharing the exact still-live allocation under a distinct _cdata.
         if (callable(getattr(storage_tok, "is_alive", None))
                 and storage_tok.is_alive()):
             cdata = getattr(storage_tok, "cdata", None)
             if isinstance(cdata, int) and cdata > 0:
                 keys.append(("cdata", cdata))
+            sptr = getattr(storage_tok, "sptr", 0)
+            dev_s = getattr(storage_tok, "dev_s", "")
+            if isinstance(sptr, int) and sptr > 0:
+                keys.append(("live_dev_ptr", dev_s, sptr))
     else:
         # Tier 3: Weak-token-free fallback using ONLY still-alive source/root
         # weakrefs validated against the original storage descriptor (never
@@ -970,6 +1007,50 @@ def _populate_acl_sharded_state_dict(
             i for i in member_idxs
             if nodes[i]["span"] is not None and nodes[i]["span"][2]
         ]
+
+        # Pre-align any packed contiguous anchor whose unpacked storage_offset
+        # (typically 0) would misalign a covered cross-dtype child view (e.g. a
+        # BF16 weight unpacked from offset 1 covering an FP32 scalar at byte 16).
+        for p_idx in contiguous_anchors:
+            p_node = nodes[p_idx]
+            if p_node["is_live"]:
+                continue
+            a_p, b_p, _ = p_node["span"]
+            p_es = p_node["layout"][5]
+            if not isinstance(p_es, int) or p_es <= 0:
+                continue
+            anchor_t = _materialize_node(p_idx)
+            p_off_fn = getattr(anchor_t, "storage_offset", None)
+            try:
+                actual_p_byte = (int(p_off_fn()) if callable(p_off_fn) else 0) * p_es
+            except Exception:
+                actual_p_byte = 0
+            needed_align = p_es
+            needs_realign = False
+            for c_idx in member_idxs:
+                if c_idx == p_idx:
+                    continue
+                c_span = nodes[c_idx]["span"]
+                if c_span is None:
+                    continue
+                a_c, b_c, _ = c_span
+                if not (a_p <= a_c and b_c <= b_p):
+                    continue
+                c_es = nodes[c_idx]["layout"][5]
+                if not isinstance(c_es, int) or c_es <= 1:
+                    continue
+                needed_align = math.lcm(needed_align, c_es)
+                if (actual_p_byte + (a_c - a_p)) % c_es != 0:
+                    needs_realign = True
+            if needs_realign:
+                pad_bytes = a_p % needed_align
+                if pad_bytes > 0 and pad_bytes % p_es == 0:
+                    ctx = no_grad_fn() if callable(no_grad_fn) else nullcontext()
+                    with ctx:
+                        realigned = _realign_contiguous_tensor(anchor_t, pad_bytes // p_es)
+                    if realigned is not None:
+                        materialized[p_idx] = realigned
+
         for idx in member_idxs:
             node = nodes[idx]
             span = node["span"]

@@ -88,18 +88,23 @@ _ACL_STORAGE_GROUP_SEQ = itertools.count(1)
 # Track B (fallback Python tensors without Jittor storage IDs or Torch weak storage refs):
 # root id -> (weakref(root), storage_desc, storage_gid)
 _ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, object, int]] = {}
-# Track A (PyTorch UntypedStorage C++ weak ref): storage _cdata -> _TorchStorageAliasEntry
+# Track A (PyTorch UntypedStorage C++ weak ref):
+# storage _cdata -> _TorchStorageAliasEntry, plus live (device, data_ptr) index
+# so DLPack wrappers referencing a still-alive StorageImpl share the same group.
 _ACL_TORCH_STORAGE_CACHE: dict[int, "_TorchStorageAliasEntry"] = {}
+_ACL_TORCH_STORAGE_PTR_CACHE: dict[tuple[str, int], list["_TorchStorageAliasEntry"]] = {}
 
 
 class _TorchStorageAliasEntry:
     """Weak lifetime tracker for a PyTorch ``StorageImpl`` across tensor wrappers."""
 
-    __slots__ = ("cdata", "storage_group_id", "wptr", "free_fn", "use_count_fn")
+    __slots__ = ("cdata", "dev_s", "sptr", "storage_group_id", "wptr", "free_fn", "use_count_fn")
 
-    def __init__(self, cdata: int, wptr: int, free_fn, use_count_fn):
+    def __init__(self, cdata: int, dev_s: str, sptr: int, wptr: int, free_fn, use_count_fn, storage_group_id=None):
         self.cdata = cdata
-        self.storage_group_id = next(_ACL_STORAGE_GROUP_SEQ)
+        self.dev_s = dev_s
+        self.sptr = sptr
+        self.storage_group_id = next(_ACL_STORAGE_GROUP_SEQ) if storage_group_id is None else storage_group_id
         self.wptr = wptr
         self.free_fn = free_fn
         self.use_count_fn = use_count_fn
@@ -130,13 +135,19 @@ class _TorchStorageAliasEntry:
 
 
 def _prune_dead_torch_storage_entries() -> None:
-    if not _ACL_TORCH_STORAGE_CACHE:
-        return
-    dead = [k for k, entry in list(_ACL_TORCH_STORAGE_CACHE.items()) if not entry.is_alive()]
-    for k in dead:
-        entry = _ACL_TORCH_STORAGE_CACHE.pop(k, None)
-        if entry is not None:
-            entry.release()
+    if _ACL_TORCH_STORAGE_CACHE:
+        dead = [k for k, entry in list(_ACL_TORCH_STORAGE_CACHE.items()) if not entry.is_alive()]
+        for k in dead:
+            entry = _ACL_TORCH_STORAGE_CACHE.pop(k, None)
+            if entry is not None:
+                entry.release()
+    if _ACL_TORCH_STORAGE_PTR_CACHE:
+        for pk, entries in list(_ACL_TORCH_STORAGE_PTR_CACHE.items()):
+            alive = [e for e in entries if e.is_alive()]
+            if alive:
+                _ACL_TORCH_STORAGE_PTR_CACHE[pk] = alive
+            else:
+                _ACL_TORCH_STORAGE_PTR_CACHE.pop(pk, None)
 
 
 def _jittor_storage_id(w):
@@ -304,14 +315,33 @@ def _pack_acl_weight_with_storage_meta(w, packer):
     if torch_info is not None:
         # Tier 2: PyTorch weak C++ StorageImpl tracker (ABA-free).
         cdata, storage, free_fn, use_count_fn = torch_info
+        dev_s = str(getattr(w, "device", ""))
+        sptr_fn = getattr(storage, "data_ptr", None)
+        try:
+            sptr = int(sptr_fn()) if callable(sptr_fn) else 0
+        except Exception:
+            sptr = 0
         entry = _ACL_TORCH_STORAGE_CACHE.get(cdata)
         if entry is not None and not entry.is_alive():
             _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
             entry = None
         if entry is None:
+            inherited_gid = None
+            if sptr > 0:
+                ptr_entries = _ACL_TORCH_STORAGE_PTR_CACHE.get((dev_s, sptr))
+                if ptr_entries:
+                    for existing in ptr_entries:
+                        if existing.is_alive():
+                            inherited_gid = existing.storage_group_id
+                            break
             wptr = storage._weak_ref()
-            entry = _TorchStorageAliasEntry(cdata, wptr, free_fn, use_count_fn)
+            entry = _TorchStorageAliasEntry(
+                cdata, dev_s, sptr, wptr, free_fn, use_count_fn,
+                storage_group_id=inherited_gid,
+            )
             _ACL_TORCH_STORAGE_CACHE[cdata] = entry
+            if sptr > 0:
+                _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(entry)
         return packed, entry.storage_group_id, entry, None, None
 
     # Tier 3: Weak-token-free fallback (keyed by live root identity + current

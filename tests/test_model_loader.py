@@ -1055,3 +1055,150 @@ def test_acl_fp8_tier3_rebind_and_aba_do_not_alias_independent_storages(monkeypa
     st = model_loader._StateDictProxy(root).state_dict()
     assert st["a.weight"] is not st["b.weight"]
     assert st["a.weight"]._storage_id != st["b.weight"]._storage_id
+
+
+def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
+    import numpy as np
+
+    # 1) Tier 2 live token with distinct _cdata (e.g. DLPack wrapper) links via live_dev_ptr.
+    class _AliveToken:
+        def __init__(self, cdata, dev_s, sptr, alive=True):
+            self.cdata = cdata
+            self.dev_s = dev_s
+            self.sptr = sptr
+            self._alive = alive
+
+        def is_alive(self):
+            return self._alive
+
+    class _FakeStorage:
+        def __init__(self, cdata, ptr):
+            self._cdata = cdata
+            self._ptr = ptr
+
+        def data_ptr(self):
+            return self._ptr
+
+        def nbytes(self):
+            return 2048
+
+    class _DlpackFakeTensor(_FakeShardedTensor):
+        def __init__(self, flat_buf, shape, stride, offset, cdata, ptr, storage_id=None):
+            self._buf = flat_buf
+            self._off = int(offset)
+            self._stride = tuple(int(s) for s in stride)
+            self._st = _FakeStorage(cdata, ptr)
+            self._storage_id = id(flat_buf) if storage_id is None else storage_id
+            arr = np.lib.stride_tricks.as_strided(
+                flat_buf[self._off:],
+                shape=tuple(int(d) for d in shape),
+                strides=tuple(int(s) * flat_buf.itemsize for s in self._stride),
+            )
+            self._arr = arr
+            self.shape = tuple(int(d) for d in shape)
+            self.ndim = len(self.shape)
+            self.dtype = str(flat_buf.dtype)
+            self.device = "cpu"
+
+        def untyped_storage(self):
+            return self._st
+
+        def storage_offset(self):
+            return self._off
+
+        def stride(self):
+            return self._stride
+
+        def element_size(self):
+            return int(self._buf.itemsize)
+
+        def permute(self, *dims):
+            out = np.ascontiguousarray(np.transpose(self._arr, dims))
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _DlpackFakeTensor(out.reshape(-1), out.shape, strides, 0, self._st._cdata, int(out.ctypes.data))
+
+        def reshape(self, shape):
+            out = np.ascontiguousarray(self._arr.reshape(shape))
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _DlpackFakeTensor(out.reshape(-1), out.shape, strides, 0, self._st._cdata, int(out.ctypes.data))
+
+        def contiguous(self):
+            out = np.ascontiguousarray(self._arr)
+            strides = tuple(s // out.itemsize for s in out.strides)
+            return _DlpackFakeTensor(out.reshape(-1), out.shape, strides, 0, self._st._cdata, int(out.ctypes.data))
+
+        def as_strided(self, size, stride, storage_offset=0):
+            return _DlpackFakeTensor(
+                self._buf, size, stride, storage_offset, self._st._cdata, self._st._ptr, storage_id=self._storage_id
+            )
+
+    def _pack_dl(arr_np):
+        packed_np = _pack_fractal_nz_np(arr_np).numpy()
+        strides = tuple(s // packed_np.itemsize for s in packed_np.strides)
+        return _DlpackFakeTensor(packed_np.reshape(-1), packed_np.shape, strides, 0, 9999, int(packed_np.ctypes.data))
+
+    rng = np.random.default_rng(2987)
+    flat = np.ascontiguousarray(rng.standard_normal(32 * 32).astype(np.float16))
+    shared_ptr = int(flat.ctypes.data)
+    big_mod = _StructuredFakeModule()
+    big_mod._acl_unquant_w_nz = _pack_dl(flat.reshape(32, 32))
+    big_mod._acl_unquant_n = 32
+    big_mod._acl_unquant_k = 32
+    big_mod._acl_weight_storage_group = 8801
+    big_mod._acl_source_storage_token = _AliveToken(cdata=1111, dev_s="cpu", sptr=shared_ptr, alive=True)
+    big_mod._acl_source_view_sig = (0, (32, 32), (32, 1), "float16", 0)
+
+    # Distinct _cdata (2222 != 1111), same live data_ptr -> must unify while alive!
+    sub_dl = _DlpackFakeTensor(flat, (16, 32), (32, 1), 0, cdata=2222, ptr=shared_ptr)
+    root = _StructuredFakeModule()
+    root.add_child("big", big_mod)
+    root.add_child("sub", _StructuredFakeModule(weights={"weight": sub_dl}))
+    st = model_loader._StateDictProxy(root).state_dict()
+    assert st["sub.weight"]._storage_id == st["big.weight"]._storage_id
+    assert np.array_equal(st["sub.weight"].numpy(), sub_dl.numpy())
+
+    # Once the Tier 2 token is dead (alive=False), it must NOT match a recycled ptr!
+    big_mod._acl_source_storage_token = _AliveToken(cdata=1111, dev_s="cpu", sptr=shared_ptr, alive=False)
+    st_dead = model_loader._StateDictProxy(root).state_dict()
+    assert st_dead["sub.weight"] is sub_dl
+    assert st_dead["sub.weight"]._storage_id != st_dead["big.weight"]._storage_id
+
+    # 2) _realign_contiguous_tensor shifts storage_offset by pad_elems cleanly via torch.cat.
+    class _PadFakeTensor(_FakeShardedTensor):
+        def __init__(self, buf, shape, offset=0):
+            self._buf = buf
+            self._off = int(offset)
+            self._arr = buf[self._off:self._off + int(np.prod(shape))].reshape(shape)
+            self.shape = tuple(shape)
+            self.ndim = len(shape)
+            self.dtype = str(buf.dtype)
+            self.device = "cpu"
+
+        def storage_offset(self):
+            return self._off
+
+        def contiguous(self):
+            return self
+
+        def reshape(self, shape):
+            arr = self._arr.reshape(shape)
+            return _PadFakeTensor(arr.reshape(-1), arr.shape, offset=0)
+
+        def __getitem__(self, item):
+            assert isinstance(item, slice) and item.stop is None
+            return _PadFakeTensor(self._buf, (self._buf.size - item.start,), offset=item.start)
+
+        def view(self, *shape):
+            return _PadFakeTensor(self._buf, shape, offset=self._off)
+
+    fake_torch = types.SimpleNamespace(
+        zeros=lambda shape, dtype=None, device=None: _PadFakeTensor(np.zeros(shape, dtype=dtype), shape),
+        cat=lambda seq, dim=0: _PadFakeTensor(np.concatenate([x._arr for x in seq], axis=dim), (sum(x._arr.size for x in seq),)),
+    )
+    monkeypatch.setitem(model_loader.sys.modules, "torch", fake_torch)
+    orig = _PadFakeTensor(flat, (32, 32), offset=0)
+    realigned = model_loader._realign_contiguous_tensor(orig, 1)
+    assert realigned is not None
+    assert realigned.storage_offset() == 1
+    assert realigned.shape == (32, 32)
+    assert np.array_equal(realigned.numpy(), flat.reshape(32, 32))
