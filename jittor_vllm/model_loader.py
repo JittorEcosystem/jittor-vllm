@@ -747,6 +747,14 @@ def _check_acl_module_saveable(mod, mod_prefix: str, key_prefix: str, raw_state=
                 f"linear repacking ({fp8_mode}) released the original "
                 f"weight and scale tensors."
             )
+        if getattr(mod, "_acl_source_frozen_borrowed", False):
+            raise RuntimeError(
+                f"Cannot save sharded_state for {w_key!r}: borrowed/non-resizable "
+                f"source weight was packed while gc.freeze() hid potential "
+                f"owning storages from peer discovery. Pack weights before "
+                f"gc.freeze(), unfreeze GC before packing, or pack the owning "
+                f"weight first."
+            )
 
 
 def _validate_acl_sharded_save(model) -> bool:

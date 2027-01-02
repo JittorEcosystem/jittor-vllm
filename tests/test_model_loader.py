@@ -1255,7 +1255,8 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     assert st_peer_recycled["sub.weight"]._storage_id != st_peer_recycled["big.weight"]._storage_id
 
     # copy/deepcopy/pickle of _TorchStorageAliasEntry and ACL group/ref wrappers
-    # must never duplicate raw wptr handles or falsely alias independent copies.
+    # must fail closed with TypeError rather than duplicating native weak handles
+    # or silently corrupting shared-storage topologies across copies.
     import copy as _copy
     import pickle as _pickle
     import weakref as _weakref
@@ -1265,35 +1266,51 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
         free_fn=lambda p: freed_copy.append(p),
         use_count_fn=lambda p: 2,
     )
-    tok_sc = _copy.copy(orig_tok)
-    tok_dc = _copy.deepcopy(orig_tok)
-    tok_pk = _pickle.loads(_pickle.dumps(orig_tok))
-    for clone_tok in (tok_sc, tok_dc, tok_pk):
-        assert clone_tok is not orig_tok
-        assert clone_tok.wptr is None
-        assert clone_tok.is_alive() is False
-        assert clone_tok.live_data_ptr() == 0
-        clone_tok.release()
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _copy.copy(orig_tok)
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _copy.deepcopy(orig_tok)
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _pickle.dumps(orig_tok)
     orig_tok.release()
     assert freed_copy == [99]
 
     sg_a = acl_fp8._AclStorageGroup(501)
     sg_b = acl_fp8._AclStorageGroup(501)
     assert sg_a == sg_b and hash(sg_a) == hash(sg_b)
-    assert _copy.deepcopy(sg_a) != sg_a
-    sg_c1, sg_c2 = _copy.deepcopy((sg_a, sg_b))
-    assert sg_c1 != sg_c2 and sg_c1 != sg_a and sg_c2 != sg_b
-    ag_shared = acl_fp8._AclAliasGroup(601)
-    ag_c1, ag_c2 = _copy.deepcopy((ag_shared, ag_shared))
-    assert ag_c1 == ag_c2 and ag_c1 != ag_shared
-    assert _copy.deepcopy(acl_fp8._AclSourceJtSid(77)) is None
+    assert _copy.copy(sg_a) is sg_a
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _copy.deepcopy(sg_a)
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _pickle.dumps(sg_a)
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _copy.deepcopy(acl_fp8._AclSourceJtSid(77))
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _pickle.dumps(acl_fp8._AclSourceJtSid(77))
+
     class _Anchor:
         pass
 
     anchor_obj = _Anchor()
     dref = acl_fp8._AclDetachedRef(_weakref.ref(anchor_obj))
     assert dref() is anchor_obj
-    assert _copy.deepcopy(dref) is None
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _copy.deepcopy(dref)
+    with pytest.raises(TypeError, match="ACL-packed modules"):
+        _pickle.dumps(dref)
+
+    # Borrowed/non-resizable weight packed under gc.freeze() fails closed on save.
+    frozen_mod = _StructuredFakeModule()
+    frozen_mod._acl_unquant_w_nz = big_mod._acl_unquant_w_nz
+    frozen_mod._acl_unquant_n = 32
+    frozen_mod._acl_unquant_k = 32
+    frozen_mod._acl_source_frozen_borrowed = True
+    frozen_root = _StructuredFakeModule()
+    frozen_root.add_child("sub", frozen_mod)
+    with pytest.raises(RuntimeError, match="gc.freeze"):
+        model_loader._validate_acl_sharded_save(frozen_root)
+    with pytest.raises(RuntimeError, match="gc.freeze"):
+        model_loader._StateDictProxy(frozen_root).state_dict()
 
     # _find_live_torch_peer_storages tolerates unrelated unhashable-metaclass instances.
     class _UnhashableMeta(type):
