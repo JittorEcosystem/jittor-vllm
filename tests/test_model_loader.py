@@ -1163,6 +1163,34 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     assert st_dead["sub.weight"] is sub_dl
     assert st_dead["sub.weight"]._storage_id != st_dead["big.weight"]._storage_id
 
+    # Peer token (borrowed child packed before owning parent) links while peer is alive,
+    # and stops linking once peer dies.
+    big_mod._acl_source_peer_tokens = (_AliveToken(cdata=2222, dev_s="cpu", sptr=shared_ptr, alive=True),)
+    st_peer = model_loader._StateDictProxy(root).state_dict()
+    assert st_peer["sub.weight"]._storage_id == st_peer["big.weight"]._storage_id
+    big_mod._acl_source_peer_tokens = (_AliveToken(cdata=2222, dev_s="cpu", sptr=shared_ptr, alive=False),)
+    st_peer_dead = model_loader._StateDictProxy(root).state_dict()
+    assert st_peer_dead["sub.weight"] is sub_dl
+    assert st_peer_dead["sub.weight"]._storage_id != st_peer_dead["big.weight"]._storage_id
+
+    # _TorchStorageAliasEntry.is_alive() invalidates when StorageImpl.data_ptr() moves (resize_).
+    from jittor_vllm import acl_fp8
+    cur_ptr = [0x1000]
+    freed = []
+    entry = acl_fp8._TorchStorageAliasEntry(
+        cdata=5555,
+        dev_s="cpu",
+        sptr=0x1000,
+        wptr=77,
+        free_fn=lambda p: freed.append(p),
+        use_count_fn=lambda p: 2,
+        upgrade_fn=lambda p: types.SimpleNamespace(data_ptr=lambda: cur_ptr[0]),
+    )
+    assert entry.is_alive() is True
+    cur_ptr[0] = 0x2000  # simulates storage.resize_() moving allocation
+    assert entry.is_alive() is False
+    assert freed == [77]
+
     # 2) _realign_contiguous_tensor shifts storage_offset by pad_elems cleanly via torch.cat.
     class _PadFakeTensor(_FakeShardedTensor):
         def __init__(self, buf, shape, offset=0):

@@ -790,18 +790,22 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
         keys.append(("jt_sid", jt_sid))
     elif storage_tok is not None:
         # Tier 2: PyTorch weak StorageImpl token (ABA-free; only emit live keys
-        # while the underlying StorageImpl use_count > 0). Emitting live
-        # (device, storage_data_ptr) while alive also links DLPack / external
-        # wrappers sharing the exact still-live allocation under a distinct _cdata.
-        if (callable(getattr(storage_tok, "is_alive", None))
-                and storage_tok.is_alive()):
-            cdata = getattr(storage_tok, "cdata", None)
-            if isinstance(cdata, int) and cdata > 0:
-                keys.append(("cdata", cdata))
-            sptr = getattr(storage_tok, "sptr", 0)
-            dev_s = getattr(storage_tok, "dev_s", "")
-            if isinstance(sptr, int) and sptr > 0:
-                keys.append(("live_dev_ptr", dev_s, sptr))
+        # while the underlying StorageImpl use_count > 0 AND its current
+        # data_ptr() still matches the recorded sptr). Also inspect weak peer
+        # tokens captured for borrowed/external storages (e.g. DLPack/NumPy) so
+        # packing a child wrapper before its owning parent stays linked.
+        peer_toks = getattr(mod, "_acl_source_peer_tokens", ()) or ()
+        for tok in (storage_tok, *peer_toks):
+            if (tok is not None
+                    and callable(getattr(tok, "is_alive", None))
+                    and tok.is_alive()):
+                cdata = getattr(tok, "cdata", None)
+                if isinstance(cdata, int) and cdata > 0:
+                    keys.append(("cdata", cdata))
+                sptr = getattr(tok, "sptr", 0)
+                dev_s = getattr(tok, "dev_s", "")
+                if isinstance(sptr, int) and sptr > 0:
+                    keys.append(("live_dev_ptr", dev_s, sptr))
     else:
         # Tier 3: Weak-token-free fallback using ONLY still-alive source/root
         # weakrefs validated against the original storage descriptor (never
