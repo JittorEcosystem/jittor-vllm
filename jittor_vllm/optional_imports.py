@@ -25,6 +25,15 @@ assertion at import time. The experimental Jittor engine runs the original
 tensor operations directly with Jittor's JIT, including the non-interleaved
 Qwen3.5 split and reshape. Only that pinned method loses its decorator.
 
+The hidden-state extraction speculator imports ``set_model_tag`` from
+``vllm.compilation.backends`` solely to tag its draft model during
+``load_draft_model``. When running eagerly (``CompilationMode.NONE``) without
+adaptive verification, neither compilation nor adaptive attention selection
+reads ``model_tag``; move that import into ``load_draft_model`` and bypass it
+only in that eager non-adaptive case. Compiled or adaptive-verification modes
+still import the real ``vllm.compilation.backends`` and propagate any missing
+compiler dependency.
+
 These loaders are selected by the existing owned bootstrap finder. Successful
 imports have normal Python module lifetime; removing that finder affects future
 imports and does not reload an already running vLLM engine. Import machinery
@@ -48,12 +57,16 @@ TARGET_MODULE = "vllm.model_executor.warmup.flashinfer_autotune_cache"
 LOGITS_MODULE = "vllm.v1.worker.gpu.metrics.logits"
 GDN_MODULE = "vllm.model_executor.layers.mamba.gdn.qwen_gdn_linear_attn"
 CUMEM_MODULE = "vllm.device_allocator.cumem"
+EXTRACT_HIDDEN_STATES_MODULE = "vllm.v1.worker.gpu.spec_decode.extract_hidden_states"
 UPSTREAM_VERSION = "0.29.0"
 UPSTREAM_COMMIT = "98dff2a81d747d1dba01a47f939f48c3526d4206"
 SOURCE_SHA256 = "fcdaf1135e3d9e2be619f423c80c3288397470e85823fc6315b36598ad3297b7"
 LOGITS_SOURCE_SHA256 = "ea058d7510a077a55f8ac7e4c3d596508346244e908cb372865d7159f62edc89"
 GDN_SOURCE_SHA256 = "cb819264c1e791177d866f484ca0579a7d57141926705a1f75dd4a79de4d0125"
 CUMEM_SOURCE_SHA256 = "97bfcc8d344d2b99b421ab61ddb2bc34c4a05a6a196e86e9765106eaa13094d4"
+EXTRACT_HIDDEN_STATES_SOURCE_SHA256 = (
+    "93c4233be7b2d2290b33902ea9b3bb5274c11701830851d03967a22144536e2d"
+)
 OPT_IN = "JITTOR_VLLM_EXPERIMENTAL_ENGINE"
 _IMPORT_MODULE = "vllm.compilation.caching"
 _IMPORTED_NAME = "aot_compile_hash_factors"
@@ -183,6 +196,73 @@ def _compile_gdn_source(source, filename, version):
     return compile(tree, filename, "exec", dont_inherit=True)
 
 
+def _compile_extract_hidden_states_source(source, filename, version):
+    tree = _parse_verified_source(
+        source, filename, version, EXTRACT_HIDDEN_STATES_SOURCE_SHA256,
+        "ExtractHiddenStates lazy model_tag import requires vLLM 0.29.0",
+        "ExtractHiddenStates source SHA256 changed",
+    )
+    imports = [
+        node for node in tree.body
+        if isinstance(node, ast.ImportFrom) and node.level == 0
+        and node.module == "vllm.compilation.backends"
+    ]
+    methods = [
+        method for owner in tree.body
+        if isinstance(owner, ast.ClassDef)
+        and owner.name == "ExtractHiddenStatesSpeculator"
+        for method in owner.body
+        if isinstance(method, ast.FunctionDef)
+        and method.name == "load_draft_model"
+    ]
+    if (len(imports) != 1 or len(methods) != 1
+            or len(imports[0].names) != 1
+            or imports[0].names[0].name != "set_model_tag"
+            or imports[0].names[0].asname is not None):
+        raise UnsupportedOptionalImport(
+            "ExtractHiddenStates model_tag import/consumer shape changed"
+        )
+    original_import, consumer = imports[0], methods[0]
+    uses = [node for node in ast.walk(tree)
+            if isinstance(node, ast.Name) and node.id == "set_model_tag"]
+    consumer_uses = [node for node in ast.walk(consumer)
+                     if isinstance(node, ast.Name) and node.id == "set_model_tag"]
+    if len(uses) != 1 or uses != consumer_uses or not isinstance(uses[0].ctx, ast.Load):
+        raise UnsupportedOptionalImport(
+            "ExtractHiddenStates model_tag import has unexpected consumers"
+        )
+    expected_ctx = ast.parse('set_model_tag("extract_hidden_states")', mode="eval").body
+    with_indices = [
+        idx for idx, stmt in enumerate(consumer.body)
+        if isinstance(stmt, ast.With) and len(stmt.items) == 1
+        and stmt.items[0].optional_vars is None
+        and ast.dump(stmt.items[0].context_expr) == ast.dump(expected_ctx)
+    ]
+    if len(with_indices) != 1:
+        raise UnsupportedOptionalImport(
+            "ExtractHiddenStates load_draft_model with-block shape changed"
+        )
+    with_idx = with_indices[0]
+    with_stmt = consumer.body[with_idx]
+    tree.body.remove(original_import)
+    guard_import = ast.parse(
+        "from vllm.config.compilation import CompilationMode", mode="exec"
+    ).body[0]
+    guard_test = ast.parse(
+        "self.vllm_config.compilation_config.mode == CompilationMode.NONE "
+        "and not self.vllm_config.speculative_config.enable_adaptive_verification",
+        mode="eval",
+    ).body
+    branch = ast.If(
+        test=guard_test,
+        body=copy.deepcopy(with_stmt.body),
+        orelse=[copy.deepcopy(original_import), with_stmt],
+    )
+    consumer.body[with_idx:with_idx + 1] = [guard_import, branch]
+    ast.fix_missing_locations(tree)
+    return compile(tree, filename, "exec", dont_inherit=True)
+
+
 class _LazyCompilationImport(importlib.abc.Loader):
     def __init__(self, delegate, filename, fullname=TARGET_MODULE):
         self.delegate = delegate
@@ -206,7 +286,9 @@ class _LazyCompilationImport(importlib.abc.Loader):
         source = self.delegate.get_data(self.filename)
         compiler = {GDN_MODULE: _compile_gdn_source,
                     LOGITS_MODULE: _compile_logits_source,
-                    CUMEM_MODULE: _compile_cumem_source}.get(self.fullname, _compile_source)
+                    CUMEM_MODULE: _compile_cumem_source,
+                    EXTRACT_HIDDEN_STATES_MODULE: _compile_extract_hidden_states_source}.get(
+                        self.fullname, _compile_source)
         code = compiler(source, self.filename, version)
         exec(code, vars(module))
 
@@ -221,7 +303,8 @@ class _LazyCompilationImport(importlib.abc.Loader):
 def find_spec(fullname, path=None, target=None):
     """Guard exact sources; only the engine-specific adaptations need opt-in."""
     if fullname != CUMEM_MODULE and (
-            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE)
+            fullname not in (TARGET_MODULE, LOGITS_MODULE, GDN_MODULE,
+                             EXTRACT_HIDDEN_STATES_MODULE)
             or (os.environ.get(OPT_IN) != "1"
                 and not (fullname == LOGITS_MODULE and _acl_backend_active()))):
         return None

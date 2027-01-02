@@ -136,6 +136,55 @@ def test_scheduler_gate_rejects_mixed_new_and_existing_requests():
     hook.rollback()
 
 
+@pytest.mark.parametrize('pooling_signal', ['none', 'runner_type', 'runner_flag', 'model_flag'])
+def test_decode_replay_excludes_pooling_models(pooling_signal):
+    import jittor_vllm.buffers as jb
+    raw_model = SimpleNamespace(is_pooling_model=(pooling_signal == 'model_flag'))
+    cfg = SimpleNamespace(
+        parallel_config=SimpleNamespace(
+            tensor_parallel_size=1,
+            pipeline_parallel_size=1,
+            data_parallel_size=1,
+            enable_dbo=False,
+        ),
+        speculative_config=None,
+        lora_config=None,
+        model_config=SimpleNamespace(
+            runner_type='pooling' if pooling_signal == 'runner_type' else 'generate',
+            is_encoder_decoder=False,
+            quantization=None,
+            dtype='torch.float32',
+        ),
+        cache_config=SimpleNamespace(enable_prefix_caching=False),
+        scheduler_config=SimpleNamespace(enable_chunked_prefill=False),
+    )
+
+    class Runner:
+        def __init__(self):
+            self.model = raw_model
+            self.vllm_config = cfg
+            self.is_pooling_model = (pooling_signal == 'runner_flag')
+
+        def execute_model(self, scheduled):
+            return self.model
+
+    module = SimpleNamespace(GPUModelRunner=Runner)
+    with tx.runtime_hook('pooling-replay-excl-' + uuid.uuid4().hex) as hook:
+        with patch.object(jb, '_native_cuda_active', return_value=True), \
+             patch.dict(os.environ, {'JITTOR_VLLM_DECODE_REPLAY': '1'}), \
+             patch('importlib.import_module', return_value=module):
+            assert ta._install_decode_replay()
+            runner = Runner()
+            seen = runner.execute_model(SimpleNamespace(scheduled_new_reqs=[], num_scheduled_tokens={}))
+            if pooling_signal == 'none':
+                assert isinstance(runner.model, ta._ReplayModel)
+                assert seen is runner.model
+            else:
+                assert seen is raw_model
+                assert not isinstance(runner.model, ta._ReplayModel)
+    hook.rollback()
+
+
 def test_prefill_replay_is_on_by_default_and_respects_opt_out(setup_prefill):
     model, context, meta, cache, captures = setup_prefill
     with patch.dict(os.environ, {}, clear=False):

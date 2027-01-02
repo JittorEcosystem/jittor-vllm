@@ -438,3 +438,104 @@ def test_qwen_gdn_rejects_other_compile_contracts(monkeypatch):
         optional._compile_gdn_source(changed, "gdn.py", "0.29.0")
     monkeypatch.delenv(optional.OPT_IN, raising=False)
     assert optional.find_spec(optional.GDN_MODULE, []) is None
+
+
+EXTRACT_HIDDEN_STATES_FIXTURE = b'''from vllm.compilation.backends import set_model_tag
+
+def get_model(*, vllm_config, model_config):
+    return ("loaded", vllm_config, model_config)
+
+class ExtractHiddenStatesSpeculator:
+    def __init__(self, vllm_config, draft_model_config):
+        self.vllm_config = vllm_config
+        self.draft_model_config = draft_model_config
+
+    def load_draft_model(self, target_model, target_attn_layer_names):
+        del target_model, target_attn_layer_names
+        with set_model_tag("extract_hidden_states"):
+            return get_model(
+                vllm_config=self.vllm_config,
+                model_config=self.draft_model_config,
+            )
+'''
+
+
+def test_extract_hidden_states_skips_model_tag_only_in_eager_non_adaptive(monkeypatch):
+    monkeypatch.setattr(
+        optional,
+        "EXTRACT_HIDDEN_STATES_SOURCE_SHA256",
+        hashlib.sha256(EXTRACT_HIDDEN_STATES_FIXTURE).hexdigest(),
+    )
+    comp_mod = types.ModuleType("vllm.config.compilation")
+    comp_mod.CompilationMode = types.SimpleNamespace(NONE=0, PIECEWISE=3)
+    monkeypatch.setitem(sys.modules, "vllm.config.compilation", comp_mod)
+    original_import = builtins.__import__
+    attempts = []
+
+    def checked_import(name, *args, **kwargs):
+        if name == "vllm.compilation.backends":
+            attempts.append(name)
+            raise ModuleNotFoundError("real lazy graph dependency unavailable",
+                                      name="torch.fx._lazy_graph_module")
+        return original_import(name, *args, **kwargs)
+
+    monkeypatch.setattr(builtins, "__import__", checked_import)
+    namespace = {}
+    exec(
+        optional._compile_extract_hidden_states_source(
+            EXTRACT_HIDDEN_STATES_FIXTURE, "extract_hidden_states.py", "0.29.0"
+        ),
+        namespace,
+    )
+    assert attempts == []
+    assert "set_model_tag" not in namespace
+    draft_cfg = object()
+
+    eager_cfg = types.SimpleNamespace(
+        compilation_config=types.SimpleNamespace(mode=0),
+        speculative_config=types.SimpleNamespace(enable_adaptive_verification=False),
+    )
+    spec = namespace["ExtractHiddenStatesSpeculator"](eager_cfg, draft_cfg)
+    assert spec.load_draft_model(None, set()) == ("loaded", eager_cfg, draft_cfg)
+    assert attempts == []
+
+    compiled_cfg = types.SimpleNamespace(
+        compilation_config=types.SimpleNamespace(mode=3),
+        speculative_config=types.SimpleNamespace(enable_adaptive_verification=False),
+    )
+    with pytest.raises(ModuleNotFoundError) as err1:
+        namespace["ExtractHiddenStatesSpeculator"](compiled_cfg, draft_cfg).load_draft_model(None, set())
+    assert err1.value.name == "torch.fx._lazy_graph_module"
+    assert len(attempts) == 1
+
+    adaptive_cfg = types.SimpleNamespace(
+        compilation_config=types.SimpleNamespace(mode=0),
+        speculative_config=types.SimpleNamespace(enable_adaptive_verification=True),
+    )
+    with pytest.raises(ModuleNotFoundError) as err2:
+        namespace["ExtractHiddenStatesSpeculator"](adaptive_cfg, draft_cfg).load_draft_model(None, set())
+    assert err2.value.name == "torch.fx._lazy_graph_module"
+    assert len(attempts) == 2
+
+
+def test_extract_hidden_states_rejects_drifted_source_version_and_opt_out(monkeypatch):
+    with pytest.raises(optional.UnsupportedOptionalImport, match="requires vLLM 0.29.0"):
+        optional._compile_extract_hidden_states_source(
+            EXTRACT_HIDDEN_STATES_FIXTURE, "extract_hidden_states.py", "0.29.1"
+        )
+    with pytest.raises(optional.UnsupportedOptionalImport, match="SHA256 changed"):
+        optional._compile_extract_hidden_states_source(
+            EXTRACT_HIDDEN_STATES_FIXTURE, "extract_hidden_states.py", "0.29.0"
+        )
+    changed = EXTRACT_HIDDEN_STATES_FIXTURE.replace(b'"extract_hidden_states"', b'"other_tag"')
+    monkeypatch.setattr(
+        optional,
+        "EXTRACT_HIDDEN_STATES_SOURCE_SHA256",
+        hashlib.sha256(changed).hexdigest(),
+    )
+    with pytest.raises(optional.UnsupportedOptionalImport, match="with-block shape changed"):
+        optional._compile_extract_hidden_states_source(
+            changed, "extract_hidden_states.py", "0.29.0"
+        )
+    monkeypatch.delenv(optional.OPT_IN, raising=False)
+    assert optional.find_spec(optional.EXTRACT_HIDDEN_STATES_MODULE, []) is None
