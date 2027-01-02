@@ -20,16 +20,109 @@ from ._guards import (
 )
 
 
+_CPU_STORAGE_NP_DTYPES = {
+    'bool': 'bool',
+    'uint8': 'uint8',
+    'int8': 'int8',
+    'uint16': 'uint16',
+    'int16': 'int16',
+    'uint32': 'uint32',
+    'int32': 'int32',
+    'uint64': 'uint64',
+    'int64': 'int64',
+    'float16': 'float16',
+    'float32': 'float32',
+    'float64': 'float64',
+    'complex64': 'complex64',
+    'complex128': 'complex128',
+}
+
+
+def _is_cpu_storage_tensor(tensor):
+    if getattr(tensor, 'is_cuda', False) or getattr(tensor, '_is_meta', False):
+        return False
+    pb = getattr(tensor, 'placement_backend', None)
+    if isinstance(pb, int) and not isinstance(pb, bool) and pb > 0:
+        return False
+    dev = getattr(tensor, 'device', None)
+    dev_type = getattr(dev, 'type', None)
+    if isinstance(dev_type, str):
+        return dev_type.lower() == 'cpu'
+    if isinstance(dev, str):
+        return dev.lower().split(':', 1)[0] == 'cpu'
+    return True
+
+
 def _cpu_storage_ndarray(tensor):
-    """Return the writable host ndarray view of a CPU tensor across Core pins."""
+    """Return a writable host ndarray aliasing a CPU tensor's storage across Core pins."""
+    import ctypes
     import numpy as np
+
     data = getattr(tensor, 'data', None)
     if isinstance(data, np.ndarray):
         return data
-    if hasattr(tensor, 'numpy'):
-        if bool(getattr(tensor, 'requires_grad', False)) and hasattr(tensor, 'detach'):
-            return tensor.detach().numpy()
-        return tensor.numpy()
+    src = (
+        tensor.detach()
+        if bool(getattr(tensor, 'requires_grad', False)) and hasattr(tensor, 'detach')
+        else tensor
+    )
+    sync_fn = getattr(src, 'sync', None)
+    data_ptr_fn = getattr(src, 'data_ptr', None)
+    stride_fn = getattr(src, 'stride', None)
+    if (
+        callable(sync_fn)
+        and callable(data_ptr_fn)
+        and callable(stride_fn)
+        and hasattr(src, 'shape')
+        and hasattr(src, 'dtype')
+        and _is_cpu_storage_tensor(src)
+    ):
+        has_flag = False
+        for flag_name in ('is_conj', 'is_neg'):
+            flag_fn = getattr(src, flag_name, None)
+            if callable(flag_fn) and bool(flag_fn()):
+                has_flag = True
+                break
+        dt_key = None if has_flag else _CPU_STORAGE_NP_DTYPES.get(dtype_name(src))
+        if dt_key is not None:
+            sync_fn()
+            if _is_cpu_storage_tensor(src):
+                np_dt = np.dtype(dt_key)
+                shape = tuple(int(dim) for dim in src.shape)
+                if getattr(src, '_torch_0d', False) and len(shape) == 1 and shape[0] == 1:
+                    shape = ()
+                if 0 in shape:
+                    return np.empty(shape, dtype=np_dt)
+                ptr = int(data_ptr_fn())
+                if ptr > 0:
+                    elem_strides = tuple(int(st) for st in stride_fn())
+                    if len(shape) == 0:
+                        byte_strides = ()
+                        max_byte = int(np_dt.itemsize)
+                    elif len(elem_strides) == len(shape) and all(st >= 0 for st in elem_strides):
+                        itemsize = int(np_dt.itemsize)
+                        byte_strides = tuple(st * itemsize for st in elem_strides)
+                        max_elem = sum(
+                            (dim - 1) * st
+                            for dim, st in zip(shape, elem_strides)
+                            if dim > 1
+                        )
+                        max_byte = (max_elem + 1) * itemsize
+                    else:
+                        byte_strides = None
+                        max_byte = 0
+                    if byte_strides is not None and max_byte > 0:
+                        raw_buf = (ctypes.c_char * max_byte).from_address(ptr)
+                        raw_buf._keepalive_tensor = (tensor, src)
+                        return np.ndarray(
+                            shape=shape,
+                            dtype=np_dt,
+                            buffer=raw_buf,
+                            offset=0,
+                            strides=byte_strides,
+                        )
+    if hasattr(src, 'numpy'):
+        return src.numpy()
     return data
 
 
@@ -328,6 +421,30 @@ def _acl_active(jt):
     return isinstance(use_acl, (bool, int)) and bool(use_acl)
 
 
+def _sync_indirect_vars(jt, tensors):
+    """Flush pending lazy ops on buffers accessed via raw uint64 pointer tables."""
+    var_cls = getattr(jt, 'Var', None)
+    sync_fn = getattr(jt, 'sync', None)
+    if var_cls is None or not callable(sync_fn):
+        return
+    pending = [
+        t for t in tensors
+        if isinstance(t, var_cls) and not bool(getattr(t, 'is_finished', True))
+    ]
+    if pending:
+        sync_fn(pending, False)
+
+
+def _sync_block_table_vars(jt, table, extra=()):
+    """Flush pending lazy ops on BlockTables buffers before pointer-indirected Triton launches."""
+    if getattr(table, 'num_kv_cache_groups', 0) <= 0:
+        return
+    tensors = [b.gpu for b in table.block_tables]
+    if extra:
+        tensors.extend(extra)
+    _sync_indirect_vars(jt, tensors)
+
+
 def _apply_indexed_staged_write(staged):
     """Apply independent staged rows through one ordered device update."""
     import numpy as np
@@ -407,6 +524,9 @@ def _apply_indexed_staged_write(staged):
             jt.code(inputs=[indices, values], outputs=[target], cuda_src=cuda_src)
     else:
         target.view(-1).index_copy_(0, indices, values)
+    sync_fn = getattr(jt, 'sync', None)
+    if var_cls is not None and isinstance(target, var_cls) and callable(sync_fn):
+        sync_fn([target], False)
     staged.clear_staged_writes()
     return True
 
@@ -564,6 +684,7 @@ def patch_buffer_pool(module):
         def fused_apply(self, tensors, output_ptrs, output_strides):
             import jittor as jt
             if not _acl_active(jt):
+                _sync_indirect_vars(jt, (t.gpu for t in tensors))
                 return original_fused_apply(
                     self, tensors, output_ptrs, output_strides)
             for tensor in tensors:
@@ -1679,9 +1800,11 @@ def patch_block_table_metadata(module):
     pending = WeakKeyDictionary()
 
     def finish_gather(self, deferred):
+        import jittor as jt
         idx_mapping, num_reqs_padded, reuse_rows = deferred
         _flush_pending_combine(idx_mapping)
         if not reuse_rows:
+            _sync_block_table_vars(jt, self, self.input_block_tables)
             original_gather(self, idx_mapping, num_reqs_padded)
 
     def defer_gather(self, idx_mapping, num_reqs_padded, reuse_rows=False):
@@ -1723,6 +1846,8 @@ def patch_block_table_metadata(module):
             if deferred is not None:
                 finish_gather(self, deferred)
             _flush_pending_combine(idx_mapping)
+            dst_tables = out if out is not None else self.input_block_tables
+            _sync_block_table_vars(jt, self, dst_tables)
             return original_gather(self, idx_mapping, num_reqs_padded, out=out, out_ptrs=out_ptrs)
 
         if _acl_active(jt):
@@ -1748,6 +1873,7 @@ def patch_block_table_metadata(module):
             finish_gather(self, deferred)
         if not defer_gather(self, idx_mapping, num_reqs_padded):
             _flush_pending_combine(idx_mapping)
+            _sync_block_table_vars(jt, self, self.input_block_tables)
             return original_gather(self, idx_mapping, num_reqs_padded)
         return tuple(bt[:num_reqs_padded] for bt in self.input_block_tables)
 
@@ -1761,6 +1887,7 @@ def patch_block_table_metadata(module):
             if deferred is not None:
                 finish_gather(self, deferred)
             _flush_pending_combine(idx_mapping)
+            _sync_block_table_vars(jt, self)
             return original_slots(self, idx_mapping, query_start_loc, positions,
                                   num_tokens_padded, out=out)
 
@@ -1793,6 +1920,7 @@ def patch_block_table_metadata(module):
                 finish_gather(self, deferred)
             else:
                 _flush_pending_combine(idx_mapping)
+            _sync_block_table_vars(jt, self)
             return original_slots(
                 self, idx_mapping, query_start_loc, positions,
                 num_tokens_padded)
@@ -1805,6 +1933,7 @@ def patch_block_table_metadata(module):
                                        module.PAD_SLOT_ID, deferred[2]):
                 return self.slot_mappings[:, :num_tokens_padded]
             finish_gather(self, deferred)
+            _sync_block_table_vars(jt, self)
             return original_slots(self, idx_mapping, query_start_loc, positions,
                                   num_tokens_padded)
 
@@ -1814,6 +1943,7 @@ def patch_block_table_metadata(module):
         if not all(isinstance(value, jt.Var) for value in
                    (idx_mapping, query_start_loc, positions, src, self.num_blocks.gpu, dst, slots)):
             finish_gather(self, deferred)
+            _sync_block_table_vars(jt, self)
             return original_slots(self, idx_mapping, query_start_loc, positions,
                                   num_tokens_padded)
         block_size = int(self.kernel_block_sizes[0])

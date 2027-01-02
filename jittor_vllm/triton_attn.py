@@ -22,7 +22,7 @@ import sys
 import weakref
 
 import jittor as jt
-from jittor.compat.transaction import set_attr
+from jittor.compat.transaction import active_transaction, set_attr
 from ._guards import (
     core_nn_op,
     core_op_accepts,
@@ -3972,10 +3972,162 @@ def _install_worker_kv_utils_patch():
     return patch_worker_kv_utils(utils_mod)
 
 
+def _flush_kv_layer_mirror(kv_layer):
+    """Flush a single layer's decode mirror into its raw KV tensor when clean."""
+    if kv_layer is None or not _MIRRORS:
+        return
+    entry = _MIRRORS.get(id(kv_layer))
+    if entry is None:
+        root = _kv_pool_root(kv_layer)
+        for key, candidate in list(_MIRRORS.items()):
+            raw = _mirror_raw(candidate)
+            if raw is None:
+                _evict_mirror_if_current(key, candidate)
+                continue
+            if raw is kv_layer or _kv_pool_root(raw) is root:
+                entry = candidate
+                break
+    if entry is not None:
+        raw = _mirror_raw(entry)
+        if raw is not None and not entry[2]:
+            _flush_mirror_to_raw(raw)
+
+
+def _sync_forward_kv_caches(forward_context):
+    """Submit pending lazy writes on raw KV tensors updated by a KV connector."""
+    layers = getattr(forward_context, "no_compile_layers", None)
+    if not isinstance(layers, dict):
+        return
+    var_cls = getattr(jt, "Var", None)
+    sync_fn = getattr(jt, "sync", None)
+    if var_cls is None or not callable(sync_fn):
+        return
+    pending = []
+    seen = set()
+    for layer in layers.values():
+        kv = getattr(layer, "kv_cache", None)
+        if (isinstance(kv, var_cls) and id(kv) not in seen
+                and not bool(getattr(kv, "is_finished", True))):
+            seen.add(id(kv))
+            pending.append(kv)
+    if pending:
+        sync_fn(pending, False)
+
+
+_KV_CONN_UNSET = object()
+
+
+def _restore_kv_connectors(wrapped):
+    """Undo adapter hooks installed on live worker KVConnector instances."""
+    for ref, use_dict, records in reversed(wrapped):
+        connector = ref()
+        if connector is None:
+            continue
+        for name, old, new_val in reversed(records):
+            cur = (vars(connector).get(name, _KV_CONN_UNSET) if use_dict
+                   else getattr(connector, name, _KV_CONN_UNSET))
+            if cur is not new_val:
+                continue
+            if old is _KV_CONN_UNSET:
+                try:
+                    delattr(connector, name)
+                except AttributeError:
+                    pass
+            else:
+                setattr(connector, name, old)
+    wrapped.clear()
+
+
+def _wrap_kv_connector_instance(connector, active=None, wrapped=None):
+    if connector is None or getattr(connector, _WORKER_KV_UTILS_PATCHED, False):
+        return connector
+    use_dict = hasattr(connector, "__dict__")
+    records = []
+
+    def _record_set(name, value):
+        old = (vars(connector).get(name, _KV_CONN_UNSET) if use_dict
+               else getattr(connector, name, _KV_CONN_UNSET))
+        setattr(connector, name, value)
+        records.append((name, old, value))
+
+    orig_start_load = getattr(connector, "start_load_kv", None)
+    if callable(orig_start_load):
+        def start_load_kv(*args, **kwargs):
+            if active is not None and not active[0]:
+                return orig_start_load(*args, **kwargs)
+            fc = kwargs.get("forward_context", args[0] if args else None)
+            _prepare_external_kv_mutation()
+            try:
+                return orig_start_load(*args, **kwargs)
+            finally:
+                _sync_forward_kv_caches(fc)
+                _finish_external_kv_mutation()
+
+        _record_set("start_load_kv", start_load_kv)
+    orig_save_layer = getattr(connector, "save_kv_layer", None)
+    if callable(orig_save_layer):
+        def save_kv_layer(*args, **kwargs):
+            if active is not None and not active[0]:
+                return orig_save_layer(*args, **kwargs)
+            kv_layer = kwargs.get("kv_layer", args[1] if len(args) > 1 else None)
+            _flush_kv_layer_mirror(kv_layer)
+            return orig_save_layer(*args, **kwargs)
+
+        _record_set("save_kv_layer", save_kv_layer)
+    _record_set(_WORKER_KV_UTILS_PATCHED, True)
+    if wrapped is not None and records:
+        try:
+            ref = weakref.ref(connector)
+        except TypeError:
+            ref = None
+        if ref is not None:
+            wrapped[:] = [entry for entry in wrapped if entry[0]() is not None]
+            wrapped.append((ref, use_dict, records))
+    return connector
+
+
+def patch_kv_connector_factory(module):
+    """Keep KV decode mirrors and lazy raw KV writes coherent across KV connectors."""
+    factory = getattr(module, "KVConnectorFactory", None)
+    if factory is None:
+        return False
+    orig_desc = factory.__dict__.get("create_connector")
+    orig_fn = getattr(factory, "create_connector", None)
+    if not callable(orig_fn) or getattr(orig_fn, _WORKER_KV_UTILS_PATCHED, False):
+        return False
+
+    active = [True]
+    wrapped = []
+
+    def create_connector(cls, *args, **kwargs):
+        if isinstance(orig_desc, classmethod):
+            connector = orig_desc.__func__(cls, *args, **kwargs)
+        else:
+            connector = orig_fn(*args, **kwargs)
+        if not active[0]:
+            return connector
+        role = kwargs.get("role", args[1] if len(args) > 1 else None)
+        role_name = getattr(role, "name", str(role)).upper() if role is not None else ""
+        if role_name != "SCHEDULER":
+            _wrap_kv_connector_instance(connector, active=active, wrapped=wrapped)
+        return connector
+
+    setattr(create_connector, _WORKER_KV_UTILS_PATCHED, True)
+    tx = active_transaction()
+    if tx is not None:
+        def _undo_wrapped():
+            active[0] = False
+            _restore_kv_connectors(wrapped)
+        tx.record_undo(_undo_wrapped)
+    set_attr(factory, "create_connector", classmethod(create_connector))
+    return True
+
+
 PATCHES = {
     "vllm.v1.attention.ops.triton_unified_attention": patch_segment_reduction,
     "vllm.v1.attention.backends.triton_attn": patch_triton_attention_impl,
     "vllm.v1.worker.utils": patch_worker_kv_utils,
+    "vllm.distributed.kv_transfer.kv_connector.factory": patch_kv_connector_factory,
 }
 
 
@@ -5042,6 +5194,7 @@ class _ReplayModel:
         )
         if (not args
                 and (_acl_on or object.__getattribute__(self, "_decode_scope"))
+                and os.environ.get("VLLM_BATCH_INVARIANT") != "1"
                 and os.environ.get("JITTOR_VLLM_DECODE_REPLAY", "1") != "0"
                 and os.environ.get("JITTOR_VLLM_JITTOR_DECODE_ATTENTION", "1") != "0"
                 and _input_mode is not None
@@ -5539,6 +5692,7 @@ class _ReplayModel:
     def _prefill_call(self, args, kwargs):
         if (_acl_active(jt) or args or os.environ.get("JITTOR_VLLM_PREFILL_REPLAY", "1") == "0"
                 or os.environ.get("JITTOR_VLLM_JITTOR_PREFILL_ATTENTION", "1") == "0"
+                or os.environ.get("VLLM_BATCH_INVARIANT") == "1"
                 or not object.__getattribute__(self, "_prefill_scope")
                 or not object.__getattribute__(self, "_prefill_new_requests")
                 or kwargs.get("input_ids") is None or kwargs.get("positions") is None
@@ -5871,7 +6025,8 @@ def _install_decode_replay():
             if config is not None:
                 parallel = config.parallel_config
                 base_scope = (
-                    parallel.tensor_parallel_size == 1
+                    os.environ.get("VLLM_BATCH_INVARIANT") != "1"
+                    and parallel.tensor_parallel_size == 1
                     and parallel.pipeline_parallel_size == 1
                     and parallel.data_parallel_size == 1
                     and not getattr(parallel, "enable_dbo", False)
