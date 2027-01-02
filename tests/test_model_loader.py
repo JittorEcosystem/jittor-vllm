@@ -1510,3 +1510,195 @@ def test_sharded_save_tier2_live_dev_ptr_and_fail_closed_boundaries(monkeypatch)
     root_xdt.add_child("aux", _StructuredFakeModule(weights={"weight": cross_dt}))
     with pytest.raises(RuntimeError, match="mixed dtypes"):
         model_loader._StateDictProxy(root_xdt).state_dict()
+
+
+def test_eager_layerwise_reload_preserves_params_invalidates_replay_and_rolls_back(monkeypatch):
+    from uuid import uuid4
+    from jittor.compat.transaction import runtime_hook
+
+    orig_calls = []
+
+    def orig_init(model):
+        orig_calls.append(("init", model))
+
+    def orig_fin_proc(model, model_config):
+        orig_calls.append(("fin_proc", model, model_config))
+
+    def orig_fin_reload(model, model_config):
+        orig_calls.append(("fin_reload", model, model_config))
+
+    lw_mod = types.ModuleType("vllm.model_executor.model_loader.reload.layerwise")
+    lw_mod.LAYERWISE_INFO = {}
+    lw_mod.initialize_layerwise_reload = orig_init
+    lw_mod.finalize_layerwise_processing = orig_fin_proc
+    lw_mod.finalize_layerwise_reload = orig_fin_reload
+    monkeypatch.setitem(model_loader.sys.modules, lw_mod.__name__, lw_mod)
+
+    pkg_mod = types.ModuleType("vllm.model_executor.model_loader.reload")
+    torchao_mod = types.ModuleType("vllm.model_executor.model_loader.reload.torchao_decorator")
+    base_loader_mod = types.ModuleType("vllm.model_executor.model_loader.base_loader")
+    runner_mod = types.ModuleType("vllm.v1.worker.gpu_model_runner")
+
+    retied = []
+    wt_mod = types.ModuleType("vllm.model_executor.model_loader.weight_tying")
+    wt_mod.maybe_retie_word_embeddings = lambda m, cfg: retied.append((m, cfg))
+    monkeypatch.setitem(model_loader.sys.modules, wt_mod.__name__, wt_mod)
+
+    attn_mod = types.ModuleType("vllm.model_executor.layers.attention")
+    attn_mod.is_deferred_attention_layer = lambda layer: bool(getattr(layer, "_is_deferred_attn", False))
+    monkeypatch.setitem(model_loader.sys.modules, attn_mod.__name__, attn_mod)
+
+    class _QuantBase:
+        pass
+
+    qbase_mod = types.ModuleType("vllm.model_executor.layers.quantization.base_config")
+    qbase_mod.QuantizeMethodBase = _QuantBase
+    monkeypatch.setitem(model_loader.sys.modules, qbase_mod.__name__, qbase_mod)
+
+    processed = []
+    deferred_processed = []
+
+    class _Quant(_QuantBase):
+        def process_weights_after_loading(self, layer):
+            processed.append(layer.name)
+
+    class _DeferredAttnLayer:
+        _is_deferred_attn = True
+
+        def process_weights_after_loading(self, dtype):
+            deferred_processed.append(dtype)
+
+    class _Layer:
+        def __init__(self, name):
+            self.name = name
+            self.weight = "live_param"
+            self.quant_method = _Quant()
+            self._already_called_process_weights_after_loading = True
+
+    class _RawModel:
+        def __init__(self):
+            self._do_torchao_reload = True
+            self.layers = [_Layer("embed"), _Layer("lm_head"), _DeferredAttnLayer()]
+
+        def modules(self):
+            return [self, *self.layers]
+
+    class _ReplayModel:
+        def __init__(self, model):
+            object.__setattr__(self, "_model", model)
+            object.__setattr__(self, "dropped", 0)
+
+        def _drop_all(self):
+            object.__setattr__(self, "dropped", object.__getattribute__(self, "dropped") + 1)
+
+    sync_calls = []
+    monkeypatch.setattr(model_loader.jt, "sync_all", lambda wait=False: sync_calls.append(wait), raising=False)
+
+    # 1) Pre-imported re-export order: bind originals into reload/torchao_decorator/base_loader/runner first, then patch and roll back.
+    pkg_mod.initialize_layerwise_reload = orig_init
+    pkg_mod.finalize_layerwise_reload = orig_fin_reload
+    pkg_mod.finalize_layerwise_processing = orig_fin_proc
+    torchao_mod.initialize_layerwise_reload = orig_init
+    torchao_mod.finalize_layerwise_reload = orig_fin_reload
+    base_loader_mod.finalize_layerwise_processing = orig_fin_proc
+    runner_mod.initialize_layerwise_reload = orig_init
+    runner_mod.finalize_layerwise_reload = orig_fin_reload
+    with runtime_hook(("lw-reload-pre", uuid4().hex)) as owner:
+        for mod in (lw_mod, pkg_mod, torchao_mod, base_loader_mod, runner_mod):
+            assert model_loader.patch_layerwise_reload(mod) is True
+        assert lw_mod.initialize_layerwise_reload is not orig_init
+        assert pkg_mod.initialize_layerwise_reload is not orig_init
+        assert torchao_mod.initialize_layerwise_reload is not orig_init
+        assert base_loader_mod.finalize_layerwise_processing is not orig_fin_proc
+        assert runner_mod.initialize_layerwise_reload is not orig_init
+        owner.rollback()
+    assert lw_mod.initialize_layerwise_reload is orig_init
+    assert pkg_mod.initialize_layerwise_reload is orig_init
+    assert torchao_mod.initialize_layerwise_reload is orig_init
+    assert torchao_mod.finalize_layerwise_reload is orig_fin_reload
+    assert base_loader_mod.finalize_layerwise_processing is orig_fin_proc
+    assert runner_mod.initialize_layerwise_reload is orig_init
+
+    # 2) Post-imported re-export order: patch layerwise first, then re-export into all downstream importers, then rollback.
+    with runtime_hook(("lw-reload-post", uuid4().hex)) as owner:
+        assert model_loader.patch_layerwise_reload(lw_mod) is True
+        assert model_loader.patch_layerwise_reload(lw_mod) is False
+        pkg_mod.initialize_layerwise_reload = lw_mod.initialize_layerwise_reload
+        pkg_mod.finalize_layerwise_reload = lw_mod.finalize_layerwise_reload
+        pkg_mod.finalize_layerwise_processing = lw_mod.finalize_layerwise_processing
+        torchao_mod.initialize_layerwise_reload = lw_mod.initialize_layerwise_reload
+        torchao_mod.finalize_layerwise_reload = lw_mod.finalize_layerwise_reload
+        base_loader_mod.finalize_layerwise_processing = lw_mod.finalize_layerwise_processing
+        runner_mod.initialize_layerwise_reload = lw_mod.initialize_layerwise_reload
+        runner_mod.finalize_layerwise_reload = lw_mod.finalize_layerwise_reload
+        for mod in (pkg_mod, torchao_mod, base_loader_mod, runner_mod):
+            assert model_loader.patch_layerwise_reload(mod) is True
+
+        raw = _RawModel()
+        wrapped = _ReplayModel(raw)
+        runner_mod.initialize_layerwise_reload(wrapped)
+        assert raw._do_torchao_reload is False
+        assert raw._jittor_eager_direct_reload is True
+        assert raw.layers[0].weight == "live_param"
+        assert wrapped.dropped == 1
+        assert orig_calls == []
+
+        cfg = types.SimpleNamespace(dtype="float32")
+        runner_mod.finalize_layerwise_reload(wrapped, cfg)
+        assert not hasattr(raw, "_jittor_eager_direct_reload")
+        assert raw._do_torchao_reload is True
+        assert retied == [(raw, cfg)]
+        assert processed == ["embed", "lm_head"]
+        assert deferred_processed == ["float32"]
+        assert wrapped.dropped == 2
+        assert sync_calls == [True]
+        assert orig_calls == []
+
+        # If LAYERWISE_INFO actually has recorded metadata, delegate to original functions.
+        raw_meta = _RawModel()
+        lw_mod.LAYERWISE_INFO[raw_meta.layers[0]] = types.SimpleNamespace(
+            restore_metadata=({"weight": "meta_w"}, {})
+        )
+        lw_mod.initialize_layerwise_reload(raw_meta)
+        lw_mod.finalize_layerwise_reload(raw_meta, types.SimpleNamespace(dtype="float32"))
+        assert [c[0] for c in orig_calls] == ["init", "fin_reload"]
+
+        # Fail closed if any layer holds ACL-packed or ACL-cached derived weights without recorded meta metadata.
+        for attr in (
+            "_acl_unquant_w_nz",
+            "_acl_w_nz",
+            "_acl_w13_nz",
+            "_acl_conv_w_4d",
+            "_acl_gdn_params",
+            "_acl_conv_w_kh",
+            "_acl_fp8_lut",
+        ):
+            raw_acl = _RawModel()
+            setattr(raw_acl.layers[0], attr, object())
+            with pytest.raises(NotImplementedError, match="ACL-packed or ACL-cached"):
+                lw_mod.initialize_layerwise_reload(raw_acl)
+
+        owner.rollback()
+
+    # Verify rollback restored ALL FIVE modules cleanly (including post-imported re-exports).
+    assert lw_mod.initialize_layerwise_reload is orig_init
+    assert lw_mod.finalize_layerwise_processing is orig_fin_proc
+    assert lw_mod.finalize_layerwise_reload is orig_fin_reload
+    assert pkg_mod.initialize_layerwise_reload is orig_init
+    assert pkg_mod.finalize_layerwise_reload is orig_fin_reload
+    assert pkg_mod.finalize_layerwise_processing is orig_fin_proc
+    assert torchao_mod.initialize_layerwise_reload is orig_init
+    assert torchao_mod.finalize_layerwise_reload is orig_fin_reload
+    assert base_loader_mod.finalize_layerwise_processing is orig_fin_proc
+    assert runner_mod.initialize_layerwise_reload is orig_init
+    assert runner_mod.finalize_layerwise_reload is orig_fin_reload
+    for mod in (lw_mod, pkg_mod, torchao_mod, base_loader_mod, runner_mod):
+        assert not hasattr(mod, model_loader._LAYERWISE_RELOAD_MOD_MARKER)
+    for mod_name in (
+        "vllm.model_executor.model_loader.reload.layerwise",
+        "vllm.model_executor.model_loader.reload",
+        "vllm.model_executor.model_loader.reload.torchao_decorator",
+        "vllm.model_executor.model_loader.base_loader",
+        "vllm.v1.worker.gpu_model_runner",
+    ):
+        assert model_loader.PATCHES[mod_name] is model_loader.patch_layerwise_reload
