@@ -1355,16 +1355,102 @@ def test_sharded_save_tier2_live_dev_ptr_and_realign_helper(monkeypatch):
     monkeypatch.setitem(acl_fp8.sys.modules, "torch", types.SimpleNamespace(_C=fake_c))
     monkeypatch.setattr(_gc, "get_freeze_count", lambda: 1, raising=False)
     try:
+        # Discarded frozen_borrowed pack must not poison _ACL_TORCH_STORAGE_CACHE
+        # for a subsequent owner-first pack of the same borrowed _cdata.
+        _, g_fb, t_fb, p_fb, _, _, fb_only = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
+        assert fb_only is True
+        assert 7002 not in acl_fp8._ACL_TORCH_STORAGE_CACHE
+        assert ("cpu", shared_ptr) not in acl_fp8._ACL_TORCH_STORAGE_PTR_CACHE
+        assert p_fb == ()
         _, g0, t0, p0, _, _, fb0 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(owner_st), lambda x: x)
         _, g1, t1, p1, _, _, fb1 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
         _, g2, t2, p2, _, _, fb2 = acl_fp8._pack_acl_weight_with_storage_meta(_FakeWeakTensor(child_st), lambda x: x)
         assert (fb0, fb1, fb2) == (False, False, False)
-        assert g0 == g1 == g2
+        assert g0 == g1 == g2 and g0 != g_fb
         assert p1 == (t0,) and p2 == (t0,)
+
+        # Peer storage_group_id remains in _packed_storage_keys_and_layout even
+        # after both weak StorageImpl tokens expire.
+        dead_peer = acl_fp8._TorchStorageAliasEntry(
+            cdata=7003, dev_s="cpu", sptr=shared_ptr, wptr=7003,
+            free_fn=lambda wp: None, use_count_fn=lambda wp: 0,
+            storage_group_id=9191,
+        )
+        dead_own = acl_fp8._TorchStorageAliasEntry(
+            cdata=7004, dev_s="cpu", sptr=shared_ptr, wptr=7004,
+            free_fn=lambda wp: None, use_count_fn=lambda wp: 0,
+            storage_group_id=9192,
+        )
+        dead_mod = _StructuredFakeModule()
+        dead_mod._acl_weight_storage_group = 9192
+        dead_mod._acl_source_storage_token = dead_own
+        dead_mod._acl_source_peer_tokens = (dead_peer,)
+        dead_keys, _ = model_loader._packed_storage_keys_and_layout(
+            dead_mod, big_mod._acl_unquant_w_nz, (32, 32)
+        )
+        assert ("sg", 9191) in dead_keys and ("sg", 9192) in dead_keys
+        assert ("cdata", 7003) not in dead_keys and ("cdata", 7004) not in dead_keys
     finally:
         acl_fp8._ACL_TORCH_STORAGE_CACHE.pop(7001, None)
         acl_fp8._ACL_TORCH_STORAGE_CACHE.pop(7002, None)
         acl_fp8._ACL_TORCH_STORAGE_PTR_CACHE.pop(("cpu", shared_ptr), None)
+
+    # _flat_uint8_view / _tensors_bit_equal normalize contiguous 1-element
+    # tensors whose stride(-1) != 1 (e.g. w[:1, 0] with shape (1,), stride (32,)).
+    class _Strided1ElemFakeTensor:
+        def __init__(self, raw_u16, shape, stride, offset=0, dtype="bfloat16"):
+            self._buf = raw_u16
+            self.shape = tuple(shape)
+            self._stride = tuple(stride)
+            self._off = int(offset)
+            self.dtype = dtype
+            self.device = "cpu"
+
+        def is_contiguous(self):
+            return model_loader._is_contiguous_stride(self.shape, self._stride)
+
+        def numel(self):
+            return int(np.prod(self.shape)) if self.shape else 1
+
+        def contiguous(self):
+            return self
+
+        def storage_offset(self):
+            return self._off
+
+        def stride(self):
+            return self._stride
+
+        def as_strided(self, size, stride, storage_offset):
+            return _Strided1ElemFakeTensor(self._buf, size, stride, storage_offset, self.dtype)
+
+        def reshape(self, *shape):
+            # Mirror PyTorch: reshape(-1) preserves non-unit stride on 1-elem view.
+            return _Strided1ElemFakeTensor(self._buf, (1,), self._stride, self._off, self.dtype)
+
+        def view(self, arg):
+            if arg == "uint8":
+                if self._stride and self._stride[-1] != 1:
+                    raise RuntimeError("self.stride(-1) must be 1 to view as uint8")
+                n = int(np.prod(self.shape)) if self.shape else 1
+                sub = self._buf[self._off:self._off + n].view(np.uint8)
+                return _Strided1ElemFakeTensor(sub, (sub.size,), (1,), 0, "uint8")
+            return self
+
+    raw_u16 = np.arange(64, dtype=np.uint16)
+    s_a = _Strided1ElemFakeTensor(raw_u16, (1,), (32,), offset=5, dtype="bfloat16")
+    s_b = _Strided1ElemFakeTensor(raw_u16.copy(), (1,), (32,), offset=5, dtype="bfloat16")
+    s_diff = _Strided1ElemFakeTensor(raw_u16, (1,), (32,), offset=6, dtype="bfloat16")
+    fake_u8_torch = types.SimpleNamespace(
+        uint8="uint8",
+        equal=lambda x, y: bool(np.array_equal(x._buf, y._buf)),
+    )
+    monkeypatch.setitem(model_loader.sys.modules, "torch", fake_u8_torch)
+    assert model_loader._tensors_bit_equal(s_a, s_b) is True
+    assert model_loader._tensors_bit_equal(s_a, s_diff) is False
+    u8_view = model_loader._flat_uint8_view(s_a, "uint8", allow_copy=False)
+    assert u8_view is not None and u8_view.dtype == "uint8"
+    assert np.array_equal(u8_view._buf, raw_u16[5:6].view(np.uint8))
 
     # _find_live_torch_peer_storages tolerates unrelated unhashable-metaclass instances.
     class _UnhashableMeta(type):

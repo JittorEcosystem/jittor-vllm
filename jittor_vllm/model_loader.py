@@ -419,9 +419,53 @@ def _realign_contiguous_tensor(tensor, pad_elems: int):
             pad = zeros_fn((pad_elems,), dtype=flat.dtype, device=flat.device)
             buf = cat_fn([pad, flat], dim=0)
             shape_t = tuple(int(d) for d in tensor.shape)
+            if len(shape_t) == 0:
+                return buf[pad_elems:][0]
             return buf[pad_elems:].view(*shape_t)
         except Exception:
             pass
+    return None
+
+
+def _flat_uint8_view(tensor, uint8_dt, *, allow_copy: bool = False):
+    """Return a 1-D ``uint8`` view of ``tensor``'s raw element bytes.
+
+    Normalizes contiguous tensors whose size-1 dimensions carry non-unit
+    strides (e.g. ``w[:1, 0]`` with shape ``(1,)`` and stride ``(32,)``) to
+    1-D unit stride via ``as_strided`` before ``view(torch.uint8)`` so PyTorch's
+    last-dim stride-1 invariant always holds.
+    """
+    t = tensor
+    if allow_copy:
+        contig_fn = getattr(t, "contiguous", None)
+        if callable(contig_fn):
+            t = contig_fn()
+    n = _tensor_numel(t)
+    if n == 0:
+        reshape_fn = getattr(t, "reshape", None)
+        if callable(reshape_fn):
+            return reshape_fn(0).view(uint8_dt)
+        view_fn = getattr(t, "view", None)
+        return view_fn(0).view(uint8_dt) if callable(view_fn) else None
+
+    is_contig_fn = getattr(t, "is_contiguous", None)
+    is_contig = bool(is_contig_fn()) if callable(is_contig_fn) else False
+    as_strided_fn = getattr(t, "as_strided", None)
+    off_fn = getattr(t, "storage_offset", None)
+    if is_contig and callable(as_strided_fn) and callable(off_fn):
+        try:
+            flat = as_strided_fn((n,), (1,), int(off_fn()))
+            return flat.view(uint8_dt)
+        except Exception:
+            pass
+
+    if allow_copy:
+        reshape_fn = getattr(t, "reshape", None)
+        if callable(reshape_fn):
+            return reshape_fn(-1).view(uint8_dt)
+    view_fn = getattr(t, "view", None)
+    if callable(view_fn):
+        return view_fn(-1).view(uint8_dt)
     return None
 
 
@@ -502,12 +546,9 @@ def _as_strided_byte_view(
         target_dt = getattr(torch_mod, c_dtype_norm, None)
     if uint8_dt is None or target_dt is None:
         return None
-    view_fn = getattr(parent, "view", None)
-    if not callable(view_fn):
-        return None
     try:
-        flat_u8 = view_fn(-1).view(uint8_dt)
-        if getattr(flat_u8, "dtype", None) != uint8_dt:
+        flat_u8 = _flat_uint8_view(parent, uint8_dt, allow_copy=False)
+        if flat_u8 is None or getattr(flat_u8, "dtype", None) != uint8_dt:
             return None
         avail_bytes = int(_tensor_numel(flat_u8)) - rel_bytes
         aligned_bytes = (avail_bytes // c_elem_size) * c_elem_size
@@ -616,11 +657,11 @@ def _tensors_bit_equal(a, b) -> bool:
         try:
             a_det = _maybe_detach(a, False)
             b_det = _maybe_detach(b, False)
-            a_c = a_det.contiguous() if callable(getattr(a_det, "contiguous", None)) else a_det
-            b_c = b_det.contiguous() if callable(getattr(b_det, "contiguous", None)) else b_det
-            a_u8 = a_c.reshape(-1).view(uint8_dt)
-            b_u8 = b_c.reshape(-1).view(uint8_dt)
-            if getattr(a_u8, "dtype", None) == uint8_dt and getattr(b_u8, "dtype", None) == uint8_dt:
+            a_u8 = _flat_uint8_view(a_det, uint8_dt, allow_copy=True)
+            b_u8 = _flat_uint8_view(b_det, uint8_dt, allow_copy=True)
+            if (a_u8 is not None and b_u8 is not None
+                    and getattr(a_u8, "dtype", None) == uint8_dt
+                    and getattr(b_u8, "dtype", None) == uint8_dt):
                 return bool(eq_fn(a_u8, b_u8))
         except Exception:
             pass
@@ -807,9 +848,12 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
         # not moved (preventing recycled-address ABA).
         peer_toks = getattr(mod, "_acl_source_peer_tokens", ()) or ()
         for tok in (storage_tok, *peer_toks):
-            if (tok is not None
-                    and callable(getattr(tok, "is_alive", None))
-                    and tok.is_alive()):
+            if tok is None:
+                continue
+            t_gid = getattr(tok, "storage_group_id", None)
+            if t_gid is not None:
+                keys.append(("sg", t_gid))
+            if callable(getattr(tok, "is_alive", None)) and tok.is_alive():
                 cdata = getattr(tok, "cdata", None)
                 if isinstance(cdata, int) and cdata > 0:
                     keys.append(("cdata", cdata))

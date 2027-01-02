@@ -533,21 +533,32 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         if sptr > 0:
             ptr_entries = _ACL_TORCH_STORAGE_PTR_CACHE.get((dev_s, sptr))
             if ptr_entries:
+                alive_entries = []
                 for existing in ptr_entries:
-                    if existing.live_data_ptr() == sptr:
-                        live_ptr_entries.append(existing)
-
-        inherited_gid = entry.storage_group_id if entry is not None else None
-        if inherited_gid is None and live_ptr_entries:
-            inherited_gid = live_ptr_entries[0].storage_group_id
+                    if existing.is_alive():
+                        alive_entries.append(existing)
+                        if existing.live_data_ptr() == sptr:
+                            live_ptr_entries.append(existing)
+                if len(alive_entries) != len(ptr_entries):
+                    if alive_entries:
+                        _ACL_TORCH_STORAGE_PTR_CACHE[(dev_s, sptr)] = alive_entries
+                    else:
+                        _ACL_TORCH_STORAGE_PTR_CACHE.pop((dev_s, sptr), None)
 
         # A live tracked resizable owner at (dev_s, sptr) covers both the owning
         # StorageImpl ("cdata") and any sibling borrowed views ("live_dev_ptr"),
         # even when gc.freeze() is active or two borrowed layers share _cdata.
-        has_live_owner_ptr = any(
-            existing.cdata != cdata and existing.is_resizable
-            for existing in live_ptr_entries
-        )
+        live_owner_entries = [
+            existing for existing in live_ptr_entries
+            if existing.cdata != cdata and existing.is_resizable
+        ]
+        has_live_owner_ptr = bool(live_owner_entries)
+
+        inherited_gid = entry.storage_group_id if entry is not None else None
+        if inherited_gid is None and live_owner_entries:
+            inherited_gid = live_owner_entries[0].storage_group_id
+        if inherited_gid is None and live_ptr_entries:
+            inherited_gid = live_ptr_entries[0].storage_group_id
 
         # For external/borrowed storages (e.g. DLPack / NumPy), discover live
         # owning/sibling storages sharing (dev_s, sptr) under distinct _cdata
@@ -581,7 +592,9 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         # If this StorageImpl is already tracked under an older sptr (moved via
         # resize_/share_memory_), create a new entry tracking the current sptr
         # under the same storage_group_id while keeping any earlier entry's old
-        # sptr invalidated against ABA.
+        # sptr invalidated against ABA. Never cache unlinked frozen_borrowed
+        # entries into the global caches so a discarded frozen pack cannot
+        # poison a subsequent owner-first pack of the same StorageImpl.
         if entry is None or entry.sptr != sptr:
             wptr = storage._weak_ref()
             entry = _TorchStorageAliasEntry(
@@ -590,12 +603,13 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                 storage_group_id=inherited_gid,
                 is_resizable=is_resizable,
             )
-            _ACL_TORCH_STORAGE_CACHE[cdata] = entry
-            if sptr > 0 and not frozen_borrowed:
-                _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(entry)
+            if not frozen_borrowed:
+                _ACL_TORCH_STORAGE_CACHE[cdata] = entry
+                if sptr > 0:
+                    _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(entry)
 
         peer_by_cdata = {}
-        if not is_resizable and not frozen_borrowed:
+        if not frozen_borrowed:
             for existing in live_ptr_entries:
                 if existing.cdata != cdata and existing.cdata not in peer_by_cdata:
                     peer_by_cdata[existing.cdata] = existing
@@ -623,7 +637,8 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                             storage_group_id=inherited_gid,
                             is_resizable=p_is_resizable,
                         )
-                        if peer_cdata not in _ACL_TORCH_STORAGE_CACHE:
+                        existing_pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
+                        if existing_pe is None or not existing_pe.is_alive():
                             _ACL_TORCH_STORAGE_CACHE[peer_cdata] = pe
                         _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(pe)
                     except Exception:
