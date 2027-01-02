@@ -5,6 +5,7 @@ Matmul+AllReduce kernels to Jittor core (:mod:`jittor.kernels`).
 """
 from __future__ import annotations
 
+import copy
 import gc
 import itertools
 import json
@@ -90,6 +91,10 @@ _ACL_STORAGE_GROUP_SEQ = itertools.count(1)
 # Track B (fallback Python tensors without Jittor storage IDs or Torch weak storage refs):
 # root id -> (weakref(root), storage_desc, storage_gid)
 _ACL_PACKED_WEIGHT_CACHE: dict[int, tuple[object, object, int]] = {}
+# Live tensor/Parameter id -> (weakref(w), storage_gid, _AclAliasGroup) so distinct
+# modules packed from the exact same live Parameter stay aliased within deepcopy(model)
+# while staying isolated across separate deepcopy(layer) calls.
+_ACL_PARAM_ALIAS_CACHE: dict[int, tuple[object, object, "_AclAliasGroup"]] = {}
 # Track A (PyTorch UntypedStorage C++ weak ref):
 # storage _cdata -> _TorchStorageAliasEntry, plus live (device, data_ptr) index
 # so DLPack wrappers referencing a still-alive StorageImpl share the same group.
@@ -97,12 +102,163 @@ _ACL_TORCH_STORAGE_CACHE: dict[int, "_TorchStorageAliasEntry"] = {}
 _ACL_TORCH_STORAGE_PTR_CACHE: dict[tuple[str, int], list["_TorchStorageAliasEntry"]] = {}
 
 
+def _return_none():
+    return None
+
+
+def _new_acl_storage_group():
+    return _AclStorageGroup(next(_ACL_STORAGE_GROUP_SEQ))
+
+
+def _new_acl_alias_group():
+    return _AclAliasGroup(next(_ACL_STORAGE_GROUP_SEQ))
+
+
+class _AclStorageGroup:
+    """Copy-safe storage-group handle that mints a fresh group on deepcopy/unpickle."""
+
+    __slots__ = ("gid",)
+
+    def __init__(self, gid):
+        self.gid = gid
+
+    def __eq__(self, other):
+        if isinstance(other, _AclStorageGroup):
+            return self.gid == other.gid
+        return self.gid == other
+
+    def __hash__(self):
+        return hash(self.gid)
+
+    def __repr__(self):
+        return repr(self.gid)
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        fresh = _AclStorageGroup(next(_ACL_STORAGE_GROUP_SEQ))
+        memo[id(self)] = fresh
+        return fresh
+
+    def __reduce__(self):
+        return (_new_acl_storage_group, ())
+
+
+class _AclAliasGroup:
+    """Shared-Parameter alias handle preserved within a deepcopy and isolated across copies."""
+
+    __slots__ = ("aid",)
+
+    def __init__(self, aid):
+        self.aid = aid
+
+    def __eq__(self, other):
+        if isinstance(other, _AclAliasGroup):
+            return self.aid == other.aid
+        return False
+
+    def __hash__(self):
+        return hash(self.aid)
+
+    def __repr__(self):
+        return f"_AclAliasGroup({self.aid!r})"
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        fresh = _AclAliasGroup(next(_ACL_STORAGE_GROUP_SEQ))
+        memo[id(self)] = fresh
+        return fresh
+
+    def __reduce__(self):
+        return (_new_acl_alias_group, ())
+
+
+class _AclSourceJtSid:
+    """Tier 1 Jittor monotonic storage ID detached on deepcopy/unpickle."""
+
+    __slots__ = ("sid",)
+
+    def __init__(self, sid: int):
+        self.sid = int(sid)
+
+    def __int__(self):
+        return self.sid
+
+    def __eq__(self, other):
+        if isinstance(other, _AclSourceJtSid):
+            return self.sid == other.sid
+        if isinstance(other, int) and not isinstance(other, bool):
+            return self.sid == other
+        return False
+
+    def __hash__(self):
+        return hash(self.sid)
+
+    def __repr__(self):
+        return repr(self.sid)
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return None
+
+    def __reduce__(self):
+        return (_return_none, ())
+
+
+class _AclDetachedRef:
+    """Callable weakref wrapper detached on deepcopy/unpickle so copies never alias sources."""
+
+    __slots__ = ("_ref",)
+
+    def __init__(self, ref):
+        self._ref = ref
+
+    def __call__(self):
+        return self._ref()
+
+    def __copy__(self):
+        return self
+
+    def __deepcopy__(self, memo):
+        return None
+
+    def __reduce__(self):
+        return (_return_none, ())
+
+
+def _param_alias_group(w, storage_gid):
+    """Return a shared ``_AclAliasGroup`` for modules packed from the exact same live tensor."""
+    wid = id(w)
+    cached = _ACL_PARAM_ALIAS_CACHE.get(wid)
+    if cached is not None:
+        w_ref, cached_sgid, cached_ag = cached
+        if w_ref() is w and cached_sgid == storage_gid:
+            return cached_ag
+        _ACL_PARAM_ALIAS_CACHE.pop(wid, None)
+    ag = _AclAliasGroup(next(_ACL_STORAGE_GROUP_SEQ))
+    try:
+        def _evict(_dead_ref, key=wid):
+            cur = _ACL_PARAM_ALIAS_CACHE.get(key)
+            if cur is not None and cur[0] is _dead_ref:
+                _ACL_PARAM_ALIAS_CACHE.pop(key, None)
+
+        _ACL_PARAM_ALIAS_CACHE[wid] = (weakref.ref(w, _evict), storage_gid, ag)
+    except TypeError:
+        pass
+    return ag
+
+
 class _TorchStorageAliasEntry:
     """Weak lifetime tracker for a PyTorch ``StorageImpl`` across tensor wrappers."""
 
     __slots__ = (
         "cdata", "dev_s", "sptr", "storage_group_id",
-        "wptr", "free_fn", "use_count_fn", "upgrade_fn", "from_peer",
+        "wptr", "free_fn", "use_count_fn", "upgrade_fn",
     )
 
     def __init__(
@@ -110,12 +266,11 @@ class _TorchStorageAliasEntry:
         cdata: int,
         dev_s: str,
         sptr: int,
-        wptr: int,
+        wptr,
         free_fn,
         use_count_fn,
         upgrade_fn=None,
         storage_group_id=None,
-        from_peer: bool = False,
     ):
         self.cdata = cdata
         self.dev_s = dev_s
@@ -125,12 +280,11 @@ class _TorchStorageAliasEntry:
         self.free_fn = free_fn
         self.use_count_fn = use_count_fn
         self.upgrade_fn = upgrade_fn
-        self.from_peer = bool(from_peer)
 
     def is_alive(self) -> bool:
         """Return True iff the tracked C++ ``StorageImpl`` still has strong owners."""
         wptr = self.wptr
-        if wptr is None:
+        if wptr is None or not callable(self.use_count_fn):
             return False
         try:
             alive = int(self.use_count_fn(wptr)) > 0
@@ -162,10 +316,42 @@ class _TorchStorageAliasEntry:
         wptr = self.wptr
         if wptr is not None:
             self.wptr = None
-            try:
-                self.free_fn(wptr)
-            except Exception:
-                pass
+            if callable(self.free_fn):
+                try:
+                    self.free_fn(wptr)
+                except Exception:
+                    pass
+
+    def __copy__(self):
+        # Never duplicate ownership of a native weak StorageImpl handle.
+        return _TorchStorageAliasEntry(
+            0, "", 0, None, None, None, upgrade_fn=None,
+            storage_group_id=self.storage_group_id,
+        )
+
+    def __deepcopy__(self, memo):
+        # Deepcopied packed tensors are independent allocations: never copy the
+        # native weak handle (prevents double-free) or link to source storage.
+        detached = _TorchStorageAliasEntry(
+            0, "", 0, None, None, None, upgrade_fn=None,
+            storage_group_id=copy.deepcopy(self.storage_group_id, memo),
+        )
+        memo[id(self)] = detached
+        return detached
+
+    def __getstate__(self):
+        return (0, "", 0, self.storage_group_id)
+
+    def __setstate__(self, state):
+        cdata, dev_s, sptr, sgid = state
+        self.cdata = cdata
+        self.dev_s = dev_s
+        self.sptr = sptr
+        self.storage_group_id = sgid
+        self.wptr = None
+        self.free_fn = None
+        self.use_count_fn = None
+        self.upgrade_fn = None
 
     def __del__(self):
         self.release()
@@ -231,9 +417,6 @@ def _torch_storage_weak_info(w):
 _GC_LEAF_TYPE_IDS = frozenset(
     id(t) for t in (
         str, bytes, bytearray, int, float, bool, complex, type(None),
-        types.CodeType, types.BuiltinFunctionType, types.BuiltinMethodType,
-        types.MethodDescriptorType, types.GetSetDescriptorType,
-        types.WrapperDescriptorType, types.MemberDescriptorType,
     )
 )
 
@@ -305,8 +488,10 @@ def _find_live_torch_peer_storages(dev_s: str, sptr: int, exclude_cdata: int):
         coro_type = types.CoroutineType
         agen_type = types.AsyncGeneratorType
         visited = set()
+        seen_frames = set()
         queue = []
         visited.add(id(visited))
+        visited.add(id(seen_frames))
         visited.add(id(queue))
         visited.add(id(peers))
         visited.add(id(seen_ok))
@@ -320,43 +505,85 @@ def _find_live_torch_peer_storages(dev_s: str, sptr: int, exclude_cdata: int):
                 visited.add(xid)
                 queue.append(x)
 
+        def _visit_frame(f) -> None:
+            fid = id(f)
+            if fid in seen_frames:
+                return
+            seen_frames.add(fid)
+            try:
+                fg = f.f_globals
+                _push(fg)
+                locs = f.f_locals
+                for val in locs.values():
+                    _push(val)
+                # On Python < 3.13, reading f.f_locals on a CO_OPTIMIZED frame
+                # materializes and caches a shadow dict on the frame that pins
+                # subsequently deleted local variables until the frame returns.
+                # Clear it when no external reference holds that dict; CPython
+                # repopulates live fast locals on any future locals() call.
+                if (
+                    (f.f_code.co_flags & 0x1)
+                    and type(locs) is dict
+                    and locs is not fg
+                    and sys.getrefcount(locs) == 3
+                ):
+                    locs.clear()
+                del locs, fg
+            except Exception:
+                pass
+
+        my_frame = sys._getframe()
+        seen_frames.add(id(my_frame))
+        visited.add(id(my_frame))
+        top_frame = None
+        f = None
         for top_frame in sys._current_frames().values():
-            f = top_frame
+            f = top_frame.f_back if top_frame is my_frame else top_frame
             while f is not None:
-                try:
-                    _push(f.f_locals)
-                    _push(f.f_globals)
-                except Exception:
-                    pass
+                _visit_frame(f)
                 f = f.f_back
+        my_frame = None
+        top_frame = None
+        f = None
+        cv_mod = sys.modules.get("contextvars")
+        copy_ctx = getattr(cv_mod, "copy_context", None) if cv_mod is not None else None
+        if callable(copy_ctx):
+            try:
+                for val in copy_ctx().values():
+                    _push(val)
+            except Exception:
+                pass
         for mod in list(sys.modules.values()):
             _push(mod)
+        obj = None
         for obj in gc.get_objects():
             _push(obj)
+        obj = None
         idx = 0
+        cur = None
+        ref = None
         while idx < len(queue):
             cur = queue[idx]
             idx += 1
             _inspect(cur)
             tcur = type(cur)
             if tcur is frame_type:
-                try:
-                    _push(cur.f_locals)
-                    _push(cur.f_globals)
-                except Exception:
-                    pass
+                _visit_frame(cur)
             elif tcur is gen_type:
                 gf = getattr(cur, "gi_frame", None)
                 if gf is not None:
-                    _push(gf)
+                    _visit_frame(gf)
+                gf = None
             elif tcur is coro_type:
                 cf = getattr(cur, "cr_frame", None)
                 if cf is not None:
-                    _push(cf)
+                    _visit_frame(cf)
+                cf = None
             elif tcur is agen_type:
                 af = getattr(cur, "ag_frame", None)
                 if af is not None:
-                    _push(af)
+                    _visit_frame(af)
+                af = None
             try:
                 refs = gc.get_referents(cur)
             except Exception:
@@ -368,7 +595,10 @@ def _find_live_torch_peer_storages(dev_s: str, sptr: int, exclude_cdata: int):
                 if rid not in visited:
                     visited.add(rid)
                     queue.append(ref)
-        del queue, visited
+            refs = None
+        cur = None
+        ref = None
+        del queue, visited, seen_frames
     return list(peers.items())
 
 
@@ -521,10 +751,9 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         )
 
         entry = _ACL_TORCH_STORAGE_CACHE.get(cdata)
-        if entry is not None:
-            if not entry.is_alive() or (entry.from_peer and entry.live_data_ptr() != sptr):
-                _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
-                entry = None
+        if entry is not None and not entry.is_alive():
+            _ACL_TORCH_STORAGE_CACHE.pop(cdata, None)
+            entry = None
 
         inherited_gid = entry.storage_group_id if entry is not None else None
         if inherited_gid is None and sptr > 0:
@@ -537,7 +766,7 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         if inherited_gid is None:
             for peer_cdata, _ in peer_storages:
                 pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
-                if pe is not None and pe.is_alive() and (not pe.from_peer or pe.live_data_ptr() == sptr):
+                if pe is not None and pe.is_alive():
                     inherited_gid = pe.storage_group_id
                     break
         if inherited_gid is None:
@@ -547,13 +776,12 @@ def _pack_acl_weight_with_storage_meta(w, packer):
         # resize_/share_memory_), create a new entry tracking the current sptr
         # under the same storage_group_id while keeping any earlier entry's old
         # sptr invalidated against ABA.
-        if entry is None or entry.sptr != sptr or entry.from_peer:
+        if entry is None or entry.sptr != sptr:
             wptr = storage._weak_ref()
             entry = _TorchStorageAliasEntry(
                 cdata, dev_s, sptr, wptr, free_fn, use_count_fn,
                 upgrade_fn=upgrade_fn,
                 storage_group_id=inherited_gid,
-                from_peer=False,
             )
             _ACL_TORCH_STORAGE_CACHE[cdata] = entry
             if sptr > 0:
@@ -575,10 +803,8 @@ def _pack_acl_weight_with_storage_meta(w, packer):
                             peer_cdata, dev_s, sptr, p_wptr, p_free_fn, use_count_fn,
                             upgrade_fn=p_upgrade_fn,
                             storage_group_id=inherited_gid,
-                            from_peer=True,
                         )
-                        cached_pe = _ACL_TORCH_STORAGE_CACHE.get(peer_cdata)
-                        if cached_pe is None or (cached_pe.from_peer and cached_pe.live_data_ptr() != sptr):
+                        if peer_cdata not in _ACL_TORCH_STORAGE_CACHE:
                             _ACL_TORCH_STORAGE_CACHE[peer_cdata] = pe
                         _ACL_TORCH_STORAGE_PTR_CACHE.setdefault((dev_s, sptr), []).append(pe)
                     except Exception:
@@ -629,11 +855,13 @@ def _record_acl_source_weight(
     """Keep only weak/group metadata for a packed weight's source storage."""
     root = _acl_storage_root(w)
     if storage_group_id is not None:
-        layer._acl_weight_storage_group = storage_group_id
-    elif hasattr(layer, "_acl_weight_storage_group"):
-        delattr(layer, "_acl_weight_storage_group")
-    if hasattr(layer, "_acl_weight_alias_group"):
-        delattr(layer, "_acl_weight_alias_group")
+        layer._acl_weight_storage_group = _AclStorageGroup(storage_group_id)
+        layer._acl_weight_alias_group = _param_alias_group(w, storage_group_id)
+    else:
+        if hasattr(layer, "_acl_weight_storage_group"):
+            delattr(layer, "_acl_weight_storage_group")
+        if hasattr(layer, "_acl_weight_alias_group"):
+            delattr(layer, "_acl_weight_alias_group")
     layer._acl_source_view_sig = _acl_weight_view_sig(
         w, w if (storage_token is not None or jt_sid is not None) else root
     )
@@ -646,7 +874,7 @@ def _record_acl_source_weight(
     elif hasattr(layer, "_acl_source_peer_tokens"):
         delattr(layer, "_acl_source_peer_tokens")
     if jt_sid is not None:
-        layer._acl_source_jt_sid = jt_sid
+        layer._acl_source_jt_sid = _AclSourceJtSid(jt_sid)
     elif hasattr(layer, "_acl_source_jt_sid"):
         delattr(layer, "_acl_source_jt_sid")
     if storage_desc is not None:
@@ -654,12 +882,12 @@ def _record_acl_source_weight(
     elif hasattr(layer, "_acl_source_storage_desc"):
         delattr(layer, "_acl_source_storage_desc")
     try:
-        layer._acl_source_weight_ref = weakref.ref(w)
+        layer._acl_source_weight_ref = _AclDetachedRef(weakref.ref(w))
     except TypeError:
         if hasattr(layer, "_acl_source_weight_ref"):
             delattr(layer, "_acl_source_weight_ref")
     try:
-        layer._acl_source_root_ref = weakref.ref(root)
+        layer._acl_source_root_ref = _AclDetachedRef(weakref.ref(root))
     except TypeError:
         if hasattr(layer, "_acl_source_root_ref"):
             delattr(layer, "_acl_source_root_ref")

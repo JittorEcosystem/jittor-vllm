@@ -783,49 +783,33 @@ def _packed_storage_keys_and_layout(mod, packed_obj, shape_nk):
     if agid is not None:
         keys.append(("ag", agid))
 
-    jt_sid = getattr(mod, "_acl_source_jt_sid", None)
+    raw_jt_sid = getattr(mod, "_acl_source_jt_sid", None)
+    jt_sid = getattr(raw_jt_sid, "sid", raw_jt_sid)
     storage_tok = getattr(mod, "_acl_source_storage_token", None)
-    if isinstance(jt_sid, int) and jt_sid > 0:
+    if isinstance(jt_sid, int) and not isinstance(jt_sid, bool) and jt_sid > 0:
         # Tier 1: Jittor Core monotonic 64-bit storage identity (ABA-free).
         keys.append(("jt_sid", jt_sid))
     elif storage_tok is not None:
-        # Tier 2: PyTorch weak StorageImpl token (ABA-free).
-        # - For the module's own StorageImpl: ``("cdata", cdata)`` remains valid
-        #   whenever ``is_alive()`` is True (even if share_memory_/resize_ moved
-        #   the buffer), while ``("live_dev_ptr", dev_s, ptr)`` is emitted ONLY
-        #   when ``live_data_ptr()`` confirms the allocation has NOT moved.
-        # - For peer tokens discovered via shared data_ptr (borrowed DLPack/NumPy):
-        #   emit keys ONLY while ``live_data_ptr()`` confirms the peer still owns
-        #   the exact same buffer address.
-        if (callable(getattr(storage_tok, "is_alive", None))
-                and storage_tok.is_alive()):
-            cdata = getattr(storage_tok, "cdata", None)
-            if isinstance(cdata, int) and cdata > 0:
-                keys.append(("cdata", cdata))
-            live_ptr_fn = getattr(storage_tok, "live_data_ptr", None)
-            sptr = int(live_ptr_fn()) if callable(live_ptr_fn) else getattr(storage_tok, "sptr", 0)
-            dev_s = getattr(storage_tok, "dev_s", "")
-            if isinstance(sptr, int) and sptr > 0:
-                keys.append(("live_dev_ptr", dev_s, sptr))
+        # Tier 2: PyTorch weak StorageImpl tokens (ABA-free).
+        # For both the module's own StorageImpl and any live peer StorageImpl
+        # discovered for a borrowed DLPack/NumPy view: ``("cdata", cdata)``
+        # stays valid whenever ``is_alive()`` is True (including after
+        # share_memory_()/resize_() moves), while ``("live_dev_ptr", dev_s, ptr)``
+        # is emitted ONLY while ``live_data_ptr()`` confirms the allocation has
+        # not moved (preventing recycled-address ABA).
         peer_toks = getattr(mod, "_acl_source_peer_tokens", ()) or ()
-        for tok in peer_toks:
-            if tok is None or not callable(getattr(tok, "is_alive", None)):
-                continue
-            live_ptr_fn = getattr(tok, "live_data_ptr", None)
-            if callable(live_ptr_fn):
-                sptr = int(live_ptr_fn())
-                if sptr <= 0:
-                    continue
-            else:
-                if not tok.is_alive():
-                    continue
-                sptr = getattr(tok, "sptr", 0)
-            cdata = getattr(tok, "cdata", None)
-            if isinstance(cdata, int) and cdata > 0:
-                keys.append(("cdata", cdata))
-            dev_s = getattr(tok, "dev_s", "")
-            if isinstance(sptr, int) and sptr > 0:
-                keys.append(("live_dev_ptr", dev_s, sptr))
+        for tok in (storage_tok, *peer_toks):
+            if (tok is not None
+                    and callable(getattr(tok, "is_alive", None))
+                    and tok.is_alive()):
+                cdata = getattr(tok, "cdata", None)
+                if isinstance(cdata, int) and cdata > 0:
+                    keys.append(("cdata", cdata))
+                live_ptr_fn = getattr(tok, "live_data_ptr", None)
+                sptr = int(live_ptr_fn()) if callable(live_ptr_fn) else getattr(tok, "sptr", 0)
+                dev_s = getattr(tok, "dev_s", "")
+                if isinstance(sptr, int) and sptr > 0:
+                    keys.append(("live_dev_ptr", dev_s, sptr))
     else:
         # Tier 3: Weak-token-free fallback using ONLY still-alive source/root
         # weakrefs validated against the original storage descriptor (never
