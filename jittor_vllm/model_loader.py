@@ -25,12 +25,29 @@ _STAGE_METHOD_SHA256 = {
 }
 _STAGE_MARKER = '_jittor_stage_metadata_delegate'
 _SHARDED_SAVE_MARKER = '_jittor_acl_sharded_save_patched'
+_LAYERWISE_RELOAD_MARKER = '_jittor_eager_layerwise_reload'
+_LAYERWISE_RELOAD_ORIG = '_jittor_eager_layerwise_reload_orig'
+_LAYERWISE_RELOAD_MOD_MARKER = '_jittor_eager_layerwise_reload_mod'
 _ACL_PACKED_PRIVATE_ATTRS = (
     '_acl_unquant_w_nz',
     '_acl_unquant_bf16_w_nd',
     '_acl_unquant_i8_w_nz',
     '_acl_unquant_i8_w_sc',
     '_acl_lm_w_nz',
+)
+_ACL_DERIVED_WEIGHT_CACHE_ATTRS = _ACL_PACKED_PRIVATE_ATTRS + (
+    '_acl_w_nz',
+    '_acl_bf16_w_nd',
+    '_acl_aq_scale',
+    '_acl_aq_offset',
+    '_acl_w13_nz',
+    '_acl_w13_sc',
+    '_acl_w2_nz',
+    '_acl_w2_sc',
+    '_acl_conv_w_4d',
+    '_acl_gdn_params',
+    '_acl_conv_w_kh',
+    '_acl_fp8_lut',
 )
 
 
@@ -103,6 +120,202 @@ def skip_layerwise_reload_metadata(module):
     set_attr(module, "record_metadata_for_reloading", record_metadata_for_reloading)
     set_attr(module, "_jittor_eager_reload_metadata", True)
     return True
+
+
+def _unwrap_replay_model(model):
+    if model is not None and type(model).__name__ == "_ReplayModel" and hasattr(model, "_model"):
+        return model, object.__getattribute__(model, "_model")
+    return None, model
+
+
+def _invalidate_replay_model(wrapper):
+    if wrapper is None:
+        return
+    drop_all = getattr(wrapper, "_drop_all", None)
+    if callable(drop_all):
+        drop_all()
+
+
+def _has_recorded_reload_metadata(raw_model) -> bool:
+    lw_mod = sys.modules.get("vllm.model_executor.model_loader.reload.layerwise")
+    info_map = getattr(lw_mod, "LAYERWISE_INFO", None)
+    modules_fn = getattr(raw_model, "modules", None)
+    if info_map is None or not callable(modules_fn):
+        return False
+    for layer in modules_fn():
+        info = info_map.get(layer)
+        if info is None:
+            continue
+        rm = getattr(info, "restore_metadata", None)
+        if isinstance(rm, tuple) and len(rm) == 2 and (rm[0] or rm[1]):
+            return True
+    return False
+
+
+def _has_repacked_reload_weights(raw_model) -> bool:
+    modules_fn = getattr(raw_model, "modules", None)
+    if not callable(modules_fn):
+        return False
+    for layer in modules_fn():
+        if any(getattr(layer, attr, None) is not None for attr in _ACL_DERIVED_WEIGHT_CACHE_ATTRS):
+            return True
+        if getattr(layer, "_acl_fp8_mode", None) or getattr(layer, "_acl_moe_packed", False):
+            return True
+    return False
+
+
+def _wrap_initialize_layerwise_reload(orig_fn):
+    @wraps(orig_fn)
+    def initialize_layerwise_reload(model):
+        wrapper, raw_model = _unwrap_replay_model(model)
+        if _has_recorded_reload_metadata(raw_model):
+            res = orig_fn(raw_model)
+            _invalidate_replay_model(wrapper)
+            return res
+        if _has_repacked_reload_weights(raw_model):
+            raise NotImplementedError(
+                "Eager Jittor layerwise weight reload does not support "
+                "ACL-packed or ACL-cached weight layers without recorded meta reload metadata."
+            )
+        raw_model._original_do_torchao_reload = getattr(
+            raw_model, "_do_torchao_reload", False
+        )
+        raw_model._do_torchao_reload = False
+        raw_model._jittor_eager_direct_reload = True
+        _invalidate_replay_model(wrapper)
+        return None
+
+    setattr(initialize_layerwise_reload, _LAYERWISE_RELOAD_MARKER, True)
+    setattr(initialize_layerwise_reload, _LAYERWISE_RELOAD_ORIG, orig_fn)
+    return initialize_layerwise_reload
+
+
+def _run_eager_post_reload_processing(raw_model, model_config):
+    if model_config is not None:
+        try:
+            from vllm.model_executor.model_loader.weight_tying import (
+                maybe_retie_word_embeddings,
+            )
+            maybe_retie_word_embeddings(raw_model, model_config)
+        except ImportError:
+            pass
+
+    is_deferred = None
+    try:
+        from vllm.model_executor.layers.attention import is_deferred_attention_layer
+        is_deferred = is_deferred_attention_layer
+    except ImportError:
+        pass
+
+    quant_base = None
+    try:
+        from vllm.model_executor.layers.quantization.base_config import (
+            QuantizeMethodBase,
+        )
+        quant_base = QuantizeMethodBase
+    except ImportError:
+        pass
+
+    modules_fn = getattr(raw_model, "modules", None)
+    if not callable(modules_fn):
+        return
+
+    deferred_attn = []
+    for layer in modules_fn():
+        if is_deferred is not None and is_deferred(layer):
+            deferred_attn.append(layer)
+            continue
+        if hasattr(layer, "_already_called_process_weights_after_loading"):
+            delattr(layer, "_already_called_process_weights_after_loading")
+        quant_method = getattr(layer, "quant_method", None)
+        if quant_method is None:
+            continue
+        is_quant = (
+            isinstance(quant_method, quant_base)
+            if quant_base is not None
+            else callable(getattr(quant_method, "process_weights_after_loading", None))
+        )
+        if is_quant and callable(getattr(quant_method, "process_weights_after_loading", None)):
+            quant_method.process_weights_after_loading(layer)
+            update_tp = getattr(layer, "update_param_tp_status", None)
+            if callable(update_tp):
+                update_tp()
+
+    dtype = getattr(model_config, "dtype", None) if model_config is not None else None
+    for layer in deferred_attn:
+        proc = getattr(layer, "process_weights_after_loading", None)
+        if callable(proc) and dtype is not None:
+            proc(dtype)
+
+
+def _wrap_finalize_layerwise_reload(orig_fn):
+    @wraps(orig_fn)
+    def finalize_layerwise_reload(model, *args, **kwargs):
+        wrapper, raw_model = _unwrap_replay_model(model)
+        if not getattr(raw_model, "_jittor_eager_direct_reload", False):
+            res = orig_fn(raw_model, *args, **kwargs)
+            _invalidate_replay_model(wrapper)
+            return res
+        model_config = kwargs.get("model_config", args[0] if args else None)
+        try:
+            delattr(raw_model, "_jittor_eager_direct_reload")
+            if hasattr(raw_model, "_original_do_torchao_reload"):
+                raw_model._do_torchao_reload = raw_model._original_do_torchao_reload
+            _run_eager_post_reload_processing(raw_model, model_config)
+            _invalidate_replay_model(wrapper)
+            sync_all = getattr(jt, "sync_all", None)
+            if callable(sync_all):
+                sync_all(True)
+        finally:
+            if hasattr(raw_model, "_jittor_eager_direct_reload"):
+                delattr(raw_model, "_jittor_eager_direct_reload")
+        return None
+
+    setattr(finalize_layerwise_reload, _LAYERWISE_RELOAD_MARKER, True)
+    setattr(finalize_layerwise_reload, _LAYERWISE_RELOAD_ORIG, orig_fn)
+    return finalize_layerwise_reload
+
+
+def patch_layerwise_reload(module):
+    """Enable direct eager in-place weight reloading when meta metadata is skipped.
+
+    Because ``skip_layerwise_reload_metadata`` avoids ``.to('meta')`` bookkeeping
+    during eager model initialization, upstream ``initialize_layerwise_reload``
+    would delete every parameter and try to re-register an empty meta snapshot.
+    Keep live parameters intact during ``reload_weights()`` for unquantized/eager
+    models, invalidate any ``_ReplayModel`` step caches, and run post-reload
+    processing cleanly. Restores all re-export bindings on transaction rollback.
+    """
+    if getattr(module, _LAYERWISE_RELOAD_MOD_MARKER, False):
+        return False
+
+    wrappers = {
+        "initialize_layerwise_reload": _wrap_initialize_layerwise_reload,
+        "finalize_layerwise_processing": _wrap_finalize_layerwise_reload,
+        "finalize_layerwise_reload": _wrap_finalize_layerwise_reload,
+    }
+    changed = False
+    tx = active_transaction()
+    for name, wrap_factory in wrappers.items():
+        cur = getattr(module, name, None)
+        if not callable(cur):
+            continue
+        if getattr(cur, _LAYERWISE_RELOAD_MARKER, False):
+            # Module imported our wrapper after layerwise.py was patched; still
+            # register an explicit rollback restore back to the original fn.
+            orig = getattr(cur, _LAYERWISE_RELOAD_ORIG, None)
+            if callable(orig) and tx is not None:
+                def _undo_reexport(mod=module, attr=name, expected=cur, original=orig):
+                    if getattr(mod, attr, None) is expected:
+                        setattr(mod, attr, original)
+                tx.record_undo(_undo_reexport)
+                changed = True
+            continue
+        set_attr(module, name, wrap_factory(cur))
+        changed = True
+    if changed:
+        set_attr(module, _LAYERWISE_RELOAD_MOD_MARKER, True)
+    return changed
 
 
 def _is_pos_int(value) -> bool:
@@ -1267,5 +1480,10 @@ def patch_sharded_state_loader(module):
 PATCHES = {
     "vllm.model_executor.models.utils": patch_stage_missing_layer,
     "vllm.model_executor.model_loader.utils": skip_layerwise_reload_metadata,
+    "vllm.model_executor.model_loader.reload.layerwise": patch_layerwise_reload,
+    "vllm.model_executor.model_loader.reload": patch_layerwise_reload,
+    "vllm.model_executor.model_loader.reload.torchao_decorator": patch_layerwise_reload,
+    "vllm.model_executor.model_loader.base_loader": patch_layerwise_reload,
+    "vllm.v1.worker.gpu_model_runner": patch_layerwise_reload,
     "vllm.model_executor.model_loader.sharded_state_loader": patch_sharded_state_loader,
 }
